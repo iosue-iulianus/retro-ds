@@ -116,11 +116,18 @@ bool config_runs_ahead_here(void) {
 	return d != NULL;
 }
 
-const char* config_setting_note(const Setting* s) {
+const char* config_setting_note(const Config* c, const Setting* s) {
 	if (!strcmp(s->key, "run_ahead") && !config_runs_ahead_here()) {
 		static int said; /* (once a run: for a test's log) */
 		if (!said && (said = 1)) fprintf(stderr, "settings: Run-ahead's note says it's off by default on this device\n");
 		return N_("Less input delay, more work for the device. Off by default on this device: it can be too heavy for its chip. Try 1 frame first.");
+	}
+	/* (the owner, Dec 24, 2026: said wherever one is chosen, whatever the
+	 * device; only the Retroid Pocket Duo has run them) */
+	if (!strcmp(s->key, "shader") && SHADER_IS_CRT(c->shader)) {
+		static int said;
+		if (!said && (said = 1)) fprintf(stderr, "settings: Shader's note says what the CRT shaders need\n");
+		return N_("CRT shaders need medium performance mode or higher. Not tested on the Duo Lite or Pocket DS: use Basic scanlines there.");
 	}
 	return s->note;
 }

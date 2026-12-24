@@ -473,7 +473,7 @@
    "settings": {
     "run_ahead": 2
    },
-   "expect": "#135 (the owner, Dec 17, 2026): in Yoshi's Island at the Duo's sizes, with Run-ahead at 2 frames, the row's note on the pause menu's System page is the label: \"Yoshi's Island requires medium performance mode on the Duo for 2 frames of run-ahead. Otherwise run-ahead defaults to 1.\", on two lines in its capsule.",
+   "expect": "#135 (the owner, Dec 17, 2026, amended Dec 24, #239): in Yoshi's Island at the Duo's sizes, with Run-ahead at 2 frames, the row's note on the pause menu's System page is the label: \"Yoshi's Island requires high performance mode on the Duo for 2 frames of run-ahead. Otherwise run-ahead defaults to 1.\", on two lines in its capsule.",
    "state": "harness-1-1-run",
    "script": [
     "200 HOME",
@@ -488,7 +488,7 @@
     {
      "type": "log",
      "what": "the label is the row's note",
-     "match": "^menu: Run-ahead's note is Yoshi's Island's on the Duo \\(medium performance mode"
+     "match": "^menu: Run-ahead's note is Yoshi's Island's on the Duo \\(high performance mode"
     }
    ]
   },
@@ -500,7 +500,7 @@
     "run_ahead": 2,
     "clip_seconds": 60
    },
-   "expect": "#135 (the owner, Dec 17, 2026): the same row with Video clips on (the setting; the PC records none): the label is the clips one, \"With Video clips on, Yoshi's Island requires high performance mode on the Duo for 2 frames of run-ahead. Otherwise run-ahead defaults to 1.\", on two lines in its capsule.",
+   "expect": "#135 (the owner, Dec 17, 2026): the same row with Video clips on (the setting; the PC records none): the label is the same, \"Yoshi's Island requires high performance mode on the Duo for 2 frames of run-ahead. Otherwise run-ahead defaults to 1.\", on two lines in its capsule.",
    "state": "harness-1-1-run",
    "script": [
     "200 HOME",
@@ -514,8 +514,8 @@
    "checks": [
     {
      "type": "log",
-     "what": "the clips label is the row's note",
-     "match": "^menu: Run-ahead's note is Yoshi's Island's on the Duo \\(clips on: high performance mode"
+     "what": "the label is the row's note with clips on too",
+     "match": "^menu: Run-ahead's note is Yoshi's Island's on the Duo \\(high performance mode"
     },
     {
      "type": "no_log",

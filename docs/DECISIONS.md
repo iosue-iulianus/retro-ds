@@ -207,12 +207,10 @@ are any.
   with the frame buffer:** *"Run ahead with frame buffer is pointless"*
   (one adds a frame of delay, the other takes frames away): Frame buffer
   is off while Run-ahead is on. **Yoshi's Island's label on the Duo:** it
-  holds 2 frames there only in the Duo's medium performance mode, so its
-  Run-ahead row says so at 2 (the owner's words, in `docs/MENUS.md`); in
-  the mode below it lowers itself to 1. With Video clips on it takes the
-  Duo's high performance mode, and the row says that instead (*"we should
-  recommend to set to high performance for yoshi if clips are enabled as
-  well"*). The same for Symphony of the Night with clips on, where
+  holds 2 frames there only in the Duo's high performance mode, with Video
+  clips on or off, so its Run-ahead row says so at 2; in the modes below it
+  lowers itself to 1. (Until Dec 24, 2026, #239, the row said medium
+  without clips.) The same for Symphony of the Night with clips on, where
   run-ahead turned itself off below high in the owner's play; and the
   notice that says run-ahead was lowered or switched off also says to try
   a higher performance mode on the device. (The owner expects the Thor to

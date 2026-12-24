@@ -1339,22 +1339,16 @@ static void yi_setting_changed(const char* key) {
 	if (!strncmp(key, "yi_", 3)) yi_settings_changed();
 }
 
-/* #135, on the Duo: it holds full speed at 2 frames in medium performance
- * mode (15.0 ms a frame; 18.0 and 51 frames a second below it), and with
- * Video clips on, a millisecond more a frame, only in high (13.7 ms; 16.1
- * and 56 in medium); below that it lowers itself to 1 (the owner, Dec 17,
- * 2026, from the Duo's runs and from playing) */
+/* #135, on the Duo: 2 frames take its high performance mode, with Video clips
+ * on or off (#239; until then medium was thought enough without clips: 15.0
+ * ms a frame in December's run, but 15.4 on Dec 24, 2026, twice, where it
+ * lowers itself to 1) */
 static const char* yi_run_ahead_note(void) {
 	if (cfg->runAhead < 2) return NULL;
-	const bool clips = cfg->clipSeconds > 0;
-	static int said; /* (once each: for a test's log) */
-	int which = clips ? 2 : 1;
-	if (!(said & which)) {
-		said |= which;
-		fprintf(stderr, "menu: Run-ahead's note is Yoshi's Island's on the Duo (%s performance mode for 2 frames)\n", clips ? "clips on: high" : "medium");
-	}
-	return clips ? N_("With Video clips on, Yoshi's Island requires high performance mode on the Duo for 2 frames of run-ahead. Otherwise run-ahead defaults to 1.")
-	             : N_("Yoshi's Island requires medium performance mode on the Duo for 2 frames of run-ahead. Otherwise run-ahead defaults to 1.");
+	static bool said; /* (once: for a test's log) */
+	if (!said) fprintf(stderr, "menu: Run-ahead's note is Yoshi's Island's on the Duo (high performance mode for 2 frames)\n");
+	said = true;
+	return N_("Yoshi's Island requires high performance mode on the Duo for 2 frames of run-ahead. Otherwise run-ahead defaults to 1.");
 }
 
 /* YI-13: what the title's day and night pictures share */

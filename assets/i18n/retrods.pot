@@ -1416,6 +1416,10 @@ msgid "CRT pi"
 msgstr ""
 
 #: src/config.c
+msgid "CRT shaders need medium performance mode or higher. Not tested on the Duo Lite or Pocket DS: use Basic scanlines there."
+msgstr ""
+
+#: src/config.c
 msgid "CRT zfast"
 msgstr ""
 
@@ -2238,7 +2242,7 @@ msgid "Less input delay, more work for the device. Off by default on this device
 msgstr ""
 
 #: src/library.c
-msgid "Less input delay, more work for the device. On the Duo, Yoshi's Island needs medium performance mode for 2 frames (high with Video clips on)."
+msgid "Less input delay, more work for the device. On the Duo, Yoshi's Island needs high performance mode for 2 frames."
 msgstr ""
 
 #: src/library.c
@@ -5061,10 +5065,6 @@ msgstr ""
 msgid "With Video clips on, Symphony of the Night requires high performance mode on the Duo for run-ahead. Otherwise run-ahead turns itself off."
 msgstr ""
 
-#: src/game_yi.c
-msgid "With Video clips on, Yoshi's Island requires high performance mode on the Duo for 2 frames of run-ahead. Otherwise run-ahead defaults to 1."
-msgstr ""
-
 #: src/pause_menu.c
 msgid "without"
 msgstr ""
@@ -5129,7 +5129,7 @@ msgid "Yesterday, %s"
 msgstr ""
 
 #: src/game_yi.c
-msgid "Yoshi's Island requires medium performance mode on the Duo for 2 frames of run-ahead. Otherwise run-ahead defaults to 1."
+msgid "Yoshi's Island requires high performance mode on the Duo for 2 frames of run-ahead. Otherwise run-ahead defaults to 1."
 msgstr ""
 
 #: src/library.c

@@ -4219,8 +4219,8 @@ msgstr "輸入延遲更低，裝置負擔更重。開啟時幀緩衝關閉。"
 msgid "Less input delay, more work for the device. Off by default on this device: it can be too heavy for its chip. Try 1 frame first."
 msgstr "輸入延遲更低，裝置負擔更重。此裝置上預設關閉：對其晶片可能負擔過重。可先試試 1 幀。"
 
-msgid "Less input delay, more work for the device. On the Duo, Yoshi's Island needs medium performance mode for 2 frames (high with Video clips on)."
-msgstr "輸入延遲更低，裝置負擔更重。在 Duo 上，Yoshi's Island 用 2 幀需要中等效能模式（開啟影片片段時需要高效能模式）。"
+msgid "Less input delay, more work for the device. On the Duo, Yoshi's Island needs high performance mode for 2 frames."
+msgstr "輸入延遲更低，裝置負擔更重。在 Duo 上，Yoshi's Island 用 2 幀需要高效能模式。"
 
 msgid "Less input delay, more work for the device. With Video clips on, Yoshi's Island and Symphony of the Night need high performance mode on the Duo."
 msgstr "輸入延遲更低，裝置負擔更重。開啟影片片段時，Yoshi's Island 和 Symphony of the Night 在 Duo 上需要高效能模式。"
@@ -4333,17 +4333,14 @@ msgstr "上次離開的地方"
 msgid "With Video clips on, Symphony of the Night requires high performance mode on the Duo for run-ahead. Otherwise run-ahead turns itself off."
 msgstr "開啟影片片段時，Symphony of the Night 在 Duo 上使用預先執行需要高效能模式。否則預先執行會自動關閉。"
 
-msgid "With Video clips on, Yoshi's Island requires high performance mode on the Duo for 2 frames of run-ahead. Otherwise run-ahead defaults to 1."
-msgstr "開啟影片片段時，Yoshi's Island 在 Duo 上使用 2 幀預先執行需要高效能模式。否則預先執行預設為 1。"
-
 msgid "X starts the game you've selected. A opens its page: where you left off, your save states, achievements and clips. Closing a game saves where you are, and starting it again picks up there (Settings > In-Game)."
 msgstr "X 開始所選的遊戲。A 開啟它的頁面：上次離開的地方、你的狀態、成就和片段。關閉遊戲會儲存目前位置，再次開始時從那裡繼續（設定 > 遊戲中）。"
 
 msgid "Yesterday, %s"
 msgstr "昨天 %s"
 
-msgid "Yoshi's Island requires medium performance mode on the Duo for 2 frames of run-ahead. Otherwise run-ahead defaults to 1."
-msgstr "Yoshi's Island 在 Duo 上使用 2 幀預先執行需要中等效能模式。否則預先執行預設為 1。"
+msgid "Yoshi's Island requires high performance mode on the Duo for 2 frames of run-ahead. Otherwise run-ahead defaults to 1."
+msgstr "Yoshi's Island 在 Duo 上使用 2 幀預先執行需要高效能模式。否則預先執行預設為 1。"
 
 msgid "Your clips and screenshots of this game, newest first."
 msgstr "你在本遊戲的片段和截圖，最新的在前。"

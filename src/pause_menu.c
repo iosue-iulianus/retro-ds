@@ -2155,7 +2155,7 @@ static void draw_rows_page(int scr, const MenuGeom* mg) {
 			rowTagOn[i] = true;
 		}
 		if (sel) {
-			note = off ? off : has ? N_("This game has its own value. X or tap Game: use the all-games value"): config_setting_note(st);
+			note = off ? off : has ? N_("This game has its own value. X or tap Game: use the all-games value"): config_setting_note(cfg, st);
 			if (!off && row_all_games(key)) {
 				/* (Pause menu: the app's, not a game's; said before what the row does) */
 				static char both[400];

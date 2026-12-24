@@ -71,6 +71,13 @@ shader hotkey turns on the last one chosen, Basic scanlines until then. They nee
 device; on the PC, `SDL_RENDER_DRIVER=opengles2`). Where one can't run or
 doesn't compile, the picture is drawn with no shader and the log says why.
 A Dreamcast picture of over 512 lines is drawn without.
+With one chosen, Shader's note (Settings, Settings for this game, the pause
+menu) is "CRT shaders need medium performance mode or higher. Not tested on
+the Duo Lite or Pocket DS: use Basic scanlines there." (the owner, Dec 24,
+2026; on every device). Medium is the Duo's Performance, between Standard and
+High Performance. It's advice, nothing is switched off: on the Duo in
+Standard, a game that lowered Run-ahead held full speed with gdv-mini
+(**device**, #229, #239).
 
 **This game** holds Super Mario World's (Second screen backdrop, Second
 screen panels, Run meter, Game screen status bar: SMW-20), Donkey Kong
@@ -795,22 +802,24 @@ the 16.6 there are, and the frames a second it held):
 
 bsnes pays a whole frame for the picture run ahead and about half of one
 for each frame between; SwanStation's frames are cheap and its state costs
-about 9 ms out and in. So on the Duo both systems hold 2 frames, but
-Yoshi's Island (the Super FX) only 1, and 2 in the Duo's medium
-performance mode (`performance_mode` 1, the owner's switch: 15.0 ms a
-frame, never lowered). **Its label** (the owner, Dec 17, 2026): in Yoshi's
-Island on the Duo, with Run-ahead at 2, the row's note on the pause menu
-is "Yoshi's Island requires medium performance mode on the Duo for 2
-frames of run-ahead. Otherwise run-ahead defaults to 1.", and with Video
-clips on "With Video clips on, Yoshi's Island requires high performance
-mode on the Duo for 2 frames of run-ahead. Otherwise run-ahead defaults to
-1." (in a mode below, the step-down that follows is what lowers it); not
-on other devices (`ui_known_gap`'s device). The row's own note is "Less
-input delay, more work for the device. Frame buffer is off with it."; in
-the game list's Settings on the Duo, where no game is open to say it in,
-at 2 frames it is "Less input delay, more work for the device. On the
-Duo, Yoshi's Island needs medium performance mode for 2 frames (high with
-Video clips on)." Frame buffer's row is greyed, Off, on both menus.
+about 9 ms out and in. **Again on Dec 24, 2026** (**device**, #239, 90
+seconds each at 2 frames, clips off): Yoshi's Island in medium mode took
+15.4 ms, with a shader and without, and lowered itself to 1 (11.7 ms,
+59.9); in high mode it holds 2 (12.8 ms, 59.9). Super Metroid in mode 0
+took the same 15.0 ms as in the table but ran at 58.2, its sound low, and
+now lowers itself to 1 (11.6 ms, 59.9); it holds 2 in medium (12.5) and
+high (10.7). Symphony of the Night holds 2 in mode 0 (14.1). **Yoshi's
+Island's label** (the owner, Dec 17, 2026; high mode with clips on or off
+since Dec 24, #239): on the Duo, with Run-ahead at 2, the row's note on the
+pause menu is "Yoshi's Island requires high performance mode on the Duo for
+2 frames of run-ahead. Otherwise run-ahead defaults to 1." (in a mode
+below, the step-down that follows is what lowers it); not on other devices
+(`ui_known_gap`'s device). The row's own note is "Less input delay, more
+work for the device. Frame buffer is off with it."; in the game list's
+Settings on the Duo, where no game is open to say it in, at 2 frames it is
+"Less input delay, more work for the device. On the Duo, Yoshi's Island
+needs high performance mode for 2 frames." Frame buffer's row is greyed,
+Off, on both menus.
 **Symphony of the Night with Video clips on** (the owner, Dec 17, 2026,
 from playing it on the Duo: run-ahead turned itself off below high): its
 row's note on the Duo, at 1 frame as at 2, is "With Video clips on,
@@ -833,8 +842,23 @@ mode on your device."); the setting stays,
 and changing it tries again. While a hidden copy of the core is at work
 (a logo or a game's art being made) nothing runs ahead at all: the game's
 speed comes first.
+**Full speed not held, whatever the cause** (#239): that line is the
+emulation's alone. When a shader, a clip or a heavy second screen is what
+makes the frame too long, the result is what counts: the game more than 1%
+slow, and the sound's queue under three quarters of the Sound delay, both
+on average over five seconds, three times in a row. Then the same step
+down, with the same notice. Measured on the Duo (**device**, Dec 24, 2026,
+high performance mode, Yoshi's Island at 2 with a 60 fps clip): without a
+shader 59.8 frames a second and about 75 ms of sound waiting, with CRT
+gdv-mini 58.1 and about 25. Not the two times added up: without a shader
+they came to 16.3 ms of 16.6, the drawing's having the wait for the
+display in it. Nor the sound running dry: it did in only one window of
+five. One bad moment (loading, the performance mode changing) lowers
+nothing, and a stall, the 2.5 s after the menu, and the time a hidden copy
+of the core works aren't counted.
 `RETRODS_RUN_AHEAD_KEEP=1` (measuring) never steps down and logs each five
-seconds' time.
+seconds' time. `RETRODS_RUN_AHEAD_TURNS="17.21/25*3 16.72/75"` (a case)
+gives each five seconds its turn's length and the sound waiting, in ms.
 
 **With Video clips on** (**device**, the Duo's medium performance mode,
 Dec 17, 2026, run-ahead at 2): a clip adds about 1.2 ms to a turn's
@@ -845,8 +869,7 @@ and Symphony of the Night (12.9 to 13.0) hold 59.8 to 59.9 with a clip of
 doesn't: 16.1 ms, 55 to 56 frames a second, so with clips on it lowers
 itself to 1 frame even in medium mode (12.6 ms, 59.9). In the Duo's high
 performance mode (`performance_mode` 2) it holds 2 with a 1-minute clip at
-30 or 60 frames a second: 13.6 to 13.7 ms, 59.8, never lowered; hence its
-second label. The step-down goes by the whole turn's emulation for that
+30 or 60 frames a second: 13.6 to 13.7 ms, 59.8, never lowered. The step-down goes by the whole turn's emulation for that
 reason, the clip's part included.
 
 ## Where settings are kept

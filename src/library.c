@@ -4257,11 +4257,11 @@ static void draw_pane_pic(const Config* cfg, int scr, int nv, int pics) {
 
 /* a row's note: what it does (NULL: none) */
 static const char* row_note(const Config* cfg, const Setting* st, const char* id) {
-	/* Run-ahead at 2 on the Duo: Yoshi's Island's performance modes (the
+	/* Run-ahead at 2 on the Duo: Yoshi's Island's performance mode (the
 	 * owner, Dec 17, 2026: no game is open here to say it in, as its pause
 	 * menu's row does; in place of the line about Frame buffer, whose own
-	 * row is greyed above and says why). From the Duo's runs: 2 frames hold
-	 * in medium, and with Video clips on only in high. */
+	 * row is greyed above and says why). From the Duo's runs: 2 frames take
+	 * high, with Video clips on or off (#239). */
 	const char* device;
 	int mm;
 	/* (with Video clips on, Symphony of the Night takes high too, at 1 frame as at 2: the owner's play, Dec 17, 2026) */
@@ -4270,10 +4270,10 @@ static const char* row_note(const Config* cfg, const Setting* st, const char* id
 		static int said; /* (once each: for a test's log) */
 		if (!(said & (clips ? 2 : 1))) {
 			said |= clips ? 2 : 1;
-			fprintf(stderr, "settings: Run-ahead's note names %s on the Duo\n", clips ? "Yoshi's Island and Symphony of the Night with clips on (high performance mode)" : "Yoshi's Island's performance modes");
+			fprintf(stderr, "settings: Run-ahead's note names %s on the Duo\n", clips ? "Yoshi's Island and Symphony of the Night with clips on (high performance mode)" : "Yoshi's Island (high performance mode)");
 		}
 		return clips ? N_("Less input delay, more work for the device. With Video clips on, Yoshi's Island and Symphony of the Night need high performance mode on the Duo.")
-		             : N_("Less input delay, more work for the device. On the Duo, Yoshi's Island needs medium performance mode for 2 frames (high with Video clips on).");
+		             : N_("Less input delay, more work for the device. On the Duo, Yoshi's Island needs high performance mode for 2 frames.");
 	}
 	if (st && unlock_sound_row(st->key) && nScreens < 2) {
 		/* (one screen: no hint pill to say it) */
@@ -4281,7 +4281,7 @@ static const char* row_note(const Config* cfg, const Setting* st, const char* id
 		snprintf(line, sizeof(line), "%s %s", tr(st->note), tr("X plays it."));
 		return line;
 	}
-	if (st) return config_setting_note(st); /* (Run-ahead's, on a device it's off by default on: #188) */
+	if (st) return config_setting_note(cfg, st); /* (Run-ahead's, on a device it's off by default on: #188) */
 	if (!strcmp(id, "@map")) return N_("Sets which of this device's buttons does what.");
 	if (!strcmp(id, "@hotkeys")) return N_("Sets the shortcuts: the hotkey button held with another.");
 	if (!strcmp(id, "@ra_look")) return N_("The notices' style and position, and the achievements page, are in Look and Feel's Achievements.");

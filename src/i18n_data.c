@@ -451,7 +451,7 @@ static const char* const lang_de_f446[] = { "Linker Stick: links" };
 static const char* const lang_de_f447[] = { "Linker Stick: oben" };
 static const char* const lang_de_f448[] = { "Weniger Eingabeverz\303\266gerung, mehr Arbeit f\303\274r das Ger\303\244t. Der Framebuffer ist damit aus." };
 static const char* const lang_de_f449[] = { "Weniger Eingabeverz\303\266gerung, mehr Arbeit f\303\274r das Ger\303\244t. Auf diesem Ger\303\244t standardm\303\244\303\237ig aus: F\303\274r seinen Chip kann es zu viel sein. Probier zuerst 1 Frame." };
-static const char* const lang_de_f450[] = { "Weniger Eingabeverz\303\266gerung, mehr Arbeit f\303\274r das Ger\303\244t. Auf dem Duo braucht Yoshi's Island f\303\274r 2 Frames den mittleren Leistungsmodus (den hohen mit Videoclips an)." };
+static const char* const lang_de_f450[] = { "Weniger Eingabeverz\303\266gerung, mehr Arbeit f\303\274r das Ger\303\244t. Auf dem Duo braucht Yoshi's Island f\303\274r 2 Frames den hohen Leistungsmodus." };
 static const char* const lang_de_f451[] = { "Weniger Eingabeverz\303\266gerung, mehr Arbeit f\303\274r das Ger\303\244t. Mit Videoclips an brauchen Yoshi's Island und Symphony of the Night auf dem Duo den hohen Leistungsmodus." };
 static const char* const lang_de_f452[] = { "Das System entscheiden lassen" };
 static const char* const lang_de_f453[] = { "Bibliotheksbilder" };
@@ -1036,74 +1036,73 @@ static const char* const lang_de_f1031[] = { "Wo du aufgeh\303\266rt hast" };
 static const char* const lang_de_f1032[] = { "Auf welchem Bildschirm das Spiel l\303\244uft." };
 static const char* const lang_de_f1033[] = { "Welcher Bildschirm, Skalierung, Abstand" };
 static const char* const lang_de_f1034[] = { "Mit Videoclips an braucht Symphony of the Night f\303\274r Run-Ahead auf dem Duo den hohen Leistungsmodus. Sonst schaltet sich Run-Ahead aus." };
-static const char* const lang_de_f1035[] = { "Mit Videoclips an braucht Yoshi's Island f\303\274r 2 Frames Run-Ahead auf dem Duo den hohen Leistungsmodus. Sonst nutzt Run-Ahead 1 Frame." };
-static const char* const lang_de_f1036[] = { "Mit aktivem Patch hat das Spiel seinen eigenen Batteriespeicher (\342\200\236<Spiel> + <Patch>\342\200\234): aus, nutzt es den des Originals" };
-static const char* const lang_de_f1037[] = { "Mit aktivem Patch hat das Spiel eigene Spielst\303\244nde: aus, nutzt es die des Originals (ein Spielstand kann im anderen verf\303\244lscht herauskommen)" };
-static const char* const lang_de_f1038[] = { "Bei aktiver automatischer Pr\303\274fung sucht RetroDS bei jedem \303\226ffnen der Spieleliste nach einer neuen Version und fragt, bevor es etwas herunterl\303\244dt. Updates kommen aus den Releases auf github.com/iosue-iulianus/retro-ds." };
-static const char* const lang_de_f1039[] = { "Mit Tags, wie (USA)" };
-static const char* const lang_de_f1040[] = { "Ohne ihn legt RetroDS sie in seinem eigenen Ordner ab, und Android l\303\266scht diesen Ordner samt Spielst\303\244nden, wenn RetroDS deinstalliert wird." };
-static const char* const lang_de_f1041[] = { "X" };
-static const char* const lang_de_f1042[] = { "X spielt ihn ab." };
-static const char* const lang_de_f1043[] = { "X startet das ausgew\303\244hlte Spiel. A \303\266ffnet seine Seite: wo du aufgeh\303\266rt hast, deine Spielst\303\244nde, Erfolge und Clips. Beim Schlie\303\237en eines Spiels wird gespeichert, wo du bist, und beim n\303\244chsten Start geht es dort weiter (Einstellungen > Im Spiel)." };
-static const char* const lang_de_f1044[] = { "Xbox-Spiele" };
-static const char* const lang_de_f1045[] = { "Xbox-Spiele: RetroDS merkt sich diesen Ordner." };
-static const char* const lang_de_f1046[] = { "Xbox: RetroDS gibt den Ordner an RetroDX weiter, das NFL 2K5 einrichtet und startet." };
-static const char* const lang_de_f1047[] = { "Y" };
-static const char* const lang_de_f1048[] = { "Gestern, %s" };
-static const char* const lang_de_f1049[] = { "Yoshi's Island braucht f\303\274r 2 Frames Run-Ahead auf dem Duo den mittleren Leistungsmodus. Sonst nutzt Run-Ahead 1 Frame." };
-static const char* const lang_de_f1050[] = { "Du hast den unteren Bildschirm f\303\274r das Spiel gew\303\244hlt. Der zweite Bildschirm kommt auf den anderen." };
-static const char* const lang_de_f1051[] = { "Du hast den oberen Bildschirm f\303\274r das Spiel gew\303\244hlt. Der zweite Bildschirm kommt auf den anderen." };
-static const char* const lang_de_f1052[] = { "Deine Xbox-Spiele" };
-static const char* const lang_de_f1053[] = { "Deine Clips und Screenshots dieses Spiels, die neuesten zuerst." };
-static const char* const lang_de_f1054[] = { "Deine Dateien" };
-static const char* const lang_de_f1055[] = { "Deine Spiele" };
-static const char* const lang_de_f1056[] = { "Deine Spiele und Speicherdaten" };
-static const char* const lang_de_f1057[] = { "Dein Look" };
-static const char* const lang_de_f1058[] = { "So sehen deine Hinweise aus, hier." };
-static const char* const lang_de_f1059[] = { "Deine eigenen PNGs im Overlay-Ordner. Ein Bildschirm ohne eines bekommt den erzeugten Rahmen in seinen Standardfarben." };
-static const char* const lang_de_f1060[] = { "Dein eigener Schl\303\274ssel, von steamgriddb.com: dein Profil > Preferences > API. RetroDS speichert ihn verschl\303\274sselt auf diesem Ger\303\244t." };
-static const char* const lang_de_f1061[] = { "Dein eigener Schl\303\274ssel, von steamgriddb.com: dein Profil > Preferences > API. RetroDS speichert ihn verschl\303\274sselt auf diesem Ger\303\244t. Leer lassen, um ihn zu vergessen." };
-static const char* const lang_de_f1062[] = { "Dein eigener Schl\303\274ssel, von steamgriddb.com: dein Profil > Preferences > API. RetroDS speichert ihn auf diesem Computer, nur f\303\274r dich lesbar." };
-static const char* const lang_de_f1063[] = { "Dein Passwort, dann Enter (Esc: abbrechen):" };
-static const char* const lang_de_f1064[] = { "Dein Benutzername bei retroachievements.org, dann Enter (Esc: abbrechen):" };
-static const char* const lang_de_f1065[] = { "Deine Spielst\303\244nde liegen in den Ordnern von RetroDS, die ein Update nicht anr\303\274hrt." };
-static const char* const lang_de_f1066[] = { "Erfolge" };
-static const char* const lang_de_f1067[] = { "Farbe" };
-static const char* const lang_de_f1068[] = { "hex" };
-static const char* const lang_de_f1069[] = { "Farbton" };
-static const char* const lang_de_f1070[] = { "maschinell \303\274bersetzt" };
-static const char* const lang_de_f1071[] = { "aus" };
-static const char* const lang_de_f1072[] = { "ein" };
-static const char* const lang_de_f1073[] = { "auf dem Steuerkreuz" };
-static const char* const lang_de_f1074[] = { "gespielt" };
-static const char* const lang_de_f1075[] = { "Punkt" };
-static const char* const lang_de_f1076[] = { "Punkte" };
-static const char* const lang_de_f1077[] = { "Voreinstellungen" };
-static const char* const lang_de_f1078[] = { "dr\303\274cke den linken Stick" };
-static const char* const lang_de_f1079[] = { "schiebe den linken Stick nach links" };
-static const char* const lang_de_f1080[] = { "schiebe den linken Stick nach oben" };
-static const char* const lang_de_f1081[] = { "die untere Taste" };
-static const char* const lang_de_f1082[] = { "die Taste, die das Men\303\274 von RetroDS \303\266ffnet (Home, Menu oder Function)" };
-static const char* const lang_de_f1083[] = { "das Hero-Bild" };
-static const char* const lang_de_f1084[] = { "die linke Taste" };
-static const char* const lang_de_f1085[] = { "die linke Schultertaste" };
-static const char* const lang_de_f1086[] = { "das Logo" };
-static const char* const lang_de_f1087[] = { "der Patch neben der ROM" };
-static const char* const lang_de_f1088[] = { "die rechte Taste" };
-static const char* const lang_de_f1089[] = { "die rechte Schultertaste" };
-static const char* const lang_de_f1090[] = { "die zweite linke Schultertaste" };
-static const char* const lang_de_f1091[] = { "die zweite rechte Schultertaste" };
-static const char* const lang_de_f1092[] = { "der Systemtreiber" };
-static const char* const lang_de_f1093[] = { "die obere Taste" };
-static const char* const lang_de_f1094[] = { "mit ihm" };
-static const char* const lang_de_f1095[] = { "mit %s" };
-static const char* const lang_de_f1096[] = { "mit einem anderen Dump des Spiels (%s)" };
-static const char* const lang_de_f1097[] = { "mit einer anderen Version des Spiels (andere Patches oder eine andere ROM)" };
-static const char* const lang_de_f1098[] = { "mit dem unver\303\244nderten Spiel (%s)" };
-static const char* const lang_de_f1099[] = { "ohne ihn" };
-static const char* const lang_de_f1100[] = { "ohne die aktiven Patches" };
-static const char* const lang_de_f1101[] = { "\342\200\271" };
-static const char* const lang_de_f1102[] = { "\342\200\272" };
+static const char* const lang_de_f1035[] = { "Mit aktivem Patch hat das Spiel seinen eigenen Batteriespeicher (\342\200\236<Spiel> + <Patch>\342\200\234): aus, nutzt es den des Originals" };
+static const char* const lang_de_f1036[] = { "Mit aktivem Patch hat das Spiel eigene Spielst\303\244nde: aus, nutzt es die des Originals (ein Spielstand kann im anderen verf\303\244lscht herauskommen)" };
+static const char* const lang_de_f1037[] = { "Bei aktiver automatischer Pr\303\274fung sucht RetroDS bei jedem \303\226ffnen der Spieleliste nach einer neuen Version und fragt, bevor es etwas herunterl\303\244dt. Updates kommen aus den Releases auf github.com/iosue-iulianus/retro-ds." };
+static const char* const lang_de_f1038[] = { "Mit Tags, wie (USA)" };
+static const char* const lang_de_f1039[] = { "Ohne ihn legt RetroDS sie in seinem eigenen Ordner ab, und Android l\303\266scht diesen Ordner samt Spielst\303\244nden, wenn RetroDS deinstalliert wird." };
+static const char* const lang_de_f1040[] = { "X" };
+static const char* const lang_de_f1041[] = { "X spielt ihn ab." };
+static const char* const lang_de_f1042[] = { "X startet das ausgew\303\244hlte Spiel. A \303\266ffnet seine Seite: wo du aufgeh\303\266rt hast, deine Spielst\303\244nde, Erfolge und Clips. Beim Schlie\303\237en eines Spiels wird gespeichert, wo du bist, und beim n\303\244chsten Start geht es dort weiter (Einstellungen > Im Spiel)." };
+static const char* const lang_de_f1043[] = { "Xbox-Spiele" };
+static const char* const lang_de_f1044[] = { "Xbox-Spiele: RetroDS merkt sich diesen Ordner." };
+static const char* const lang_de_f1045[] = { "Xbox: RetroDS gibt den Ordner an RetroDX weiter, das NFL 2K5 einrichtet und startet." };
+static const char* const lang_de_f1046[] = { "Y" };
+static const char* const lang_de_f1047[] = { "Gestern, %s" };
+static const char* const lang_de_f1048[] = { "Yoshi's Island braucht f\303\274r 2 Frames Run-Ahead auf dem Duo den hohen Leistungsmodus. Sonst nutzt Run-Ahead 1 Frame." };
+static const char* const lang_de_f1049[] = { "Du hast den unteren Bildschirm f\303\274r das Spiel gew\303\244hlt. Der zweite Bildschirm kommt auf den anderen." };
+static const char* const lang_de_f1050[] = { "Du hast den oberen Bildschirm f\303\274r das Spiel gew\303\244hlt. Der zweite Bildschirm kommt auf den anderen." };
+static const char* const lang_de_f1051[] = { "Deine Xbox-Spiele" };
+static const char* const lang_de_f1052[] = { "Deine Clips und Screenshots dieses Spiels, die neuesten zuerst." };
+static const char* const lang_de_f1053[] = { "Deine Dateien" };
+static const char* const lang_de_f1054[] = { "Deine Spiele" };
+static const char* const lang_de_f1055[] = { "Deine Spiele und Speicherdaten" };
+static const char* const lang_de_f1056[] = { "Dein Look" };
+static const char* const lang_de_f1057[] = { "So sehen deine Hinweise aus, hier." };
+static const char* const lang_de_f1058[] = { "Deine eigenen PNGs im Overlay-Ordner. Ein Bildschirm ohne eines bekommt den erzeugten Rahmen in seinen Standardfarben." };
+static const char* const lang_de_f1059[] = { "Dein eigener Schl\303\274ssel, von steamgriddb.com: dein Profil > Preferences > API. RetroDS speichert ihn verschl\303\274sselt auf diesem Ger\303\244t." };
+static const char* const lang_de_f1060[] = { "Dein eigener Schl\303\274ssel, von steamgriddb.com: dein Profil > Preferences > API. RetroDS speichert ihn verschl\303\274sselt auf diesem Ger\303\244t. Leer lassen, um ihn zu vergessen." };
+static const char* const lang_de_f1061[] = { "Dein eigener Schl\303\274ssel, von steamgriddb.com: dein Profil > Preferences > API. RetroDS speichert ihn auf diesem Computer, nur f\303\274r dich lesbar." };
+static const char* const lang_de_f1062[] = { "Dein Passwort, dann Enter (Esc: abbrechen):" };
+static const char* const lang_de_f1063[] = { "Dein Benutzername bei retroachievements.org, dann Enter (Esc: abbrechen):" };
+static const char* const lang_de_f1064[] = { "Deine Spielst\303\244nde liegen in den Ordnern von RetroDS, die ein Update nicht anr\303\274hrt." };
+static const char* const lang_de_f1065[] = { "Erfolge" };
+static const char* const lang_de_f1066[] = { "Farbe" };
+static const char* const lang_de_f1067[] = { "hex" };
+static const char* const lang_de_f1068[] = { "Farbton" };
+static const char* const lang_de_f1069[] = { "maschinell \303\274bersetzt" };
+static const char* const lang_de_f1070[] = { "aus" };
+static const char* const lang_de_f1071[] = { "ein" };
+static const char* const lang_de_f1072[] = { "auf dem Steuerkreuz" };
+static const char* const lang_de_f1073[] = { "gespielt" };
+static const char* const lang_de_f1074[] = { "Punkt" };
+static const char* const lang_de_f1075[] = { "Punkte" };
+static const char* const lang_de_f1076[] = { "Voreinstellungen" };
+static const char* const lang_de_f1077[] = { "dr\303\274cke den linken Stick" };
+static const char* const lang_de_f1078[] = { "schiebe den linken Stick nach links" };
+static const char* const lang_de_f1079[] = { "schiebe den linken Stick nach oben" };
+static const char* const lang_de_f1080[] = { "die untere Taste" };
+static const char* const lang_de_f1081[] = { "die Taste, die das Men\303\274 von RetroDS \303\266ffnet (Home, Menu oder Function)" };
+static const char* const lang_de_f1082[] = { "das Hero-Bild" };
+static const char* const lang_de_f1083[] = { "die linke Taste" };
+static const char* const lang_de_f1084[] = { "die linke Schultertaste" };
+static const char* const lang_de_f1085[] = { "das Logo" };
+static const char* const lang_de_f1086[] = { "der Patch neben der ROM" };
+static const char* const lang_de_f1087[] = { "die rechte Taste" };
+static const char* const lang_de_f1088[] = { "die rechte Schultertaste" };
+static const char* const lang_de_f1089[] = { "die zweite linke Schultertaste" };
+static const char* const lang_de_f1090[] = { "die zweite rechte Schultertaste" };
+static const char* const lang_de_f1091[] = { "der Systemtreiber" };
+static const char* const lang_de_f1092[] = { "die obere Taste" };
+static const char* const lang_de_f1093[] = { "mit ihm" };
+static const char* const lang_de_f1094[] = { "mit %s" };
+static const char* const lang_de_f1095[] = { "mit einem anderen Dump des Spiels (%s)" };
+static const char* const lang_de_f1096[] = { "mit einer anderen Version des Spiels (andere Patches oder eine andere ROM)" };
+static const char* const lang_de_f1097[] = { "mit dem unver\303\244nderten Spiel (%s)" };
+static const char* const lang_de_f1098[] = { "ohne ihn" };
+static const char* const lang_de_f1099[] = { "ohne die aktiven Patches" };
+static const char* const lang_de_f1100[] = { "\342\200\271" };
+static const char* const lang_de_f1101[] = { "\342\200\272" };
 static const I18nEntry lang_de_entries[] = {
 	{ " (patch)", lang_de_f0, 1 },
 	{ " Checking for a new version...", lang_de_f1, 1 },
@@ -1555,7 +1554,7 @@ static const I18nEntry lang_de_entries[] = {
 	{ "Left stick: up", lang_de_f447, 1 },
 	{ "Less input delay, more work for the device. Frame buffer is off with it.", lang_de_f448, 1 },
 	{ "Less input delay, more work for the device. Off by default on this device: it can be too heavy for its chip. Try 1 frame first.", lang_de_f449, 1 },
-	{ "Less input delay, more work for the device. On the Duo, Yoshi's Island needs medium performance mode for 2 frames (high with Video clips on).", lang_de_f450, 1 },
+	{ "Less input delay, more work for the device. On the Duo, Yoshi's Island needs high performance mode for 2 frames.", lang_de_f450, 1 },
 	{ "Less input delay, more work for the device. With Video clips on, Yoshi's Island and Symphony of the Night need high performance mode on the Duo.", lang_de_f451, 1 },
 	{ "Let the system decide", lang_de_f452, 1 },
 	{ "Library Art", lang_de_f453, 1 },
@@ -2140,74 +2139,73 @@ static const I18nEntry lang_de_entries[] = {
 	{ "Which screen the game is on.", lang_de_f1032, 1 },
 	{ "Which screen, scale, gap", lang_de_f1033, 1 },
 	{ "With Video clips on, Symphony of the Night requires high performance mode on the Duo for run-ahead. Otherwise run-ahead turns itself off.", lang_de_f1034, 1 },
-	{ "With Video clips on, Yoshi's Island requires high performance mode on the Duo for 2 frames of run-ahead. Otherwise run-ahead defaults to 1.", lang_de_f1035, 1 },
-	{ "With a patch on, the game keeps its own battery save (\"<game> + <patch>\"): off, it uses the original's", lang_de_f1036, 1 },
-	{ "With a patch on, the game keeps its own save states: off, it uses the original's (a state can come out garbled in the other)", lang_de_f1037, 1 },
-	{ "With automatic checks on, RetroDS looks for a new version each time the game list opens, and asks before downloading anything. Updates come from the releases on github.com/iosue-iulianus/retro-ds.", lang_de_f1038, 1 },
-	{ "With tags, like (USA)", lang_de_f1039, 1 },
-	{ "Without it, RetroDS keeps them in its own folder, and Android deletes that folder, save states included, when RetroDS is uninstalled.", lang_de_f1040, 1 },
-	{ "X", lang_de_f1041, 1 },
-	{ "X plays it.", lang_de_f1042, 1 },
-	{ "X starts the game you've selected. A opens its page: where you left off, your save states, achievements and clips. Closing a game saves where you are, and starting it again picks up there (Settings > In-Game).", lang_de_f1043, 1 },
-	{ "Xbox games", lang_de_f1044, 1 },
-	{ "Xbox games: RetroDS keeps that folder.", lang_de_f1045, 1 },
-	{ "Xbox: RetroDS passes the folder to RetroDX, which sets up and starts NFL 2K5.", lang_de_f1046, 1 },
-	{ "Y", lang_de_f1047, 1 },
-	{ "Yesterday, %s", lang_de_f1048, 1 },
-	{ "Yoshi's Island requires medium performance mode on the Duo for 2 frames of run-ahead. Otherwise run-ahead defaults to 1.", lang_de_f1049, 1 },
-	{ "You chose the bottom screen for the game. The second screen goes on the other one.", lang_de_f1050, 1 },
-	{ "You chose the top screen for the game. The second screen goes on the other one.", lang_de_f1051, 1 },
-	{ "Your Xbox games", lang_de_f1052, 1 },
-	{ "Your clips and screenshots of this game, newest first.", lang_de_f1053, 1 },
-	{ "Your files", lang_de_f1054, 1 },
-	{ "Your games", lang_de_f1055, 1 },
-	{ "Your games and saves", lang_de_f1056, 1 },
-	{ "Your look", lang_de_f1057, 1 },
-	{ "Your notices look like this, here.", lang_de_f1058, 1 },
-	{ "Your own PNGs in the overlays folder. A screen without one gets the generated bezel in its default colors.", lang_de_f1059, 1 },
-	{ "Your own key, from steamgriddb.com: your profile > Preferences > API. RetroDS keeps it encrypted on this device.", lang_de_f1060, 1 },
-	{ "Your own key, from steamgriddb.com: your profile > Preferences > API. RetroDS keeps it encrypted on this device. Leave it empty to forget it.", lang_de_f1061, 1 },
-	{ "Your own key, from steamgriddb.com: your profile > Preferences > API. RetroDS keeps it on this computer, readable only by you.", lang_de_f1062, 1 },
-	{ "Your password, then Enter (Esc: cancel):", lang_de_f1063, 1 },
-	{ "Your retroachievements.org username, then Enter (Esc: cancel):", lang_de_f1064, 1 },
-	{ "Your saves and states are kept in RetroDS's folders, which an update doesn't touch.", lang_de_f1065, 1 },
-	{ "achievements", lang_de_f1066, 1 },
-	{ "color", lang_de_f1067, 1 },
-	{ "hex", lang_de_f1068, 1 },
-	{ "hue", lang_de_f1069, 1 },
-	{ "machine translated", lang_de_f1070, 1 },
-	{ "off", lang_de_f1071, 1 },
-	{ "on", lang_de_f1072, 1 },
-	{ "on the D-pad", lang_de_f1073, 1 },
-	{ "played", lang_de_f1074, 1 },
-	{ "point", lang_de_f1075, 1 },
-	{ "points", lang_de_f1076, 1 },
-	{ "presets", lang_de_f1077, 1 },
-	{ "press the left stick in", lang_de_f1078, 1 },
-	{ "push the left stick left", lang_de_f1079, 1 },
-	{ "push the left stick up", lang_de_f1080, 1 },
-	{ "the bottom face button", lang_de_f1081, 1 },
-	{ "the button that opens RetroDS's menu (Home, Menu or Function)", lang_de_f1082, 1 },
-	{ "the hero", lang_de_f1083, 1 },
-	{ "the left face button", lang_de_f1084, 1 },
-	{ "the left shoulder button", lang_de_f1085, 1 },
-	{ "the logo", lang_de_f1086, 1 },
-	{ "the patch beside the ROM", lang_de_f1087, 1 },
-	{ "the right face button", lang_de_f1088, 1 },
-	{ "the right shoulder button", lang_de_f1089, 1 },
-	{ "the second left shoulder button", lang_de_f1090, 1 },
-	{ "the second right shoulder button", lang_de_f1091, 1 },
-	{ "the system driver", lang_de_f1092, 1 },
-	{ "the top face button", lang_de_f1093, 1 },
-	{ "with", lang_de_f1094, 1 },
-	{ "with %s", lang_de_f1095, 1 },
-	{ "with another dump of the game (%s)", lang_de_f1096, 1 },
-	{ "with another version of the game (other patches, or another ROM)", lang_de_f1097, 1 },
-	{ "with the unchanged game (%s)", lang_de_f1098, 1 },
-	{ "without", lang_de_f1099, 1 },
-	{ "without the patches on", lang_de_f1100, 1 },
-	{ "\342\200\271", lang_de_f1101, 1 },
-	{ "\342\200\272", lang_de_f1102, 1 },
+	{ "With a patch on, the game keeps its own battery save (\"<game> + <patch>\"): off, it uses the original's", lang_de_f1035, 1 },
+	{ "With a patch on, the game keeps its own save states: off, it uses the original's (a state can come out garbled in the other)", lang_de_f1036, 1 },
+	{ "With automatic checks on, RetroDS looks for a new version each time the game list opens, and asks before downloading anything. Updates come from the releases on github.com/iosue-iulianus/retro-ds.", lang_de_f1037, 1 },
+	{ "With tags, like (USA)", lang_de_f1038, 1 },
+	{ "Without it, RetroDS keeps them in its own folder, and Android deletes that folder, save states included, when RetroDS is uninstalled.", lang_de_f1039, 1 },
+	{ "X", lang_de_f1040, 1 },
+	{ "X plays it.", lang_de_f1041, 1 },
+	{ "X starts the game you've selected. A opens its page: where you left off, your save states, achievements and clips. Closing a game saves where you are, and starting it again picks up there (Settings > In-Game).", lang_de_f1042, 1 },
+	{ "Xbox games", lang_de_f1043, 1 },
+	{ "Xbox games: RetroDS keeps that folder.", lang_de_f1044, 1 },
+	{ "Xbox: RetroDS passes the folder to RetroDX, which sets up and starts NFL 2K5.", lang_de_f1045, 1 },
+	{ "Y", lang_de_f1046, 1 },
+	{ "Yesterday, %s", lang_de_f1047, 1 },
+	{ "Yoshi's Island requires high performance mode on the Duo for 2 frames of run-ahead. Otherwise run-ahead defaults to 1.", lang_de_f1048, 1 },
+	{ "You chose the bottom screen for the game. The second screen goes on the other one.", lang_de_f1049, 1 },
+	{ "You chose the top screen for the game. The second screen goes on the other one.", lang_de_f1050, 1 },
+	{ "Your Xbox games", lang_de_f1051, 1 },
+	{ "Your clips and screenshots of this game, newest first.", lang_de_f1052, 1 },
+	{ "Your files", lang_de_f1053, 1 },
+	{ "Your games", lang_de_f1054, 1 },
+	{ "Your games and saves", lang_de_f1055, 1 },
+	{ "Your look", lang_de_f1056, 1 },
+	{ "Your notices look like this, here.", lang_de_f1057, 1 },
+	{ "Your own PNGs in the overlays folder. A screen without one gets the generated bezel in its default colors.", lang_de_f1058, 1 },
+	{ "Your own key, from steamgriddb.com: your profile > Preferences > API. RetroDS keeps it encrypted on this device.", lang_de_f1059, 1 },
+	{ "Your own key, from steamgriddb.com: your profile > Preferences > API. RetroDS keeps it encrypted on this device. Leave it empty to forget it.", lang_de_f1060, 1 },
+	{ "Your own key, from steamgriddb.com: your profile > Preferences > API. RetroDS keeps it on this computer, readable only by you.", lang_de_f1061, 1 },
+	{ "Your password, then Enter (Esc: cancel):", lang_de_f1062, 1 },
+	{ "Your retroachievements.org username, then Enter (Esc: cancel):", lang_de_f1063, 1 },
+	{ "Your saves and states are kept in RetroDS's folders, which an update doesn't touch.", lang_de_f1064, 1 },
+	{ "achievements", lang_de_f1065, 1 },
+	{ "color", lang_de_f1066, 1 },
+	{ "hex", lang_de_f1067, 1 },
+	{ "hue", lang_de_f1068, 1 },
+	{ "machine translated", lang_de_f1069, 1 },
+	{ "off", lang_de_f1070, 1 },
+	{ "on", lang_de_f1071, 1 },
+	{ "on the D-pad", lang_de_f1072, 1 },
+	{ "played", lang_de_f1073, 1 },
+	{ "point", lang_de_f1074, 1 },
+	{ "points", lang_de_f1075, 1 },
+	{ "presets", lang_de_f1076, 1 },
+	{ "press the left stick in", lang_de_f1077, 1 },
+	{ "push the left stick left", lang_de_f1078, 1 },
+	{ "push the left stick up", lang_de_f1079, 1 },
+	{ "the bottom face button", lang_de_f1080, 1 },
+	{ "the button that opens RetroDS's menu (Home, Menu or Function)", lang_de_f1081, 1 },
+	{ "the hero", lang_de_f1082, 1 },
+	{ "the left face button", lang_de_f1083, 1 },
+	{ "the left shoulder button", lang_de_f1084, 1 },
+	{ "the logo", lang_de_f1085, 1 },
+	{ "the patch beside the ROM", lang_de_f1086, 1 },
+	{ "the right face button", lang_de_f1087, 1 },
+	{ "the right shoulder button", lang_de_f1088, 1 },
+	{ "the second left shoulder button", lang_de_f1089, 1 },
+	{ "the second right shoulder button", lang_de_f1090, 1 },
+	{ "the system driver", lang_de_f1091, 1 },
+	{ "the top face button", lang_de_f1092, 1 },
+	{ "with", lang_de_f1093, 1 },
+	{ "with %s", lang_de_f1094, 1 },
+	{ "with another dump of the game (%s)", lang_de_f1095, 1 },
+	{ "with another version of the game (other patches, or another ROM)", lang_de_f1096, 1 },
+	{ "with the unchanged game (%s)", lang_de_f1097, 1 },
+	{ "without", lang_de_f1098, 1 },
+	{ "without the patches on", lang_de_f1099, 1 },
+	{ "\342\200\271", lang_de_f1100, 1 },
+	{ "\342\200\272", lang_de_f1101, 1 },
 };
 
 static const char* const lang_es_f0[] = { " (parche)" };
@@ -2660,7 +2658,7 @@ static const char* const lang_es_f446[] = { "Stick izquierdo: izquierda" };
 static const char* const lang_es_f447[] = { "Stick izquierdo: arriba" };
 static const char* const lang_es_f448[] = { "Menos retraso de entrada, m\303\241s trabajo para el dispositivo. El b\303\272fer de fotogramas se desactiva con \303\251l." };
 static const char* const lang_es_f449[] = { "Menos retraso de entrada, m\303\241s trabajo para el dispositivo. Desactivado por defecto en este dispositivo: puede ser demasiado para su chip. Prueba primero con 1 fotograma." };
-static const char* const lang_es_f450[] = { "Menos retraso de entrada, m\303\241s trabajo para el dispositivo. En el Duo, Yoshi's Island necesita el modo de rendimiento medio para 2 fotogramas (alto con Clips de v\303\255deo activado)." };
+static const char* const lang_es_f450[] = { "Menos retraso de entrada, m\303\241s trabajo para el dispositivo. En el Duo, Yoshi's Island necesita el modo de rendimiento alto para 2 fotogramas." };
 static const char* const lang_es_f451[] = { "Menos retraso de entrada, m\303\241s trabajo para el dispositivo. Con Clips de v\303\255deo activado, Yoshi's Island y Symphony of the Night necesitan el modo de rendimiento alto en el Duo." };
 static const char* const lang_es_f452[] = { "Que decida el sistema" };
 static const char* const lang_es_f453[] = { "Arte de la biblioteca" };
@@ -3245,74 +3243,73 @@ static const char* const lang_es_f1031[] = { "Donde lo dejaste" };
 static const char* const lang_es_f1032[] = { "En qu\303\251 pantalla est\303\241 el juego." };
 static const char* const lang_es_f1033[] = { "Qu\303\251 pantalla, escala, separaci\303\263n" };
 static const char* const lang_es_f1034[] = { "Con Clips de v\303\255deo activado, Symphony of the Night necesita el modo de rendimiento alto en el Duo para Run-ahead. Si no, Run-ahead se desactiva solo." };
-static const char* const lang_es_f1035[] = { "Con Clips de v\303\255deo activado, Yoshi's Island necesita el modo de rendimiento alto en el Duo para 2 fotogramas de Run-ahead. Si no, Run-ahead usa 1." };
-static const char* const lang_es_f1036[] = { "Con un parche activado, el juego usa su propia partida guardada (\"<juego> + <parche>\"): desactivado, usa la del original" };
-static const char* const lang_es_f1037[] = { "Con un parche activado, el juego usa sus propios estados guardados: desactivado, usa los del original (un estado puede salir corrupto en el otro)" };
-static const char* const lang_es_f1038[] = { "Con la comprobaci\303\263n autom\303\241tica activada, RetroDS busca una versi\303\263n nueva cada vez que se abre la lista de juegos, y pregunta antes de descargar nada. Las actualizaciones vienen de las versiones publicadas en github.com/iosue-iulianus/retro-ds." };
-static const char* const lang_es_f1039[] = { "Con etiquetas, como (USA)" };
-static const char* const lang_es_f1040[] = { "Sin \303\251l, RetroDS los guarda en su propia carpeta, y Android borra esa carpeta, estados incluidos, al desinstalar RetroDS." };
-static const char* const lang_es_f1041[] = { "X" };
-static const char* const lang_es_f1042[] = { "X lo reproduce." };
-static const char* const lang_es_f1043[] = { "X inicia el juego seleccionado. A abre su p\303\241gina: donde lo dejaste, tus estados guardados, logros y clips. Al cerrar un juego se guarda d\303\263nde est\303\241s, y al volver a iniciarlo sigue desde ah\303\255 (Ajustes > En el juego)." };
-static const char* const lang_es_f1044[] = { "Juegos de Xbox" };
-static const char* const lang_es_f1045[] = { "Juegos de Xbox: RetroDS guarda esa carpeta." };
-static const char* const lang_es_f1046[] = { "Xbox: RetroDS pasa la carpeta a RetroDX, que prepara e inicia NFL 2K5." };
-static const char* const lang_es_f1047[] = { "Y" };
-static const char* const lang_es_f1048[] = { "Ayer, %s" };
-static const char* const lang_es_f1049[] = { "Yoshi's Island necesita el modo de rendimiento medio en el Duo para 2 fotogramas de Run-ahead. Si no, Run-ahead usa 1." };
-static const char* const lang_es_f1050[] = { "Elegiste la pantalla inferior para el juego. La segunda pantalla va en la otra." };
-static const char* const lang_es_f1051[] = { "Elegiste la pantalla superior para el juego. La segunda pantalla va en la otra." };
-static const char* const lang_es_f1052[] = { "Tus juegos de Xbox" };
-static const char* const lang_es_f1053[] = { "Tus clips y capturas de este juego, primero los m\303\241s recientes." };
-static const char* const lang_es_f1054[] = { "Tus archivos" };
-static const char* const lang_es_f1055[] = { "Tus juegos" };
-static const char* const lang_es_f1056[] = { "Tus juegos y partidas" };
-static const char* const lang_es_f1057[] = { "Tu estilo" };
-static const char* const lang_es_f1058[] = { "As\303\255 se ven tus avisos, aqu\303\255." };
-static const char* const lang_es_f1059[] = { "Tus propios PNG en la carpeta overlays. Una pantalla sin uno recibe el marco generado en sus colores predeterminados." };
-static const char* const lang_es_f1060[] = { "Tu propia clave, de steamgriddb.com: tu perfil > Preferences > API. RetroDS la guarda cifrada en este dispositivo." };
-static const char* const lang_es_f1061[] = { "Tu propia clave, de steamgriddb.com: tu perfil > Preferences > API. RetroDS la guarda cifrada en este dispositivo. D\303\251jala vac\303\255a para olvidarla." };
-static const char* const lang_es_f1062[] = { "Tu propia clave, de steamgriddb.com: tu perfil > Preferences > API. RetroDS la guarda en este ordenador, legible solo por ti." };
-static const char* const lang_es_f1063[] = { "Tu contrase\303\261a, luego Intro (Esc: cancelar):" };
-static const char* const lang_es_f1064[] = { "Tu nombre de usuario de retroachievements.org, luego Intro (Esc: cancelar):" };
-static const char* const lang_es_f1065[] = { "Tus partidas y estados se guardan en las carpetas de RetroDS, que una actualizaci\303\263n no toca." };
-static const char* const lang_es_f1066[] = { "logros" };
-static const char* const lang_es_f1067[] = { "color" };
-static const char* const lang_es_f1068[] = { "hex" };
-static const char* const lang_es_f1069[] = { "tono" };
-static const char* const lang_es_f1070[] = { "traducci\303\263n autom\303\241tica" };
-static const char* const lang_es_f1071[] = { "desactivado" };
-static const char* const lang_es_f1072[] = { "activado" };
-static const char* const lang_es_f1073[] = { "en la cruceta" };
-static const char* const lang_es_f1074[] = { "jugado" };
-static const char* const lang_es_f1075[] = { "punto" };
-static const char* const lang_es_f1076[] = { "puntos" };
-static const char* const lang_es_f1077[] = { "preajustes" };
-static const char* const lang_es_f1078[] = { "pulsa el stick izquierdo" };
-static const char* const lang_es_f1079[] = { "empuja el stick izquierdo a la izquierda" };
-static const char* const lang_es_f1080[] = { "empuja el stick izquierdo hacia arriba" };
-static const char* const lang_es_f1081[] = { "el bot\303\263n inferior" };
-static const char* const lang_es_f1082[] = { "el bot\303\263n que abre el men\303\272 de RetroDS (Home, Menu o Function)" };
-static const char* const lang_es_f1083[] = { "el hero" };
-static const char* const lang_es_f1084[] = { "el bot\303\263n izquierdo" };
-static const char* const lang_es_f1085[] = { "el bot\303\263n de hombro izquierdo" };
-static const char* const lang_es_f1086[] = { "el logo" };
-static const char* const lang_es_f1087[] = { "el parche junto a la ROM" };
-static const char* const lang_es_f1088[] = { "el bot\303\263n derecho" };
-static const char* const lang_es_f1089[] = { "el bot\303\263n de hombro derecho" };
-static const char* const lang_es_f1090[] = { "el segundo bot\303\263n de hombro izquierdo" };
-static const char* const lang_es_f1091[] = { "el segundo bot\303\263n de hombro derecho" };
-static const char* const lang_es_f1092[] = { "el controlador del sistema" };
-static const char* const lang_es_f1093[] = { "el bot\303\263n superior" };
-static const char* const lang_es_f1094[] = { "con \303\251l" };
-static const char* const lang_es_f1095[] = { "con %s" };
-static const char* const lang_es_f1096[] = { "con otra copia del juego (%s)" };
-static const char* const lang_es_f1097[] = { "con otra versi\303\263n del juego (otros parches u otra ROM)" };
-static const char* const lang_es_f1098[] = { "con el juego sin cambios (%s)" };
-static const char* const lang_es_f1099[] = { "sin \303\251l" };
-static const char* const lang_es_f1100[] = { "sin los parches activados" };
-static const char* const lang_es_f1101[] = { "\342\200\271" };
-static const char* const lang_es_f1102[] = { "\342\200\272" };
+static const char* const lang_es_f1035[] = { "Con un parche activado, el juego usa su propia partida guardada (\"<juego> + <parche>\"): desactivado, usa la del original" };
+static const char* const lang_es_f1036[] = { "Con un parche activado, el juego usa sus propios estados guardados: desactivado, usa los del original (un estado puede salir corrupto en el otro)" };
+static const char* const lang_es_f1037[] = { "Con la comprobaci\303\263n autom\303\241tica activada, RetroDS busca una versi\303\263n nueva cada vez que se abre la lista de juegos, y pregunta antes de descargar nada. Las actualizaciones vienen de las versiones publicadas en github.com/iosue-iulianus/retro-ds." };
+static const char* const lang_es_f1038[] = { "Con etiquetas, como (USA)" };
+static const char* const lang_es_f1039[] = { "Sin \303\251l, RetroDS los guarda en su propia carpeta, y Android borra esa carpeta, estados incluidos, al desinstalar RetroDS." };
+static const char* const lang_es_f1040[] = { "X" };
+static const char* const lang_es_f1041[] = { "X lo reproduce." };
+static const char* const lang_es_f1042[] = { "X inicia el juego seleccionado. A abre su p\303\241gina: donde lo dejaste, tus estados guardados, logros y clips. Al cerrar un juego se guarda d\303\263nde est\303\241s, y al volver a iniciarlo sigue desde ah\303\255 (Ajustes > En el juego)." };
+static const char* const lang_es_f1043[] = { "Juegos de Xbox" };
+static const char* const lang_es_f1044[] = { "Juegos de Xbox: RetroDS guarda esa carpeta." };
+static const char* const lang_es_f1045[] = { "Xbox: RetroDS pasa la carpeta a RetroDX, que prepara e inicia NFL 2K5." };
+static const char* const lang_es_f1046[] = { "Y" };
+static const char* const lang_es_f1047[] = { "Ayer, %s" };
+static const char* const lang_es_f1048[] = { "Yoshi's Island necesita el modo de rendimiento alto en el Duo para 2 fotogramas de Run-ahead. Si no, Run-ahead usa 1." };
+static const char* const lang_es_f1049[] = { "Elegiste la pantalla inferior para el juego. La segunda pantalla va en la otra." };
+static const char* const lang_es_f1050[] = { "Elegiste la pantalla superior para el juego. La segunda pantalla va en la otra." };
+static const char* const lang_es_f1051[] = { "Tus juegos de Xbox" };
+static const char* const lang_es_f1052[] = { "Tus clips y capturas de este juego, primero los m\303\241s recientes." };
+static const char* const lang_es_f1053[] = { "Tus archivos" };
+static const char* const lang_es_f1054[] = { "Tus juegos" };
+static const char* const lang_es_f1055[] = { "Tus juegos y partidas" };
+static const char* const lang_es_f1056[] = { "Tu estilo" };
+static const char* const lang_es_f1057[] = { "As\303\255 se ven tus avisos, aqu\303\255." };
+static const char* const lang_es_f1058[] = { "Tus propios PNG en la carpeta overlays. Una pantalla sin uno recibe el marco generado en sus colores predeterminados." };
+static const char* const lang_es_f1059[] = { "Tu propia clave, de steamgriddb.com: tu perfil > Preferences > API. RetroDS la guarda cifrada en este dispositivo." };
+static const char* const lang_es_f1060[] = { "Tu propia clave, de steamgriddb.com: tu perfil > Preferences > API. RetroDS la guarda cifrada en este dispositivo. D\303\251jala vac\303\255a para olvidarla." };
+static const char* const lang_es_f1061[] = { "Tu propia clave, de steamgriddb.com: tu perfil > Preferences > API. RetroDS la guarda en este ordenador, legible solo por ti." };
+static const char* const lang_es_f1062[] = { "Tu contrase\303\261a, luego Intro (Esc: cancelar):" };
+static const char* const lang_es_f1063[] = { "Tu nombre de usuario de retroachievements.org, luego Intro (Esc: cancelar):" };
+static const char* const lang_es_f1064[] = { "Tus partidas y estados se guardan en las carpetas de RetroDS, que una actualizaci\303\263n no toca." };
+static const char* const lang_es_f1065[] = { "logros" };
+static const char* const lang_es_f1066[] = { "color" };
+static const char* const lang_es_f1067[] = { "hex" };
+static const char* const lang_es_f1068[] = { "tono" };
+static const char* const lang_es_f1069[] = { "traducci\303\263n autom\303\241tica" };
+static const char* const lang_es_f1070[] = { "desactivado" };
+static const char* const lang_es_f1071[] = { "activado" };
+static const char* const lang_es_f1072[] = { "en la cruceta" };
+static const char* const lang_es_f1073[] = { "jugado" };
+static const char* const lang_es_f1074[] = { "punto" };
+static const char* const lang_es_f1075[] = { "puntos" };
+static const char* const lang_es_f1076[] = { "preajustes" };
+static const char* const lang_es_f1077[] = { "pulsa el stick izquierdo" };
+static const char* const lang_es_f1078[] = { "empuja el stick izquierdo a la izquierda" };
+static const char* const lang_es_f1079[] = { "empuja el stick izquierdo hacia arriba" };
+static const char* const lang_es_f1080[] = { "el bot\303\263n inferior" };
+static const char* const lang_es_f1081[] = { "el bot\303\263n que abre el men\303\272 de RetroDS (Home, Menu o Function)" };
+static const char* const lang_es_f1082[] = { "el hero" };
+static const char* const lang_es_f1083[] = { "el bot\303\263n izquierdo" };
+static const char* const lang_es_f1084[] = { "el bot\303\263n de hombro izquierdo" };
+static const char* const lang_es_f1085[] = { "el logo" };
+static const char* const lang_es_f1086[] = { "el parche junto a la ROM" };
+static const char* const lang_es_f1087[] = { "el bot\303\263n derecho" };
+static const char* const lang_es_f1088[] = { "el bot\303\263n de hombro derecho" };
+static const char* const lang_es_f1089[] = { "el segundo bot\303\263n de hombro izquierdo" };
+static const char* const lang_es_f1090[] = { "el segundo bot\303\263n de hombro derecho" };
+static const char* const lang_es_f1091[] = { "el controlador del sistema" };
+static const char* const lang_es_f1092[] = { "el bot\303\263n superior" };
+static const char* const lang_es_f1093[] = { "con \303\251l" };
+static const char* const lang_es_f1094[] = { "con %s" };
+static const char* const lang_es_f1095[] = { "con otra copia del juego (%s)" };
+static const char* const lang_es_f1096[] = { "con otra versi\303\263n del juego (otros parches u otra ROM)" };
+static const char* const lang_es_f1097[] = { "con el juego sin cambios (%s)" };
+static const char* const lang_es_f1098[] = { "sin \303\251l" };
+static const char* const lang_es_f1099[] = { "sin los parches activados" };
+static const char* const lang_es_f1100[] = { "\342\200\271" };
+static const char* const lang_es_f1101[] = { "\342\200\272" };
 static const I18nEntry lang_es_entries[] = {
 	{ " (patch)", lang_es_f0, 1 },
 	{ " Checking for a new version...", lang_es_f1, 1 },
@@ -3764,7 +3761,7 @@ static const I18nEntry lang_es_entries[] = {
 	{ "Left stick: up", lang_es_f447, 1 },
 	{ "Less input delay, more work for the device. Frame buffer is off with it.", lang_es_f448, 1 },
 	{ "Less input delay, more work for the device. Off by default on this device: it can be too heavy for its chip. Try 1 frame first.", lang_es_f449, 1 },
-	{ "Less input delay, more work for the device. On the Duo, Yoshi's Island needs medium performance mode for 2 frames (high with Video clips on).", lang_es_f450, 1 },
+	{ "Less input delay, more work for the device. On the Duo, Yoshi's Island needs high performance mode for 2 frames.", lang_es_f450, 1 },
 	{ "Less input delay, more work for the device. With Video clips on, Yoshi's Island and Symphony of the Night need high performance mode on the Duo.", lang_es_f451, 1 },
 	{ "Let the system decide", lang_es_f452, 1 },
 	{ "Library Art", lang_es_f453, 1 },
@@ -4349,74 +4346,73 @@ static const I18nEntry lang_es_entries[] = {
 	{ "Which screen the game is on.", lang_es_f1032, 1 },
 	{ "Which screen, scale, gap", lang_es_f1033, 1 },
 	{ "With Video clips on, Symphony of the Night requires high performance mode on the Duo for run-ahead. Otherwise run-ahead turns itself off.", lang_es_f1034, 1 },
-	{ "With Video clips on, Yoshi's Island requires high performance mode on the Duo for 2 frames of run-ahead. Otherwise run-ahead defaults to 1.", lang_es_f1035, 1 },
-	{ "With a patch on, the game keeps its own battery save (\"<game> + <patch>\"): off, it uses the original's", lang_es_f1036, 1 },
-	{ "With a patch on, the game keeps its own save states: off, it uses the original's (a state can come out garbled in the other)", lang_es_f1037, 1 },
-	{ "With automatic checks on, RetroDS looks for a new version each time the game list opens, and asks before downloading anything. Updates come from the releases on github.com/iosue-iulianus/retro-ds.", lang_es_f1038, 1 },
-	{ "With tags, like (USA)", lang_es_f1039, 1 },
-	{ "Without it, RetroDS keeps them in its own folder, and Android deletes that folder, save states included, when RetroDS is uninstalled.", lang_es_f1040, 1 },
-	{ "X", lang_es_f1041, 1 },
-	{ "X plays it.", lang_es_f1042, 1 },
-	{ "X starts the game you've selected. A opens its page: where you left off, your save states, achievements and clips. Closing a game saves where you are, and starting it again picks up there (Settings > In-Game).", lang_es_f1043, 1 },
-	{ "Xbox games", lang_es_f1044, 1 },
-	{ "Xbox games: RetroDS keeps that folder.", lang_es_f1045, 1 },
-	{ "Xbox: RetroDS passes the folder to RetroDX, which sets up and starts NFL 2K5.", lang_es_f1046, 1 },
-	{ "Y", lang_es_f1047, 1 },
-	{ "Yesterday, %s", lang_es_f1048, 1 },
-	{ "Yoshi's Island requires medium performance mode on the Duo for 2 frames of run-ahead. Otherwise run-ahead defaults to 1.", lang_es_f1049, 1 },
-	{ "You chose the bottom screen for the game. The second screen goes on the other one.", lang_es_f1050, 1 },
-	{ "You chose the top screen for the game. The second screen goes on the other one.", lang_es_f1051, 1 },
-	{ "Your Xbox games", lang_es_f1052, 1 },
-	{ "Your clips and screenshots of this game, newest first.", lang_es_f1053, 1 },
-	{ "Your files", lang_es_f1054, 1 },
-	{ "Your games", lang_es_f1055, 1 },
-	{ "Your games and saves", lang_es_f1056, 1 },
-	{ "Your look", lang_es_f1057, 1 },
-	{ "Your notices look like this, here.", lang_es_f1058, 1 },
-	{ "Your own PNGs in the overlays folder. A screen without one gets the generated bezel in its default colors.", lang_es_f1059, 1 },
-	{ "Your own key, from steamgriddb.com: your profile > Preferences > API. RetroDS keeps it encrypted on this device.", lang_es_f1060, 1 },
-	{ "Your own key, from steamgriddb.com: your profile > Preferences > API. RetroDS keeps it encrypted on this device. Leave it empty to forget it.", lang_es_f1061, 1 },
-	{ "Your own key, from steamgriddb.com: your profile > Preferences > API. RetroDS keeps it on this computer, readable only by you.", lang_es_f1062, 1 },
-	{ "Your password, then Enter (Esc: cancel):", lang_es_f1063, 1 },
-	{ "Your retroachievements.org username, then Enter (Esc: cancel):", lang_es_f1064, 1 },
-	{ "Your saves and states are kept in RetroDS's folders, which an update doesn't touch.", lang_es_f1065, 1 },
-	{ "achievements", lang_es_f1066, 1 },
-	{ "color", lang_es_f1067, 1 },
-	{ "hex", lang_es_f1068, 1 },
-	{ "hue", lang_es_f1069, 1 },
-	{ "machine translated", lang_es_f1070, 1 },
-	{ "off", lang_es_f1071, 1 },
-	{ "on", lang_es_f1072, 1 },
-	{ "on the D-pad", lang_es_f1073, 1 },
-	{ "played", lang_es_f1074, 1 },
-	{ "point", lang_es_f1075, 1 },
-	{ "points", lang_es_f1076, 1 },
-	{ "presets", lang_es_f1077, 1 },
-	{ "press the left stick in", lang_es_f1078, 1 },
-	{ "push the left stick left", lang_es_f1079, 1 },
-	{ "push the left stick up", lang_es_f1080, 1 },
-	{ "the bottom face button", lang_es_f1081, 1 },
-	{ "the button that opens RetroDS's menu (Home, Menu or Function)", lang_es_f1082, 1 },
-	{ "the hero", lang_es_f1083, 1 },
-	{ "the left face button", lang_es_f1084, 1 },
-	{ "the left shoulder button", lang_es_f1085, 1 },
-	{ "the logo", lang_es_f1086, 1 },
-	{ "the patch beside the ROM", lang_es_f1087, 1 },
-	{ "the right face button", lang_es_f1088, 1 },
-	{ "the right shoulder button", lang_es_f1089, 1 },
-	{ "the second left shoulder button", lang_es_f1090, 1 },
-	{ "the second right shoulder button", lang_es_f1091, 1 },
-	{ "the system driver", lang_es_f1092, 1 },
-	{ "the top face button", lang_es_f1093, 1 },
-	{ "with", lang_es_f1094, 1 },
-	{ "with %s", lang_es_f1095, 1 },
-	{ "with another dump of the game (%s)", lang_es_f1096, 1 },
-	{ "with another version of the game (other patches, or another ROM)", lang_es_f1097, 1 },
-	{ "with the unchanged game (%s)", lang_es_f1098, 1 },
-	{ "without", lang_es_f1099, 1 },
-	{ "without the patches on", lang_es_f1100, 1 },
-	{ "\342\200\271", lang_es_f1101, 1 },
-	{ "\342\200\272", lang_es_f1102, 1 },
+	{ "With a patch on, the game keeps its own battery save (\"<game> + <patch>\"): off, it uses the original's", lang_es_f1035, 1 },
+	{ "With a patch on, the game keeps its own save states: off, it uses the original's (a state can come out garbled in the other)", lang_es_f1036, 1 },
+	{ "With automatic checks on, RetroDS looks for a new version each time the game list opens, and asks before downloading anything. Updates come from the releases on github.com/iosue-iulianus/retro-ds.", lang_es_f1037, 1 },
+	{ "With tags, like (USA)", lang_es_f1038, 1 },
+	{ "Without it, RetroDS keeps them in its own folder, and Android deletes that folder, save states included, when RetroDS is uninstalled.", lang_es_f1039, 1 },
+	{ "X", lang_es_f1040, 1 },
+	{ "X plays it.", lang_es_f1041, 1 },
+	{ "X starts the game you've selected. A opens its page: where you left off, your save states, achievements and clips. Closing a game saves where you are, and starting it again picks up there (Settings > In-Game).", lang_es_f1042, 1 },
+	{ "Xbox games", lang_es_f1043, 1 },
+	{ "Xbox games: RetroDS keeps that folder.", lang_es_f1044, 1 },
+	{ "Xbox: RetroDS passes the folder to RetroDX, which sets up and starts NFL 2K5.", lang_es_f1045, 1 },
+	{ "Y", lang_es_f1046, 1 },
+	{ "Yesterday, %s", lang_es_f1047, 1 },
+	{ "Yoshi's Island requires high performance mode on the Duo for 2 frames of run-ahead. Otherwise run-ahead defaults to 1.", lang_es_f1048, 1 },
+	{ "You chose the bottom screen for the game. The second screen goes on the other one.", lang_es_f1049, 1 },
+	{ "You chose the top screen for the game. The second screen goes on the other one.", lang_es_f1050, 1 },
+	{ "Your Xbox games", lang_es_f1051, 1 },
+	{ "Your clips and screenshots of this game, newest first.", lang_es_f1052, 1 },
+	{ "Your files", lang_es_f1053, 1 },
+	{ "Your games", lang_es_f1054, 1 },
+	{ "Your games and saves", lang_es_f1055, 1 },
+	{ "Your look", lang_es_f1056, 1 },
+	{ "Your notices look like this, here.", lang_es_f1057, 1 },
+	{ "Your own PNGs in the overlays folder. A screen without one gets the generated bezel in its default colors.", lang_es_f1058, 1 },
+	{ "Your own key, from steamgriddb.com: your profile > Preferences > API. RetroDS keeps it encrypted on this device.", lang_es_f1059, 1 },
+	{ "Your own key, from steamgriddb.com: your profile > Preferences > API. RetroDS keeps it encrypted on this device. Leave it empty to forget it.", lang_es_f1060, 1 },
+	{ "Your own key, from steamgriddb.com: your profile > Preferences > API. RetroDS keeps it on this computer, readable only by you.", lang_es_f1061, 1 },
+	{ "Your password, then Enter (Esc: cancel):", lang_es_f1062, 1 },
+	{ "Your retroachievements.org username, then Enter (Esc: cancel):", lang_es_f1063, 1 },
+	{ "Your saves and states are kept in RetroDS's folders, which an update doesn't touch.", lang_es_f1064, 1 },
+	{ "achievements", lang_es_f1065, 1 },
+	{ "color", lang_es_f1066, 1 },
+	{ "hex", lang_es_f1067, 1 },
+	{ "hue", lang_es_f1068, 1 },
+	{ "machine translated", lang_es_f1069, 1 },
+	{ "off", lang_es_f1070, 1 },
+	{ "on", lang_es_f1071, 1 },
+	{ "on the D-pad", lang_es_f1072, 1 },
+	{ "played", lang_es_f1073, 1 },
+	{ "point", lang_es_f1074, 1 },
+	{ "points", lang_es_f1075, 1 },
+	{ "presets", lang_es_f1076, 1 },
+	{ "press the left stick in", lang_es_f1077, 1 },
+	{ "push the left stick left", lang_es_f1078, 1 },
+	{ "push the left stick up", lang_es_f1079, 1 },
+	{ "the bottom face button", lang_es_f1080, 1 },
+	{ "the button that opens RetroDS's menu (Home, Menu or Function)", lang_es_f1081, 1 },
+	{ "the hero", lang_es_f1082, 1 },
+	{ "the left face button", lang_es_f1083, 1 },
+	{ "the left shoulder button", lang_es_f1084, 1 },
+	{ "the logo", lang_es_f1085, 1 },
+	{ "the patch beside the ROM", lang_es_f1086, 1 },
+	{ "the right face button", lang_es_f1087, 1 },
+	{ "the right shoulder button", lang_es_f1088, 1 },
+	{ "the second left shoulder button", lang_es_f1089, 1 },
+	{ "the second right shoulder button", lang_es_f1090, 1 },
+	{ "the system driver", lang_es_f1091, 1 },
+	{ "the top face button", lang_es_f1092, 1 },
+	{ "with", lang_es_f1093, 1 },
+	{ "with %s", lang_es_f1094, 1 },
+	{ "with another dump of the game (%s)", lang_es_f1095, 1 },
+	{ "with another version of the game (other patches, or another ROM)", lang_es_f1096, 1 },
+	{ "with the unchanged game (%s)", lang_es_f1097, 1 },
+	{ "without", lang_es_f1098, 1 },
+	{ "without the patches on", lang_es_f1099, 1 },
+	{ "\342\200\271", lang_es_f1100, 1 },
+	{ "\342\200\272", lang_es_f1101, 1 },
 };
 
 static const char* const lang_fr_f0[] = { " (patch)" };
@@ -4869,7 +4865,7 @@ static const char* const lang_fr_f446[] = { "Stick gauche : gauche" };
 static const char* const lang_fr_f447[] = { "Stick gauche : haut" };
 static const char* const lang_fr_f448[] = { "Moins de latence, plus de travail pour l'appareil. Le tampon d'image est d\303\251sactiv\303\251 avec." };
 static const char* const lang_fr_f449[] = { "Moins de latence, plus de travail pour l'appareil. D\303\251sactiv\303\251 par d\303\251faut sur cet appareil : il peut \303\252tre trop lourd pour sa puce. Essayez d'abord 1 image." };
-static const char* const lang_fr_f450[] = { "Moins de latence, plus de travail pour l'appareil. Sur le Duo, Yoshi's Island demande le mode de performances moyen pour 2 images (\303\251lev\303\251 avec Clips vid\303\251o activ\303\251)." };
+static const char* const lang_fr_f450[] = { "Moins de latence, plus de travail pour l'appareil. Sur le Duo, Yoshi's Island demande le mode de performances \303\251lev\303\251 pour 2 images." };
 static const char* const lang_fr_f451[] = { "Moins de latence, plus de travail pour l'appareil. Avec Clips vid\303\251o activ\303\251, Yoshi's Island et Symphony of the Night demandent le mode de performances \303\251lev\303\251 sur le Duo." };
 static const char* const lang_fr_f452[] = { "Laisser le syst\303\250me d\303\251cider" };
 static const char* const lang_fr_f453[] = { "Images de la biblioth\303\250que" };
@@ -5454,74 +5450,73 @@ static const char* const lang_fr_f1031[] = { "L\303\240 o\303\271 vous vous \303
 static const char* const lang_fr_f1032[] = { "Sur quel \303\251cran se trouve le jeu." };
 static const char* const lang_fr_f1033[] = { "Quel \303\251cran, \303\251chelle, \303\251cart" };
 static const char* const lang_fr_f1034[] = { "Avec Clips vid\303\251o activ\303\251, Symphony of the Night demande le mode de performances \303\251lev\303\251 sur le Duo pour Run-ahead. Sinon, Run-ahead se d\303\251sactive tout seul." };
-static const char* const lang_fr_f1035[] = { "Avec Clips vid\303\251o activ\303\251, Yoshi's Island demande le mode de performances \303\251lev\303\251 sur le Duo pour 2 images de Run-ahead. Sinon, Run-ahead passe \303\240 1." };
-static const char* const lang_fr_f1036[] = { "Avec un patch activ\303\251, le jeu garde sa propre sauvegarde de batterie (\302\253 <jeu> + <patch> \302\273) : d\303\251sactiv\303\251, il utilise celle de l'original" };
-static const char* const lang_fr_f1037[] = { "Avec un patch activ\303\251, le jeu garde ses propres \303\251tats : d\303\251sactiv\303\251, il utilise ceux de l'original (un \303\251tat peut sortir corrompu dans l'autre)" };
-static const char* const lang_fr_f1038[] = { "Quand la v\303\251rification automatique est activ\303\251e, RetroDS cherche une nouvelle version \303\240 chaque ouverture de la liste des jeux et demande avant de t\303\251l\303\251charger quoi que ce soit. Les mises \303\240 jour viennent des versions publi\303\251es sur github.com/iosue-iulianus/retro-ds." };
-static const char* const lang_fr_f1039[] = { "Avec \303\251tiquettes, comme (USA)" };
-static const char* const lang_fr_f1040[] = { "Sans lui, RetroDS les garde dans son propre dossier, et Android supprime ce dossier, \303\251tats compris, quand RetroDS est d\303\251sinstall\303\251." };
-static const char* const lang_fr_f1041[] = { "X" };
-static const char* const lang_fr_f1042[] = { "X le joue." };
-static const char* const lang_fr_f1043[] = { "X lance le jeu s\303\251lectionn\303\251. A ouvre sa page : l\303\240 o\303\271 vous vous \303\252tes arr\303\252t\303\251, vos \303\251tats sauvegard\303\251s, succ\303\250s et clips. Fermer un jeu sauvegarde o\303\271 vous en \303\252tes, et le relancer reprend \303\240 cet endroit (R\303\251glages > En jeu)." };
-static const char* const lang_fr_f1044[] = { "Jeux Xbox" };
-static const char* const lang_fr_f1045[] = { "Jeux Xbox : RetroDS garde ce dossier." };
-static const char* const lang_fr_f1046[] = { "Xbox : RetroDS passe le dossier \303\240 RetroDX, qui pr\303\251pare et lance NFL 2K5." };
-static const char* const lang_fr_f1047[] = { "Y" };
-static const char* const lang_fr_f1048[] = { "Hier, %s" };
-static const char* const lang_fr_f1049[] = { "Yoshi's Island demande le mode de performances moyen sur le Duo pour 2 images de Run-ahead. Sinon, Run-ahead passe \303\240 1." };
-static const char* const lang_fr_f1050[] = { "Vous avez choisi l'\303\251cran du bas pour le jeu. Le deuxi\303\250me \303\251cran va sur l'autre." };
-static const char* const lang_fr_f1051[] = { "Vous avez choisi l'\303\251cran du haut pour le jeu. Le deuxi\303\250me \303\251cran va sur l'autre." };
-static const char* const lang_fr_f1052[] = { "Vos jeux Xbox" };
-static const char* const lang_fr_f1053[] = { "Vos clips et captures de ce jeu, les plus r\303\251cents d'abord." };
-static const char* const lang_fr_f1054[] = { "Vos fichiers" };
-static const char* const lang_fr_f1055[] = { "Vos jeux" };
-static const char* const lang_fr_f1056[] = { "Vos jeux et sauvegardes" };
-static const char* const lang_fr_f1057[] = { "Votre style" };
-static const char* const lang_fr_f1058[] = { "Tes notifications ressemblent \303\240 \303\247a, ici." };
-static const char* const lang_fr_f1059[] = { "Vos propres PNG dans le dossier overlays. Un \303\251cran sans PNG re\303\247oit le cadre g\303\251n\303\251r\303\251 dans ses couleurs par d\303\251faut." };
-static const char* const lang_fr_f1060[] = { "Votre propre cl\303\251, depuis steamgriddb.com : votre profil > Preferences > API. RetroDS la garde chiffr\303\251e sur cet appareil." };
-static const char* const lang_fr_f1061[] = { "Votre propre cl\303\251, depuis steamgriddb.com : votre profil > Preferences > API. RetroDS la garde chiffr\303\251e sur cet appareil. Laissez vide pour l'oublier." };
-static const char* const lang_fr_f1062[] = { "Votre propre cl\303\251, depuis steamgriddb.com : votre profil > Preferences > API. RetroDS la garde sur cet ordinateur, lisible par vous seul." };
-static const char* const lang_fr_f1063[] = { "Votre mot de passe, puis Entr\303\251e (\303\211chap : annuler) :" };
-static const char* const lang_fr_f1064[] = { "Votre nom d'utilisateur retroachievements.org, puis Entr\303\251e (\303\211chap : annuler) :" };
-static const char* const lang_fr_f1065[] = { "Vos sauvegardes et \303\251tats sont gard\303\251s dans les dossiers de RetroDS, qu'une mise \303\240 jour ne touche pas." };
-static const char* const lang_fr_f1066[] = { "succ\303\250s" };
-static const char* const lang_fr_f1067[] = { "couleur" };
-static const char* const lang_fr_f1068[] = { "hex" };
-static const char* const lang_fr_f1069[] = { "teinte" };
-static const char* const lang_fr_f1070[] = { "traduction automatique" };
-static const char* const lang_fr_f1071[] = { "d\303\251sactiv\303\251" };
-static const char* const lang_fr_f1072[] = { "activ\303\251" };
-static const char* const lang_fr_f1073[] = { "sur la croix directionnelle" };
-static const char* const lang_fr_f1074[] = { "de jeu" };
-static const char* const lang_fr_f1075[] = { "point" };
-static const char* const lang_fr_f1076[] = { "points" };
-static const char* const lang_fr_f1077[] = { "pr\303\251r\303\251glages" };
-static const char* const lang_fr_f1078[] = { "appuyez sur le stick gauche" };
-static const char* const lang_fr_f1079[] = { "poussez le stick gauche vers la gauche" };
-static const char* const lang_fr_f1080[] = { "poussez le stick gauche vers le haut" };
-static const char* const lang_fr_f1081[] = { "le bouton du bas" };
-static const char* const lang_fr_f1082[] = { "le bouton qui ouvre le menu de RetroDS (Home, Menu ou Function)" };
-static const char* const lang_fr_f1083[] = { "le hero" };
-static const char* const lang_fr_f1084[] = { "le bouton de gauche" };
-static const char* const lang_fr_f1085[] = { "le bouton d'\303\251paule gauche" };
-static const char* const lang_fr_f1086[] = { "le logo" };
-static const char* const lang_fr_f1087[] = { "le patch \303\240 c\303\264t\303\251 de la ROM" };
-static const char* const lang_fr_f1088[] = { "le bouton de droite" };
-static const char* const lang_fr_f1089[] = { "le bouton d'\303\251paule droite" };
-static const char* const lang_fr_f1090[] = { "le deuxi\303\250me bouton d'\303\251paule gauche" };
-static const char* const lang_fr_f1091[] = { "le deuxi\303\250me bouton d'\303\251paule droite" };
-static const char* const lang_fr_f1092[] = { "le pilote du syst\303\250me" };
-static const char* const lang_fr_f1093[] = { "le bouton du haut" };
-static const char* const lang_fr_f1094[] = { "avec le patch" };
-static const char* const lang_fr_f1095[] = { "avec %s" };
-static const char* const lang_fr_f1096[] = { "avec un autre dump du jeu (%s)" };
-static const char* const lang_fr_f1097[] = { "avec une autre version du jeu (d'autres patchs, ou une autre ROM)" };
-static const char* const lang_fr_f1098[] = { "avec le jeu non modifi\303\251 (%s)" };
-static const char* const lang_fr_f1099[] = { "sans le patch" };
-static const char* const lang_fr_f1100[] = { "sans les patchs activ\303\251s" };
-static const char* const lang_fr_f1101[] = { "\342\200\271" };
-static const char* const lang_fr_f1102[] = { "\342\200\272" };
+static const char* const lang_fr_f1035[] = { "Avec un patch activ\303\251, le jeu garde sa propre sauvegarde de batterie (\302\253 <jeu> + <patch> \302\273) : d\303\251sactiv\303\251, il utilise celle de l'original" };
+static const char* const lang_fr_f1036[] = { "Avec un patch activ\303\251, le jeu garde ses propres \303\251tats : d\303\251sactiv\303\251, il utilise ceux de l'original (un \303\251tat peut sortir corrompu dans l'autre)" };
+static const char* const lang_fr_f1037[] = { "Quand la v\303\251rification automatique est activ\303\251e, RetroDS cherche une nouvelle version \303\240 chaque ouverture de la liste des jeux et demande avant de t\303\251l\303\251charger quoi que ce soit. Les mises \303\240 jour viennent des versions publi\303\251es sur github.com/iosue-iulianus/retro-ds." };
+static const char* const lang_fr_f1038[] = { "Avec \303\251tiquettes, comme (USA)" };
+static const char* const lang_fr_f1039[] = { "Sans lui, RetroDS les garde dans son propre dossier, et Android supprime ce dossier, \303\251tats compris, quand RetroDS est d\303\251sinstall\303\251." };
+static const char* const lang_fr_f1040[] = { "X" };
+static const char* const lang_fr_f1041[] = { "X le joue." };
+static const char* const lang_fr_f1042[] = { "X lance le jeu s\303\251lectionn\303\251. A ouvre sa page : l\303\240 o\303\271 vous vous \303\252tes arr\303\252t\303\251, vos \303\251tats sauvegard\303\251s, succ\303\250s et clips. Fermer un jeu sauvegarde o\303\271 vous en \303\252tes, et le relancer reprend \303\240 cet endroit (R\303\251glages > En jeu)." };
+static const char* const lang_fr_f1043[] = { "Jeux Xbox" };
+static const char* const lang_fr_f1044[] = { "Jeux Xbox : RetroDS garde ce dossier." };
+static const char* const lang_fr_f1045[] = { "Xbox : RetroDS passe le dossier \303\240 RetroDX, qui pr\303\251pare et lance NFL 2K5." };
+static const char* const lang_fr_f1046[] = { "Y" };
+static const char* const lang_fr_f1047[] = { "Hier, %s" };
+static const char* const lang_fr_f1048[] = { "Yoshi's Island demande le mode de performances \303\251lev\303\251 sur le Duo pour 2 images de Run-ahead. Sinon, Run-ahead passe \303\240 1." };
+static const char* const lang_fr_f1049[] = { "Vous avez choisi l'\303\251cran du bas pour le jeu. Le deuxi\303\250me \303\251cran va sur l'autre." };
+static const char* const lang_fr_f1050[] = { "Vous avez choisi l'\303\251cran du haut pour le jeu. Le deuxi\303\250me \303\251cran va sur l'autre." };
+static const char* const lang_fr_f1051[] = { "Vos jeux Xbox" };
+static const char* const lang_fr_f1052[] = { "Vos clips et captures de ce jeu, les plus r\303\251cents d'abord." };
+static const char* const lang_fr_f1053[] = { "Vos fichiers" };
+static const char* const lang_fr_f1054[] = { "Vos jeux" };
+static const char* const lang_fr_f1055[] = { "Vos jeux et sauvegardes" };
+static const char* const lang_fr_f1056[] = { "Votre style" };
+static const char* const lang_fr_f1057[] = { "Tes notifications ressemblent \303\240 \303\247a, ici." };
+static const char* const lang_fr_f1058[] = { "Vos propres PNG dans le dossier overlays. Un \303\251cran sans PNG re\303\247oit le cadre g\303\251n\303\251r\303\251 dans ses couleurs par d\303\251faut." };
+static const char* const lang_fr_f1059[] = { "Votre propre cl\303\251, depuis steamgriddb.com : votre profil > Preferences > API. RetroDS la garde chiffr\303\251e sur cet appareil." };
+static const char* const lang_fr_f1060[] = { "Votre propre cl\303\251, depuis steamgriddb.com : votre profil > Preferences > API. RetroDS la garde chiffr\303\251e sur cet appareil. Laissez vide pour l'oublier." };
+static const char* const lang_fr_f1061[] = { "Votre propre cl\303\251, depuis steamgriddb.com : votre profil > Preferences > API. RetroDS la garde sur cet ordinateur, lisible par vous seul." };
+static const char* const lang_fr_f1062[] = { "Votre mot de passe, puis Entr\303\251e (\303\211chap : annuler) :" };
+static const char* const lang_fr_f1063[] = { "Votre nom d'utilisateur retroachievements.org, puis Entr\303\251e (\303\211chap : annuler) :" };
+static const char* const lang_fr_f1064[] = { "Vos sauvegardes et \303\251tats sont gard\303\251s dans les dossiers de RetroDS, qu'une mise \303\240 jour ne touche pas." };
+static const char* const lang_fr_f1065[] = { "succ\303\250s" };
+static const char* const lang_fr_f1066[] = { "couleur" };
+static const char* const lang_fr_f1067[] = { "hex" };
+static const char* const lang_fr_f1068[] = { "teinte" };
+static const char* const lang_fr_f1069[] = { "traduction automatique" };
+static const char* const lang_fr_f1070[] = { "d\303\251sactiv\303\251" };
+static const char* const lang_fr_f1071[] = { "activ\303\251" };
+static const char* const lang_fr_f1072[] = { "sur la croix directionnelle" };
+static const char* const lang_fr_f1073[] = { "de jeu" };
+static const char* const lang_fr_f1074[] = { "point" };
+static const char* const lang_fr_f1075[] = { "points" };
+static const char* const lang_fr_f1076[] = { "pr\303\251r\303\251glages" };
+static const char* const lang_fr_f1077[] = { "appuyez sur le stick gauche" };
+static const char* const lang_fr_f1078[] = { "poussez le stick gauche vers la gauche" };
+static const char* const lang_fr_f1079[] = { "poussez le stick gauche vers le haut" };
+static const char* const lang_fr_f1080[] = { "le bouton du bas" };
+static const char* const lang_fr_f1081[] = { "le bouton qui ouvre le menu de RetroDS (Home, Menu ou Function)" };
+static const char* const lang_fr_f1082[] = { "le hero" };
+static const char* const lang_fr_f1083[] = { "le bouton de gauche" };
+static const char* const lang_fr_f1084[] = { "le bouton d'\303\251paule gauche" };
+static const char* const lang_fr_f1085[] = { "le logo" };
+static const char* const lang_fr_f1086[] = { "le patch \303\240 c\303\264t\303\251 de la ROM" };
+static const char* const lang_fr_f1087[] = { "le bouton de droite" };
+static const char* const lang_fr_f1088[] = { "le bouton d'\303\251paule droite" };
+static const char* const lang_fr_f1089[] = { "le deuxi\303\250me bouton d'\303\251paule gauche" };
+static const char* const lang_fr_f1090[] = { "le deuxi\303\250me bouton d'\303\251paule droite" };
+static const char* const lang_fr_f1091[] = { "le pilote du syst\303\250me" };
+static const char* const lang_fr_f1092[] = { "le bouton du haut" };
+static const char* const lang_fr_f1093[] = { "avec le patch" };
+static const char* const lang_fr_f1094[] = { "avec %s" };
+static const char* const lang_fr_f1095[] = { "avec un autre dump du jeu (%s)" };
+static const char* const lang_fr_f1096[] = { "avec une autre version du jeu (d'autres patchs, ou une autre ROM)" };
+static const char* const lang_fr_f1097[] = { "avec le jeu non modifi\303\251 (%s)" };
+static const char* const lang_fr_f1098[] = { "sans le patch" };
+static const char* const lang_fr_f1099[] = { "sans les patchs activ\303\251s" };
+static const char* const lang_fr_f1100[] = { "\342\200\271" };
+static const char* const lang_fr_f1101[] = { "\342\200\272" };
 static const I18nEntry lang_fr_entries[] = {
 	{ " (patch)", lang_fr_f0, 1 },
 	{ " Checking for a new version...", lang_fr_f1, 1 },
@@ -5973,7 +5968,7 @@ static const I18nEntry lang_fr_entries[] = {
 	{ "Left stick: up", lang_fr_f447, 1 },
 	{ "Less input delay, more work for the device. Frame buffer is off with it.", lang_fr_f448, 1 },
 	{ "Less input delay, more work for the device. Off by default on this device: it can be too heavy for its chip. Try 1 frame first.", lang_fr_f449, 1 },
-	{ "Less input delay, more work for the device. On the Duo, Yoshi's Island needs medium performance mode for 2 frames (high with Video clips on).", lang_fr_f450, 1 },
+	{ "Less input delay, more work for the device. On the Duo, Yoshi's Island needs high performance mode for 2 frames.", lang_fr_f450, 1 },
 	{ "Less input delay, more work for the device. With Video clips on, Yoshi's Island and Symphony of the Night need high performance mode on the Duo.", lang_fr_f451, 1 },
 	{ "Let the system decide", lang_fr_f452, 1 },
 	{ "Library Art", lang_fr_f453, 1 },
@@ -6558,74 +6553,73 @@ static const I18nEntry lang_fr_entries[] = {
 	{ "Which screen the game is on.", lang_fr_f1032, 1 },
 	{ "Which screen, scale, gap", lang_fr_f1033, 1 },
 	{ "With Video clips on, Symphony of the Night requires high performance mode on the Duo for run-ahead. Otherwise run-ahead turns itself off.", lang_fr_f1034, 1 },
-	{ "With Video clips on, Yoshi's Island requires high performance mode on the Duo for 2 frames of run-ahead. Otherwise run-ahead defaults to 1.", lang_fr_f1035, 1 },
-	{ "With a patch on, the game keeps its own battery save (\"<game> + <patch>\"): off, it uses the original's", lang_fr_f1036, 1 },
-	{ "With a patch on, the game keeps its own save states: off, it uses the original's (a state can come out garbled in the other)", lang_fr_f1037, 1 },
-	{ "With automatic checks on, RetroDS looks for a new version each time the game list opens, and asks before downloading anything. Updates come from the releases on github.com/iosue-iulianus/retro-ds.", lang_fr_f1038, 1 },
-	{ "With tags, like (USA)", lang_fr_f1039, 1 },
-	{ "Without it, RetroDS keeps them in its own folder, and Android deletes that folder, save states included, when RetroDS is uninstalled.", lang_fr_f1040, 1 },
-	{ "X", lang_fr_f1041, 1 },
-	{ "X plays it.", lang_fr_f1042, 1 },
-	{ "X starts the game you've selected. A opens its page: where you left off, your save states, achievements and clips. Closing a game saves where you are, and starting it again picks up there (Settings > In-Game).", lang_fr_f1043, 1 },
-	{ "Xbox games", lang_fr_f1044, 1 },
-	{ "Xbox games: RetroDS keeps that folder.", lang_fr_f1045, 1 },
-	{ "Xbox: RetroDS passes the folder to RetroDX, which sets up and starts NFL 2K5.", lang_fr_f1046, 1 },
-	{ "Y", lang_fr_f1047, 1 },
-	{ "Yesterday, %s", lang_fr_f1048, 1 },
-	{ "Yoshi's Island requires medium performance mode on the Duo for 2 frames of run-ahead. Otherwise run-ahead defaults to 1.", lang_fr_f1049, 1 },
-	{ "You chose the bottom screen for the game. The second screen goes on the other one.", lang_fr_f1050, 1 },
-	{ "You chose the top screen for the game. The second screen goes on the other one.", lang_fr_f1051, 1 },
-	{ "Your Xbox games", lang_fr_f1052, 1 },
-	{ "Your clips and screenshots of this game, newest first.", lang_fr_f1053, 1 },
-	{ "Your files", lang_fr_f1054, 1 },
-	{ "Your games", lang_fr_f1055, 1 },
-	{ "Your games and saves", lang_fr_f1056, 1 },
-	{ "Your look", lang_fr_f1057, 1 },
-	{ "Your notices look like this, here.", lang_fr_f1058, 1 },
-	{ "Your own PNGs in the overlays folder. A screen without one gets the generated bezel in its default colors.", lang_fr_f1059, 1 },
-	{ "Your own key, from steamgriddb.com: your profile > Preferences > API. RetroDS keeps it encrypted on this device.", lang_fr_f1060, 1 },
-	{ "Your own key, from steamgriddb.com: your profile > Preferences > API. RetroDS keeps it encrypted on this device. Leave it empty to forget it.", lang_fr_f1061, 1 },
-	{ "Your own key, from steamgriddb.com: your profile > Preferences > API. RetroDS keeps it on this computer, readable only by you.", lang_fr_f1062, 1 },
-	{ "Your password, then Enter (Esc: cancel):", lang_fr_f1063, 1 },
-	{ "Your retroachievements.org username, then Enter (Esc: cancel):", lang_fr_f1064, 1 },
-	{ "Your saves and states are kept in RetroDS's folders, which an update doesn't touch.", lang_fr_f1065, 1 },
-	{ "achievements", lang_fr_f1066, 1 },
-	{ "color", lang_fr_f1067, 1 },
-	{ "hex", lang_fr_f1068, 1 },
-	{ "hue", lang_fr_f1069, 1 },
-	{ "machine translated", lang_fr_f1070, 1 },
-	{ "off", lang_fr_f1071, 1 },
-	{ "on", lang_fr_f1072, 1 },
-	{ "on the D-pad", lang_fr_f1073, 1 },
-	{ "played", lang_fr_f1074, 1 },
-	{ "point", lang_fr_f1075, 1 },
-	{ "points", lang_fr_f1076, 1 },
-	{ "presets", lang_fr_f1077, 1 },
-	{ "press the left stick in", lang_fr_f1078, 1 },
-	{ "push the left stick left", lang_fr_f1079, 1 },
-	{ "push the left stick up", lang_fr_f1080, 1 },
-	{ "the bottom face button", lang_fr_f1081, 1 },
-	{ "the button that opens RetroDS's menu (Home, Menu or Function)", lang_fr_f1082, 1 },
-	{ "the hero", lang_fr_f1083, 1 },
-	{ "the left face button", lang_fr_f1084, 1 },
-	{ "the left shoulder button", lang_fr_f1085, 1 },
-	{ "the logo", lang_fr_f1086, 1 },
-	{ "the patch beside the ROM", lang_fr_f1087, 1 },
-	{ "the right face button", lang_fr_f1088, 1 },
-	{ "the right shoulder button", lang_fr_f1089, 1 },
-	{ "the second left shoulder button", lang_fr_f1090, 1 },
-	{ "the second right shoulder button", lang_fr_f1091, 1 },
-	{ "the system driver", lang_fr_f1092, 1 },
-	{ "the top face button", lang_fr_f1093, 1 },
-	{ "with", lang_fr_f1094, 1 },
-	{ "with %s", lang_fr_f1095, 1 },
-	{ "with another dump of the game (%s)", lang_fr_f1096, 1 },
-	{ "with another version of the game (other patches, or another ROM)", lang_fr_f1097, 1 },
-	{ "with the unchanged game (%s)", lang_fr_f1098, 1 },
-	{ "without", lang_fr_f1099, 1 },
-	{ "without the patches on", lang_fr_f1100, 1 },
-	{ "\342\200\271", lang_fr_f1101, 1 },
-	{ "\342\200\272", lang_fr_f1102, 1 },
+	{ "With a patch on, the game keeps its own battery save (\"<game> + <patch>\"): off, it uses the original's", lang_fr_f1035, 1 },
+	{ "With a patch on, the game keeps its own save states: off, it uses the original's (a state can come out garbled in the other)", lang_fr_f1036, 1 },
+	{ "With automatic checks on, RetroDS looks for a new version each time the game list opens, and asks before downloading anything. Updates come from the releases on github.com/iosue-iulianus/retro-ds.", lang_fr_f1037, 1 },
+	{ "With tags, like (USA)", lang_fr_f1038, 1 },
+	{ "Without it, RetroDS keeps them in its own folder, and Android deletes that folder, save states included, when RetroDS is uninstalled.", lang_fr_f1039, 1 },
+	{ "X", lang_fr_f1040, 1 },
+	{ "X plays it.", lang_fr_f1041, 1 },
+	{ "X starts the game you've selected. A opens its page: where you left off, your save states, achievements and clips. Closing a game saves where you are, and starting it again picks up there (Settings > In-Game).", lang_fr_f1042, 1 },
+	{ "Xbox games", lang_fr_f1043, 1 },
+	{ "Xbox games: RetroDS keeps that folder.", lang_fr_f1044, 1 },
+	{ "Xbox: RetroDS passes the folder to RetroDX, which sets up and starts NFL 2K5.", lang_fr_f1045, 1 },
+	{ "Y", lang_fr_f1046, 1 },
+	{ "Yesterday, %s", lang_fr_f1047, 1 },
+	{ "Yoshi's Island requires high performance mode on the Duo for 2 frames of run-ahead. Otherwise run-ahead defaults to 1.", lang_fr_f1048, 1 },
+	{ "You chose the bottom screen for the game. The second screen goes on the other one.", lang_fr_f1049, 1 },
+	{ "You chose the top screen for the game. The second screen goes on the other one.", lang_fr_f1050, 1 },
+	{ "Your Xbox games", lang_fr_f1051, 1 },
+	{ "Your clips and screenshots of this game, newest first.", lang_fr_f1052, 1 },
+	{ "Your files", lang_fr_f1053, 1 },
+	{ "Your games", lang_fr_f1054, 1 },
+	{ "Your games and saves", lang_fr_f1055, 1 },
+	{ "Your look", lang_fr_f1056, 1 },
+	{ "Your notices look like this, here.", lang_fr_f1057, 1 },
+	{ "Your own PNGs in the overlays folder. A screen without one gets the generated bezel in its default colors.", lang_fr_f1058, 1 },
+	{ "Your own key, from steamgriddb.com: your profile > Preferences > API. RetroDS keeps it encrypted on this device.", lang_fr_f1059, 1 },
+	{ "Your own key, from steamgriddb.com: your profile > Preferences > API. RetroDS keeps it encrypted on this device. Leave it empty to forget it.", lang_fr_f1060, 1 },
+	{ "Your own key, from steamgriddb.com: your profile > Preferences > API. RetroDS keeps it on this computer, readable only by you.", lang_fr_f1061, 1 },
+	{ "Your password, then Enter (Esc: cancel):", lang_fr_f1062, 1 },
+	{ "Your retroachievements.org username, then Enter (Esc: cancel):", lang_fr_f1063, 1 },
+	{ "Your saves and states are kept in RetroDS's folders, which an update doesn't touch.", lang_fr_f1064, 1 },
+	{ "achievements", lang_fr_f1065, 1 },
+	{ "color", lang_fr_f1066, 1 },
+	{ "hex", lang_fr_f1067, 1 },
+	{ "hue", lang_fr_f1068, 1 },
+	{ "machine translated", lang_fr_f1069, 1 },
+	{ "off", lang_fr_f1070, 1 },
+	{ "on", lang_fr_f1071, 1 },
+	{ "on the D-pad", lang_fr_f1072, 1 },
+	{ "played", lang_fr_f1073, 1 },
+	{ "point", lang_fr_f1074, 1 },
+	{ "points", lang_fr_f1075, 1 },
+	{ "presets", lang_fr_f1076, 1 },
+	{ "press the left stick in", lang_fr_f1077, 1 },
+	{ "push the left stick left", lang_fr_f1078, 1 },
+	{ "push the left stick up", lang_fr_f1079, 1 },
+	{ "the bottom face button", lang_fr_f1080, 1 },
+	{ "the button that opens RetroDS's menu (Home, Menu or Function)", lang_fr_f1081, 1 },
+	{ "the hero", lang_fr_f1082, 1 },
+	{ "the left face button", lang_fr_f1083, 1 },
+	{ "the left shoulder button", lang_fr_f1084, 1 },
+	{ "the logo", lang_fr_f1085, 1 },
+	{ "the patch beside the ROM", lang_fr_f1086, 1 },
+	{ "the right face button", lang_fr_f1087, 1 },
+	{ "the right shoulder button", lang_fr_f1088, 1 },
+	{ "the second left shoulder button", lang_fr_f1089, 1 },
+	{ "the second right shoulder button", lang_fr_f1090, 1 },
+	{ "the system driver", lang_fr_f1091, 1 },
+	{ "the top face button", lang_fr_f1092, 1 },
+	{ "with", lang_fr_f1093, 1 },
+	{ "with %s", lang_fr_f1094, 1 },
+	{ "with another dump of the game (%s)", lang_fr_f1095, 1 },
+	{ "with another version of the game (other patches, or another ROM)", lang_fr_f1096, 1 },
+	{ "with the unchanged game (%s)", lang_fr_f1097, 1 },
+	{ "without", lang_fr_f1098, 1 },
+	{ "without the patches on", lang_fr_f1099, 1 },
+	{ "\342\200\271", lang_fr_f1100, 1 },
+	{ "\342\200\272", lang_fr_f1101, 1 },
 };
 
 static const char* const lang_it_f0[] = { " (patch)" };
@@ -7078,7 +7072,7 @@ static const char* const lang_it_f446[] = { "Stick sinistro: sinistra" };
 static const char* const lang_it_f447[] = { "Stick sinistro: su" };
 static const char* const lang_it_f448[] = { "Meno ritardo dei comandi, pi\303\271 lavoro per il dispositivo. Con esso il frame buffer \303\250 disattivato." };
 static const char* const lang_it_f449[] = { "Meno ritardo dei comandi, pi\303\271 lavoro per il dispositivo. Disattivato di default su questo dispositivo: pu\303\262 essere troppo pesante per il suo chip. Prova prima con 1 frame." };
-static const char* const lang_it_f450[] = { "Meno ritardo dei comandi, pi\303\271 lavoro per il dispositivo. Sul Duo, Yoshi's Island richiede la modalit\303\240 prestazioni media per 2 frame (alta con Clip video attivo)." };
+static const char* const lang_it_f450[] = { "Meno ritardo dei comandi, pi\303\271 lavoro per il dispositivo. Sul Duo, Yoshi's Island richiede la modalit\303\240 prestazioni alta per 2 frame." };
 static const char* const lang_it_f451[] = { "Meno ritardo dei comandi, pi\303\271 lavoro per il dispositivo. Con Clip video attivo, Yoshi's Island e Symphony of the Night richiedono la modalit\303\240 prestazioni alta sul Duo." };
 static const char* const lang_it_f452[] = { "Decide il sistema" };
 static const char* const lang_it_f453[] = { "Immagini della libreria" };
@@ -7663,74 +7657,73 @@ static const char* const lang_it_f1031[] = { "Dove eri rimasto" };
 static const char* const lang_it_f1032[] = { "Su quale schermo sta il gioco." };
 static const char* const lang_it_f1033[] = { "Quale schermo, scala, distanza" };
 static const char* const lang_it_f1034[] = { "Con Clip video attivo, Symphony of the Night richiede la modalit\303\240 prestazioni alta sul Duo per Run-ahead. Altrimenti Run-ahead si disattiva da solo." };
-static const char* const lang_it_f1035[] = { "Con Clip video attivo, Yoshi's Island richiede la modalit\303\240 prestazioni alta sul Duo per 2 frame di Run-ahead. Altrimenti Run-ahead usa 1." };
-static const char* const lang_it_f1036[] = { "Con una patch attiva, il gioco tiene un proprio salvataggio della batteria (\302\253<gioco> + <patch>\302\273): disattivato, usa quello dell'originale" };
-static const char* const lang_it_f1037[] = { "Con una patch attiva, il gioco tiene propri stati: disattivato, usa quelli dell'originale (uno stato pu\303\262 risultare corrotto nell'altro)" };
-static const char* const lang_it_f1038[] = { "Con il controllo automatico attivo, RetroDS cerca una nuova versione ogni volta che si apre l'elenco giochi e chiede prima di scaricare qualsiasi cosa. Gli aggiornamenti arrivano dalle release su github.com/iosue-iulianus/retro-ds." };
-static const char* const lang_it_f1039[] = { "Con i tag, come (USA)" };
-static const char* const lang_it_f1040[] = { "Senza, RetroDS li tiene nella sua cartella, e Android cancella quella cartella, stati compresi, quando RetroDS viene disinstallato." };
-static const char* const lang_it_f1041[] = { "X" };
-static const char* const lang_it_f1042[] = { "X lo riproduce." };
-static const char* const lang_it_f1043[] = { "X avvia il gioco selezionato. A apre la sua pagina: dove eri rimasto, i tuoi stati salvati, obiettivi e clip. Chiudendo un gioco viene salvato il punto in cui sei, e riavviandolo riprendi da l\303\254 (Impostazioni > In gioco)." };
-static const char* const lang_it_f1044[] = { "Giochi Xbox" };
-static const char* const lang_it_f1045[] = { "Giochi Xbox: RetroDS tiene quella cartella." };
-static const char* const lang_it_f1046[] = { "Xbox: RetroDS passa la cartella a RetroDX, che prepara e avvia NFL 2K5." };
-static const char* const lang_it_f1047[] = { "Y" };
-static const char* const lang_it_f1048[] = { "Ieri, %s" };
-static const char* const lang_it_f1049[] = { "Yoshi's Island richiede la modalit\303\240 prestazioni media sul Duo per 2 frame di Run-ahead. Altrimenti Run-ahead usa 1." };
-static const char* const lang_it_f1050[] = { "Hai scelto lo schermo in basso per il gioco. Il secondo schermo va sull'altro." };
-static const char* const lang_it_f1051[] = { "Hai scelto lo schermo in alto per il gioco. Il secondo schermo va sull'altro." };
-static const char* const lang_it_f1052[] = { "I tuoi giochi Xbox" };
-static const char* const lang_it_f1053[] = { "Le tue clip e gli screenshot di questo gioco, dai pi\303\271 recenti." };
-static const char* const lang_it_f1054[] = { "I tuoi file" };
-static const char* const lang_it_f1055[] = { "I tuoi giochi" };
-static const char* const lang_it_f1056[] = { "I tuoi giochi e salvataggi" };
-static const char* const lang_it_f1057[] = { "Il tuo stile" };
-static const char* const lang_it_f1058[] = { "I tuoi avvisi sono cos\303\254, qui." };
-static const char* const lang_it_f1059[] = { "I tuoi PNG nella cartella overlays. Uno schermo senza PNG riceve la cornice generata nei suoi colori predefiniti." };
-static const char* const lang_it_f1060[] = { "La tua chiave, da steamgriddb.com: il tuo profilo > Preferences > API. RetroDS la tiene cifrata su questo dispositivo." };
-static const char* const lang_it_f1061[] = { "La tua chiave, da steamgriddb.com: il tuo profilo > Preferences > API. RetroDS la tiene cifrata su questo dispositivo. Lasciala vuota per dimenticarla." };
-static const char* const lang_it_f1062[] = { "La tua chiave, da steamgriddb.com: il tuo profilo > Preferences > API. RetroDS la tiene su questo computer, leggibile solo da te." };
-static const char* const lang_it_f1063[] = { "La tua password, poi Invio (Esc: annulla):" };
-static const char* const lang_it_f1064[] = { "Il tuo nome utente di retroachievements.org, poi Invio (Esc: annulla):" };
-static const char* const lang_it_f1065[] = { "I tuoi salvataggi e stati sono tenuti nelle cartelle di RetroDS, che un aggiornamento non tocca." };
-static const char* const lang_it_f1066[] = { "obiettivi" };
-static const char* const lang_it_f1067[] = { "colore" };
-static const char* const lang_it_f1068[] = { "hex" };
-static const char* const lang_it_f1069[] = { "tonalit\303\240" };
-static const char* const lang_it_f1070[] = { "traduzione automatica" };
-static const char* const lang_it_f1071[] = { "disattivato" };
-static const char* const lang_it_f1072[] = { "attivato" };
-static const char* const lang_it_f1073[] = { "sulla croce direzionale" };
-static const char* const lang_it_f1074[] = { "di gioco" };
-static const char* const lang_it_f1075[] = { "punto" };
-static const char* const lang_it_f1076[] = { "punti" };
-static const char* const lang_it_f1077[] = { "preset" };
-static const char* const lang_it_f1078[] = { "premi lo stick sinistro" };
-static const char* const lang_it_f1079[] = { "spingi lo stick sinistro a sinistra" };
-static const char* const lang_it_f1080[] = { "spingi lo stick sinistro in su" };
-static const char* const lang_it_f1081[] = { "il pulsante in basso" };
-static const char* const lang_it_f1082[] = { "il pulsante che apre il menu di RetroDS (Home, Menu o Function)" };
-static const char* const lang_it_f1083[] = { "l'hero" };
-static const char* const lang_it_f1084[] = { "il pulsante a sinistra" };
-static const char* const lang_it_f1085[] = { "il pulsante dorsale sinistro" };
-static const char* const lang_it_f1086[] = { "il logo" };
-static const char* const lang_it_f1087[] = { "la patch accanto alla ROM" };
-static const char* const lang_it_f1088[] = { "il pulsante a destra" };
-static const char* const lang_it_f1089[] = { "il pulsante dorsale destro" };
-static const char* const lang_it_f1090[] = { "il secondo pulsante dorsale sinistro" };
-static const char* const lang_it_f1091[] = { "il secondo pulsante dorsale destro" };
-static const char* const lang_it_f1092[] = { "il driver di sistema" };
-static const char* const lang_it_f1093[] = { "il pulsante in alto" };
-static const char* const lang_it_f1094[] = { "con la patch" };
-static const char* const lang_it_f1095[] = { "con %s" };
-static const char* const lang_it_f1096[] = { "con un altro dump del gioco (%s)" };
-static const char* const lang_it_f1097[] = { "con un'altra versione del gioco (altre patch, o un'altra ROM)" };
-static const char* const lang_it_f1098[] = { "con il gioco non modificato (%s)" };
-static const char* const lang_it_f1099[] = { "senza la patch" };
-static const char* const lang_it_f1100[] = { "senza le patch attive" };
-static const char* const lang_it_f1101[] = { "\342\200\271" };
-static const char* const lang_it_f1102[] = { "\342\200\272" };
+static const char* const lang_it_f1035[] = { "Con una patch attiva, il gioco tiene un proprio salvataggio della batteria (\302\253<gioco> + <patch>\302\273): disattivato, usa quello dell'originale" };
+static const char* const lang_it_f1036[] = { "Con una patch attiva, il gioco tiene propri stati: disattivato, usa quelli dell'originale (uno stato pu\303\262 risultare corrotto nell'altro)" };
+static const char* const lang_it_f1037[] = { "Con il controllo automatico attivo, RetroDS cerca una nuova versione ogni volta che si apre l'elenco giochi e chiede prima di scaricare qualsiasi cosa. Gli aggiornamenti arrivano dalle release su github.com/iosue-iulianus/retro-ds." };
+static const char* const lang_it_f1038[] = { "Con i tag, come (USA)" };
+static const char* const lang_it_f1039[] = { "Senza, RetroDS li tiene nella sua cartella, e Android cancella quella cartella, stati compresi, quando RetroDS viene disinstallato." };
+static const char* const lang_it_f1040[] = { "X" };
+static const char* const lang_it_f1041[] = { "X lo riproduce." };
+static const char* const lang_it_f1042[] = { "X avvia il gioco selezionato. A apre la sua pagina: dove eri rimasto, i tuoi stati salvati, obiettivi e clip. Chiudendo un gioco viene salvato il punto in cui sei, e riavviandolo riprendi da l\303\254 (Impostazioni > In gioco)." };
+static const char* const lang_it_f1043[] = { "Giochi Xbox" };
+static const char* const lang_it_f1044[] = { "Giochi Xbox: RetroDS tiene quella cartella." };
+static const char* const lang_it_f1045[] = { "Xbox: RetroDS passa la cartella a RetroDX, che prepara e avvia NFL 2K5." };
+static const char* const lang_it_f1046[] = { "Y" };
+static const char* const lang_it_f1047[] = { "Ieri, %s" };
+static const char* const lang_it_f1048[] = { "Yoshi's Island richiede la modalit\303\240 prestazioni alta sul Duo per 2 frame di Run-ahead. Altrimenti Run-ahead usa 1." };
+static const char* const lang_it_f1049[] = { "Hai scelto lo schermo in basso per il gioco. Il secondo schermo va sull'altro." };
+static const char* const lang_it_f1050[] = { "Hai scelto lo schermo in alto per il gioco. Il secondo schermo va sull'altro." };
+static const char* const lang_it_f1051[] = { "I tuoi giochi Xbox" };
+static const char* const lang_it_f1052[] = { "Le tue clip e gli screenshot di questo gioco, dai pi\303\271 recenti." };
+static const char* const lang_it_f1053[] = { "I tuoi file" };
+static const char* const lang_it_f1054[] = { "I tuoi giochi" };
+static const char* const lang_it_f1055[] = { "I tuoi giochi e salvataggi" };
+static const char* const lang_it_f1056[] = { "Il tuo stile" };
+static const char* const lang_it_f1057[] = { "I tuoi avvisi sono cos\303\254, qui." };
+static const char* const lang_it_f1058[] = { "I tuoi PNG nella cartella overlays. Uno schermo senza PNG riceve la cornice generata nei suoi colori predefiniti." };
+static const char* const lang_it_f1059[] = { "La tua chiave, da steamgriddb.com: il tuo profilo > Preferences > API. RetroDS la tiene cifrata su questo dispositivo." };
+static const char* const lang_it_f1060[] = { "La tua chiave, da steamgriddb.com: il tuo profilo > Preferences > API. RetroDS la tiene cifrata su questo dispositivo. Lasciala vuota per dimenticarla." };
+static const char* const lang_it_f1061[] = { "La tua chiave, da steamgriddb.com: il tuo profilo > Preferences > API. RetroDS la tiene su questo computer, leggibile solo da te." };
+static const char* const lang_it_f1062[] = { "La tua password, poi Invio (Esc: annulla):" };
+static const char* const lang_it_f1063[] = { "Il tuo nome utente di retroachievements.org, poi Invio (Esc: annulla):" };
+static const char* const lang_it_f1064[] = { "I tuoi salvataggi e stati sono tenuti nelle cartelle di RetroDS, che un aggiornamento non tocca." };
+static const char* const lang_it_f1065[] = { "obiettivi" };
+static const char* const lang_it_f1066[] = { "colore" };
+static const char* const lang_it_f1067[] = { "hex" };
+static const char* const lang_it_f1068[] = { "tonalit\303\240" };
+static const char* const lang_it_f1069[] = { "traduzione automatica" };
+static const char* const lang_it_f1070[] = { "disattivato" };
+static const char* const lang_it_f1071[] = { "attivato" };
+static const char* const lang_it_f1072[] = { "sulla croce direzionale" };
+static const char* const lang_it_f1073[] = { "di gioco" };
+static const char* const lang_it_f1074[] = { "punto" };
+static const char* const lang_it_f1075[] = { "punti" };
+static const char* const lang_it_f1076[] = { "preset" };
+static const char* const lang_it_f1077[] = { "premi lo stick sinistro" };
+static const char* const lang_it_f1078[] = { "spingi lo stick sinistro a sinistra" };
+static const char* const lang_it_f1079[] = { "spingi lo stick sinistro in su" };
+static const char* const lang_it_f1080[] = { "il pulsante in basso" };
+static const char* const lang_it_f1081[] = { "il pulsante che apre il menu di RetroDS (Home, Menu o Function)" };
+static const char* const lang_it_f1082[] = { "l'hero" };
+static const char* const lang_it_f1083[] = { "il pulsante a sinistra" };
+static const char* const lang_it_f1084[] = { "il pulsante dorsale sinistro" };
+static const char* const lang_it_f1085[] = { "il logo" };
+static const char* const lang_it_f1086[] = { "la patch accanto alla ROM" };
+static const char* const lang_it_f1087[] = { "il pulsante a destra" };
+static const char* const lang_it_f1088[] = { "il pulsante dorsale destro" };
+static const char* const lang_it_f1089[] = { "il secondo pulsante dorsale sinistro" };
+static const char* const lang_it_f1090[] = { "il secondo pulsante dorsale destro" };
+static const char* const lang_it_f1091[] = { "il driver di sistema" };
+static const char* const lang_it_f1092[] = { "il pulsante in alto" };
+static const char* const lang_it_f1093[] = { "con la patch" };
+static const char* const lang_it_f1094[] = { "con %s" };
+static const char* const lang_it_f1095[] = { "con un altro dump del gioco (%s)" };
+static const char* const lang_it_f1096[] = { "con un'altra versione del gioco (altre patch, o un'altra ROM)" };
+static const char* const lang_it_f1097[] = { "con il gioco non modificato (%s)" };
+static const char* const lang_it_f1098[] = { "senza la patch" };
+static const char* const lang_it_f1099[] = { "senza le patch attive" };
+static const char* const lang_it_f1100[] = { "\342\200\271" };
+static const char* const lang_it_f1101[] = { "\342\200\272" };
 static const I18nEntry lang_it_entries[] = {
 	{ " (patch)", lang_it_f0, 1 },
 	{ " Checking for a new version...", lang_it_f1, 1 },
@@ -8182,7 +8175,7 @@ static const I18nEntry lang_it_entries[] = {
 	{ "Left stick: up", lang_it_f447, 1 },
 	{ "Less input delay, more work for the device. Frame buffer is off with it.", lang_it_f448, 1 },
 	{ "Less input delay, more work for the device. Off by default on this device: it can be too heavy for its chip. Try 1 frame first.", lang_it_f449, 1 },
-	{ "Less input delay, more work for the device. On the Duo, Yoshi's Island needs medium performance mode for 2 frames (high with Video clips on).", lang_it_f450, 1 },
+	{ "Less input delay, more work for the device. On the Duo, Yoshi's Island needs high performance mode for 2 frames.", lang_it_f450, 1 },
 	{ "Less input delay, more work for the device. With Video clips on, Yoshi's Island and Symphony of the Night need high performance mode on the Duo.", lang_it_f451, 1 },
 	{ "Let the system decide", lang_it_f452, 1 },
 	{ "Library Art", lang_it_f453, 1 },
@@ -8767,74 +8760,73 @@ static const I18nEntry lang_it_entries[] = {
 	{ "Which screen the game is on.", lang_it_f1032, 1 },
 	{ "Which screen, scale, gap", lang_it_f1033, 1 },
 	{ "With Video clips on, Symphony of the Night requires high performance mode on the Duo for run-ahead. Otherwise run-ahead turns itself off.", lang_it_f1034, 1 },
-	{ "With Video clips on, Yoshi's Island requires high performance mode on the Duo for 2 frames of run-ahead. Otherwise run-ahead defaults to 1.", lang_it_f1035, 1 },
-	{ "With a patch on, the game keeps its own battery save (\"<game> + <patch>\"): off, it uses the original's", lang_it_f1036, 1 },
-	{ "With a patch on, the game keeps its own save states: off, it uses the original's (a state can come out garbled in the other)", lang_it_f1037, 1 },
-	{ "With automatic checks on, RetroDS looks for a new version each time the game list opens, and asks before downloading anything. Updates come from the releases on github.com/iosue-iulianus/retro-ds.", lang_it_f1038, 1 },
-	{ "With tags, like (USA)", lang_it_f1039, 1 },
-	{ "Without it, RetroDS keeps them in its own folder, and Android deletes that folder, save states included, when RetroDS is uninstalled.", lang_it_f1040, 1 },
-	{ "X", lang_it_f1041, 1 },
-	{ "X plays it.", lang_it_f1042, 1 },
-	{ "X starts the game you've selected. A opens its page: where you left off, your save states, achievements and clips. Closing a game saves where you are, and starting it again picks up there (Settings > In-Game).", lang_it_f1043, 1 },
-	{ "Xbox games", lang_it_f1044, 1 },
-	{ "Xbox games: RetroDS keeps that folder.", lang_it_f1045, 1 },
-	{ "Xbox: RetroDS passes the folder to RetroDX, which sets up and starts NFL 2K5.", lang_it_f1046, 1 },
-	{ "Y", lang_it_f1047, 1 },
-	{ "Yesterday, %s", lang_it_f1048, 1 },
-	{ "Yoshi's Island requires medium performance mode on the Duo for 2 frames of run-ahead. Otherwise run-ahead defaults to 1.", lang_it_f1049, 1 },
-	{ "You chose the bottom screen for the game. The second screen goes on the other one.", lang_it_f1050, 1 },
-	{ "You chose the top screen for the game. The second screen goes on the other one.", lang_it_f1051, 1 },
-	{ "Your Xbox games", lang_it_f1052, 1 },
-	{ "Your clips and screenshots of this game, newest first.", lang_it_f1053, 1 },
-	{ "Your files", lang_it_f1054, 1 },
-	{ "Your games", lang_it_f1055, 1 },
-	{ "Your games and saves", lang_it_f1056, 1 },
-	{ "Your look", lang_it_f1057, 1 },
-	{ "Your notices look like this, here.", lang_it_f1058, 1 },
-	{ "Your own PNGs in the overlays folder. A screen without one gets the generated bezel in its default colors.", lang_it_f1059, 1 },
-	{ "Your own key, from steamgriddb.com: your profile > Preferences > API. RetroDS keeps it encrypted on this device.", lang_it_f1060, 1 },
-	{ "Your own key, from steamgriddb.com: your profile > Preferences > API. RetroDS keeps it encrypted on this device. Leave it empty to forget it.", lang_it_f1061, 1 },
-	{ "Your own key, from steamgriddb.com: your profile > Preferences > API. RetroDS keeps it on this computer, readable only by you.", lang_it_f1062, 1 },
-	{ "Your password, then Enter (Esc: cancel):", lang_it_f1063, 1 },
-	{ "Your retroachievements.org username, then Enter (Esc: cancel):", lang_it_f1064, 1 },
-	{ "Your saves and states are kept in RetroDS's folders, which an update doesn't touch.", lang_it_f1065, 1 },
-	{ "achievements", lang_it_f1066, 1 },
-	{ "color", lang_it_f1067, 1 },
-	{ "hex", lang_it_f1068, 1 },
-	{ "hue", lang_it_f1069, 1 },
-	{ "machine translated", lang_it_f1070, 1 },
-	{ "off", lang_it_f1071, 1 },
-	{ "on", lang_it_f1072, 1 },
-	{ "on the D-pad", lang_it_f1073, 1 },
-	{ "played", lang_it_f1074, 1 },
-	{ "point", lang_it_f1075, 1 },
-	{ "points", lang_it_f1076, 1 },
-	{ "presets", lang_it_f1077, 1 },
-	{ "press the left stick in", lang_it_f1078, 1 },
-	{ "push the left stick left", lang_it_f1079, 1 },
-	{ "push the left stick up", lang_it_f1080, 1 },
-	{ "the bottom face button", lang_it_f1081, 1 },
-	{ "the button that opens RetroDS's menu (Home, Menu or Function)", lang_it_f1082, 1 },
-	{ "the hero", lang_it_f1083, 1 },
-	{ "the left face button", lang_it_f1084, 1 },
-	{ "the left shoulder button", lang_it_f1085, 1 },
-	{ "the logo", lang_it_f1086, 1 },
-	{ "the patch beside the ROM", lang_it_f1087, 1 },
-	{ "the right face button", lang_it_f1088, 1 },
-	{ "the right shoulder button", lang_it_f1089, 1 },
-	{ "the second left shoulder button", lang_it_f1090, 1 },
-	{ "the second right shoulder button", lang_it_f1091, 1 },
-	{ "the system driver", lang_it_f1092, 1 },
-	{ "the top face button", lang_it_f1093, 1 },
-	{ "with", lang_it_f1094, 1 },
-	{ "with %s", lang_it_f1095, 1 },
-	{ "with another dump of the game (%s)", lang_it_f1096, 1 },
-	{ "with another version of the game (other patches, or another ROM)", lang_it_f1097, 1 },
-	{ "with the unchanged game (%s)", lang_it_f1098, 1 },
-	{ "without", lang_it_f1099, 1 },
-	{ "without the patches on", lang_it_f1100, 1 },
-	{ "\342\200\271", lang_it_f1101, 1 },
-	{ "\342\200\272", lang_it_f1102, 1 },
+	{ "With a patch on, the game keeps its own battery save (\"<game> + <patch>\"): off, it uses the original's", lang_it_f1035, 1 },
+	{ "With a patch on, the game keeps its own save states: off, it uses the original's (a state can come out garbled in the other)", lang_it_f1036, 1 },
+	{ "With automatic checks on, RetroDS looks for a new version each time the game list opens, and asks before downloading anything. Updates come from the releases on github.com/iosue-iulianus/retro-ds.", lang_it_f1037, 1 },
+	{ "With tags, like (USA)", lang_it_f1038, 1 },
+	{ "Without it, RetroDS keeps them in its own folder, and Android deletes that folder, save states included, when RetroDS is uninstalled.", lang_it_f1039, 1 },
+	{ "X", lang_it_f1040, 1 },
+	{ "X plays it.", lang_it_f1041, 1 },
+	{ "X starts the game you've selected. A opens its page: where you left off, your save states, achievements and clips. Closing a game saves where you are, and starting it again picks up there (Settings > In-Game).", lang_it_f1042, 1 },
+	{ "Xbox games", lang_it_f1043, 1 },
+	{ "Xbox games: RetroDS keeps that folder.", lang_it_f1044, 1 },
+	{ "Xbox: RetroDS passes the folder to RetroDX, which sets up and starts NFL 2K5.", lang_it_f1045, 1 },
+	{ "Y", lang_it_f1046, 1 },
+	{ "Yesterday, %s", lang_it_f1047, 1 },
+	{ "Yoshi's Island requires high performance mode on the Duo for 2 frames of run-ahead. Otherwise run-ahead defaults to 1.", lang_it_f1048, 1 },
+	{ "You chose the bottom screen for the game. The second screen goes on the other one.", lang_it_f1049, 1 },
+	{ "You chose the top screen for the game. The second screen goes on the other one.", lang_it_f1050, 1 },
+	{ "Your Xbox games", lang_it_f1051, 1 },
+	{ "Your clips and screenshots of this game, newest first.", lang_it_f1052, 1 },
+	{ "Your files", lang_it_f1053, 1 },
+	{ "Your games", lang_it_f1054, 1 },
+	{ "Your games and saves", lang_it_f1055, 1 },
+	{ "Your look", lang_it_f1056, 1 },
+	{ "Your notices look like this, here.", lang_it_f1057, 1 },
+	{ "Your own PNGs in the overlays folder. A screen without one gets the generated bezel in its default colors.", lang_it_f1058, 1 },
+	{ "Your own key, from steamgriddb.com: your profile > Preferences > API. RetroDS keeps it encrypted on this device.", lang_it_f1059, 1 },
+	{ "Your own key, from steamgriddb.com: your profile > Preferences > API. RetroDS keeps it encrypted on this device. Leave it empty to forget it.", lang_it_f1060, 1 },
+	{ "Your own key, from steamgriddb.com: your profile > Preferences > API. RetroDS keeps it on this computer, readable only by you.", lang_it_f1061, 1 },
+	{ "Your password, then Enter (Esc: cancel):", lang_it_f1062, 1 },
+	{ "Your retroachievements.org username, then Enter (Esc: cancel):", lang_it_f1063, 1 },
+	{ "Your saves and states are kept in RetroDS's folders, which an update doesn't touch.", lang_it_f1064, 1 },
+	{ "achievements", lang_it_f1065, 1 },
+	{ "color", lang_it_f1066, 1 },
+	{ "hex", lang_it_f1067, 1 },
+	{ "hue", lang_it_f1068, 1 },
+	{ "machine translated", lang_it_f1069, 1 },
+	{ "off", lang_it_f1070, 1 },
+	{ "on", lang_it_f1071, 1 },
+	{ "on the D-pad", lang_it_f1072, 1 },
+	{ "played", lang_it_f1073, 1 },
+	{ "point", lang_it_f1074, 1 },
+	{ "points", lang_it_f1075, 1 },
+	{ "presets", lang_it_f1076, 1 },
+	{ "press the left stick in", lang_it_f1077, 1 },
+	{ "push the left stick left", lang_it_f1078, 1 },
+	{ "push the left stick up", lang_it_f1079, 1 },
+	{ "the bottom face button", lang_it_f1080, 1 },
+	{ "the button that opens RetroDS's menu (Home, Menu or Function)", lang_it_f1081, 1 },
+	{ "the hero", lang_it_f1082, 1 },
+	{ "the left face button", lang_it_f1083, 1 },
+	{ "the left shoulder button", lang_it_f1084, 1 },
+	{ "the logo", lang_it_f1085, 1 },
+	{ "the patch beside the ROM", lang_it_f1086, 1 },
+	{ "the right face button", lang_it_f1087, 1 },
+	{ "the right shoulder button", lang_it_f1088, 1 },
+	{ "the second left shoulder button", lang_it_f1089, 1 },
+	{ "the second right shoulder button", lang_it_f1090, 1 },
+	{ "the system driver", lang_it_f1091, 1 },
+	{ "the top face button", lang_it_f1092, 1 },
+	{ "with", lang_it_f1093, 1 },
+	{ "with %s", lang_it_f1094, 1 },
+	{ "with another dump of the game (%s)", lang_it_f1095, 1 },
+	{ "with another version of the game (other patches, or another ROM)", lang_it_f1096, 1 },
+	{ "with the unchanged game (%s)", lang_it_f1097, 1 },
+	{ "without", lang_it_f1098, 1 },
+	{ "without the patches on", lang_it_f1099, 1 },
+	{ "\342\200\271", lang_it_f1100, 1 },
+	{ "\342\200\272", lang_it_f1101, 1 },
 };
 
 static const char* const lang_ja_f0[] = { " (\343\203\221\343\203\203\343\203\201)" };
@@ -9287,7 +9279,7 @@ static const char* const lang_ja_f446[] = { "\345\267\246\343\202\271\343\203\20
 static const char* const lang_ja_f447[] = { "\345\267\246\343\202\271\343\203\206\343\202\243\343\203\203\343\202\257: \344\270\212" };
 static const char* const lang_ja_f448[] = { "\345\205\245\345\212\233\351\201\205\345\273\266\343\201\214\346\270\233\343\202\212\343\200\201\346\234\254\344\275\223\343\201\256\350\262\240\350\215\267\343\201\214\345\242\227\343\201\210\343\201\276\343\201\231\343\200\202\343\202\252\343\203\263\343\201\256\351\226\223\343\203\225\343\203\254\343\203\274\343\203\240\343\203\220\343\203\203\343\203\225\343\202\241\343\201\257\343\202\252\343\203\225\343\201\253\343\201\252\343\202\212\343\201\276\343\201\231\343\200\202" };
 static const char* const lang_ja_f449[] = { "\345\205\245\345\212\233\351\201\205\345\273\266\343\201\214\346\270\233\343\202\212\343\200\201\346\234\254\344\275\223\343\201\256\350\262\240\350\215\267\343\201\214\345\242\227\343\201\210\343\201\276\343\201\231\343\200\202\343\201\223\343\201\256\346\234\254\344\275\223\343\201\247\343\201\257\346\250\231\346\272\226\343\201\247\343\202\252\343\203\225\343\201\247\343\201\231\357\274\232\343\203\201\343\203\203\343\203\227\343\201\253\343\201\257\351\207\215\343\201\231\343\201\216\343\202\213\345\240\264\345\220\210\343\201\214\343\201\202\343\202\212\343\201\276\343\201\231\343\200\202\343\201\276\343\201\232\343\201\2571\343\203\225\343\203\254\343\203\274\343\203\240\343\201\247\343\201\212\350\251\246\343\201\227\343\201\217\343\201\240\343\201\225\343\201\204\343\200\202" };
-static const char* const lang_ja_f450[] = { "\345\205\245\345\212\233\351\201\205\345\273\266\343\201\214\346\270\233\343\202\212\343\200\201\346\234\254\344\275\223\343\201\256\350\262\240\350\215\267\343\201\214\345\242\227\343\201\210\343\201\276\343\201\231\343\200\202Duo \343\201\247\343\201\257\343\200\201Yoshi's Island \343\201\256 2 \343\203\225\343\203\254\343\203\274\343\203\240\343\201\253\343\201\257\343\203\221\343\203\225\343\202\251\343\203\274\343\203\236\343\203\263\343\202\271\343\203\242\343\203\274\343\203\211\343\200\214\344\270\255\343\200\215\343\201\214\345\277\205\350\246\201\343\201\247\343\201\231 (\343\203\223\343\203\207\343\202\252\343\202\257\343\203\252\343\203\203\343\203\227\343\201\214\343\202\252\343\203\263\343\201\252\343\202\211\343\200\214\351\253\230\343\200\215)\343\200\202" };
+static const char* const lang_ja_f450[] = { "\345\205\245\345\212\233\351\201\205\345\273\266\343\201\214\346\270\233\343\202\212\343\200\201\346\234\254\344\275\223\343\201\256\350\262\240\350\215\267\343\201\214\345\242\227\343\201\210\343\201\276\343\201\231\343\200\202Duo \343\201\247\343\201\257\343\200\201Yoshi's Island \343\201\256 2 \343\203\225\343\203\254\343\203\274\343\203\240\343\201\253\343\201\257\343\203\221\343\203\225\343\202\251\343\203\274\343\203\236\343\203\263\343\202\271\343\203\242\343\203\274\343\203\211\343\200\214\351\253\230\343\200\215\343\201\214\345\277\205\350\246\201\343\201\247\343\201\231\343\200\202" };
 static const char* const lang_ja_f451[] = { "\345\205\245\345\212\233\351\201\205\345\273\266\343\201\214\346\270\233\343\202\212\343\200\201\346\234\254\344\275\223\343\201\256\350\262\240\350\215\267\343\201\214\345\242\227\343\201\210\343\201\276\343\201\231\343\200\202\343\203\223\343\203\207\343\202\252\343\202\257\343\203\252\343\203\203\343\203\227\343\201\214\343\202\252\343\203\263\343\201\256\343\201\250\343\201\215\343\200\201Duo \343\201\247\343\201\257 Yoshi's Island \343\201\250 Symphony of the Night \343\201\253\343\203\221\343\203\225\343\202\251\343\203\274\343\203\236\343\203\263\343\202\271\343\203\242\343\203\274\343\203\211\343\200\214\351\253\230\343\200\215\343\201\214\345\277\205\350\246\201\343\201\247\343\201\231\343\200\202" };
 static const char* const lang_ja_f452[] = { "\343\202\267\343\202\271\343\203\206\343\203\240\343\201\253\344\273\273\343\201\233\343\202\213" };
 static const char* const lang_ja_f453[] = { "\343\203\251\343\202\244\343\203\226\343\203\251\343\203\252\343\201\256\343\202\242\343\203\274\343\203\210" };
@@ -9872,74 +9864,73 @@ static const char* const lang_ja_f1031[] = { "\344\270\255\346\226\255\343\201\2
 static const char* const lang_ja_f1032[] = { "\343\202\262\343\203\274\343\203\240\343\202\222\350\241\250\347\244\272\343\201\231\343\202\213\347\224\273\351\235\242\343\200\202" };
 static const char* const lang_ja_f1033[] = { "\350\241\250\347\244\272\343\201\231\343\202\213\347\224\273\351\235\242\343\200\201\343\202\271\343\202\261\343\203\274\343\203\253\343\200\201\351\226\223\351\232\224" };
 static const char* const lang_ja_f1034[] = { "\343\203\223\343\203\207\343\202\252\343\202\257\343\203\252\343\203\203\343\203\227\343\201\214\343\202\252\343\203\263\343\201\256\343\201\250\343\201\215\343\200\201Duo \343\201\256 Symphony of the Night \343\201\247\343\203\251\343\203\263\343\202\242\343\203\230\343\203\203\343\203\211\343\202\222\344\275\277\343\201\206\343\201\253\343\201\257\343\203\221\343\203\225\343\202\251\343\203\274\343\203\236\343\203\263\343\202\271\343\203\242\343\203\274\343\203\211\343\200\214\351\253\230\343\200\215\343\201\214\345\277\205\350\246\201\343\201\247\343\201\231\343\200\202\343\201\235\343\201\206\343\201\247\343\201\252\343\201\221\343\202\214\343\201\260\343\203\251\343\203\263\343\202\242\343\203\230\343\203\203\343\203\211\343\201\257\350\207\252\345\213\225\343\201\247\343\202\252\343\203\225\343\201\253\343\201\252\343\202\212\343\201\276\343\201\231\343\200\202" };
-static const char* const lang_ja_f1035[] = { "\343\203\223\343\203\207\343\202\252\343\202\257\343\203\252\343\203\203\343\203\227\343\201\214\343\202\252\343\203\263\343\201\256\343\201\250\343\201\215\343\200\201Duo \343\201\256 Yoshi's Island \343\201\247\343\203\251\343\203\263\343\202\242\343\203\230\343\203\203\343\203\211 2 \343\203\225\343\203\254\343\203\274\343\203\240\343\202\222\344\275\277\343\201\206\343\201\253\343\201\257\343\203\221\343\203\225\343\202\251\343\203\274\343\203\236\343\203\263\343\202\271\343\203\242\343\203\274\343\203\211\343\200\214\351\253\230\343\200\215\343\201\214\345\277\205\350\246\201\343\201\247\343\201\231\343\200\202\343\201\235\343\201\206\343\201\247\343\201\252\343\201\221\343\202\214\343\201\260\343\203\251\343\203\263\343\202\242\343\203\230\343\203\203\343\203\211\343\201\257 1 \343\201\253\343\201\252\343\202\212\343\201\276\343\201\231\343\200\202" };
-static const char* const lang_ja_f1036[] = { "\343\203\221\343\203\203\343\203\201\343\201\214\343\202\252\343\203\263\343\201\256\343\201\250\343\201\215\343\200\201\343\202\262\343\203\274\343\203\240\343\201\257\347\213\254\350\207\252\343\201\256\343\203\220\343\203\203\343\203\206\343\203\252\343\203\274\343\202\273\343\203\274\343\203\226 (\343\200\214<\343\202\262\343\203\274\343\203\240> + <\343\203\221\343\203\203\343\203\201>\343\200\215) \343\202\222\344\275\277\343\201\204\343\201\276\343\201\231\343\200\202\343\202\252\343\203\225\343\201\247\343\201\257\345\205\203\343\201\256\343\202\202\343\201\256\343\202\222\344\275\277\343\201\204\343\201\276\343\201\231" };
-static const char* const lang_ja_f1037[] = { "\343\203\221\343\203\203\343\203\201\343\201\214\343\202\252\343\203\263\343\201\256\343\201\250\343\201\215\343\200\201\343\202\262\343\203\274\343\203\240\343\201\257\347\213\254\350\207\252\343\201\256\343\202\271\343\203\206\343\203\274\343\203\210\343\202\222\344\275\277\343\201\204\343\201\276\343\201\231\343\200\202\343\202\252\343\203\225\343\201\247\343\201\257\345\205\203\343\201\256\343\202\202\343\201\256\343\202\222\344\275\277\343\201\204\343\201\276\343\201\231 (\343\202\202\343\201\206\344\270\200\346\226\271\343\201\247\343\202\271\343\203\206\343\203\274\343\203\210\343\201\214\346\226\207\345\255\227\345\214\226\343\201\221\343\201\231\343\202\213\343\201\223\343\201\250\343\201\214\343\201\202\343\202\212\343\201\276\343\201\231)" };
-static const char* const lang_ja_f1038[] = { "\350\207\252\345\213\225\343\203\201\343\202\247\343\203\203\343\202\257\343\201\214\343\202\252\343\203\263\343\201\256\345\240\264\345\220\210\343\200\201RetroDS \343\201\257\343\202\262\343\203\274\343\203\240\343\203\252\343\202\271\343\203\210\343\202\222\351\226\213\343\201\217\343\201\237\343\201\263\343\201\253\346\226\260\343\201\227\343\201\204\343\203\220\343\203\274\343\202\270\343\203\247\343\203\263\343\202\222\347\242\272\350\252\215\343\201\227\343\200\201\343\203\200\343\202\246\343\203\263\343\203\255\343\203\274\343\203\211\343\201\231\343\202\213\345\211\215\343\201\253\347\242\272\350\252\215\343\202\222\346\261\202\343\202\201\343\201\276\343\201\231\343\200\202\346\233\264\346\226\260\343\201\257 github.com/iosue-iulianus/retro-ds \343\201\256\343\203\252\343\203\252\343\203\274\343\202\271\343\201\213\343\202\211\345\217\226\345\276\227\343\201\227\343\201\276\343\201\231\343\200\202" };
-static const char* const lang_ja_f1039[] = { "\343\202\277\343\202\260\343\201\202\343\202\212 (\344\276\213: (USA))" };
-static const char* const lang_ja_f1040[] = { "\350\250\261\345\217\257\343\201\227\343\201\252\343\201\204\343\201\250\343\200\201RetroDS \343\201\257\350\207\252\345\210\206\343\201\256\343\203\225\343\202\251\343\203\253\343\203\200\343\201\253\344\277\235\345\255\230\343\201\227\343\200\201RetroDS \343\202\222\343\202\242\343\203\263\343\202\244\343\203\263\343\202\271\343\203\210\343\203\274\343\203\253\343\201\231\343\202\213\343\201\250 Android \343\201\214\343\202\271\343\203\206\343\203\274\343\203\210\343\201\224\343\201\250\343\201\235\343\201\256\343\203\225\343\202\251\343\203\253\343\203\200\343\202\222\345\211\212\351\231\244\343\201\227\343\201\276\343\201\231\343\200\202" };
-static const char* const lang_ja_f1041[] = { "X" };
-static const char* const lang_ja_f1042[] = { "X\343\201\247\345\206\215\347\224\237\343\201\227\343\201\276\343\201\231\343\200\202" };
-static const char* const lang_ja_f1043[] = { "X \343\201\247\351\201\270\343\202\223\343\201\240\343\202\262\343\203\274\343\203\240\343\202\222\345\247\213\343\202\201\343\201\276\343\201\231\343\200\202A \343\201\247\343\201\235\343\201\256\343\203\232\343\203\274\343\202\270\343\202\222\351\226\213\343\201\215\343\201\276\343\201\231: \344\270\255\346\226\255\343\201\227\343\201\237\343\201\250\343\201\223\343\202\215\343\200\201\343\202\273\343\203\274\343\203\226\343\202\271\343\203\206\343\203\274\343\203\210\343\200\201\345\256\237\347\270\276\343\200\201\343\202\257\343\203\252\343\203\203\343\203\227\343\200\202\343\202\262\343\203\274\343\203\240\343\202\222\351\226\211\343\201\230\343\202\213\343\201\250\344\273\212\343\201\256\345\240\264\346\211\200\343\201\214\344\277\235\345\255\230\343\201\225\343\202\214\343\200\201\346\254\241\343\201\253\345\247\213\343\202\201\343\202\213\343\201\250\343\201\235\343\201\223\343\201\213\343\202\211\345\206\215\351\226\213\343\201\227\343\201\276\343\201\231 (\350\250\255\345\256\232 > \343\202\262\343\203\274\343\203\240\344\270\255)\343\200\202" };
-static const char* const lang_ja_f1044[] = { "Xbox \343\201\256\343\202\262\343\203\274\343\203\240" };
-static const char* const lang_ja_f1045[] = { "Xbox \343\201\256\343\202\262\343\203\274\343\203\240\357\274\232RetroDS \343\201\214\343\201\235\343\201\256\343\203\225\343\202\251\343\203\253\343\203\200\343\202\222\350\246\232\343\201\210\343\201\276\343\201\231\343\200\202" };
-static const char* const lang_ja_f1046[] = { "Xbox\357\274\232RetroDS \343\201\257\343\203\225\343\202\251\343\203\253\343\203\200\343\202\222 RetroDX \343\201\253\346\270\241\343\201\227\343\200\201RetroDX \343\201\214 NFL 2K5 \343\202\222\346\272\226\345\202\231\343\201\227\343\201\246\350\265\267\345\213\225\343\201\227\343\201\276\343\201\231\343\200\202" };
-static const char* const lang_ja_f1047[] = { "Y" };
-static const char* const lang_ja_f1048[] = { "\346\230\250\346\227\245 %s" };
-static const char* const lang_ja_f1049[] = { "Duo \343\201\256 Yoshi's Island \343\201\247\343\203\251\343\203\263\343\202\242\343\203\230\343\203\203\343\203\211 2 \343\203\225\343\203\254\343\203\274\343\203\240\343\202\222\344\275\277\343\201\206\343\201\253\343\201\257\343\203\221\343\203\225\343\202\251\343\203\274\343\203\236\343\203\263\343\202\271\343\203\242\343\203\274\343\203\211\343\200\214\344\270\255\343\200\215\343\201\214\345\277\205\350\246\201\343\201\247\343\201\231\343\200\202\343\201\235\343\201\206\343\201\247\343\201\252\343\201\221\343\202\214\343\201\260\343\203\251\343\203\263\343\202\242\343\203\230\343\203\203\343\203\211\343\201\257 1 \343\201\253\343\201\252\343\202\212\343\201\276\343\201\231\343\200\202" };
-static const char* const lang_ja_f1050[] = { "\343\202\262\343\203\274\343\203\240\343\201\253\344\270\213\347\224\273\351\235\242\343\202\222\351\201\270\343\201\263\343\201\276\343\201\227\343\201\237\343\200\2022 \347\224\273\351\235\242\347\233\256\343\201\257\343\202\202\343\201\206\344\270\200\346\226\271\343\201\253\350\241\250\347\244\272\343\201\225\343\202\214\343\201\276\343\201\231\343\200\202" };
-static const char* const lang_ja_f1051[] = { "\343\202\262\343\203\274\343\203\240\343\201\253\344\270\212\347\224\273\351\235\242\343\202\222\351\201\270\343\201\263\343\201\276\343\201\227\343\201\237\343\200\2022 \347\224\273\351\235\242\347\233\256\343\201\257\343\202\202\343\201\206\344\270\200\346\226\271\343\201\253\350\241\250\347\244\272\343\201\225\343\202\214\343\201\276\343\201\231\343\200\202" };
-static const char* const lang_ja_f1052[] = { "Xbox \343\202\262\343\203\274\343\203\240" };
-static const char* const lang_ja_f1053[] = { "\343\201\223\343\201\256\343\202\262\343\203\274\343\203\240\343\201\256\343\202\257\343\203\252\343\203\203\343\203\227\343\201\250\343\202\271\343\202\257\343\203\252\343\203\274\343\203\263\343\202\267\343\203\247\343\203\203\343\203\210 (\346\226\260\343\201\227\343\201\204\351\240\206)\343\200\202" };
-static const char* const lang_ja_f1054[] = { "\343\203\225\343\202\241\343\202\244\343\203\253" };
-static const char* const lang_ja_f1055[] = { "\343\202\262\343\203\274\343\203\240\343\201\256\343\203\225\343\202\251\343\203\253\343\203\200" };
-static const char* const lang_ja_f1056[] = { "\343\202\262\343\203\274\343\203\240\343\201\250\343\202\273\343\203\274\343\203\226\343\203\207\343\203\274\343\202\277" };
-static const char* const lang_ja_f1057[] = { "\350\246\213\343\201\237\347\233\256" };
-static const char* const lang_ja_f1058[] = { "\351\200\232\347\237\245\343\201\257\343\201\223\343\201\256\350\246\213\343\201\237\347\233\256\343\201\247\343\200\201\343\201\223\343\201\223\343\201\253\345\207\272\343\201\276\343\201\231\343\200\202" };
-static const char* const lang_ja_f1059[] = { "overlays \343\203\225\343\202\251\343\203\253\343\203\200\343\201\253\343\201\202\343\201\252\343\201\237\343\201\256 PNG \343\202\222\343\200\202PNG \343\201\256\343\201\252\343\201\204\347\224\273\351\235\242\343\201\253\343\201\257\343\200\201\345\210\235\346\234\237\350\211\262\343\201\256\347\224\237\346\210\220\343\201\225\343\202\214\343\201\237\343\203\231\343\202\274\343\203\253\343\201\214\344\273\230\343\201\215\343\201\276\343\201\231\343\200\202" };
-static const char* const lang_ja_f1060[] = { "\343\201\202\343\201\252\343\201\237\350\207\252\350\272\253\343\201\256\343\202\255\343\203\274\343\200\201steamgriddb.com: \343\203\227\343\203\255\343\203\225\343\202\243\343\203\274\343\203\253 > Preferences > API \343\201\213\343\202\211\343\200\202RetroDS \343\201\257\343\201\223\343\201\256\346\234\254\344\275\223\343\201\253\346\232\227\345\217\267\345\214\226\343\201\227\343\201\246\344\277\235\345\255\230\343\201\227\343\201\276\343\201\231\343\200\202" };
-static const char* const lang_ja_f1061[] = { "\343\201\202\343\201\252\343\201\237\350\207\252\350\272\253\343\201\256\343\202\255\343\203\274\343\200\201steamgriddb.com: \343\203\227\343\203\255\343\203\225\343\202\243\343\203\274\343\203\253 > Preferences > API \343\201\213\343\202\211\343\200\202RetroDS \343\201\257\343\201\223\343\201\256\346\234\254\344\275\223\343\201\253\346\232\227\345\217\267\345\214\226\343\201\227\343\201\246\344\277\235\345\255\230\343\201\227\343\201\276\343\201\231\343\200\202\347\251\272\343\201\253\343\201\231\343\202\213\343\201\250\346\266\210\345\216\273\343\201\227\343\201\276\343\201\231\343\200\202" };
-static const char* const lang_ja_f1062[] = { "\343\201\202\343\201\252\343\201\237\350\207\252\350\272\253\343\201\256\343\202\255\343\203\274\343\200\201steamgriddb.com: \343\203\227\343\203\255\343\203\225\343\202\243\343\203\274\343\203\253 > Preferences > API \343\201\213\343\202\211\343\200\202RetroDS \343\201\257\343\201\223\343\201\256\343\203\221\343\202\275\343\202\263\343\203\263\343\201\253\343\201\202\343\201\252\343\201\237\343\201\240\343\201\221\343\201\214\350\252\255\343\202\201\343\202\213\345\275\242\343\201\247\344\277\235\345\255\230\343\201\227\343\201\276\343\201\231\343\200\202" };
-static const char* const lang_ja_f1063[] = { "\343\203\221\343\202\271\343\203\257\343\203\274\343\203\211\343\202\222\345\205\245\345\212\233\343\201\227\343\201\246 Enter (Esc: \343\202\255\343\203\243\343\203\263\343\202\273\343\203\253):" };
-static const char* const lang_ja_f1064[] = { "retroachievements.org \343\201\256\343\203\246\343\203\274\343\202\266\343\203\274\345\220\215\343\202\222\345\205\245\345\212\233\343\201\227\343\201\246 Enter (Esc: \343\202\255\343\203\243\343\203\263\343\202\273\343\203\253):" };
-static const char* const lang_ja_f1065[] = { "\343\202\273\343\203\274\343\203\226\343\201\250\343\202\271\343\203\206\343\203\274\343\203\210\343\201\257 RetroDS \343\201\256\343\203\225\343\202\251\343\203\253\343\203\200\343\201\253\343\201\202\343\202\212\343\200\201\346\233\264\346\226\260\343\201\247\343\201\257\345\244\211\343\202\217\343\202\212\343\201\276\343\201\233\343\202\223\343\200\202" };
-static const char* const lang_ja_f1066[] = { "\345\256\237\347\270\276" };
-static const char* const lang_ja_f1067[] = { "\350\211\262" };
-static const char* const lang_ja_f1068[] = { "hex" };
-static const char* const lang_ja_f1069[] = { "\350\211\262\347\233\270" };
-static const char* const lang_ja_f1070[] = { "\346\251\237\346\242\260\347\277\273\350\250\263" };
-static const char* const lang_ja_f1071[] = { "\343\202\252\343\203\225" };
-static const char* const lang_ja_f1072[] = { "\343\202\252\343\203\263" };
-static const char* const lang_ja_f1073[] = { "\345\215\201\345\255\227\343\202\255\343\203\274\343\201\256" };
-static const char* const lang_ja_f1074[] = { "\343\203\227\343\203\254\343\202\244" };
+static const char* const lang_ja_f1035[] = { "\343\203\221\343\203\203\343\203\201\343\201\214\343\202\252\343\203\263\343\201\256\343\201\250\343\201\215\343\200\201\343\202\262\343\203\274\343\203\240\343\201\257\347\213\254\350\207\252\343\201\256\343\203\220\343\203\203\343\203\206\343\203\252\343\203\274\343\202\273\343\203\274\343\203\226 (\343\200\214<\343\202\262\343\203\274\343\203\240> + <\343\203\221\343\203\203\343\203\201>\343\200\215) \343\202\222\344\275\277\343\201\204\343\201\276\343\201\231\343\200\202\343\202\252\343\203\225\343\201\247\343\201\257\345\205\203\343\201\256\343\202\202\343\201\256\343\202\222\344\275\277\343\201\204\343\201\276\343\201\231" };
+static const char* const lang_ja_f1036[] = { "\343\203\221\343\203\203\343\203\201\343\201\214\343\202\252\343\203\263\343\201\256\343\201\250\343\201\215\343\200\201\343\202\262\343\203\274\343\203\240\343\201\257\347\213\254\350\207\252\343\201\256\343\202\271\343\203\206\343\203\274\343\203\210\343\202\222\344\275\277\343\201\204\343\201\276\343\201\231\343\200\202\343\202\252\343\203\225\343\201\247\343\201\257\345\205\203\343\201\256\343\202\202\343\201\256\343\202\222\344\275\277\343\201\204\343\201\276\343\201\231 (\343\202\202\343\201\206\344\270\200\346\226\271\343\201\247\343\202\271\343\203\206\343\203\274\343\203\210\343\201\214\346\226\207\345\255\227\345\214\226\343\201\221\343\201\231\343\202\213\343\201\223\343\201\250\343\201\214\343\201\202\343\202\212\343\201\276\343\201\231)" };
+static const char* const lang_ja_f1037[] = { "\350\207\252\345\213\225\343\203\201\343\202\247\343\203\203\343\202\257\343\201\214\343\202\252\343\203\263\343\201\256\345\240\264\345\220\210\343\200\201RetroDS \343\201\257\343\202\262\343\203\274\343\203\240\343\203\252\343\202\271\343\203\210\343\202\222\351\226\213\343\201\217\343\201\237\343\201\263\343\201\253\346\226\260\343\201\227\343\201\204\343\203\220\343\203\274\343\202\270\343\203\247\343\203\263\343\202\222\347\242\272\350\252\215\343\201\227\343\200\201\343\203\200\343\202\246\343\203\263\343\203\255\343\203\274\343\203\211\343\201\231\343\202\213\345\211\215\343\201\253\347\242\272\350\252\215\343\202\222\346\261\202\343\202\201\343\201\276\343\201\231\343\200\202\346\233\264\346\226\260\343\201\257 github.com/iosue-iulianus/retro-ds \343\201\256\343\203\252\343\203\252\343\203\274\343\202\271\343\201\213\343\202\211\345\217\226\345\276\227\343\201\227\343\201\276\343\201\231\343\200\202" };
+static const char* const lang_ja_f1038[] = { "\343\202\277\343\202\260\343\201\202\343\202\212 (\344\276\213: (USA))" };
+static const char* const lang_ja_f1039[] = { "\350\250\261\345\217\257\343\201\227\343\201\252\343\201\204\343\201\250\343\200\201RetroDS \343\201\257\350\207\252\345\210\206\343\201\256\343\203\225\343\202\251\343\203\253\343\203\200\343\201\253\344\277\235\345\255\230\343\201\227\343\200\201RetroDS \343\202\222\343\202\242\343\203\263\343\202\244\343\203\263\343\202\271\343\203\210\343\203\274\343\203\253\343\201\231\343\202\213\343\201\250 Android \343\201\214\343\202\271\343\203\206\343\203\274\343\203\210\343\201\224\343\201\250\343\201\235\343\201\256\343\203\225\343\202\251\343\203\253\343\203\200\343\202\222\345\211\212\351\231\244\343\201\227\343\201\276\343\201\231\343\200\202" };
+static const char* const lang_ja_f1040[] = { "X" };
+static const char* const lang_ja_f1041[] = { "X\343\201\247\345\206\215\347\224\237\343\201\227\343\201\276\343\201\231\343\200\202" };
+static const char* const lang_ja_f1042[] = { "X \343\201\247\351\201\270\343\202\223\343\201\240\343\202\262\343\203\274\343\203\240\343\202\222\345\247\213\343\202\201\343\201\276\343\201\231\343\200\202A \343\201\247\343\201\235\343\201\256\343\203\232\343\203\274\343\202\270\343\202\222\351\226\213\343\201\215\343\201\276\343\201\231: \344\270\255\346\226\255\343\201\227\343\201\237\343\201\250\343\201\223\343\202\215\343\200\201\343\202\273\343\203\274\343\203\226\343\202\271\343\203\206\343\203\274\343\203\210\343\200\201\345\256\237\347\270\276\343\200\201\343\202\257\343\203\252\343\203\203\343\203\227\343\200\202\343\202\262\343\203\274\343\203\240\343\202\222\351\226\211\343\201\230\343\202\213\343\201\250\344\273\212\343\201\256\345\240\264\346\211\200\343\201\214\344\277\235\345\255\230\343\201\225\343\202\214\343\200\201\346\254\241\343\201\253\345\247\213\343\202\201\343\202\213\343\201\250\343\201\235\343\201\223\343\201\213\343\202\211\345\206\215\351\226\213\343\201\227\343\201\276\343\201\231 (\350\250\255\345\256\232 > \343\202\262\343\203\274\343\203\240\344\270\255)\343\200\202" };
+static const char* const lang_ja_f1043[] = { "Xbox \343\201\256\343\202\262\343\203\274\343\203\240" };
+static const char* const lang_ja_f1044[] = { "Xbox \343\201\256\343\202\262\343\203\274\343\203\240\357\274\232RetroDS \343\201\214\343\201\235\343\201\256\343\203\225\343\202\251\343\203\253\343\203\200\343\202\222\350\246\232\343\201\210\343\201\276\343\201\231\343\200\202" };
+static const char* const lang_ja_f1045[] = { "Xbox\357\274\232RetroDS \343\201\257\343\203\225\343\202\251\343\203\253\343\203\200\343\202\222 RetroDX \343\201\253\346\270\241\343\201\227\343\200\201RetroDX \343\201\214 NFL 2K5 \343\202\222\346\272\226\345\202\231\343\201\227\343\201\246\350\265\267\345\213\225\343\201\227\343\201\276\343\201\231\343\200\202" };
+static const char* const lang_ja_f1046[] = { "Y" };
+static const char* const lang_ja_f1047[] = { "\346\230\250\346\227\245 %s" };
+static const char* const lang_ja_f1048[] = { "Duo \343\201\256 Yoshi's Island \343\201\247\343\203\251\343\203\263\343\202\242\343\203\230\343\203\203\343\203\211 2 \343\203\225\343\203\254\343\203\274\343\203\240\343\202\222\344\275\277\343\201\206\343\201\253\343\201\257\343\203\221\343\203\225\343\202\251\343\203\274\343\203\236\343\203\263\343\202\271\343\203\242\343\203\274\343\203\211\343\200\214\351\253\230\343\200\215\343\201\214\345\277\205\350\246\201\343\201\247\343\201\231\343\200\202\343\201\235\343\201\206\343\201\247\343\201\252\343\201\221\343\202\214\343\201\260\343\203\251\343\203\263\343\202\242\343\203\230\343\203\203\343\203\211\343\201\257 1 \343\201\253\343\201\252\343\202\212\343\201\276\343\201\231\343\200\202" };
+static const char* const lang_ja_f1049[] = { "\343\202\262\343\203\274\343\203\240\343\201\253\344\270\213\347\224\273\351\235\242\343\202\222\351\201\270\343\201\263\343\201\276\343\201\227\343\201\237\343\200\2022 \347\224\273\351\235\242\347\233\256\343\201\257\343\202\202\343\201\206\344\270\200\346\226\271\343\201\253\350\241\250\347\244\272\343\201\225\343\202\214\343\201\276\343\201\231\343\200\202" };
+static const char* const lang_ja_f1050[] = { "\343\202\262\343\203\274\343\203\240\343\201\253\344\270\212\347\224\273\351\235\242\343\202\222\351\201\270\343\201\263\343\201\276\343\201\227\343\201\237\343\200\2022 \347\224\273\351\235\242\347\233\256\343\201\257\343\202\202\343\201\206\344\270\200\346\226\271\343\201\253\350\241\250\347\244\272\343\201\225\343\202\214\343\201\276\343\201\231\343\200\202" };
+static const char* const lang_ja_f1051[] = { "Xbox \343\202\262\343\203\274\343\203\240" };
+static const char* const lang_ja_f1052[] = { "\343\201\223\343\201\256\343\202\262\343\203\274\343\203\240\343\201\256\343\202\257\343\203\252\343\203\203\343\203\227\343\201\250\343\202\271\343\202\257\343\203\252\343\203\274\343\203\263\343\202\267\343\203\247\343\203\203\343\203\210 (\346\226\260\343\201\227\343\201\204\351\240\206)\343\200\202" };
+static const char* const lang_ja_f1053[] = { "\343\203\225\343\202\241\343\202\244\343\203\253" };
+static const char* const lang_ja_f1054[] = { "\343\202\262\343\203\274\343\203\240\343\201\256\343\203\225\343\202\251\343\203\253\343\203\200" };
+static const char* const lang_ja_f1055[] = { "\343\202\262\343\203\274\343\203\240\343\201\250\343\202\273\343\203\274\343\203\226\343\203\207\343\203\274\343\202\277" };
+static const char* const lang_ja_f1056[] = { "\350\246\213\343\201\237\347\233\256" };
+static const char* const lang_ja_f1057[] = { "\351\200\232\347\237\245\343\201\257\343\201\223\343\201\256\350\246\213\343\201\237\347\233\256\343\201\247\343\200\201\343\201\223\343\201\223\343\201\253\345\207\272\343\201\276\343\201\231\343\200\202" };
+static const char* const lang_ja_f1058[] = { "overlays \343\203\225\343\202\251\343\203\253\343\203\200\343\201\253\343\201\202\343\201\252\343\201\237\343\201\256 PNG \343\202\222\343\200\202PNG \343\201\256\343\201\252\343\201\204\347\224\273\351\235\242\343\201\253\343\201\257\343\200\201\345\210\235\346\234\237\350\211\262\343\201\256\347\224\237\346\210\220\343\201\225\343\202\214\343\201\237\343\203\231\343\202\274\343\203\253\343\201\214\344\273\230\343\201\215\343\201\276\343\201\231\343\200\202" };
+static const char* const lang_ja_f1059[] = { "\343\201\202\343\201\252\343\201\237\350\207\252\350\272\253\343\201\256\343\202\255\343\203\274\343\200\201steamgriddb.com: \343\203\227\343\203\255\343\203\225\343\202\243\343\203\274\343\203\253 > Preferences > API \343\201\213\343\202\211\343\200\202RetroDS \343\201\257\343\201\223\343\201\256\346\234\254\344\275\223\343\201\253\346\232\227\345\217\267\345\214\226\343\201\227\343\201\246\344\277\235\345\255\230\343\201\227\343\201\276\343\201\231\343\200\202" };
+static const char* const lang_ja_f1060[] = { "\343\201\202\343\201\252\343\201\237\350\207\252\350\272\253\343\201\256\343\202\255\343\203\274\343\200\201steamgriddb.com: \343\203\227\343\203\255\343\203\225\343\202\243\343\203\274\343\203\253 > Preferences > API \343\201\213\343\202\211\343\200\202RetroDS \343\201\257\343\201\223\343\201\256\346\234\254\344\275\223\343\201\253\346\232\227\345\217\267\345\214\226\343\201\227\343\201\246\344\277\235\345\255\230\343\201\227\343\201\276\343\201\231\343\200\202\347\251\272\343\201\253\343\201\231\343\202\213\343\201\250\346\266\210\345\216\273\343\201\227\343\201\276\343\201\231\343\200\202" };
+static const char* const lang_ja_f1061[] = { "\343\201\202\343\201\252\343\201\237\350\207\252\350\272\253\343\201\256\343\202\255\343\203\274\343\200\201steamgriddb.com: \343\203\227\343\203\255\343\203\225\343\202\243\343\203\274\343\203\253 > Preferences > API \343\201\213\343\202\211\343\200\202RetroDS \343\201\257\343\201\223\343\201\256\343\203\221\343\202\275\343\202\263\343\203\263\343\201\253\343\201\202\343\201\252\343\201\237\343\201\240\343\201\221\343\201\214\350\252\255\343\202\201\343\202\213\345\275\242\343\201\247\344\277\235\345\255\230\343\201\227\343\201\276\343\201\231\343\200\202" };
+static const char* const lang_ja_f1062[] = { "\343\203\221\343\202\271\343\203\257\343\203\274\343\203\211\343\202\222\345\205\245\345\212\233\343\201\227\343\201\246 Enter (Esc: \343\202\255\343\203\243\343\203\263\343\202\273\343\203\253):" };
+static const char* const lang_ja_f1063[] = { "retroachievements.org \343\201\256\343\203\246\343\203\274\343\202\266\343\203\274\345\220\215\343\202\222\345\205\245\345\212\233\343\201\227\343\201\246 Enter (Esc: \343\202\255\343\203\243\343\203\263\343\202\273\343\203\253):" };
+static const char* const lang_ja_f1064[] = { "\343\202\273\343\203\274\343\203\226\343\201\250\343\202\271\343\203\206\343\203\274\343\203\210\343\201\257 RetroDS \343\201\256\343\203\225\343\202\251\343\203\253\343\203\200\343\201\253\343\201\202\343\202\212\343\200\201\346\233\264\346\226\260\343\201\247\343\201\257\345\244\211\343\202\217\343\202\212\343\201\276\343\201\233\343\202\223\343\200\202" };
+static const char* const lang_ja_f1065[] = { "\345\256\237\347\270\276" };
+static const char* const lang_ja_f1066[] = { "\350\211\262" };
+static const char* const lang_ja_f1067[] = { "hex" };
+static const char* const lang_ja_f1068[] = { "\350\211\262\347\233\270" };
+static const char* const lang_ja_f1069[] = { "\346\251\237\346\242\260\347\277\273\350\250\263" };
+static const char* const lang_ja_f1070[] = { "\343\202\252\343\203\225" };
+static const char* const lang_ja_f1071[] = { "\343\202\252\343\203\263" };
+static const char* const lang_ja_f1072[] = { "\345\215\201\345\255\227\343\202\255\343\203\274\343\201\256" };
+static const char* const lang_ja_f1073[] = { "\343\203\227\343\203\254\343\202\244" };
+static const char* const lang_ja_f1074[] = { "\343\203\235\343\202\244\343\203\263\343\203\210" };
 static const char* const lang_ja_f1075[] = { "\343\203\235\343\202\244\343\203\263\343\203\210" };
-static const char* const lang_ja_f1076[] = { "\343\203\235\343\202\244\343\203\263\343\203\210" };
-static const char* const lang_ja_f1077[] = { "\343\203\227\343\203\252\343\202\273\343\203\203\343\203\210" };
-static const char* const lang_ja_f1078[] = { "\345\267\246\343\202\271\343\203\206\343\202\243\343\203\203\343\202\257\343\202\222\346\212\274\343\201\227\350\276\274\343\202\200" };
-static const char* const lang_ja_f1079[] = { "\345\267\246\343\202\271\343\203\206\343\202\243\343\203\203\343\202\257\343\202\222\345\267\246\343\201\253\345\200\222\343\201\231" };
-static const char* const lang_ja_f1080[] = { "\345\267\246\343\202\271\343\203\206\343\202\243\343\203\203\343\202\257\343\202\222\344\270\212\343\201\253\345\200\222\343\201\231" };
-static const char* const lang_ja_f1081[] = { "\344\270\213\343\201\256\343\203\225\343\202\247\343\202\244\343\202\271\343\203\234\343\202\277\343\203\263" };
-static const char* const lang_ja_f1082[] = { "RetroDS \343\201\256\343\203\241\343\203\213\343\203\245\343\203\274\343\202\222\351\226\213\343\201\217\343\203\234\343\202\277\343\203\263 (Home\343\200\201Menu\343\200\201Function)" };
-static const char* const lang_ja_f1083[] = { "\343\203\222\343\203\274\343\203\255\343\203\274" };
-static const char* const lang_ja_f1084[] = { "\345\267\246\343\201\256\343\203\225\343\202\247\343\202\244\343\202\271\343\203\234\343\202\277\343\203\263" };
-static const char* const lang_ja_f1085[] = { "\345\267\246\343\201\256\343\202\267\343\203\247\343\203\253\343\203\200\343\203\274\343\203\234\343\202\277\343\203\263" };
-static const char* const lang_ja_f1086[] = { "\343\203\255\343\202\264" };
-static const char* const lang_ja_f1087[] = { "ROM \343\201\256\351\232\243\343\201\253\343\201\202\343\202\213\343\203\221\343\203\203\343\203\201" };
-static const char* const lang_ja_f1088[] = { "\345\217\263\343\201\256\343\203\225\343\202\247\343\202\244\343\202\271\343\203\234\343\202\277\343\203\263" };
-static const char* const lang_ja_f1089[] = { "\345\217\263\343\201\256\343\202\267\343\203\247\343\203\253\343\203\200\343\203\274\343\203\234\343\202\277\343\203\263" };
-static const char* const lang_ja_f1090[] = { "2 \343\201\244\347\233\256\343\201\256\345\267\246\343\202\267\343\203\247\343\203\253\343\203\200\343\203\274\343\203\234\343\202\277\343\203\263" };
-static const char* const lang_ja_f1091[] = { "2 \343\201\244\347\233\256\343\201\256\345\217\263\343\202\267\343\203\247\343\203\253\343\203\200\343\203\274\343\203\234\343\202\277\343\203\263" };
-static const char* const lang_ja_f1092[] = { "\343\202\267\343\202\271\343\203\206\343\203\240\343\201\256\343\203\211\343\203\251\343\202\244\343\203\220\343\203\274" };
-static const char* const lang_ja_f1093[] = { "\344\270\212\343\201\256\343\203\225\343\202\247\343\202\244\343\202\271\343\203\234\343\202\277\343\203\263" };
-static const char* const lang_ja_f1094[] = { "\343\203\221\343\203\203\343\203\201\343\201\202\343\202\212" };
-static const char* const lang_ja_f1095[] = { "%s \343\201\202\343\202\212" };
-static const char* const lang_ja_f1096[] = { "\343\202\262\343\203\274\343\203\240\343\201\256\345\210\245\343\201\256\343\203\200\343\203\263\343\203\227 (%s) \343\201\202\343\202\212" };
-static const char* const lang_ja_f1097[] = { "\343\202\262\343\203\274\343\203\240\343\201\256\345\210\245\343\201\256\343\203\220\343\203\274\343\202\270\343\203\247\343\203\263 (\345\210\245\343\201\256\343\203\221\343\203\203\343\203\201\343\202\204\345\210\245\343\201\256 ROM) \343\201\202\343\202\212" };
-static const char* const lang_ja_f1098[] = { "\345\244\211\346\233\264\343\201\252\343\201\227\343\201\256\343\202\262\343\203\274\343\203\240 (%s) \343\201\202\343\202\212" };
-static const char* const lang_ja_f1099[] = { "\343\203\221\343\203\203\343\203\201\343\201\252\343\201\227" };
-static const char* const lang_ja_f1100[] = { "\343\202\252\343\203\263\343\201\256\343\203\221\343\203\203\343\203\201\343\201\252\343\201\227" };
-static const char* const lang_ja_f1101[] = { "\342\200\271" };
-static const char* const lang_ja_f1102[] = { "\342\200\272" };
+static const char* const lang_ja_f1076[] = { "\343\203\227\343\203\252\343\202\273\343\203\203\343\203\210" };
+static const char* const lang_ja_f1077[] = { "\345\267\246\343\202\271\343\203\206\343\202\243\343\203\203\343\202\257\343\202\222\346\212\274\343\201\227\350\276\274\343\202\200" };
+static const char* const lang_ja_f1078[] = { "\345\267\246\343\202\271\343\203\206\343\202\243\343\203\203\343\202\257\343\202\222\345\267\246\343\201\253\345\200\222\343\201\231" };
+static const char* const lang_ja_f1079[] = { "\345\267\246\343\202\271\343\203\206\343\202\243\343\203\203\343\202\257\343\202\222\344\270\212\343\201\253\345\200\222\343\201\231" };
+static const char* const lang_ja_f1080[] = { "\344\270\213\343\201\256\343\203\225\343\202\247\343\202\244\343\202\271\343\203\234\343\202\277\343\203\263" };
+static const char* const lang_ja_f1081[] = { "RetroDS \343\201\256\343\203\241\343\203\213\343\203\245\343\203\274\343\202\222\351\226\213\343\201\217\343\203\234\343\202\277\343\203\263 (Home\343\200\201Menu\343\200\201Function)" };
+static const char* const lang_ja_f1082[] = { "\343\203\222\343\203\274\343\203\255\343\203\274" };
+static const char* const lang_ja_f1083[] = { "\345\267\246\343\201\256\343\203\225\343\202\247\343\202\244\343\202\271\343\203\234\343\202\277\343\203\263" };
+static const char* const lang_ja_f1084[] = { "\345\267\246\343\201\256\343\202\267\343\203\247\343\203\253\343\203\200\343\203\274\343\203\234\343\202\277\343\203\263" };
+static const char* const lang_ja_f1085[] = { "\343\203\255\343\202\264" };
+static const char* const lang_ja_f1086[] = { "ROM \343\201\256\351\232\243\343\201\253\343\201\202\343\202\213\343\203\221\343\203\203\343\203\201" };
+static const char* const lang_ja_f1087[] = { "\345\217\263\343\201\256\343\203\225\343\202\247\343\202\244\343\202\271\343\203\234\343\202\277\343\203\263" };
+static const char* const lang_ja_f1088[] = { "\345\217\263\343\201\256\343\202\267\343\203\247\343\203\253\343\203\200\343\203\274\343\203\234\343\202\277\343\203\263" };
+static const char* const lang_ja_f1089[] = { "2 \343\201\244\347\233\256\343\201\256\345\267\246\343\202\267\343\203\247\343\203\253\343\203\200\343\203\274\343\203\234\343\202\277\343\203\263" };
+static const char* const lang_ja_f1090[] = { "2 \343\201\244\347\233\256\343\201\256\345\217\263\343\202\267\343\203\247\343\203\253\343\203\200\343\203\274\343\203\234\343\202\277\343\203\263" };
+static const char* const lang_ja_f1091[] = { "\343\202\267\343\202\271\343\203\206\343\203\240\343\201\256\343\203\211\343\203\251\343\202\244\343\203\220\343\203\274" };
+static const char* const lang_ja_f1092[] = { "\344\270\212\343\201\256\343\203\225\343\202\247\343\202\244\343\202\271\343\203\234\343\202\277\343\203\263" };
+static const char* const lang_ja_f1093[] = { "\343\203\221\343\203\203\343\203\201\343\201\202\343\202\212" };
+static const char* const lang_ja_f1094[] = { "%s \343\201\202\343\202\212" };
+static const char* const lang_ja_f1095[] = { "\343\202\262\343\203\274\343\203\240\343\201\256\345\210\245\343\201\256\343\203\200\343\203\263\343\203\227 (%s) \343\201\202\343\202\212" };
+static const char* const lang_ja_f1096[] = { "\343\202\262\343\203\274\343\203\240\343\201\256\345\210\245\343\201\256\343\203\220\343\203\274\343\202\270\343\203\247\343\203\263 (\345\210\245\343\201\256\343\203\221\343\203\203\343\203\201\343\202\204\345\210\245\343\201\256 ROM) \343\201\202\343\202\212" };
+static const char* const lang_ja_f1097[] = { "\345\244\211\346\233\264\343\201\252\343\201\227\343\201\256\343\202\262\343\203\274\343\203\240 (%s) \343\201\202\343\202\212" };
+static const char* const lang_ja_f1098[] = { "\343\203\221\343\203\203\343\203\201\343\201\252\343\201\227" };
+static const char* const lang_ja_f1099[] = { "\343\202\252\343\203\263\343\201\256\343\203\221\343\203\203\343\203\201\343\201\252\343\201\227" };
+static const char* const lang_ja_f1100[] = { "\342\200\271" };
+static const char* const lang_ja_f1101[] = { "\342\200\272" };
 static const I18nEntry lang_ja_entries[] = {
 	{ " (patch)", lang_ja_f0, 1 },
 	{ " Checking for a new version...", lang_ja_f1, 1 },
@@ -10391,7 +10382,7 @@ static const I18nEntry lang_ja_entries[] = {
 	{ "Left stick: up", lang_ja_f447, 1 },
 	{ "Less input delay, more work for the device. Frame buffer is off with it.", lang_ja_f448, 1 },
 	{ "Less input delay, more work for the device. Off by default on this device: it can be too heavy for its chip. Try 1 frame first.", lang_ja_f449, 1 },
-	{ "Less input delay, more work for the device. On the Duo, Yoshi's Island needs medium performance mode for 2 frames (high with Video clips on).", lang_ja_f450, 1 },
+	{ "Less input delay, more work for the device. On the Duo, Yoshi's Island needs high performance mode for 2 frames.", lang_ja_f450, 1 },
 	{ "Less input delay, more work for the device. With Video clips on, Yoshi's Island and Symphony of the Night need high performance mode on the Duo.", lang_ja_f451, 1 },
 	{ "Let the system decide", lang_ja_f452, 1 },
 	{ "Library Art", lang_ja_f453, 1 },
@@ -10976,74 +10967,73 @@ static const I18nEntry lang_ja_entries[] = {
 	{ "Which screen the game is on.", lang_ja_f1032, 1 },
 	{ "Which screen, scale, gap", lang_ja_f1033, 1 },
 	{ "With Video clips on, Symphony of the Night requires high performance mode on the Duo for run-ahead. Otherwise run-ahead turns itself off.", lang_ja_f1034, 1 },
-	{ "With Video clips on, Yoshi's Island requires high performance mode on the Duo for 2 frames of run-ahead. Otherwise run-ahead defaults to 1.", lang_ja_f1035, 1 },
-	{ "With a patch on, the game keeps its own battery save (\"<game> + <patch>\"): off, it uses the original's", lang_ja_f1036, 1 },
-	{ "With a patch on, the game keeps its own save states: off, it uses the original's (a state can come out garbled in the other)", lang_ja_f1037, 1 },
-	{ "With automatic checks on, RetroDS looks for a new version each time the game list opens, and asks before downloading anything. Updates come from the releases on github.com/iosue-iulianus/retro-ds.", lang_ja_f1038, 1 },
-	{ "With tags, like (USA)", lang_ja_f1039, 1 },
-	{ "Without it, RetroDS keeps them in its own folder, and Android deletes that folder, save states included, when RetroDS is uninstalled.", lang_ja_f1040, 1 },
-	{ "X", lang_ja_f1041, 1 },
-	{ "X plays it.", lang_ja_f1042, 1 },
-	{ "X starts the game you've selected. A opens its page: where you left off, your save states, achievements and clips. Closing a game saves where you are, and starting it again picks up there (Settings > In-Game).", lang_ja_f1043, 1 },
-	{ "Xbox games", lang_ja_f1044, 1 },
-	{ "Xbox games: RetroDS keeps that folder.", lang_ja_f1045, 1 },
-	{ "Xbox: RetroDS passes the folder to RetroDX, which sets up and starts NFL 2K5.", lang_ja_f1046, 1 },
-	{ "Y", lang_ja_f1047, 1 },
-	{ "Yesterday, %s", lang_ja_f1048, 1 },
-	{ "Yoshi's Island requires medium performance mode on the Duo for 2 frames of run-ahead. Otherwise run-ahead defaults to 1.", lang_ja_f1049, 1 },
-	{ "You chose the bottom screen for the game. The second screen goes on the other one.", lang_ja_f1050, 1 },
-	{ "You chose the top screen for the game. The second screen goes on the other one.", lang_ja_f1051, 1 },
-	{ "Your Xbox games", lang_ja_f1052, 1 },
-	{ "Your clips and screenshots of this game, newest first.", lang_ja_f1053, 1 },
-	{ "Your files", lang_ja_f1054, 1 },
-	{ "Your games", lang_ja_f1055, 1 },
-	{ "Your games and saves", lang_ja_f1056, 1 },
-	{ "Your look", lang_ja_f1057, 1 },
-	{ "Your notices look like this, here.", lang_ja_f1058, 1 },
-	{ "Your own PNGs in the overlays folder. A screen without one gets the generated bezel in its default colors.", lang_ja_f1059, 1 },
-	{ "Your own key, from steamgriddb.com: your profile > Preferences > API. RetroDS keeps it encrypted on this device.", lang_ja_f1060, 1 },
-	{ "Your own key, from steamgriddb.com: your profile > Preferences > API. RetroDS keeps it encrypted on this device. Leave it empty to forget it.", lang_ja_f1061, 1 },
-	{ "Your own key, from steamgriddb.com: your profile > Preferences > API. RetroDS keeps it on this computer, readable only by you.", lang_ja_f1062, 1 },
-	{ "Your password, then Enter (Esc: cancel):", lang_ja_f1063, 1 },
-	{ "Your retroachievements.org username, then Enter (Esc: cancel):", lang_ja_f1064, 1 },
-	{ "Your saves and states are kept in RetroDS's folders, which an update doesn't touch.", lang_ja_f1065, 1 },
-	{ "achievements", lang_ja_f1066, 1 },
-	{ "color", lang_ja_f1067, 1 },
-	{ "hex", lang_ja_f1068, 1 },
-	{ "hue", lang_ja_f1069, 1 },
-	{ "machine translated", lang_ja_f1070, 1 },
-	{ "off", lang_ja_f1071, 1 },
-	{ "on", lang_ja_f1072, 1 },
-	{ "on the D-pad", lang_ja_f1073, 1 },
-	{ "played", lang_ja_f1074, 1 },
-	{ "point", lang_ja_f1075, 1 },
-	{ "points", lang_ja_f1076, 1 },
-	{ "presets", lang_ja_f1077, 1 },
-	{ "press the left stick in", lang_ja_f1078, 1 },
-	{ "push the left stick left", lang_ja_f1079, 1 },
-	{ "push the left stick up", lang_ja_f1080, 1 },
-	{ "the bottom face button", lang_ja_f1081, 1 },
-	{ "the button that opens RetroDS's menu (Home, Menu or Function)", lang_ja_f1082, 1 },
-	{ "the hero", lang_ja_f1083, 1 },
-	{ "the left face button", lang_ja_f1084, 1 },
-	{ "the left shoulder button", lang_ja_f1085, 1 },
-	{ "the logo", lang_ja_f1086, 1 },
-	{ "the patch beside the ROM", lang_ja_f1087, 1 },
-	{ "the right face button", lang_ja_f1088, 1 },
-	{ "the right shoulder button", lang_ja_f1089, 1 },
-	{ "the second left shoulder button", lang_ja_f1090, 1 },
-	{ "the second right shoulder button", lang_ja_f1091, 1 },
-	{ "the system driver", lang_ja_f1092, 1 },
-	{ "the top face button", lang_ja_f1093, 1 },
-	{ "with", lang_ja_f1094, 1 },
-	{ "with %s", lang_ja_f1095, 1 },
-	{ "with another dump of the game (%s)", lang_ja_f1096, 1 },
-	{ "with another version of the game (other patches, or another ROM)", lang_ja_f1097, 1 },
-	{ "with the unchanged game (%s)", lang_ja_f1098, 1 },
-	{ "without", lang_ja_f1099, 1 },
-	{ "without the patches on", lang_ja_f1100, 1 },
-	{ "\342\200\271", lang_ja_f1101, 1 },
-	{ "\342\200\272", lang_ja_f1102, 1 },
+	{ "With a patch on, the game keeps its own battery save (\"<game> + <patch>\"): off, it uses the original's", lang_ja_f1035, 1 },
+	{ "With a patch on, the game keeps its own save states: off, it uses the original's (a state can come out garbled in the other)", lang_ja_f1036, 1 },
+	{ "With automatic checks on, RetroDS looks for a new version each time the game list opens, and asks before downloading anything. Updates come from the releases on github.com/iosue-iulianus/retro-ds.", lang_ja_f1037, 1 },
+	{ "With tags, like (USA)", lang_ja_f1038, 1 },
+	{ "Without it, RetroDS keeps them in its own folder, and Android deletes that folder, save states included, when RetroDS is uninstalled.", lang_ja_f1039, 1 },
+	{ "X", lang_ja_f1040, 1 },
+	{ "X plays it.", lang_ja_f1041, 1 },
+	{ "X starts the game you've selected. A opens its page: where you left off, your save states, achievements and clips. Closing a game saves where you are, and starting it again picks up there (Settings > In-Game).", lang_ja_f1042, 1 },
+	{ "Xbox games", lang_ja_f1043, 1 },
+	{ "Xbox games: RetroDS keeps that folder.", lang_ja_f1044, 1 },
+	{ "Xbox: RetroDS passes the folder to RetroDX, which sets up and starts NFL 2K5.", lang_ja_f1045, 1 },
+	{ "Y", lang_ja_f1046, 1 },
+	{ "Yesterday, %s", lang_ja_f1047, 1 },
+	{ "Yoshi's Island requires high performance mode on the Duo for 2 frames of run-ahead. Otherwise run-ahead defaults to 1.", lang_ja_f1048, 1 },
+	{ "You chose the bottom screen for the game. The second screen goes on the other one.", lang_ja_f1049, 1 },
+	{ "You chose the top screen for the game. The second screen goes on the other one.", lang_ja_f1050, 1 },
+	{ "Your Xbox games", lang_ja_f1051, 1 },
+	{ "Your clips and screenshots of this game, newest first.", lang_ja_f1052, 1 },
+	{ "Your files", lang_ja_f1053, 1 },
+	{ "Your games", lang_ja_f1054, 1 },
+	{ "Your games and saves", lang_ja_f1055, 1 },
+	{ "Your look", lang_ja_f1056, 1 },
+	{ "Your notices look like this, here.", lang_ja_f1057, 1 },
+	{ "Your own PNGs in the overlays folder. A screen without one gets the generated bezel in its default colors.", lang_ja_f1058, 1 },
+	{ "Your own key, from steamgriddb.com: your profile > Preferences > API. RetroDS keeps it encrypted on this device.", lang_ja_f1059, 1 },
+	{ "Your own key, from steamgriddb.com: your profile > Preferences > API. RetroDS keeps it encrypted on this device. Leave it empty to forget it.", lang_ja_f1060, 1 },
+	{ "Your own key, from steamgriddb.com: your profile > Preferences > API. RetroDS keeps it on this computer, readable only by you.", lang_ja_f1061, 1 },
+	{ "Your password, then Enter (Esc: cancel):", lang_ja_f1062, 1 },
+	{ "Your retroachievements.org username, then Enter (Esc: cancel):", lang_ja_f1063, 1 },
+	{ "Your saves and states are kept in RetroDS's folders, which an update doesn't touch.", lang_ja_f1064, 1 },
+	{ "achievements", lang_ja_f1065, 1 },
+	{ "color", lang_ja_f1066, 1 },
+	{ "hex", lang_ja_f1067, 1 },
+	{ "hue", lang_ja_f1068, 1 },
+	{ "machine translated", lang_ja_f1069, 1 },
+	{ "off", lang_ja_f1070, 1 },
+	{ "on", lang_ja_f1071, 1 },
+	{ "on the D-pad", lang_ja_f1072, 1 },
+	{ "played", lang_ja_f1073, 1 },
+	{ "point", lang_ja_f1074, 1 },
+	{ "points", lang_ja_f1075, 1 },
+	{ "presets", lang_ja_f1076, 1 },
+	{ "press the left stick in", lang_ja_f1077, 1 },
+	{ "push the left stick left", lang_ja_f1078, 1 },
+	{ "push the left stick up", lang_ja_f1079, 1 },
+	{ "the bottom face button", lang_ja_f1080, 1 },
+	{ "the button that opens RetroDS's menu (Home, Menu or Function)", lang_ja_f1081, 1 },
+	{ "the hero", lang_ja_f1082, 1 },
+	{ "the left face button", lang_ja_f1083, 1 },
+	{ "the left shoulder button", lang_ja_f1084, 1 },
+	{ "the logo", lang_ja_f1085, 1 },
+	{ "the patch beside the ROM", lang_ja_f1086, 1 },
+	{ "the right face button", lang_ja_f1087, 1 },
+	{ "the right shoulder button", lang_ja_f1088, 1 },
+	{ "the second left shoulder button", lang_ja_f1089, 1 },
+	{ "the second right shoulder button", lang_ja_f1090, 1 },
+	{ "the system driver", lang_ja_f1091, 1 },
+	{ "the top face button", lang_ja_f1092, 1 },
+	{ "with", lang_ja_f1093, 1 },
+	{ "with %s", lang_ja_f1094, 1 },
+	{ "with another dump of the game (%s)", lang_ja_f1095, 1 },
+	{ "with another version of the game (other patches, or another ROM)", lang_ja_f1096, 1 },
+	{ "with the unchanged game (%s)", lang_ja_f1097, 1 },
+	{ "without", lang_ja_f1098, 1 },
+	{ "without the patches on", lang_ja_f1099, 1 },
+	{ "\342\200\271", lang_ja_f1100, 1 },
+	{ "\342\200\272", lang_ja_f1101, 1 },
 };
 
 static const char* const lang_ko_f0[] = { " (\355\214\250\354\271\230)" };
@@ -11496,7 +11486,7 @@ static const char* const lang_ko_f446[] = { "\354\231\274\354\252\275 \354\212\2
 static const char* const lang_ko_f447[] = { "\354\231\274\354\252\275 \354\212\244\355\213\261: \354\234\204" };
 static const char* const lang_ko_f448[] = { "\354\236\205\353\240\245 \354\247\200\354\227\260\354\235\264 \354\244\204\352\263\240 \352\270\260\352\270\260 \353\266\200\353\213\264\354\235\264 \353\212\230\354\226\264\353\202\251\353\213\210\353\213\244. \354\274\234\353\251\264 \355\224\204\353\240\210\354\236\204 \353\262\204\355\215\274\353\212\224 \352\272\274\354\247\221\353\213\210\353\213\244." };
 static const char* const lang_ko_f449[] = { "\354\236\205\353\240\245 \354\247\200\354\227\260\354\235\264 \354\244\204\352\263\240 \352\270\260\352\270\260 \353\266\200\353\213\264\354\235\264 \353\212\230\354\226\264\353\202\251\353\213\210\353\213\244. \354\235\264 \352\270\260\352\270\260\354\227\220\354\204\234\353\212\224 \352\270\260\353\263\270\354\234\274\353\241\234 \352\272\274\354\240\270 \354\236\210\354\212\265\353\213\210\353\213\244: \354\271\251\354\227\220 \353\204\210\353\254\264 \353\254\264\352\261\260\354\232\270 \354\210\230 \354\236\210\354\212\265\353\213\210\353\213\244. \353\250\274\354\240\200 1\355\224\204\353\240\210\354\236\204\354\234\274\353\241\234 \355\225\264 \353\263\264\354\204\270\354\232\224." };
-static const char* const lang_ko_f450[] = { "\354\236\205\353\240\245 \354\247\200\354\227\260\354\235\264 \354\244\204\352\263\240 \352\270\260\352\270\260 \353\266\200\353\213\264\354\235\264 \353\212\230\354\226\264\353\202\251\353\213\210\353\213\244. Duo\354\227\220\354\204\234 Yoshi's Island\353\212\224 2\355\224\204\353\240\210\354\236\204\354\227\220 \354\204\261\353\212\245 \353\252\250\353\223\234 '\354\244\221\352\260\204'\354\235\264 \355\225\204\354\232\224\355\225\251\353\213\210\353\213\244 (\353\271\204\353\224\224\354\230\244 \355\201\264\353\246\275\354\235\264 \354\274\234\354\240\270 \354\236\210\354\234\274\353\251\264 '\353\206\222\354\235\214')." };
+static const char* const lang_ko_f450[] = { "\354\236\205\353\240\245 \354\247\200\354\227\260\354\235\264 \354\244\204\352\263\240 \352\270\260\352\270\260 \353\266\200\353\213\264\354\235\264 \353\212\230\354\226\264\353\202\251\353\213\210\353\213\244. Duo\354\227\220\354\204\234 Yoshi's Island\353\212\224 2\355\224\204\353\240\210\354\236\204\354\227\220 \354\204\261\353\212\245 \353\252\250\353\223\234 '\353\206\222\354\235\214'\354\235\264 \355\225\204\354\232\224\355\225\251\353\213\210\353\213\244." };
 static const char* const lang_ko_f451[] = { "\354\236\205\353\240\245 \354\247\200\354\227\260\354\235\264 \354\244\204\352\263\240 \352\270\260\352\270\260 \353\266\200\353\213\264\354\235\264 \353\212\230\354\226\264\353\202\251\353\213\210\353\213\244. \353\271\204\353\224\224\354\230\244 \355\201\264\353\246\275\354\235\264 \354\274\234\354\240\270 \354\236\210\354\234\274\353\251\264 Duo\354\227\220\354\204\234 Yoshi's Island\354\231\200 Symphony of the Night\353\212\224 \354\204\261\353\212\245 \353\252\250\353\223\234 '\353\206\222\354\235\214'\354\235\264 \355\225\204\354\232\224\355\225\251\353\213\210\353\213\244." };
 static const char* const lang_ko_f452[] = { "\354\213\234\354\212\244\355\205\234\354\235\264 \352\262\260\354\240\225" };
 static const char* const lang_ko_f453[] = { "\353\235\274\354\235\264\353\270\214\353\237\254\353\246\254 \354\225\204\355\212\270" };
@@ -12081,74 +12071,73 @@ static const char* const lang_ko_f1031[] = { "\353\247\210\354\247\200\353\247\2
 static const char* const lang_ko_f1032[] = { "\352\262\214\354\236\204\354\235\264 \353\206\223\354\235\264\353\212\224 \355\231\224\353\251\264." };
 static const char* const lang_ko_f1033[] = { "\355\221\234\354\213\234\355\225\240 \355\231\224\353\251\264, \355\201\254\352\270\260, \352\260\204\352\262\251" };
 static const char* const lang_ko_f1034[] = { "\353\271\204\353\224\224\354\230\244 \355\201\264\353\246\275\354\235\264 \354\274\234\354\240\270 \354\236\210\354\234\274\353\251\264 Duo\354\227\220\354\204\234 Symphony of the Night\354\235\230 \353\237\260\354\226\264\355\227\244\353\223\234\354\227\220\353\212\224 \354\204\261\353\212\245 \353\252\250\353\223\234 '\353\206\222\354\235\214'\354\235\264 \355\225\204\354\232\224\355\225\251\353\213\210\353\213\244. \352\267\270\353\240\207\354\247\200 \354\225\212\354\234\274\353\251\264 \353\237\260\354\226\264\355\227\244\353\223\234\352\260\200 \354\240\200\354\240\210\353\241\234 \352\272\274\354\247\221\353\213\210\353\213\244." };
-static const char* const lang_ko_f1035[] = { "\353\271\204\353\224\224\354\230\244 \355\201\264\353\246\275\354\235\264 \354\274\234\354\240\270 \354\236\210\354\234\274\353\251\264 Duo\354\227\220\354\204\234 Yoshi's Island\354\235\230 \353\237\260\354\226\264\355\227\244\353\223\234 2\355\224\204\353\240\210\354\236\204\354\227\220\353\212\224 \354\204\261\353\212\245 \353\252\250\353\223\234 '\353\206\222\354\235\214'\354\235\264 \355\225\204\354\232\224\355\225\251\353\213\210\353\213\244. \352\267\270\353\240\207\354\247\200 \354\225\212\354\234\274\353\251\264 \353\237\260\354\226\264\355\227\244\353\223\234\353\212\224 1\354\235\264 \353\220\251\353\213\210\353\213\244." };
-static const char* const lang_ko_f1036[] = { "\355\214\250\354\271\230\353\245\274 \354\274\234\353\251\264 \352\262\214\354\236\204\354\235\264 \354\236\220\354\262\264 \353\260\260\355\204\260\353\246\254 \354\240\200\354\236\245 \353\215\260\354\235\264\355\204\260(\"<\352\262\214\354\236\204> + <\355\214\250\354\271\230>\")\353\245\274 \353\263\264\352\264\200\355\225\230\352\263\240, \353\201\204\353\251\264 \354\233\220\353\263\270\354\235\230 \352\262\203\354\235\204 \354\202\254\354\232\251\355\225\251\353\213\210\353\213\244" };
-static const char* const lang_ko_f1037[] = { "\355\214\250\354\271\230\353\245\274 \354\274\234\353\251\264 \352\262\214\354\236\204\354\235\264 \354\236\220\354\262\264 \354\203\201\355\203\234\353\245\274 \353\263\264\352\264\200\355\225\230\352\263\240, \353\201\204\353\251\264 \354\233\220\353\263\270\354\235\230 \352\262\203\354\235\204 \354\202\254\354\232\251\355\225\251\353\213\210\353\213\244 (\354\203\201\355\203\234\352\260\200 \353\213\244\353\245\270 \354\252\275\354\227\220\354\204\234 \352\271\250\354\247\210 \354\210\230 \354\236\210\354\235\214)" };
-static const char* const lang_ko_f1038[] = { "\354\236\220\353\217\231 \355\231\225\354\235\270\354\235\204 \354\274\234\353\251\264 RetroDS\352\260\200 \352\262\214\354\236\204 \353\252\251\353\241\235\354\235\204 \354\227\264 \353\225\214\353\247\210\353\213\244 \354\203\210 \353\262\204\354\240\204\354\235\204 \355\231\225\354\235\270\355\225\230\352\263\240, \353\213\244\354\232\264\353\241\234\353\223\234\355\225\230\352\270\260 \354\240\204\354\227\220 \353\250\274\354\240\200 \353\254\273\354\212\265\353\213\210\353\213\244. \354\227\205\353\215\260\354\235\264\355\212\270\353\212\224 github.com/iosue-iulianus/retro-ds\354\227\220 \352\263\265\352\260\234\353\220\234 \353\262\204\354\240\204\354\227\220\354\204\234 \352\260\200\354\240\270\354\230\265\353\213\210\353\213\244." };
-static const char* const lang_ko_f1039[] = { "\355\203\234\352\267\270 \355\217\254\355\225\250, \354\230\210: (USA)" };
-static const char* const lang_ko_f1040[] = { "\354\227\206\354\234\274\353\251\264 RetroDS\353\212\224 \354\236\220\354\213\240\354\235\230 \355\217\264\353\215\224\354\227\220 \353\221\220\352\263\240, RetroDS\353\245\274 \354\240\234\352\261\260\355\225\230\353\251\264 Android\352\260\200 \354\203\201\355\203\234\353\245\274 \355\217\254\355\225\250\355\225\264 \352\267\270 \355\217\264\353\215\224\353\245\274 \354\247\200\354\233\201\353\213\210\353\213\244." };
-static const char* const lang_ko_f1041[] = { "X" };
-static const char* const lang_ko_f1042[] = { "X\353\241\234 \354\236\254\354\203\235\355\225\251\353\213\210\353\213\244." };
-static const char* const lang_ko_f1043[] = { "X\353\212\224 \354\204\240\355\203\235\355\225\234 \352\262\214\354\236\204\354\235\204 \354\213\234\354\236\221\355\225\251\353\213\210\353\213\244. A\353\212\224 \352\267\270 \355\216\230\354\235\264\354\247\200\353\245\274 \354\227\275\353\213\210\353\213\244: \353\247\210\354\247\200\353\247\211\354\234\274\353\241\234 \352\267\270\353\247\214\353\221\224 \352\263\263, \354\240\200\354\236\245 \354\203\201\355\203\234, \354\227\205\354\240\201, \355\201\264\353\246\275. \352\262\214\354\236\204\354\235\204 \353\213\253\354\234\274\353\251\264 \354\247\200\352\270\210 \354\234\204\354\271\230\352\260\200 \354\240\200\354\236\245\353\220\230\352\263\240, \353\213\244\354\213\234 \354\213\234\354\236\221\355\225\230\353\251\264 \352\261\260\352\270\260\354\204\234 \354\235\264\354\226\264\354\247\221\353\213\210\353\213\244 (\354\204\244\354\240\225 > \352\262\214\354\236\204 \354\244\221)." };
-static const char* const lang_ko_f1044[] = { "Xbox \352\262\214\354\236\204" };
-static const char* const lang_ko_f1045[] = { "Xbox \352\262\214\354\236\204: RetroDS\352\260\200 \352\267\270 \355\217\264\353\215\224\353\245\274 \352\270\260\354\226\265\355\225\251\353\213\210\353\213\244." };
-static const char* const lang_ko_f1046[] = { "Xbox: RetroDS\352\260\200 \355\217\264\353\215\224\353\245\274 RetroDX\354\227\220 \353\204\230\352\270\260\352\263\240, RetroDX\352\260\200 NFL 2K5\353\245\274 \354\244\200\353\271\204\355\225\264 \354\213\234\354\236\221\355\225\251\353\213\210\353\213\244." };
-static const char* const lang_ko_f1047[] = { "Y" };
-static const char* const lang_ko_f1048[] = { "\354\226\264\354\240\234 %s" };
-static const char* const lang_ko_f1049[] = { "Duo\354\227\220\354\204\234 Yoshi's Island\354\235\230 \353\237\260\354\226\264\355\227\244\353\223\234 2\355\224\204\353\240\210\354\236\204\354\227\220\353\212\224 \354\204\261\353\212\245 \353\252\250\353\223\234 '\354\244\221\352\260\204'\354\235\264 \355\225\204\354\232\224\355\225\251\353\213\210\353\213\244. \352\267\270\353\240\207\354\247\200 \354\225\212\354\234\274\353\251\264 \353\237\260\354\226\264\355\227\244\353\223\234\353\212\224 1\354\235\264 \353\220\251\353\213\210\353\213\244." };
-static const char* const lang_ko_f1050[] = { "\352\262\214\354\236\204\354\227\220 \354\225\204\353\236\230 \355\231\224\353\251\264\354\235\204 \352\263\250\353\236\220\354\212\265\353\213\210\353\213\244. \353\221\220 \353\262\210\354\247\270 \355\231\224\353\251\264\354\235\200 \353\213\244\353\245\270 \354\252\275\354\227\220 \353\202\230\354\230\265\353\213\210\353\213\244." };
-static const char* const lang_ko_f1051[] = { "\352\262\214\354\236\204\354\227\220 \354\234\204 \355\231\224\353\251\264\354\235\204 \352\263\250\353\236\220\354\212\265\353\213\210\353\213\244. \353\221\220 \353\262\210\354\247\270 \355\231\224\353\251\264\354\235\200 \353\213\244\353\245\270 \354\252\275\354\227\220 \353\202\230\354\230\265\353\213\210\353\213\244." };
-static const char* const lang_ko_f1052[] = { "\353\202\264 Xbox \352\262\214\354\236\204" };
-static const char* const lang_ko_f1053[] = { "\354\235\264 \352\262\214\354\236\204\354\235\230 \355\201\264\353\246\275\352\263\274 \354\212\244\355\201\254\353\246\260\354\203\267, \354\265\234\354\213\240\354\210\234." };
-static const char* const lang_ko_f1054[] = { "\355\214\214\354\235\274" };
-static const char* const lang_ko_f1055[] = { "\352\262\214\354\236\204 \355\217\264\353\215\224" };
-static const char* const lang_ko_f1056[] = { "\352\262\214\354\236\204\352\263\274 \354\204\270\354\235\264\353\270\214" };
-static const char* const lang_ko_f1057[] = { "\353\252\250\354\226\221" };
-static const char* const lang_ko_f1058[] = { "\354\225\214\353\246\274\354\235\200 \354\235\264\353\237\260 \353\252\250\354\212\265\354\234\274\353\241\234 \354\227\254\352\270\260\354\227\220 \353\202\230\354\230\265\353\213\210\353\213\244." };
-static const char* const lang_ko_f1059[] = { "overlays \355\217\264\353\215\224\354\227\220 \353\202\264 PNG\353\245\274. PNG\352\260\200 \354\227\206\353\212\224 \355\231\224\353\251\264\354\235\200 \352\270\260\353\263\270 \354\203\211\354\235\230 \354\203\235\354\204\261\353\220\234 \353\262\240\354\240\244\354\235\204 \354\224\201\353\213\210\353\213\244." };
-static const char* const lang_ko_f1060[] = { "\353\202\264 \355\202\244, steamgriddb.com: \353\202\264 \355\224\204\353\241\234\355\225\204 > Preferences > API\354\227\220\354\204\234. RetroDS\352\260\200 \354\235\264 \352\270\260\352\270\260\354\227\220 \354\225\224\355\230\270\355\231\224\355\225\264 \353\263\264\352\264\200\355\225\251\353\213\210\353\213\244." };
-static const char* const lang_ko_f1061[] = { "\353\202\264 \355\202\244, steamgriddb.com: \353\202\264 \355\224\204\353\241\234\355\225\204 > Preferences > API\354\227\220\354\204\234. RetroDS\352\260\200 \354\235\264 \352\270\260\352\270\260\354\227\220 \354\225\224\355\230\270\355\231\224\355\225\264 \353\263\264\352\264\200\355\225\251\353\213\210\353\213\244. \353\271\204\354\233\214 \353\221\220\353\251\264 \354\247\200\354\233\201\353\213\210\353\213\244." };
-static const char* const lang_ko_f1062[] = { "\353\202\264 \355\202\244, steamgriddb.com: \353\202\264 \355\224\204\353\241\234\355\225\204 > Preferences > API\354\227\220\354\204\234. RetroDS\352\260\200 \354\235\264 \354\273\264\355\223\250\355\204\260\354\227\220 \353\202\230\353\247\214 \354\235\275\354\235\204 \354\210\230 \354\236\210\352\262\214 \353\263\264\352\264\200\355\225\251\353\213\210\353\213\244." };
-static const char* const lang_ko_f1063[] = { "\353\271\204\353\260\200\353\262\210\355\230\270\353\245\274 \354\236\205\353\240\245\355\225\230\352\263\240 Enter (Esc: \354\267\250\354\206\214):" };
-static const char* const lang_ko_f1064[] = { "retroachievements.org \354\202\254\354\232\251\354\236\220 \354\235\264\353\246\204\354\235\204 \354\236\205\353\240\245\355\225\230\352\263\240 Enter (Esc: \354\267\250\354\206\214):" };
-static const char* const lang_ko_f1065[] = { "\354\204\270\354\235\264\353\270\214\354\231\200 \354\203\201\355\203\234\353\212\224 RetroDS\354\235\230 \355\217\264\353\215\224\354\227\220 \354\236\210\352\263\240, \354\227\205\353\215\260\354\235\264\355\212\270\353\212\224 \352\261\264\353\223\234\353\246\254\354\247\200 \354\225\212\354\212\265\353\213\210\353\213\244." };
-static const char* const lang_ko_f1066[] = { "\354\227\205\354\240\201" };
-static const char* const lang_ko_f1067[] = { "\354\203\211\354\203\201" };
-static const char* const lang_ko_f1068[] = { "hex" };
-static const char* const lang_ko_f1069[] = { "\354\203\211\354\241\260" };
-static const char* const lang_ko_f1070[] = { "\352\270\260\352\263\204 \353\262\210\354\227\255" };
-static const char* const lang_ko_f1071[] = { "\352\272\274\354\247\220" };
-static const char* const lang_ko_f1072[] = { "\354\274\234\354\247\220" };
-static const char* const lang_ko_f1073[] = { "\353\260\251\355\226\245 \355\214\250\353\223\234\354\235\230" };
-static const char* const lang_ko_f1074[] = { "\355\224\214\353\240\210\354\235\264" };
+static const char* const lang_ko_f1035[] = { "\355\214\250\354\271\230\353\245\274 \354\274\234\353\251\264 \352\262\214\354\236\204\354\235\264 \354\236\220\354\262\264 \353\260\260\355\204\260\353\246\254 \354\240\200\354\236\245 \353\215\260\354\235\264\355\204\260(\"<\352\262\214\354\236\204> + <\355\214\250\354\271\230>\")\353\245\274 \353\263\264\352\264\200\355\225\230\352\263\240, \353\201\204\353\251\264 \354\233\220\353\263\270\354\235\230 \352\262\203\354\235\204 \354\202\254\354\232\251\355\225\251\353\213\210\353\213\244" };
+static const char* const lang_ko_f1036[] = { "\355\214\250\354\271\230\353\245\274 \354\274\234\353\251\264 \352\262\214\354\236\204\354\235\264 \354\236\220\354\262\264 \354\203\201\355\203\234\353\245\274 \353\263\264\352\264\200\355\225\230\352\263\240, \353\201\204\353\251\264 \354\233\220\353\263\270\354\235\230 \352\262\203\354\235\204 \354\202\254\354\232\251\355\225\251\353\213\210\353\213\244 (\354\203\201\355\203\234\352\260\200 \353\213\244\353\245\270 \354\252\275\354\227\220\354\204\234 \352\271\250\354\247\210 \354\210\230 \354\236\210\354\235\214)" };
+static const char* const lang_ko_f1037[] = { "\354\236\220\353\217\231 \355\231\225\354\235\270\354\235\204 \354\274\234\353\251\264 RetroDS\352\260\200 \352\262\214\354\236\204 \353\252\251\353\241\235\354\235\204 \354\227\264 \353\225\214\353\247\210\353\213\244 \354\203\210 \353\262\204\354\240\204\354\235\204 \355\231\225\354\235\270\355\225\230\352\263\240, \353\213\244\354\232\264\353\241\234\353\223\234\355\225\230\352\270\260 \354\240\204\354\227\220 \353\250\274\354\240\200 \353\254\273\354\212\265\353\213\210\353\213\244. \354\227\205\353\215\260\354\235\264\355\212\270\353\212\224 github.com/iosue-iulianus/retro-ds\354\227\220 \352\263\265\352\260\234\353\220\234 \353\262\204\354\240\204\354\227\220\354\204\234 \352\260\200\354\240\270\354\230\265\353\213\210\353\213\244." };
+static const char* const lang_ko_f1038[] = { "\355\203\234\352\267\270 \355\217\254\355\225\250, \354\230\210: (USA)" };
+static const char* const lang_ko_f1039[] = { "\354\227\206\354\234\274\353\251\264 RetroDS\353\212\224 \354\236\220\354\213\240\354\235\230 \355\217\264\353\215\224\354\227\220 \353\221\220\352\263\240, RetroDS\353\245\274 \354\240\234\352\261\260\355\225\230\353\251\264 Android\352\260\200 \354\203\201\355\203\234\353\245\274 \355\217\254\355\225\250\355\225\264 \352\267\270 \355\217\264\353\215\224\353\245\274 \354\247\200\354\233\201\353\213\210\353\213\244." };
+static const char* const lang_ko_f1040[] = { "X" };
+static const char* const lang_ko_f1041[] = { "X\353\241\234 \354\236\254\354\203\235\355\225\251\353\213\210\353\213\244." };
+static const char* const lang_ko_f1042[] = { "X\353\212\224 \354\204\240\355\203\235\355\225\234 \352\262\214\354\236\204\354\235\204 \354\213\234\354\236\221\355\225\251\353\213\210\353\213\244. A\353\212\224 \352\267\270 \355\216\230\354\235\264\354\247\200\353\245\274 \354\227\275\353\213\210\353\213\244: \353\247\210\354\247\200\353\247\211\354\234\274\353\241\234 \352\267\270\353\247\214\353\221\224 \352\263\263, \354\240\200\354\236\245 \354\203\201\355\203\234, \354\227\205\354\240\201, \355\201\264\353\246\275. \352\262\214\354\236\204\354\235\204 \353\213\253\354\234\274\353\251\264 \354\247\200\352\270\210 \354\234\204\354\271\230\352\260\200 \354\240\200\354\236\245\353\220\230\352\263\240, \353\213\244\354\213\234 \354\213\234\354\236\221\355\225\230\353\251\264 \352\261\260\352\270\260\354\204\234 \354\235\264\354\226\264\354\247\221\353\213\210\353\213\244 (\354\204\244\354\240\225 > \352\262\214\354\236\204 \354\244\221)." };
+static const char* const lang_ko_f1043[] = { "Xbox \352\262\214\354\236\204" };
+static const char* const lang_ko_f1044[] = { "Xbox \352\262\214\354\236\204: RetroDS\352\260\200 \352\267\270 \355\217\264\353\215\224\353\245\274 \352\270\260\354\226\265\355\225\251\353\213\210\353\213\244." };
+static const char* const lang_ko_f1045[] = { "Xbox: RetroDS\352\260\200 \355\217\264\353\215\224\353\245\274 RetroDX\354\227\220 \353\204\230\352\270\260\352\263\240, RetroDX\352\260\200 NFL 2K5\353\245\274 \354\244\200\353\271\204\355\225\264 \354\213\234\354\236\221\355\225\251\353\213\210\353\213\244." };
+static const char* const lang_ko_f1046[] = { "Y" };
+static const char* const lang_ko_f1047[] = { "\354\226\264\354\240\234 %s" };
+static const char* const lang_ko_f1048[] = { "Duo\354\227\220\354\204\234 Yoshi's Island\354\235\230 \353\237\260\354\226\264\355\227\244\353\223\234 2\355\224\204\353\240\210\354\236\204\354\227\220\353\212\224 \354\204\261\353\212\245 \353\252\250\353\223\234 '\353\206\222\354\235\214'\354\235\264 \355\225\204\354\232\224\355\225\251\353\213\210\353\213\244. \352\267\270\353\240\207\354\247\200 \354\225\212\354\234\274\353\251\264 \353\237\260\354\226\264\355\227\244\353\223\234\353\212\224 1\354\235\264 \353\220\251\353\213\210\353\213\244." };
+static const char* const lang_ko_f1049[] = { "\352\262\214\354\236\204\354\227\220 \354\225\204\353\236\230 \355\231\224\353\251\264\354\235\204 \352\263\250\353\236\220\354\212\265\353\213\210\353\213\244. \353\221\220 \353\262\210\354\247\270 \355\231\224\353\251\264\354\235\200 \353\213\244\353\245\270 \354\252\275\354\227\220 \353\202\230\354\230\265\353\213\210\353\213\244." };
+static const char* const lang_ko_f1050[] = { "\352\262\214\354\236\204\354\227\220 \354\234\204 \355\231\224\353\251\264\354\235\204 \352\263\250\353\236\220\354\212\265\353\213\210\353\213\244. \353\221\220 \353\262\210\354\247\270 \355\231\224\353\251\264\354\235\200 \353\213\244\353\245\270 \354\252\275\354\227\220 \353\202\230\354\230\265\353\213\210\353\213\244." };
+static const char* const lang_ko_f1051[] = { "\353\202\264 Xbox \352\262\214\354\236\204" };
+static const char* const lang_ko_f1052[] = { "\354\235\264 \352\262\214\354\236\204\354\235\230 \355\201\264\353\246\275\352\263\274 \354\212\244\355\201\254\353\246\260\354\203\267, \354\265\234\354\213\240\354\210\234." };
+static const char* const lang_ko_f1053[] = { "\355\214\214\354\235\274" };
+static const char* const lang_ko_f1054[] = { "\352\262\214\354\236\204 \355\217\264\353\215\224" };
+static const char* const lang_ko_f1055[] = { "\352\262\214\354\236\204\352\263\274 \354\204\270\354\235\264\353\270\214" };
+static const char* const lang_ko_f1056[] = { "\353\252\250\354\226\221" };
+static const char* const lang_ko_f1057[] = { "\354\225\214\353\246\274\354\235\200 \354\235\264\353\237\260 \353\252\250\354\212\265\354\234\274\353\241\234 \354\227\254\352\270\260\354\227\220 \353\202\230\354\230\265\353\213\210\353\213\244." };
+static const char* const lang_ko_f1058[] = { "overlays \355\217\264\353\215\224\354\227\220 \353\202\264 PNG\353\245\274. PNG\352\260\200 \354\227\206\353\212\224 \355\231\224\353\251\264\354\235\200 \352\270\260\353\263\270 \354\203\211\354\235\230 \354\203\235\354\204\261\353\220\234 \353\262\240\354\240\244\354\235\204 \354\224\201\353\213\210\353\213\244." };
+static const char* const lang_ko_f1059[] = { "\353\202\264 \355\202\244, steamgriddb.com: \353\202\264 \355\224\204\353\241\234\355\225\204 > Preferences > API\354\227\220\354\204\234. RetroDS\352\260\200 \354\235\264 \352\270\260\352\270\260\354\227\220 \354\225\224\355\230\270\355\231\224\355\225\264 \353\263\264\352\264\200\355\225\251\353\213\210\353\213\244." };
+static const char* const lang_ko_f1060[] = { "\353\202\264 \355\202\244, steamgriddb.com: \353\202\264 \355\224\204\353\241\234\355\225\204 > Preferences > API\354\227\220\354\204\234. RetroDS\352\260\200 \354\235\264 \352\270\260\352\270\260\354\227\220 \354\225\224\355\230\270\355\231\224\355\225\264 \353\263\264\352\264\200\355\225\251\353\213\210\353\213\244. \353\271\204\354\233\214 \353\221\220\353\251\264 \354\247\200\354\233\201\353\213\210\353\213\244." };
+static const char* const lang_ko_f1061[] = { "\353\202\264 \355\202\244, steamgriddb.com: \353\202\264 \355\224\204\353\241\234\355\225\204 > Preferences > API\354\227\220\354\204\234. RetroDS\352\260\200 \354\235\264 \354\273\264\355\223\250\355\204\260\354\227\220 \353\202\230\353\247\214 \354\235\275\354\235\204 \354\210\230 \354\236\210\352\262\214 \353\263\264\352\264\200\355\225\251\353\213\210\353\213\244." };
+static const char* const lang_ko_f1062[] = { "\353\271\204\353\260\200\353\262\210\355\230\270\353\245\274 \354\236\205\353\240\245\355\225\230\352\263\240 Enter (Esc: \354\267\250\354\206\214):" };
+static const char* const lang_ko_f1063[] = { "retroachievements.org \354\202\254\354\232\251\354\236\220 \354\235\264\353\246\204\354\235\204 \354\236\205\353\240\245\355\225\230\352\263\240 Enter (Esc: \354\267\250\354\206\214):" };
+static const char* const lang_ko_f1064[] = { "\354\204\270\354\235\264\353\270\214\354\231\200 \354\203\201\355\203\234\353\212\224 RetroDS\354\235\230 \355\217\264\353\215\224\354\227\220 \354\236\210\352\263\240, \354\227\205\353\215\260\354\235\264\355\212\270\353\212\224 \352\261\264\353\223\234\353\246\254\354\247\200 \354\225\212\354\212\265\353\213\210\353\213\244." };
+static const char* const lang_ko_f1065[] = { "\354\227\205\354\240\201" };
+static const char* const lang_ko_f1066[] = { "\354\203\211\354\203\201" };
+static const char* const lang_ko_f1067[] = { "hex" };
+static const char* const lang_ko_f1068[] = { "\354\203\211\354\241\260" };
+static const char* const lang_ko_f1069[] = { "\352\270\260\352\263\204 \353\262\210\354\227\255" };
+static const char* const lang_ko_f1070[] = { "\352\272\274\354\247\220" };
+static const char* const lang_ko_f1071[] = { "\354\274\234\354\247\220" };
+static const char* const lang_ko_f1072[] = { "\353\260\251\355\226\245 \355\214\250\353\223\234\354\235\230" };
+static const char* const lang_ko_f1073[] = { "\355\224\214\353\240\210\354\235\264" };
+static const char* const lang_ko_f1074[] = { "\354\240\220" };
 static const char* const lang_ko_f1075[] = { "\354\240\220" };
-static const char* const lang_ko_f1076[] = { "\354\240\220" };
-static const char* const lang_ko_f1077[] = { "\355\224\204\353\246\254\354\205\213" };
-static const char* const lang_ko_f1078[] = { "\354\231\274\354\252\275 \354\212\244\355\213\261\354\235\204 \353\210\204\353\245\264\354\204\270\354\232\224" };
-static const char* const lang_ko_f1079[] = { "\354\231\274\354\252\275 \354\212\244\355\213\261\354\235\204 \354\231\274\354\252\275\354\234\274\353\241\234 \353\257\270\354\204\270\354\232\224" };
-static const char* const lang_ko_f1080[] = { "\354\231\274\354\252\275 \354\212\244\355\213\261\354\235\204 \354\234\204\353\241\234 \353\257\270\354\204\270\354\232\224" };
-static const char* const lang_ko_f1081[] = { "\354\225\204\353\236\230 \353\262\204\355\212\274" };
-static const char* const lang_ko_f1082[] = { "RetroDS \353\251\224\353\211\264\353\245\274 \354\227\254\353\212\224 \353\262\204\355\212\274 (Home, Menu \353\230\220\353\212\224 Function)" };
-static const char* const lang_ko_f1083[] = { "\355\236\210\354\226\264\353\241\234" };
-static const char* const lang_ko_f1084[] = { "\354\231\274\354\252\275 \353\262\204\355\212\274" };
-static const char* const lang_ko_f1085[] = { "\354\231\274\354\252\275 \354\226\264\352\271\250 \353\262\204\355\212\274" };
-static const char* const lang_ko_f1086[] = { "\353\241\234\352\263\240" };
-static const char* const lang_ko_f1087[] = { "ROM \354\230\206\354\235\230 \355\214\250\354\271\230" };
-static const char* const lang_ko_f1088[] = { "\354\230\244\353\245\270\354\252\275 \353\262\204\355\212\274" };
-static const char* const lang_ko_f1089[] = { "\354\230\244\353\245\270\354\252\275 \354\226\264\352\271\250 \353\262\204\355\212\274" };
-static const char* const lang_ko_f1090[] = { "\353\221\220 \353\262\210\354\247\270 \354\231\274\354\252\275 \354\226\264\352\271\250 \353\262\204\355\212\274" };
-static const char* const lang_ko_f1091[] = { "\353\221\220 \353\262\210\354\247\270 \354\230\244\353\245\270\354\252\275 \354\226\264\352\271\250 \353\262\204\355\212\274" };
-static const char* const lang_ko_f1092[] = { "\354\213\234\354\212\244\355\205\234 \353\223\234\353\235\274\354\235\264\353\262\204" };
-static const char* const lang_ko_f1093[] = { "\354\234\204 \353\262\204\355\212\274" };
-static const char* const lang_ko_f1094[] = { "\355\214\250\354\271\230\354\231\200 \355\225\250\352\273\230" };
-static const char* const lang_ko_f1095[] = { "%s\354\231\200(\352\263\274) \355\225\250\352\273\230" };
-static const char* const lang_ko_f1096[] = { "\352\262\214\354\236\204\354\235\230 \353\213\244\353\245\270 \353\215\244\355\224\204\354\231\200 \355\225\250\352\273\230 (%s)" };
-static const char* const lang_ko_f1097[] = { "\352\262\214\354\236\204\354\235\230 \353\213\244\353\245\270 \353\262\204\354\240\204\352\263\274 \355\225\250\352\273\230 (\353\213\244\353\245\270 \355\214\250\354\271\230 \353\230\220\353\212\224 \353\213\244\353\245\270 ROM)" };
-static const char* const lang_ko_f1098[] = { "\353\263\200\352\262\275\353\220\230\354\247\200 \354\225\212\354\235\200 \352\262\214\354\236\204\352\263\274 \355\225\250\352\273\230 (%s)" };
-static const char* const lang_ko_f1099[] = { "\355\214\250\354\271\230 \354\227\206\354\235\264" };
-static const char* const lang_ko_f1100[] = { "\354\274\234\354\247\204 \355\214\250\354\271\230 \354\227\206\354\235\264" };
-static const char* const lang_ko_f1101[] = { "\342\200\271" };
-static const char* const lang_ko_f1102[] = { "\342\200\272" };
+static const char* const lang_ko_f1076[] = { "\355\224\204\353\246\254\354\205\213" };
+static const char* const lang_ko_f1077[] = { "\354\231\274\354\252\275 \354\212\244\355\213\261\354\235\204 \353\210\204\353\245\264\354\204\270\354\232\224" };
+static const char* const lang_ko_f1078[] = { "\354\231\274\354\252\275 \354\212\244\355\213\261\354\235\204 \354\231\274\354\252\275\354\234\274\353\241\234 \353\257\270\354\204\270\354\232\224" };
+static const char* const lang_ko_f1079[] = { "\354\231\274\354\252\275 \354\212\244\355\213\261\354\235\204 \354\234\204\353\241\234 \353\257\270\354\204\270\354\232\224" };
+static const char* const lang_ko_f1080[] = { "\354\225\204\353\236\230 \353\262\204\355\212\274" };
+static const char* const lang_ko_f1081[] = { "RetroDS \353\251\224\353\211\264\353\245\274 \354\227\254\353\212\224 \353\262\204\355\212\274 (Home, Menu \353\230\220\353\212\224 Function)" };
+static const char* const lang_ko_f1082[] = { "\355\236\210\354\226\264\353\241\234" };
+static const char* const lang_ko_f1083[] = { "\354\231\274\354\252\275 \353\262\204\355\212\274" };
+static const char* const lang_ko_f1084[] = { "\354\231\274\354\252\275 \354\226\264\352\271\250 \353\262\204\355\212\274" };
+static const char* const lang_ko_f1085[] = { "\353\241\234\352\263\240" };
+static const char* const lang_ko_f1086[] = { "ROM \354\230\206\354\235\230 \355\214\250\354\271\230" };
+static const char* const lang_ko_f1087[] = { "\354\230\244\353\245\270\354\252\275 \353\262\204\355\212\274" };
+static const char* const lang_ko_f1088[] = { "\354\230\244\353\245\270\354\252\275 \354\226\264\352\271\250 \353\262\204\355\212\274" };
+static const char* const lang_ko_f1089[] = { "\353\221\220 \353\262\210\354\247\270 \354\231\274\354\252\275 \354\226\264\352\271\250 \353\262\204\355\212\274" };
+static const char* const lang_ko_f1090[] = { "\353\221\220 \353\262\210\354\247\270 \354\230\244\353\245\270\354\252\275 \354\226\264\352\271\250 \353\262\204\355\212\274" };
+static const char* const lang_ko_f1091[] = { "\354\213\234\354\212\244\355\205\234 \353\223\234\353\235\274\354\235\264\353\262\204" };
+static const char* const lang_ko_f1092[] = { "\354\234\204 \353\262\204\355\212\274" };
+static const char* const lang_ko_f1093[] = { "\355\214\250\354\271\230\354\231\200 \355\225\250\352\273\230" };
+static const char* const lang_ko_f1094[] = { "%s\354\231\200(\352\263\274) \355\225\250\352\273\230" };
+static const char* const lang_ko_f1095[] = { "\352\262\214\354\236\204\354\235\230 \353\213\244\353\245\270 \353\215\244\355\224\204\354\231\200 \355\225\250\352\273\230 (%s)" };
+static const char* const lang_ko_f1096[] = { "\352\262\214\354\236\204\354\235\230 \353\213\244\353\245\270 \353\262\204\354\240\204\352\263\274 \355\225\250\352\273\230 (\353\213\244\353\245\270 \355\214\250\354\271\230 \353\230\220\353\212\224 \353\213\244\353\245\270 ROM)" };
+static const char* const lang_ko_f1097[] = { "\353\263\200\352\262\275\353\220\230\354\247\200 \354\225\212\354\235\200 \352\262\214\354\236\204\352\263\274 \355\225\250\352\273\230 (%s)" };
+static const char* const lang_ko_f1098[] = { "\355\214\250\354\271\230 \354\227\206\354\235\264" };
+static const char* const lang_ko_f1099[] = { "\354\274\234\354\247\204 \355\214\250\354\271\230 \354\227\206\354\235\264" };
+static const char* const lang_ko_f1100[] = { "\342\200\271" };
+static const char* const lang_ko_f1101[] = { "\342\200\272" };
 static const I18nEntry lang_ko_entries[] = {
 	{ " (patch)", lang_ko_f0, 1 },
 	{ " Checking for a new version...", lang_ko_f1, 1 },
@@ -12600,7 +12589,7 @@ static const I18nEntry lang_ko_entries[] = {
 	{ "Left stick: up", lang_ko_f447, 1 },
 	{ "Less input delay, more work for the device. Frame buffer is off with it.", lang_ko_f448, 1 },
 	{ "Less input delay, more work for the device. Off by default on this device: it can be too heavy for its chip. Try 1 frame first.", lang_ko_f449, 1 },
-	{ "Less input delay, more work for the device. On the Duo, Yoshi's Island needs medium performance mode for 2 frames (high with Video clips on).", lang_ko_f450, 1 },
+	{ "Less input delay, more work for the device. On the Duo, Yoshi's Island needs high performance mode for 2 frames.", lang_ko_f450, 1 },
 	{ "Less input delay, more work for the device. With Video clips on, Yoshi's Island and Symphony of the Night need high performance mode on the Duo.", lang_ko_f451, 1 },
 	{ "Let the system decide", lang_ko_f452, 1 },
 	{ "Library Art", lang_ko_f453, 1 },
@@ -13185,74 +13174,73 @@ static const I18nEntry lang_ko_entries[] = {
 	{ "Which screen the game is on.", lang_ko_f1032, 1 },
 	{ "Which screen, scale, gap", lang_ko_f1033, 1 },
 	{ "With Video clips on, Symphony of the Night requires high performance mode on the Duo for run-ahead. Otherwise run-ahead turns itself off.", lang_ko_f1034, 1 },
-	{ "With Video clips on, Yoshi's Island requires high performance mode on the Duo for 2 frames of run-ahead. Otherwise run-ahead defaults to 1.", lang_ko_f1035, 1 },
-	{ "With a patch on, the game keeps its own battery save (\"<game> + <patch>\"): off, it uses the original's", lang_ko_f1036, 1 },
-	{ "With a patch on, the game keeps its own save states: off, it uses the original's (a state can come out garbled in the other)", lang_ko_f1037, 1 },
-	{ "With automatic checks on, RetroDS looks for a new version each time the game list opens, and asks before downloading anything. Updates come from the releases on github.com/iosue-iulianus/retro-ds.", lang_ko_f1038, 1 },
-	{ "With tags, like (USA)", lang_ko_f1039, 1 },
-	{ "Without it, RetroDS keeps them in its own folder, and Android deletes that folder, save states included, when RetroDS is uninstalled.", lang_ko_f1040, 1 },
-	{ "X", lang_ko_f1041, 1 },
-	{ "X plays it.", lang_ko_f1042, 1 },
-	{ "X starts the game you've selected. A opens its page: where you left off, your save states, achievements and clips. Closing a game saves where you are, and starting it again picks up there (Settings > In-Game).", lang_ko_f1043, 1 },
-	{ "Xbox games", lang_ko_f1044, 1 },
-	{ "Xbox games: RetroDS keeps that folder.", lang_ko_f1045, 1 },
-	{ "Xbox: RetroDS passes the folder to RetroDX, which sets up and starts NFL 2K5.", lang_ko_f1046, 1 },
-	{ "Y", lang_ko_f1047, 1 },
-	{ "Yesterday, %s", lang_ko_f1048, 1 },
-	{ "Yoshi's Island requires medium performance mode on the Duo for 2 frames of run-ahead. Otherwise run-ahead defaults to 1.", lang_ko_f1049, 1 },
-	{ "You chose the bottom screen for the game. The second screen goes on the other one.", lang_ko_f1050, 1 },
-	{ "You chose the top screen for the game. The second screen goes on the other one.", lang_ko_f1051, 1 },
-	{ "Your Xbox games", lang_ko_f1052, 1 },
-	{ "Your clips and screenshots of this game, newest first.", lang_ko_f1053, 1 },
-	{ "Your files", lang_ko_f1054, 1 },
-	{ "Your games", lang_ko_f1055, 1 },
-	{ "Your games and saves", lang_ko_f1056, 1 },
-	{ "Your look", lang_ko_f1057, 1 },
-	{ "Your notices look like this, here.", lang_ko_f1058, 1 },
-	{ "Your own PNGs in the overlays folder. A screen without one gets the generated bezel in its default colors.", lang_ko_f1059, 1 },
-	{ "Your own key, from steamgriddb.com: your profile > Preferences > API. RetroDS keeps it encrypted on this device.", lang_ko_f1060, 1 },
-	{ "Your own key, from steamgriddb.com: your profile > Preferences > API. RetroDS keeps it encrypted on this device. Leave it empty to forget it.", lang_ko_f1061, 1 },
-	{ "Your own key, from steamgriddb.com: your profile > Preferences > API. RetroDS keeps it on this computer, readable only by you.", lang_ko_f1062, 1 },
-	{ "Your password, then Enter (Esc: cancel):", lang_ko_f1063, 1 },
-	{ "Your retroachievements.org username, then Enter (Esc: cancel):", lang_ko_f1064, 1 },
-	{ "Your saves and states are kept in RetroDS's folders, which an update doesn't touch.", lang_ko_f1065, 1 },
-	{ "achievements", lang_ko_f1066, 1 },
-	{ "color", lang_ko_f1067, 1 },
-	{ "hex", lang_ko_f1068, 1 },
-	{ "hue", lang_ko_f1069, 1 },
-	{ "machine translated", lang_ko_f1070, 1 },
-	{ "off", lang_ko_f1071, 1 },
-	{ "on", lang_ko_f1072, 1 },
-	{ "on the D-pad", lang_ko_f1073, 1 },
-	{ "played", lang_ko_f1074, 1 },
-	{ "point", lang_ko_f1075, 1 },
-	{ "points", lang_ko_f1076, 1 },
-	{ "presets", lang_ko_f1077, 1 },
-	{ "press the left stick in", lang_ko_f1078, 1 },
-	{ "push the left stick left", lang_ko_f1079, 1 },
-	{ "push the left stick up", lang_ko_f1080, 1 },
-	{ "the bottom face button", lang_ko_f1081, 1 },
-	{ "the button that opens RetroDS's menu (Home, Menu or Function)", lang_ko_f1082, 1 },
-	{ "the hero", lang_ko_f1083, 1 },
-	{ "the left face button", lang_ko_f1084, 1 },
-	{ "the left shoulder button", lang_ko_f1085, 1 },
-	{ "the logo", lang_ko_f1086, 1 },
-	{ "the patch beside the ROM", lang_ko_f1087, 1 },
-	{ "the right face button", lang_ko_f1088, 1 },
-	{ "the right shoulder button", lang_ko_f1089, 1 },
-	{ "the second left shoulder button", lang_ko_f1090, 1 },
-	{ "the second right shoulder button", lang_ko_f1091, 1 },
-	{ "the system driver", lang_ko_f1092, 1 },
-	{ "the top face button", lang_ko_f1093, 1 },
-	{ "with", lang_ko_f1094, 1 },
-	{ "with %s", lang_ko_f1095, 1 },
-	{ "with another dump of the game (%s)", lang_ko_f1096, 1 },
-	{ "with another version of the game (other patches, or another ROM)", lang_ko_f1097, 1 },
-	{ "with the unchanged game (%s)", lang_ko_f1098, 1 },
-	{ "without", lang_ko_f1099, 1 },
-	{ "without the patches on", lang_ko_f1100, 1 },
-	{ "\342\200\271", lang_ko_f1101, 1 },
-	{ "\342\200\272", lang_ko_f1102, 1 },
+	{ "With a patch on, the game keeps its own battery save (\"<game> + <patch>\"): off, it uses the original's", lang_ko_f1035, 1 },
+	{ "With a patch on, the game keeps its own save states: off, it uses the original's (a state can come out garbled in the other)", lang_ko_f1036, 1 },
+	{ "With automatic checks on, RetroDS looks for a new version each time the game list opens, and asks before downloading anything. Updates come from the releases on github.com/iosue-iulianus/retro-ds.", lang_ko_f1037, 1 },
+	{ "With tags, like (USA)", lang_ko_f1038, 1 },
+	{ "Without it, RetroDS keeps them in its own folder, and Android deletes that folder, save states included, when RetroDS is uninstalled.", lang_ko_f1039, 1 },
+	{ "X", lang_ko_f1040, 1 },
+	{ "X plays it.", lang_ko_f1041, 1 },
+	{ "X starts the game you've selected. A opens its page: where you left off, your save states, achievements and clips. Closing a game saves where you are, and starting it again picks up there (Settings > In-Game).", lang_ko_f1042, 1 },
+	{ "Xbox games", lang_ko_f1043, 1 },
+	{ "Xbox games: RetroDS keeps that folder.", lang_ko_f1044, 1 },
+	{ "Xbox: RetroDS passes the folder to RetroDX, which sets up and starts NFL 2K5.", lang_ko_f1045, 1 },
+	{ "Y", lang_ko_f1046, 1 },
+	{ "Yesterday, %s", lang_ko_f1047, 1 },
+	{ "Yoshi's Island requires high performance mode on the Duo for 2 frames of run-ahead. Otherwise run-ahead defaults to 1.", lang_ko_f1048, 1 },
+	{ "You chose the bottom screen for the game. The second screen goes on the other one.", lang_ko_f1049, 1 },
+	{ "You chose the top screen for the game. The second screen goes on the other one.", lang_ko_f1050, 1 },
+	{ "Your Xbox games", lang_ko_f1051, 1 },
+	{ "Your clips and screenshots of this game, newest first.", lang_ko_f1052, 1 },
+	{ "Your files", lang_ko_f1053, 1 },
+	{ "Your games", lang_ko_f1054, 1 },
+	{ "Your games and saves", lang_ko_f1055, 1 },
+	{ "Your look", lang_ko_f1056, 1 },
+	{ "Your notices look like this, here.", lang_ko_f1057, 1 },
+	{ "Your own PNGs in the overlays folder. A screen without one gets the generated bezel in its default colors.", lang_ko_f1058, 1 },
+	{ "Your own key, from steamgriddb.com: your profile > Preferences > API. RetroDS keeps it encrypted on this device.", lang_ko_f1059, 1 },
+	{ "Your own key, from steamgriddb.com: your profile > Preferences > API. RetroDS keeps it encrypted on this device. Leave it empty to forget it.", lang_ko_f1060, 1 },
+	{ "Your own key, from steamgriddb.com: your profile > Preferences > API. RetroDS keeps it on this computer, readable only by you.", lang_ko_f1061, 1 },
+	{ "Your password, then Enter (Esc: cancel):", lang_ko_f1062, 1 },
+	{ "Your retroachievements.org username, then Enter (Esc: cancel):", lang_ko_f1063, 1 },
+	{ "Your saves and states are kept in RetroDS's folders, which an update doesn't touch.", lang_ko_f1064, 1 },
+	{ "achievements", lang_ko_f1065, 1 },
+	{ "color", lang_ko_f1066, 1 },
+	{ "hex", lang_ko_f1067, 1 },
+	{ "hue", lang_ko_f1068, 1 },
+	{ "machine translated", lang_ko_f1069, 1 },
+	{ "off", lang_ko_f1070, 1 },
+	{ "on", lang_ko_f1071, 1 },
+	{ "on the D-pad", lang_ko_f1072, 1 },
+	{ "played", lang_ko_f1073, 1 },
+	{ "point", lang_ko_f1074, 1 },
+	{ "points", lang_ko_f1075, 1 },
+	{ "presets", lang_ko_f1076, 1 },
+	{ "press the left stick in", lang_ko_f1077, 1 },
+	{ "push the left stick left", lang_ko_f1078, 1 },
+	{ "push the left stick up", lang_ko_f1079, 1 },
+	{ "the bottom face button", lang_ko_f1080, 1 },
+	{ "the button that opens RetroDS's menu (Home, Menu or Function)", lang_ko_f1081, 1 },
+	{ "the hero", lang_ko_f1082, 1 },
+	{ "the left face button", lang_ko_f1083, 1 },
+	{ "the left shoulder button", lang_ko_f1084, 1 },
+	{ "the logo", lang_ko_f1085, 1 },
+	{ "the patch beside the ROM", lang_ko_f1086, 1 },
+	{ "the right face button", lang_ko_f1087, 1 },
+	{ "the right shoulder button", lang_ko_f1088, 1 },
+	{ "the second left shoulder button", lang_ko_f1089, 1 },
+	{ "the second right shoulder button", lang_ko_f1090, 1 },
+	{ "the system driver", lang_ko_f1091, 1 },
+	{ "the top face button", lang_ko_f1092, 1 },
+	{ "with", lang_ko_f1093, 1 },
+	{ "with %s", lang_ko_f1094, 1 },
+	{ "with another dump of the game (%s)", lang_ko_f1095, 1 },
+	{ "with another version of the game (other patches, or another ROM)", lang_ko_f1096, 1 },
+	{ "with the unchanged game (%s)", lang_ko_f1097, 1 },
+	{ "without", lang_ko_f1098, 1 },
+	{ "without the patches on", lang_ko_f1099, 1 },
+	{ "\342\200\271", lang_ko_f1100, 1 },
+	{ "\342\200\272", lang_ko_f1101, 1 },
 };
 
 static const char* const lang_pt_f0[] = { " (patch)" };
@@ -13705,7 +13693,7 @@ static const char* const lang_pt_f446[] = { "Anal\303\263gico esquerdo: esquerda
 static const char* const lang_pt_f447[] = { "Anal\303\263gico esquerdo: cima" };
 static const char* const lang_pt_f448[] = { "Menos atraso de entrada, mais trabalho para o aparelho. O frame buffer fica desligado com ele." };
 static const char* const lang_pt_f449[] = { "Menos atraso de entrada, mais trabalho para o aparelho. Desligado por padr\303\243o neste aparelho: pode ser pesado demais para o chip dele. Experimente 1 quadro primeiro." };
-static const char* const lang_pt_f450[] = { "Menos atraso de entrada, mais trabalho para o aparelho. No Duo, Yoshi's Island precisa do modo de desempenho m\303\251dio para 2 quadros (alto com Clipes de v\303\255deo ligado)." };
+static const char* const lang_pt_f450[] = { "Menos atraso de entrada, mais trabalho para o aparelho. No Duo, Yoshi's Island precisa do modo de desempenho alto para 2 quadros." };
 static const char* const lang_pt_f451[] = { "Menos atraso de entrada, mais trabalho para o aparelho. Com Clipes de v\303\255deo ligado, Yoshi's Island e Symphony of the Night precisam do modo de desempenho alto no Duo." };
 static const char* const lang_pt_f452[] = { "Deixar o sistema decidir" };
 static const char* const lang_pt_f453[] = { "Arte da biblioteca" };
@@ -14290,74 +14278,73 @@ static const char* const lang_pt_f1031[] = { "Onde voc\303\252 parou" };
 static const char* const lang_pt_f1032[] = { "Em qual tela o jogo fica." };
 static const char* const lang_pt_f1033[] = { "Qual tela, escala, espa\303\247o" };
 static const char* const lang_pt_f1034[] = { "Com Clipes de v\303\255deo ligado, Symphony of the Night precisa do modo de desempenho alto no Duo para Run-ahead. Sen\303\243o, Run-ahead se desliga sozinho." };
-static const char* const lang_pt_f1035[] = { "Com Clipes de v\303\255deo ligado, Yoshi's Island precisa do modo de desempenho alto no Duo para 2 quadros de Run-ahead. Sen\303\243o, Run-ahead usa 1." };
-static const char* const lang_pt_f1036[] = { "Com um patch ativado, o jogo guarda seu pr\303\263prio save de bateria (\"<jogo> + <patch>\"): desativado, usa o do original" };
-static const char* const lang_pt_f1037[] = { "Com um patch ativado, o jogo guarda seus pr\303\263prios estados: desativado, usa os do original (um estado pode sair corrompido no outro)" };
-static const char* const lang_pt_f1038[] = { "Com a verifica\303\247\303\243o autom\303\241tica ativada, o RetroDS procura uma nova vers\303\243o sempre que a lista de jogos \303\251 aberta e pergunta antes de baixar qualquer coisa. As atualiza\303\247\303\265es v\303\252m das vers\303\265es publicadas em github.com/iosue-iulianus/retro-ds." };
-static const char* const lang_pt_f1039[] = { "Com tags, como (USA)" };
-static const char* const lang_pt_f1040[] = { "Sem ele, o RetroDS os guarda na pr\303\263pria pasta, e o Android apaga essa pasta, estados inclu\303\255dos, quando o RetroDS \303\251 desinstalado." };
-static const char* const lang_pt_f1041[] = { "X" };
-static const char* const lang_pt_f1042[] = { "X toca o som." };
-static const char* const lang_pt_f1043[] = { "X inicia o jogo selecionado. A abre a p\303\241gina dele: onde voc\303\252 parou, seus estados salvos, conquistas e clipes. Fechar um jogo salva onde voc\303\252 est\303\241, e inici\303\241-lo de novo continua dali (Configura\303\247\303\265es > No jogo)." };
-static const char* const lang_pt_f1044[] = { "Jogos de Xbox" };
-static const char* const lang_pt_f1045[] = { "Jogos de Xbox: o RetroDS guarda essa pasta." };
-static const char* const lang_pt_f1046[] = { "Xbox: o RetroDS passa a pasta para o RetroDX, que prepara e inicia o NFL 2K5." };
-static const char* const lang_pt_f1047[] = { "Y" };
-static const char* const lang_pt_f1048[] = { "Ontem, %s" };
-static const char* const lang_pt_f1049[] = { "Yoshi's Island precisa do modo de desempenho m\303\251dio no Duo para 2 quadros de Run-ahead. Sen\303\243o, Run-ahead usa 1." };
-static const char* const lang_pt_f1050[] = { "Voc\303\252 escolheu a tela de baixo para o jogo. A segunda tela vai na outra." };
-static const char* const lang_pt_f1051[] = { "Voc\303\252 escolheu a tela de cima para o jogo. A segunda tela vai na outra." };
-static const char* const lang_pt_f1052[] = { "Seus jogos de Xbox" };
-static const char* const lang_pt_f1053[] = { "Seus clipes e capturas deste jogo, os mais recentes primeiro." };
-static const char* const lang_pt_f1054[] = { "Seus arquivos" };
-static const char* const lang_pt_f1055[] = { "Seus jogos" };
-static const char* const lang_pt_f1056[] = { "Seus jogos e saves" };
-static const char* const lang_pt_f1057[] = { "Seu estilo" };
-static const char* const lang_pt_f1058[] = { "Seus avisos ficam assim, aqui." };
-static const char* const lang_pt_f1059[] = { "Seus pr\303\263prios PNGs na pasta overlays. Uma tela sem um recebe a moldura gerada nas cores padr\303\243o." };
-static const char* const lang_pt_f1060[] = { "Sua pr\303\263pria chave, do steamgriddb.com: seu perfil > Preferences > API. O RetroDS a guarda criptografada neste aparelho." };
-static const char* const lang_pt_f1061[] = { "Sua pr\303\263pria chave, do steamgriddb.com: seu perfil > Preferences > API. O RetroDS a guarda criptografada neste aparelho. Deixe vazio para esquec\303\252-la." };
-static const char* const lang_pt_f1062[] = { "Sua pr\303\263pria chave, do steamgriddb.com: seu perfil > Preferences > API. O RetroDS a guarda neste computador, leg\303\255vel s\303\263 por voc\303\252." };
-static const char* const lang_pt_f1063[] = { "Sua senha, depois Enter (Esc: cancelar):" };
-static const char* const lang_pt_f1064[] = { "Seu nome de usu\303\241rio do retroachievements.org, depois Enter (Esc: cancelar):" };
-static const char* const lang_pt_f1065[] = { "Seus saves e estados ficam nas pastas do RetroDS, que uma atualiza\303\247\303\243o n\303\243o toca." };
-static const char* const lang_pt_f1066[] = { "conquistas" };
-static const char* const lang_pt_f1067[] = { "cor" };
-static const char* const lang_pt_f1068[] = { "hex" };
-static const char* const lang_pt_f1069[] = { "matiz" };
-static const char* const lang_pt_f1070[] = { "tradu\303\247\303\243o autom\303\241tica" };
-static const char* const lang_pt_f1071[] = { "desativado" };
-static const char* const lang_pt_f1072[] = { "ativado" };
-static const char* const lang_pt_f1073[] = { "no direcional" };
-static const char* const lang_pt_f1074[] = { "jogado" };
-static const char* const lang_pt_f1075[] = { "ponto" };
-static const char* const lang_pt_f1076[] = { "pontos" };
-static const char* const lang_pt_f1077[] = { "predefini\303\247\303\265es" };
-static const char* const lang_pt_f1078[] = { "pressione o anal\303\263gico esquerdo" };
-static const char* const lang_pt_f1079[] = { "empurre o anal\303\263gico esquerdo para a esquerda" };
-static const char* const lang_pt_f1080[] = { "empurre o anal\303\263gico esquerdo para cima" };
-static const char* const lang_pt_f1081[] = { "o bot\303\243o de baixo" };
-static const char* const lang_pt_f1082[] = { "o bot\303\243o que abre o menu do RetroDS (Home, Menu ou Function)" };
-static const char* const lang_pt_f1083[] = { "o hero" };
-static const char* const lang_pt_f1084[] = { "o bot\303\243o da esquerda" };
-static const char* const lang_pt_f1085[] = { "o bot\303\243o de ombro esquerdo" };
-static const char* const lang_pt_f1086[] = { "o logo" };
-static const char* const lang_pt_f1087[] = { "o patch ao lado da ROM" };
-static const char* const lang_pt_f1088[] = { "o bot\303\243o da direita" };
-static const char* const lang_pt_f1089[] = { "o bot\303\243o de ombro direito" };
-static const char* const lang_pt_f1090[] = { "o segundo bot\303\243o de ombro esquerdo" };
-static const char* const lang_pt_f1091[] = { "o segundo bot\303\243o de ombro direito" };
-static const char* const lang_pt_f1092[] = { "o driver do sistema" };
-static const char* const lang_pt_f1093[] = { "o bot\303\243o de cima" };
-static const char* const lang_pt_f1094[] = { "com o patch" };
-static const char* const lang_pt_f1095[] = { "com %s" };
-static const char* const lang_pt_f1096[] = { "com outro dump do jogo (%s)" };
-static const char* const lang_pt_f1097[] = { "com outra vers\303\243o do jogo (outros patches, ou outra ROM)" };
-static const char* const lang_pt_f1098[] = { "com o jogo sem altera\303\247\303\265es (%s)" };
-static const char* const lang_pt_f1099[] = { "sem o patch" };
-static const char* const lang_pt_f1100[] = { "sem os patches ativados" };
-static const char* const lang_pt_f1101[] = { "\342\200\271" };
-static const char* const lang_pt_f1102[] = { "\342\200\272" };
+static const char* const lang_pt_f1035[] = { "Com um patch ativado, o jogo guarda seu pr\303\263prio save de bateria (\"<jogo> + <patch>\"): desativado, usa o do original" };
+static const char* const lang_pt_f1036[] = { "Com um patch ativado, o jogo guarda seus pr\303\263prios estados: desativado, usa os do original (um estado pode sair corrompido no outro)" };
+static const char* const lang_pt_f1037[] = { "Com a verifica\303\247\303\243o autom\303\241tica ativada, o RetroDS procura uma nova vers\303\243o sempre que a lista de jogos \303\251 aberta e pergunta antes de baixar qualquer coisa. As atualiza\303\247\303\265es v\303\252m das vers\303\265es publicadas em github.com/iosue-iulianus/retro-ds." };
+static const char* const lang_pt_f1038[] = { "Com tags, como (USA)" };
+static const char* const lang_pt_f1039[] = { "Sem ele, o RetroDS os guarda na pr\303\263pria pasta, e o Android apaga essa pasta, estados inclu\303\255dos, quando o RetroDS \303\251 desinstalado." };
+static const char* const lang_pt_f1040[] = { "X" };
+static const char* const lang_pt_f1041[] = { "X toca o som." };
+static const char* const lang_pt_f1042[] = { "X inicia o jogo selecionado. A abre a p\303\241gina dele: onde voc\303\252 parou, seus estados salvos, conquistas e clipes. Fechar um jogo salva onde voc\303\252 est\303\241, e inici\303\241-lo de novo continua dali (Configura\303\247\303\265es > No jogo)." };
+static const char* const lang_pt_f1043[] = { "Jogos de Xbox" };
+static const char* const lang_pt_f1044[] = { "Jogos de Xbox: o RetroDS guarda essa pasta." };
+static const char* const lang_pt_f1045[] = { "Xbox: o RetroDS passa a pasta para o RetroDX, que prepara e inicia o NFL 2K5." };
+static const char* const lang_pt_f1046[] = { "Y" };
+static const char* const lang_pt_f1047[] = { "Ontem, %s" };
+static const char* const lang_pt_f1048[] = { "Yoshi's Island precisa do modo de desempenho alto no Duo para 2 quadros de Run-ahead. Sen\303\243o, Run-ahead usa 1." };
+static const char* const lang_pt_f1049[] = { "Voc\303\252 escolheu a tela de baixo para o jogo. A segunda tela vai na outra." };
+static const char* const lang_pt_f1050[] = { "Voc\303\252 escolheu a tela de cima para o jogo. A segunda tela vai na outra." };
+static const char* const lang_pt_f1051[] = { "Seus jogos de Xbox" };
+static const char* const lang_pt_f1052[] = { "Seus clipes e capturas deste jogo, os mais recentes primeiro." };
+static const char* const lang_pt_f1053[] = { "Seus arquivos" };
+static const char* const lang_pt_f1054[] = { "Seus jogos" };
+static const char* const lang_pt_f1055[] = { "Seus jogos e saves" };
+static const char* const lang_pt_f1056[] = { "Seu estilo" };
+static const char* const lang_pt_f1057[] = { "Seus avisos ficam assim, aqui." };
+static const char* const lang_pt_f1058[] = { "Seus pr\303\263prios PNGs na pasta overlays. Uma tela sem um recebe a moldura gerada nas cores padr\303\243o." };
+static const char* const lang_pt_f1059[] = { "Sua pr\303\263pria chave, do steamgriddb.com: seu perfil > Preferences > API. O RetroDS a guarda criptografada neste aparelho." };
+static const char* const lang_pt_f1060[] = { "Sua pr\303\263pria chave, do steamgriddb.com: seu perfil > Preferences > API. O RetroDS a guarda criptografada neste aparelho. Deixe vazio para esquec\303\252-la." };
+static const char* const lang_pt_f1061[] = { "Sua pr\303\263pria chave, do steamgriddb.com: seu perfil > Preferences > API. O RetroDS a guarda neste computador, leg\303\255vel s\303\263 por voc\303\252." };
+static const char* const lang_pt_f1062[] = { "Sua senha, depois Enter (Esc: cancelar):" };
+static const char* const lang_pt_f1063[] = { "Seu nome de usu\303\241rio do retroachievements.org, depois Enter (Esc: cancelar):" };
+static const char* const lang_pt_f1064[] = { "Seus saves e estados ficam nas pastas do RetroDS, que uma atualiza\303\247\303\243o n\303\243o toca." };
+static const char* const lang_pt_f1065[] = { "conquistas" };
+static const char* const lang_pt_f1066[] = { "cor" };
+static const char* const lang_pt_f1067[] = { "hex" };
+static const char* const lang_pt_f1068[] = { "matiz" };
+static const char* const lang_pt_f1069[] = { "tradu\303\247\303\243o autom\303\241tica" };
+static const char* const lang_pt_f1070[] = { "desativado" };
+static const char* const lang_pt_f1071[] = { "ativado" };
+static const char* const lang_pt_f1072[] = { "no direcional" };
+static const char* const lang_pt_f1073[] = { "jogado" };
+static const char* const lang_pt_f1074[] = { "ponto" };
+static const char* const lang_pt_f1075[] = { "pontos" };
+static const char* const lang_pt_f1076[] = { "predefini\303\247\303\265es" };
+static const char* const lang_pt_f1077[] = { "pressione o anal\303\263gico esquerdo" };
+static const char* const lang_pt_f1078[] = { "empurre o anal\303\263gico esquerdo para a esquerda" };
+static const char* const lang_pt_f1079[] = { "empurre o anal\303\263gico esquerdo para cima" };
+static const char* const lang_pt_f1080[] = { "o bot\303\243o de baixo" };
+static const char* const lang_pt_f1081[] = { "o bot\303\243o que abre o menu do RetroDS (Home, Menu ou Function)" };
+static const char* const lang_pt_f1082[] = { "o hero" };
+static const char* const lang_pt_f1083[] = { "o bot\303\243o da esquerda" };
+static const char* const lang_pt_f1084[] = { "o bot\303\243o de ombro esquerdo" };
+static const char* const lang_pt_f1085[] = { "o logo" };
+static const char* const lang_pt_f1086[] = { "o patch ao lado da ROM" };
+static const char* const lang_pt_f1087[] = { "o bot\303\243o da direita" };
+static const char* const lang_pt_f1088[] = { "o bot\303\243o de ombro direito" };
+static const char* const lang_pt_f1089[] = { "o segundo bot\303\243o de ombro esquerdo" };
+static const char* const lang_pt_f1090[] = { "o segundo bot\303\243o de ombro direito" };
+static const char* const lang_pt_f1091[] = { "o driver do sistema" };
+static const char* const lang_pt_f1092[] = { "o bot\303\243o de cima" };
+static const char* const lang_pt_f1093[] = { "com o patch" };
+static const char* const lang_pt_f1094[] = { "com %s" };
+static const char* const lang_pt_f1095[] = { "com outro dump do jogo (%s)" };
+static const char* const lang_pt_f1096[] = { "com outra vers\303\243o do jogo (outros patches, ou outra ROM)" };
+static const char* const lang_pt_f1097[] = { "com o jogo sem altera\303\247\303\265es (%s)" };
+static const char* const lang_pt_f1098[] = { "sem o patch" };
+static const char* const lang_pt_f1099[] = { "sem os patches ativados" };
+static const char* const lang_pt_f1100[] = { "\342\200\271" };
+static const char* const lang_pt_f1101[] = { "\342\200\272" };
 static const I18nEntry lang_pt_entries[] = {
 	{ " (patch)", lang_pt_f0, 1 },
 	{ " Checking for a new version...", lang_pt_f1, 1 },
@@ -14809,7 +14796,7 @@ static const I18nEntry lang_pt_entries[] = {
 	{ "Left stick: up", lang_pt_f447, 1 },
 	{ "Less input delay, more work for the device. Frame buffer is off with it.", lang_pt_f448, 1 },
 	{ "Less input delay, more work for the device. Off by default on this device: it can be too heavy for its chip. Try 1 frame first.", lang_pt_f449, 1 },
-	{ "Less input delay, more work for the device. On the Duo, Yoshi's Island needs medium performance mode for 2 frames (high with Video clips on).", lang_pt_f450, 1 },
+	{ "Less input delay, more work for the device. On the Duo, Yoshi's Island needs high performance mode for 2 frames.", lang_pt_f450, 1 },
 	{ "Less input delay, more work for the device. With Video clips on, Yoshi's Island and Symphony of the Night need high performance mode on the Duo.", lang_pt_f451, 1 },
 	{ "Let the system decide", lang_pt_f452, 1 },
 	{ "Library Art", lang_pt_f453, 1 },
@@ -15394,74 +15381,73 @@ static const I18nEntry lang_pt_entries[] = {
 	{ "Which screen the game is on.", lang_pt_f1032, 1 },
 	{ "Which screen, scale, gap", lang_pt_f1033, 1 },
 	{ "With Video clips on, Symphony of the Night requires high performance mode on the Duo for run-ahead. Otherwise run-ahead turns itself off.", lang_pt_f1034, 1 },
-	{ "With Video clips on, Yoshi's Island requires high performance mode on the Duo for 2 frames of run-ahead. Otherwise run-ahead defaults to 1.", lang_pt_f1035, 1 },
-	{ "With a patch on, the game keeps its own battery save (\"<game> + <patch>\"): off, it uses the original's", lang_pt_f1036, 1 },
-	{ "With a patch on, the game keeps its own save states: off, it uses the original's (a state can come out garbled in the other)", lang_pt_f1037, 1 },
-	{ "With automatic checks on, RetroDS looks for a new version each time the game list opens, and asks before downloading anything. Updates come from the releases on github.com/iosue-iulianus/retro-ds.", lang_pt_f1038, 1 },
-	{ "With tags, like (USA)", lang_pt_f1039, 1 },
-	{ "Without it, RetroDS keeps them in its own folder, and Android deletes that folder, save states included, when RetroDS is uninstalled.", lang_pt_f1040, 1 },
-	{ "X", lang_pt_f1041, 1 },
-	{ "X plays it.", lang_pt_f1042, 1 },
-	{ "X starts the game you've selected. A opens its page: where you left off, your save states, achievements and clips. Closing a game saves where you are, and starting it again picks up there (Settings > In-Game).", lang_pt_f1043, 1 },
-	{ "Xbox games", lang_pt_f1044, 1 },
-	{ "Xbox games: RetroDS keeps that folder.", lang_pt_f1045, 1 },
-	{ "Xbox: RetroDS passes the folder to RetroDX, which sets up and starts NFL 2K5.", lang_pt_f1046, 1 },
-	{ "Y", lang_pt_f1047, 1 },
-	{ "Yesterday, %s", lang_pt_f1048, 1 },
-	{ "Yoshi's Island requires medium performance mode on the Duo for 2 frames of run-ahead. Otherwise run-ahead defaults to 1.", lang_pt_f1049, 1 },
-	{ "You chose the bottom screen for the game. The second screen goes on the other one.", lang_pt_f1050, 1 },
-	{ "You chose the top screen for the game. The second screen goes on the other one.", lang_pt_f1051, 1 },
-	{ "Your Xbox games", lang_pt_f1052, 1 },
-	{ "Your clips and screenshots of this game, newest first.", lang_pt_f1053, 1 },
-	{ "Your files", lang_pt_f1054, 1 },
-	{ "Your games", lang_pt_f1055, 1 },
-	{ "Your games and saves", lang_pt_f1056, 1 },
-	{ "Your look", lang_pt_f1057, 1 },
-	{ "Your notices look like this, here.", lang_pt_f1058, 1 },
-	{ "Your own PNGs in the overlays folder. A screen without one gets the generated bezel in its default colors.", lang_pt_f1059, 1 },
-	{ "Your own key, from steamgriddb.com: your profile > Preferences > API. RetroDS keeps it encrypted on this device.", lang_pt_f1060, 1 },
-	{ "Your own key, from steamgriddb.com: your profile > Preferences > API. RetroDS keeps it encrypted on this device. Leave it empty to forget it.", lang_pt_f1061, 1 },
-	{ "Your own key, from steamgriddb.com: your profile > Preferences > API. RetroDS keeps it on this computer, readable only by you.", lang_pt_f1062, 1 },
-	{ "Your password, then Enter (Esc: cancel):", lang_pt_f1063, 1 },
-	{ "Your retroachievements.org username, then Enter (Esc: cancel):", lang_pt_f1064, 1 },
-	{ "Your saves and states are kept in RetroDS's folders, which an update doesn't touch.", lang_pt_f1065, 1 },
-	{ "achievements", lang_pt_f1066, 1 },
-	{ "color", lang_pt_f1067, 1 },
-	{ "hex", lang_pt_f1068, 1 },
-	{ "hue", lang_pt_f1069, 1 },
-	{ "machine translated", lang_pt_f1070, 1 },
-	{ "off", lang_pt_f1071, 1 },
-	{ "on", lang_pt_f1072, 1 },
-	{ "on the D-pad", lang_pt_f1073, 1 },
-	{ "played", lang_pt_f1074, 1 },
-	{ "point", lang_pt_f1075, 1 },
-	{ "points", lang_pt_f1076, 1 },
-	{ "presets", lang_pt_f1077, 1 },
-	{ "press the left stick in", lang_pt_f1078, 1 },
-	{ "push the left stick left", lang_pt_f1079, 1 },
-	{ "push the left stick up", lang_pt_f1080, 1 },
-	{ "the bottom face button", lang_pt_f1081, 1 },
-	{ "the button that opens RetroDS's menu (Home, Menu or Function)", lang_pt_f1082, 1 },
-	{ "the hero", lang_pt_f1083, 1 },
-	{ "the left face button", lang_pt_f1084, 1 },
-	{ "the left shoulder button", lang_pt_f1085, 1 },
-	{ "the logo", lang_pt_f1086, 1 },
-	{ "the patch beside the ROM", lang_pt_f1087, 1 },
-	{ "the right face button", lang_pt_f1088, 1 },
-	{ "the right shoulder button", lang_pt_f1089, 1 },
-	{ "the second left shoulder button", lang_pt_f1090, 1 },
-	{ "the second right shoulder button", lang_pt_f1091, 1 },
-	{ "the system driver", lang_pt_f1092, 1 },
-	{ "the top face button", lang_pt_f1093, 1 },
-	{ "with", lang_pt_f1094, 1 },
-	{ "with %s", lang_pt_f1095, 1 },
-	{ "with another dump of the game (%s)", lang_pt_f1096, 1 },
-	{ "with another version of the game (other patches, or another ROM)", lang_pt_f1097, 1 },
-	{ "with the unchanged game (%s)", lang_pt_f1098, 1 },
-	{ "without", lang_pt_f1099, 1 },
-	{ "without the patches on", lang_pt_f1100, 1 },
-	{ "\342\200\271", lang_pt_f1101, 1 },
-	{ "\342\200\272", lang_pt_f1102, 1 },
+	{ "With a patch on, the game keeps its own battery save (\"<game> + <patch>\"): off, it uses the original's", lang_pt_f1035, 1 },
+	{ "With a patch on, the game keeps its own save states: off, it uses the original's (a state can come out garbled in the other)", lang_pt_f1036, 1 },
+	{ "With automatic checks on, RetroDS looks for a new version each time the game list opens, and asks before downloading anything. Updates come from the releases on github.com/iosue-iulianus/retro-ds.", lang_pt_f1037, 1 },
+	{ "With tags, like (USA)", lang_pt_f1038, 1 },
+	{ "Without it, RetroDS keeps them in its own folder, and Android deletes that folder, save states included, when RetroDS is uninstalled.", lang_pt_f1039, 1 },
+	{ "X", lang_pt_f1040, 1 },
+	{ "X plays it.", lang_pt_f1041, 1 },
+	{ "X starts the game you've selected. A opens its page: where you left off, your save states, achievements and clips. Closing a game saves where you are, and starting it again picks up there (Settings > In-Game).", lang_pt_f1042, 1 },
+	{ "Xbox games", lang_pt_f1043, 1 },
+	{ "Xbox games: RetroDS keeps that folder.", lang_pt_f1044, 1 },
+	{ "Xbox: RetroDS passes the folder to RetroDX, which sets up and starts NFL 2K5.", lang_pt_f1045, 1 },
+	{ "Y", lang_pt_f1046, 1 },
+	{ "Yesterday, %s", lang_pt_f1047, 1 },
+	{ "Yoshi's Island requires high performance mode on the Duo for 2 frames of run-ahead. Otherwise run-ahead defaults to 1.", lang_pt_f1048, 1 },
+	{ "You chose the bottom screen for the game. The second screen goes on the other one.", lang_pt_f1049, 1 },
+	{ "You chose the top screen for the game. The second screen goes on the other one.", lang_pt_f1050, 1 },
+	{ "Your Xbox games", lang_pt_f1051, 1 },
+	{ "Your clips and screenshots of this game, newest first.", lang_pt_f1052, 1 },
+	{ "Your files", lang_pt_f1053, 1 },
+	{ "Your games", lang_pt_f1054, 1 },
+	{ "Your games and saves", lang_pt_f1055, 1 },
+	{ "Your look", lang_pt_f1056, 1 },
+	{ "Your notices look like this, here.", lang_pt_f1057, 1 },
+	{ "Your own PNGs in the overlays folder. A screen without one gets the generated bezel in its default colors.", lang_pt_f1058, 1 },
+	{ "Your own key, from steamgriddb.com: your profile > Preferences > API. RetroDS keeps it encrypted on this device.", lang_pt_f1059, 1 },
+	{ "Your own key, from steamgriddb.com: your profile > Preferences > API. RetroDS keeps it encrypted on this device. Leave it empty to forget it.", lang_pt_f1060, 1 },
+	{ "Your own key, from steamgriddb.com: your profile > Preferences > API. RetroDS keeps it on this computer, readable only by you.", lang_pt_f1061, 1 },
+	{ "Your password, then Enter (Esc: cancel):", lang_pt_f1062, 1 },
+	{ "Your retroachievements.org username, then Enter (Esc: cancel):", lang_pt_f1063, 1 },
+	{ "Your saves and states are kept in RetroDS's folders, which an update doesn't touch.", lang_pt_f1064, 1 },
+	{ "achievements", lang_pt_f1065, 1 },
+	{ "color", lang_pt_f1066, 1 },
+	{ "hex", lang_pt_f1067, 1 },
+	{ "hue", lang_pt_f1068, 1 },
+	{ "machine translated", lang_pt_f1069, 1 },
+	{ "off", lang_pt_f1070, 1 },
+	{ "on", lang_pt_f1071, 1 },
+	{ "on the D-pad", lang_pt_f1072, 1 },
+	{ "played", lang_pt_f1073, 1 },
+	{ "point", lang_pt_f1074, 1 },
+	{ "points", lang_pt_f1075, 1 },
+	{ "presets", lang_pt_f1076, 1 },
+	{ "press the left stick in", lang_pt_f1077, 1 },
+	{ "push the left stick left", lang_pt_f1078, 1 },
+	{ "push the left stick up", lang_pt_f1079, 1 },
+	{ "the bottom face button", lang_pt_f1080, 1 },
+	{ "the button that opens RetroDS's menu (Home, Menu or Function)", lang_pt_f1081, 1 },
+	{ "the hero", lang_pt_f1082, 1 },
+	{ "the left face button", lang_pt_f1083, 1 },
+	{ "the left shoulder button", lang_pt_f1084, 1 },
+	{ "the logo", lang_pt_f1085, 1 },
+	{ "the patch beside the ROM", lang_pt_f1086, 1 },
+	{ "the right face button", lang_pt_f1087, 1 },
+	{ "the right shoulder button", lang_pt_f1088, 1 },
+	{ "the second left shoulder button", lang_pt_f1089, 1 },
+	{ "the second right shoulder button", lang_pt_f1090, 1 },
+	{ "the system driver", lang_pt_f1091, 1 },
+	{ "the top face button", lang_pt_f1092, 1 },
+	{ "with", lang_pt_f1093, 1 },
+	{ "with %s", lang_pt_f1094, 1 },
+	{ "with another dump of the game (%s)", lang_pt_f1095, 1 },
+	{ "with another version of the game (other patches, or another ROM)", lang_pt_f1096, 1 },
+	{ "with the unchanged game (%s)", lang_pt_f1097, 1 },
+	{ "without", lang_pt_f1098, 1 },
+	{ "without the patches on", lang_pt_f1099, 1 },
+	{ "\342\200\271", lang_pt_f1100, 1 },
+	{ "\342\200\272", lang_pt_f1101, 1 },
 };
 
 static const char* const lang_zh_CN_f0[] = { "\357\274\210\350\241\245\344\270\201\357\274\211" };
@@ -15914,7 +15900,7 @@ static const char* const lang_zh_CN_f446[] = { "\345\267\246\346\221\207\346\235
 static const char* const lang_zh_CN_f447[] = { "\345\267\246\346\221\207\346\235\206\357\274\232\344\270\212" };
 static const char* const lang_zh_CN_f448[] = { "\350\276\223\345\205\245\345\273\266\350\277\237\346\233\264\344\275\216\357\274\214\350\256\276\345\244\207\350\264\237\346\213\205\346\233\264\351\207\215\343\200\202\345\274\200\345\220\257\346\227\266\345\270\247\347\274\223\345\206\262\345\205\263\351\227\255\343\200\202" };
 static const char* const lang_zh_CN_f449[] = { "\350\276\223\345\205\245\345\273\266\350\277\237\346\233\264\344\275\216\357\274\214\350\256\276\345\244\207\350\264\237\346\213\205\346\233\264\351\207\215\343\200\202\346\255\244\350\256\276\345\244\207\344\270\212\351\273\230\350\256\244\345\205\263\351\227\255\357\274\232\345\257\271\345\205\266\350\212\257\347\211\207\345\217\257\350\203\275\350\264\237\346\213\205\350\277\207\351\207\215\343\200\202\345\217\257\345\205\210\350\257\225\350\257\225 1 \345\270\247\343\200\202" };
-static const char* const lang_zh_CN_f450[] = { "\350\276\223\345\205\245\345\273\266\350\277\237\346\233\264\344\275\216\357\274\214\350\256\276\345\244\207\350\264\237\346\213\205\346\233\264\351\207\215\343\200\202\345\234\250 Duo \344\270\212\357\274\214Yoshi's Island \347\224\250 2 \345\270\247\351\234\200\350\246\201\344\270\255\347\255\211\346\200\247\350\203\275\346\250\241\345\274\217\357\274\210\345\274\200\345\220\257\350\247\206\351\242\221\347\211\207\346\256\265\346\227\266\351\234\200\350\246\201\351\253\230\346\200\247\350\203\275\346\250\241\345\274\217\357\274\211\343\200\202" };
+static const char* const lang_zh_CN_f450[] = { "\350\276\223\345\205\245\345\273\266\350\277\237\346\233\264\344\275\216\357\274\214\350\256\276\345\244\207\350\264\237\346\213\205\346\233\264\351\207\215\343\200\202\345\234\250 Duo \344\270\212\357\274\214Yoshi's Island \347\224\250 2 \345\270\247\351\234\200\350\246\201\351\253\230\346\200\247\350\203\275\346\250\241\345\274\217\343\200\202" };
 static const char* const lang_zh_CN_f451[] = { "\350\276\223\345\205\245\345\273\266\350\277\237\346\233\264\344\275\216\357\274\214\350\256\276\345\244\207\350\264\237\346\213\205\346\233\264\351\207\215\343\200\202\345\274\200\345\220\257\350\247\206\351\242\221\347\211\207\346\256\265\346\227\266\357\274\214Yoshi's Island \345\222\214 Symphony of the Night \345\234\250 Duo \344\270\212\351\234\200\350\246\201\351\253\230\346\200\247\350\203\275\346\250\241\345\274\217\343\200\202" };
 static const char* const lang_zh_CN_f452[] = { "\347\224\261\347\263\273\347\273\237\345\206\263\345\256\232" };
 static const char* const lang_zh_CN_f453[] = { "\346\270\270\346\210\217\345\272\223\345\233\276\347\211\207" };
@@ -16499,74 +16485,73 @@ static const char* const lang_zh_CN_f1031[] = { "\344\270\212\346\254\241\347\24
 static const char* const lang_zh_CN_f1032[] = { "\346\270\270\346\210\217\345\234\250\345\223\252\345\235\227\345\261\217\345\271\225\344\270\212\343\200\202" };
 static const char* const lang_zh_CN_f1033[] = { "\345\223\252\344\270\252\345\261\217\345\271\225\343\200\201\347\274\251\346\224\276\343\200\201\351\227\264\350\267\235" };
 static const char* const lang_zh_CN_f1034[] = { "\345\274\200\345\220\257\350\247\206\351\242\221\347\211\207\346\256\265\346\227\266\357\274\214Symphony of the Night \345\234\250 Duo \344\270\212\344\275\277\347\224\250\351\242\204\345\205\210\350\277\220\350\241\214\351\234\200\350\246\201\351\253\230\346\200\247\350\203\275\346\250\241\345\274\217\343\200\202\345\220\246\345\210\231\351\242\204\345\205\210\350\277\220\350\241\214\344\274\232\350\207\252\345\212\250\345\205\263\351\227\255\343\200\202" };
-static const char* const lang_zh_CN_f1035[] = { "\345\274\200\345\220\257\350\247\206\351\242\221\347\211\207\346\256\265\346\227\266\357\274\214Yoshi's Island \345\234\250 Duo \344\270\212\344\275\277\347\224\250 2 \345\270\247\351\242\204\345\205\210\350\277\220\350\241\214\351\234\200\350\246\201\351\253\230\346\200\247\350\203\275\346\250\241\345\274\217\343\200\202\345\220\246\345\210\231\351\242\204\345\205\210\350\277\220\350\241\214\351\273\230\350\256\244\344\270\272 1\343\200\202" };
-static const char* const lang_zh_CN_f1036[] = { "\345\274\200\347\235\200\350\241\245\344\270\201\346\227\266\357\274\214\346\270\270\346\210\217\347\224\250\350\207\252\345\267\261\347\213\254\347\253\213\347\232\204\347\224\265\346\261\240\345\255\230\346\241\243\357\274\210\342\200\234<game> + <patch>\342\200\235\357\274\211\357\274\233\345\205\263\346\216\211\345\260\261\347\224\250\345\216\237\347\211\210\347\232\204" };
-static const char* const lang_zh_CN_f1037[] = { "\345\274\200\347\235\200\350\241\245\344\270\201\346\227\266\357\274\214\346\270\270\346\210\217\347\224\250\350\207\252\345\267\261\347\213\254\347\253\213\347\232\204\345\215\263\346\227\266\345\255\230\346\241\243\357\274\233\345\205\263\346\216\211\345\260\261\347\224\250\345\216\237\347\211\210\347\232\204\357\274\210\344\270\244\350\276\271\346\267\267\347\235\200\347\224\250\345\217\257\350\203\275\350\257\273\345\217\226\345\207\272\351\224\231\357\274\211" };
-static const char* const lang_zh_CN_f1038[] = { "\345\274\200\345\220\257\350\207\252\345\212\250\346\243\200\346\237\245\345\220\216\357\274\214RetroDS \346\257\217\346\254\241\346\211\223\345\274\200\346\270\270\346\210\217\345\210\227\350\241\250\346\227\266\351\203\275\344\274\232\346\237\245\346\211\276\346\226\260\347\211\210\346\234\254\357\274\214\344\270\213\350\275\275\345\211\215\344\274\232\345\205\210\350\257\242\351\227\256\343\200\202\346\233\264\346\226\260\346\235\245\350\207\252 github.com/iosue-iulianus/retro-ds \347\232\204\345\217\221\345\270\203\351\241\265\343\200\202" };
-static const char* const lang_zh_CN_f1039[] = { "\345\270\246\346\240\207\347\255\276\357\274\214\345\246\202 (USA)" };
-static const char* const lang_zh_CN_f1040[] = { "\346\262\241\346\234\211\345\256\203\357\274\214RetroDS \344\274\232\346\212\212\350\277\231\344\272\233\346\224\276\345\234\250\350\207\252\345\267\261\347\232\204\346\226\207\344\273\266\345\244\271\351\207\214\357\274\214\345\215\270\350\275\275 RetroDS \346\227\266 Android \344\274\232\345\210\240\351\231\244\350\277\231\344\270\252\346\226\207\344\273\266\345\244\271\357\274\214\345\214\205\346\213\254\345\215\263\346\227\266\345\255\230\346\241\243\343\200\202" };
-static const char* const lang_zh_CN_f1041[] = { "X" };
-static const char* const lang_zh_CN_f1042[] = { "\346\214\211X\346\222\255\346\224\276\343\200\202" };
-static const char* const lang_zh_CN_f1043[] = { "X \345\274\200\345\247\213\346\211\200\351\200\211\347\232\204\346\270\270\346\210\217\343\200\202A \346\211\223\345\274\200\345\256\203\347\232\204\351\241\265\351\235\242\357\274\232\344\270\212\346\254\241\347\246\273\345\274\200\347\232\204\345\234\260\346\226\271\343\200\201\344\275\240\347\232\204\347\212\266\346\200\201\343\200\201\346\210\220\345\260\261\345\222\214\347\211\207\346\256\265\343\200\202\345\205\263\351\227\255\346\270\270\346\210\217\344\274\232\344\277\235\345\255\230\345\275\223\345\211\215\344\275\215\347\275\256\357\274\214\345\206\215\346\254\241\345\274\200\345\247\213\346\227\266\344\273\216\351\202\243\351\207\214\347\273\247\347\273\255\357\274\210\350\256\276\347\275\256 > \346\270\270\346\210\217\344\270\255\357\274\211\343\200\202" };
-static const char* const lang_zh_CN_f1044[] = { "Xbox \346\270\270\346\210\217" };
-static const char* const lang_zh_CN_f1045[] = { "Xbox \346\270\270\346\210\217\357\274\232RetroDS \350\256\260\344\275\217\344\272\206\350\277\231\344\270\252\346\226\207\344\273\266\345\244\271\343\200\202" };
-static const char* const lang_zh_CN_f1046[] = { "Xbox\357\274\232RetroDS \346\212\212\346\226\207\344\273\266\345\244\271\344\272\244\347\273\231 RetroDX\357\274\214\347\224\261 RetroDX \350\256\276\347\275\256\345\271\266\345\220\257\345\212\250 NFL 2K5\343\200\202" };
-static const char* const lang_zh_CN_f1047[] = { "Y" };
-static const char* const lang_zh_CN_f1048[] = { "\346\230\250\345\244\251 %s" };
-static const char* const lang_zh_CN_f1049[] = { "Yoshi's Island \345\234\250 Duo \344\270\212\344\275\277\347\224\250 2 \345\270\247\351\242\204\345\205\210\350\277\220\350\241\214\351\234\200\350\246\201\344\270\255\347\255\211\346\200\247\350\203\275\346\250\241\345\274\217\343\200\202\345\220\246\345\210\231\351\242\204\345\205\210\350\277\220\350\241\214\351\273\230\350\256\244\344\270\272 1\343\200\202" };
-static const char* const lang_zh_CN_f1050[] = { "\344\275\240\344\270\272\346\270\270\346\210\217\351\200\211\346\213\251\344\272\206\344\270\213\345\261\217\343\200\202\345\211\257\345\261\217\346\230\276\347\244\272\345\234\250\345\217\246\344\270\200\345\235\227\345\261\217\345\271\225\344\270\212\343\200\202" };
-static const char* const lang_zh_CN_f1051[] = { "\344\275\240\344\270\272\346\270\270\346\210\217\351\200\211\346\213\251\344\272\206\344\270\212\345\261\217\343\200\202\345\211\257\345\261\217\346\230\276\347\244\272\345\234\250\345\217\246\344\270\200\345\235\227\345\261\217\345\271\225\344\270\212\343\200\202" };
-static const char* const lang_zh_CN_f1052[] = { "\344\275\240\347\232\204 Xbox \346\270\270\346\210\217" };
-static const char* const lang_zh_CN_f1053[] = { "\344\275\240\345\234\250\346\234\254\346\270\270\346\210\217\347\232\204\347\211\207\346\256\265\345\222\214\346\210\252\345\233\276\357\274\214\346\234\200\346\226\260\347\232\204\345\234\250\345\211\215\343\200\202" };
-static const char* const lang_zh_CN_f1054[] = { "\344\275\240\347\232\204\346\226\207\344\273\266" };
-static const char* const lang_zh_CN_f1055[] = { "\344\275\240\347\232\204\346\270\270\346\210\217" };
-static const char* const lang_zh_CN_f1056[] = { "\344\275\240\347\232\204\346\270\270\346\210\217\345\222\214\345\255\230\346\241\243" };
-static const char* const lang_zh_CN_f1057[] = { "\344\275\240\347\232\204\346\240\267\345\274\217" };
-static const char* const lang_zh_CN_f1058[] = { "\344\275\240\347\232\204\351\200\232\347\237\245\346\230\257\350\277\231\346\240\267\347\232\204\357\274\214\346\230\276\347\244\272\345\234\250\350\277\231\351\207\214\343\200\202" };
-static const char* const lang_zh_CN_f1059[] = { "\346\212\212\344\275\240\350\207\252\345\267\261\347\232\204 PNG \346\224\276\345\234\250 overlays \346\226\207\344\273\266\345\244\271\344\270\255\343\200\202\346\262\241\346\234\211 PNG \347\232\204\345\261\217\345\271\225\344\275\277\347\224\250\351\273\230\350\256\244\351\242\234\350\211\262\347\232\204\347\224\237\346\210\220\350\276\271\346\241\206\343\200\202" };
-static const char* const lang_zh_CN_f1060[] = { "\344\275\240\350\207\252\345\267\261\347\232\204\345\257\206\351\222\245\357\274\214\346\235\245\350\207\252 steamgriddb.com\357\274\232\344\275\240\347\232\204\344\270\252\344\272\272\350\265\204\346\226\231 > Preferences > API\343\200\202RetroDS \345\260\206\345\205\266\345\212\240\345\257\206\344\277\235\345\255\230\345\234\250\350\277\231\345\217\260\350\256\276\345\244\207\344\270\212\343\200\202" };
-static const char* const lang_zh_CN_f1061[] = { "\344\275\240\350\207\252\345\267\261\347\232\204\345\257\206\351\222\245\357\274\214\346\235\245\350\207\252 steamgriddb.com\357\274\232\344\275\240\347\232\204\344\270\252\344\272\272\350\265\204\346\226\231 > Preferences > API\343\200\202RetroDS \345\260\206\345\205\266\345\212\240\345\257\206\344\277\235\345\255\230\345\234\250\350\277\231\345\217\260\350\256\276\345\244\207\344\270\212\343\200\202\347\225\231\347\251\272\345\215\263\345\217\257\345\210\240\351\231\244\343\200\202" };
-static const char* const lang_zh_CN_f1062[] = { "\344\275\240\350\207\252\345\267\261\347\232\204\345\257\206\351\222\245\357\274\214\346\235\245\350\207\252 steamgriddb.com\357\274\232\344\275\240\347\232\204\344\270\252\344\272\272\350\265\204\346\226\231 > Preferences > API\343\200\202RetroDS \345\260\206\345\205\266\344\277\235\345\255\230\345\234\250\350\277\231\345\217\260\347\224\265\350\204\221\344\270\212\357\274\214\344\273\205\344\275\240\345\217\257\350\257\273\343\200\202" };
-static const char* const lang_zh_CN_f1063[] = { "\344\275\240\347\232\204\345\257\206\347\240\201\357\274\214\347\204\266\345\220\216\346\214\211 Enter\357\274\210Esc\357\274\232\345\217\226\346\266\210\357\274\211\357\274\232" };
-static const char* const lang_zh_CN_f1064[] = { "\344\275\240\347\232\204 retroachievements.org \347\224\250\346\210\267\345\220\215\357\274\214\347\204\266\345\220\216\346\214\211 Enter\357\274\210Esc\357\274\232\345\217\226\346\266\210\357\274\211\357\274\232" };
-static const char* const lang_zh_CN_f1065[] = { "\345\255\230\346\241\243\345\222\214\345\215\263\346\227\266\345\255\230\346\241\243\346\224\276\345\234\250 RetroDS \347\232\204\346\226\207\344\273\266\345\244\271\351\207\214\357\274\214\346\233\264\346\226\260\344\270\215\344\274\232\345\212\250\345\256\203\344\273\254\343\200\202" };
-static const char* const lang_zh_CN_f1066[] = { "\346\210\220\345\260\261" };
-static const char* const lang_zh_CN_f1067[] = { "\351\242\234\350\211\262" };
-static const char* const lang_zh_CN_f1068[] = { "\345\215\201\345\205\255\350\277\233\345\210\266" };
-static const char* const lang_zh_CN_f1069[] = { "\350\211\262\347\233\270" };
-static const char* const lang_zh_CN_f1070[] = { "\346\234\272\345\231\250\347\277\273\350\257\221" };
-static const char* const lang_zh_CN_f1071[] = { "\345\205\263" };
-static const char* const lang_zh_CN_f1072[] = { "\345\274\200" };
-static const char* const lang_zh_CN_f1073[] = { "\345\215\201\345\255\227\351\224\256\347\232\204" };
-static const char* const lang_zh_CN_f1074[] = { "\345\267\262\346\270\270\347\216\251" };
+static const char* const lang_zh_CN_f1035[] = { "\345\274\200\347\235\200\350\241\245\344\270\201\346\227\266\357\274\214\346\270\270\346\210\217\347\224\250\350\207\252\345\267\261\347\213\254\347\253\213\347\232\204\347\224\265\346\261\240\345\255\230\346\241\243\357\274\210\342\200\234<game> + <patch>\342\200\235\357\274\211\357\274\233\345\205\263\346\216\211\345\260\261\347\224\250\345\216\237\347\211\210\347\232\204" };
+static const char* const lang_zh_CN_f1036[] = { "\345\274\200\347\235\200\350\241\245\344\270\201\346\227\266\357\274\214\346\270\270\346\210\217\347\224\250\350\207\252\345\267\261\347\213\254\347\253\213\347\232\204\345\215\263\346\227\266\345\255\230\346\241\243\357\274\233\345\205\263\346\216\211\345\260\261\347\224\250\345\216\237\347\211\210\347\232\204\357\274\210\344\270\244\350\276\271\346\267\267\347\235\200\347\224\250\345\217\257\350\203\275\350\257\273\345\217\226\345\207\272\351\224\231\357\274\211" };
+static const char* const lang_zh_CN_f1037[] = { "\345\274\200\345\220\257\350\207\252\345\212\250\346\243\200\346\237\245\345\220\216\357\274\214RetroDS \346\257\217\346\254\241\346\211\223\345\274\200\346\270\270\346\210\217\345\210\227\350\241\250\346\227\266\351\203\275\344\274\232\346\237\245\346\211\276\346\226\260\347\211\210\346\234\254\357\274\214\344\270\213\350\275\275\345\211\215\344\274\232\345\205\210\350\257\242\351\227\256\343\200\202\346\233\264\346\226\260\346\235\245\350\207\252 github.com/iosue-iulianus/retro-ds \347\232\204\345\217\221\345\270\203\351\241\265\343\200\202" };
+static const char* const lang_zh_CN_f1038[] = { "\345\270\246\346\240\207\347\255\276\357\274\214\345\246\202 (USA)" };
+static const char* const lang_zh_CN_f1039[] = { "\346\262\241\346\234\211\345\256\203\357\274\214RetroDS \344\274\232\346\212\212\350\277\231\344\272\233\346\224\276\345\234\250\350\207\252\345\267\261\347\232\204\346\226\207\344\273\266\345\244\271\351\207\214\357\274\214\345\215\270\350\275\275 RetroDS \346\227\266 Android \344\274\232\345\210\240\351\231\244\350\277\231\344\270\252\346\226\207\344\273\266\345\244\271\357\274\214\345\214\205\346\213\254\345\215\263\346\227\266\345\255\230\346\241\243\343\200\202" };
+static const char* const lang_zh_CN_f1040[] = { "X" };
+static const char* const lang_zh_CN_f1041[] = { "\346\214\211X\346\222\255\346\224\276\343\200\202" };
+static const char* const lang_zh_CN_f1042[] = { "X \345\274\200\345\247\213\346\211\200\351\200\211\347\232\204\346\270\270\346\210\217\343\200\202A \346\211\223\345\274\200\345\256\203\347\232\204\351\241\265\351\235\242\357\274\232\344\270\212\346\254\241\347\246\273\345\274\200\347\232\204\345\234\260\346\226\271\343\200\201\344\275\240\347\232\204\347\212\266\346\200\201\343\200\201\346\210\220\345\260\261\345\222\214\347\211\207\346\256\265\343\200\202\345\205\263\351\227\255\346\270\270\346\210\217\344\274\232\344\277\235\345\255\230\345\275\223\345\211\215\344\275\215\347\275\256\357\274\214\345\206\215\346\254\241\345\274\200\345\247\213\346\227\266\344\273\216\351\202\243\351\207\214\347\273\247\347\273\255\357\274\210\350\256\276\347\275\256 > \346\270\270\346\210\217\344\270\255\357\274\211\343\200\202" };
+static const char* const lang_zh_CN_f1043[] = { "Xbox \346\270\270\346\210\217" };
+static const char* const lang_zh_CN_f1044[] = { "Xbox \346\270\270\346\210\217\357\274\232RetroDS \350\256\260\344\275\217\344\272\206\350\277\231\344\270\252\346\226\207\344\273\266\345\244\271\343\200\202" };
+static const char* const lang_zh_CN_f1045[] = { "Xbox\357\274\232RetroDS \346\212\212\346\226\207\344\273\266\345\244\271\344\272\244\347\273\231 RetroDX\357\274\214\347\224\261 RetroDX \350\256\276\347\275\256\345\271\266\345\220\257\345\212\250 NFL 2K5\343\200\202" };
+static const char* const lang_zh_CN_f1046[] = { "Y" };
+static const char* const lang_zh_CN_f1047[] = { "\346\230\250\345\244\251 %s" };
+static const char* const lang_zh_CN_f1048[] = { "Yoshi's Island \345\234\250 Duo \344\270\212\344\275\277\347\224\250 2 \345\270\247\351\242\204\345\205\210\350\277\220\350\241\214\351\234\200\350\246\201\351\253\230\346\200\247\350\203\275\346\250\241\345\274\217\343\200\202\345\220\246\345\210\231\351\242\204\345\205\210\350\277\220\350\241\214\351\273\230\350\256\244\344\270\272 1\343\200\202" };
+static const char* const lang_zh_CN_f1049[] = { "\344\275\240\344\270\272\346\270\270\346\210\217\351\200\211\346\213\251\344\272\206\344\270\213\345\261\217\343\200\202\345\211\257\345\261\217\346\230\276\347\244\272\345\234\250\345\217\246\344\270\200\345\235\227\345\261\217\345\271\225\344\270\212\343\200\202" };
+static const char* const lang_zh_CN_f1050[] = { "\344\275\240\344\270\272\346\270\270\346\210\217\351\200\211\346\213\251\344\272\206\344\270\212\345\261\217\343\200\202\345\211\257\345\261\217\346\230\276\347\244\272\345\234\250\345\217\246\344\270\200\345\235\227\345\261\217\345\271\225\344\270\212\343\200\202" };
+static const char* const lang_zh_CN_f1051[] = { "\344\275\240\347\232\204 Xbox \346\270\270\346\210\217" };
+static const char* const lang_zh_CN_f1052[] = { "\344\275\240\345\234\250\346\234\254\346\270\270\346\210\217\347\232\204\347\211\207\346\256\265\345\222\214\346\210\252\345\233\276\357\274\214\346\234\200\346\226\260\347\232\204\345\234\250\345\211\215\343\200\202" };
+static const char* const lang_zh_CN_f1053[] = { "\344\275\240\347\232\204\346\226\207\344\273\266" };
+static const char* const lang_zh_CN_f1054[] = { "\344\275\240\347\232\204\346\270\270\346\210\217" };
+static const char* const lang_zh_CN_f1055[] = { "\344\275\240\347\232\204\346\270\270\346\210\217\345\222\214\345\255\230\346\241\243" };
+static const char* const lang_zh_CN_f1056[] = { "\344\275\240\347\232\204\346\240\267\345\274\217" };
+static const char* const lang_zh_CN_f1057[] = { "\344\275\240\347\232\204\351\200\232\347\237\245\346\230\257\350\277\231\346\240\267\347\232\204\357\274\214\346\230\276\347\244\272\345\234\250\350\277\231\351\207\214\343\200\202" };
+static const char* const lang_zh_CN_f1058[] = { "\346\212\212\344\275\240\350\207\252\345\267\261\347\232\204 PNG \346\224\276\345\234\250 overlays \346\226\207\344\273\266\345\244\271\344\270\255\343\200\202\346\262\241\346\234\211 PNG \347\232\204\345\261\217\345\271\225\344\275\277\347\224\250\351\273\230\350\256\244\351\242\234\350\211\262\347\232\204\347\224\237\346\210\220\350\276\271\346\241\206\343\200\202" };
+static const char* const lang_zh_CN_f1059[] = { "\344\275\240\350\207\252\345\267\261\347\232\204\345\257\206\351\222\245\357\274\214\346\235\245\350\207\252 steamgriddb.com\357\274\232\344\275\240\347\232\204\344\270\252\344\272\272\350\265\204\346\226\231 > Preferences > API\343\200\202RetroDS \345\260\206\345\205\266\345\212\240\345\257\206\344\277\235\345\255\230\345\234\250\350\277\231\345\217\260\350\256\276\345\244\207\344\270\212\343\200\202" };
+static const char* const lang_zh_CN_f1060[] = { "\344\275\240\350\207\252\345\267\261\347\232\204\345\257\206\351\222\245\357\274\214\346\235\245\350\207\252 steamgriddb.com\357\274\232\344\275\240\347\232\204\344\270\252\344\272\272\350\265\204\346\226\231 > Preferences > API\343\200\202RetroDS \345\260\206\345\205\266\345\212\240\345\257\206\344\277\235\345\255\230\345\234\250\350\277\231\345\217\260\350\256\276\345\244\207\344\270\212\343\200\202\347\225\231\347\251\272\345\215\263\345\217\257\345\210\240\351\231\244\343\200\202" };
+static const char* const lang_zh_CN_f1061[] = { "\344\275\240\350\207\252\345\267\261\347\232\204\345\257\206\351\222\245\357\274\214\346\235\245\350\207\252 steamgriddb.com\357\274\232\344\275\240\347\232\204\344\270\252\344\272\272\350\265\204\346\226\231 > Preferences > API\343\200\202RetroDS \345\260\206\345\205\266\344\277\235\345\255\230\345\234\250\350\277\231\345\217\260\347\224\265\350\204\221\344\270\212\357\274\214\344\273\205\344\275\240\345\217\257\350\257\273\343\200\202" };
+static const char* const lang_zh_CN_f1062[] = { "\344\275\240\347\232\204\345\257\206\347\240\201\357\274\214\347\204\266\345\220\216\346\214\211 Enter\357\274\210Esc\357\274\232\345\217\226\346\266\210\357\274\211\357\274\232" };
+static const char* const lang_zh_CN_f1063[] = { "\344\275\240\347\232\204 retroachievements.org \347\224\250\346\210\267\345\220\215\357\274\214\347\204\266\345\220\216\346\214\211 Enter\357\274\210Esc\357\274\232\345\217\226\346\266\210\357\274\211\357\274\232" };
+static const char* const lang_zh_CN_f1064[] = { "\345\255\230\346\241\243\345\222\214\345\215\263\346\227\266\345\255\230\346\241\243\346\224\276\345\234\250 RetroDS \347\232\204\346\226\207\344\273\266\345\244\271\351\207\214\357\274\214\346\233\264\346\226\260\344\270\215\344\274\232\345\212\250\345\256\203\344\273\254\343\200\202" };
+static const char* const lang_zh_CN_f1065[] = { "\346\210\220\345\260\261" };
+static const char* const lang_zh_CN_f1066[] = { "\351\242\234\350\211\262" };
+static const char* const lang_zh_CN_f1067[] = { "\345\215\201\345\205\255\350\277\233\345\210\266" };
+static const char* const lang_zh_CN_f1068[] = { "\350\211\262\347\233\270" };
+static const char* const lang_zh_CN_f1069[] = { "\346\234\272\345\231\250\347\277\273\350\257\221" };
+static const char* const lang_zh_CN_f1070[] = { "\345\205\263" };
+static const char* const lang_zh_CN_f1071[] = { "\345\274\200" };
+static const char* const lang_zh_CN_f1072[] = { "\345\215\201\345\255\227\351\224\256\347\232\204" };
+static const char* const lang_zh_CN_f1073[] = { "\345\267\262\346\270\270\347\216\251" };
+static const char* const lang_zh_CN_f1074[] = { "\345\210\206" };
 static const char* const lang_zh_CN_f1075[] = { "\345\210\206" };
-static const char* const lang_zh_CN_f1076[] = { "\345\210\206" };
-static const char* const lang_zh_CN_f1077[] = { "\351\242\204\350\256\276" };
-static const char* const lang_zh_CN_f1078[] = { "\346\212\212\345\267\246\346\221\207\346\235\206\346\214\211\344\270\213\345\216\273" };
-static const char* const lang_zh_CN_f1079[] = { "\346\212\212\345\267\246\346\221\207\346\235\206\345\276\200\345\267\246\346\216\250" };
-static const char* const lang_zh_CN_f1080[] = { "\346\212\212\345\267\246\346\221\207\346\235\206\345\276\200\344\270\212\346\216\250" };
-static const char* const lang_zh_CN_f1081[] = { "\344\270\213\351\235\242\347\232\204\344\270\273\346\214\211\351\224\256" };
-static const char* const lang_zh_CN_f1082[] = { "\346\211\223\345\274\200 RetroDS \350\217\234\345\215\225\347\232\204\351\224\256\357\274\210Home\343\200\201Menu \346\210\226 Function\357\274\211" };
-static const char* const lang_zh_CN_f1083[] = { "\346\250\252\345\271\205\345\233\276" };
-static const char* const lang_zh_CN_f1084[] = { "\345\267\246\350\276\271\347\232\204\344\270\273\346\214\211\351\224\256" };
-static const char* const lang_zh_CN_f1085[] = { "\345\267\246\350\202\251\351\224\256" };
-static const char* const lang_zh_CN_f1086[] = { "\345\276\275\346\240\207" };
-static const char* const lang_zh_CN_f1087[] = { "ROM \346\227\201\350\276\271\347\232\204\350\241\245\344\270\201" };
-static const char* const lang_zh_CN_f1088[] = { "\345\217\263\350\276\271\347\232\204\344\270\273\346\214\211\351\224\256" };
-static const char* const lang_zh_CN_f1089[] = { "\345\217\263\350\202\251\351\224\256" };
-static const char* const lang_zh_CN_f1090[] = { "\345\267\246\350\276\271\347\254\254\344\272\214\344\270\252\350\202\251\351\224\256" };
-static const char* const lang_zh_CN_f1091[] = { "\345\217\263\350\276\271\347\254\254\344\272\214\344\270\252\350\202\251\351\224\256" };
-static const char* const lang_zh_CN_f1092[] = { "\347\263\273\347\273\237\351\251\261\345\212\250" };
-static const char* const lang_zh_CN_f1093[] = { "\344\270\212\351\235\242\347\232\204\344\270\273\346\214\211\351\224\256" };
-static const char* const lang_zh_CN_f1094[] = { "\345\270\246" };
-static const char* const lang_zh_CN_f1095[] = { "%s" };
-static const char* const lang_zh_CN_f1096[] = { "\350\277\231\344\270\252\346\270\270\346\210\217\347\232\204\345\217\246\344\270\200\344\270\252 dump\357\274\210%s\357\274\211" };
-static const char* const lang_zh_CN_f1097[] = { "\345\217\246\344\270\200\344\270\252\347\211\210\346\234\254\347\232\204\346\270\270\346\210\217\357\274\210\345\205\266\344\273\226\350\241\245\344\270\201\357\274\214\346\210\226\345\217\246\344\270\200\344\270\252 ROM\357\274\211" };
-static const char* const lang_zh_CN_f1098[] = { "\346\234\252\346\224\271\345\212\250\347\232\204\346\270\270\346\210\217\357\274\210%s\357\274\211" };
-static const char* const lang_zh_CN_f1099[] = { "\344\270\215\345\270\246" };
-static const char* const lang_zh_CN_f1100[] = { "\346\262\241\345\274\200\350\241\245\344\270\201\347\232\204 ROM" };
-static const char* const lang_zh_CN_f1101[] = { "\342\200\271" };
-static const char* const lang_zh_CN_f1102[] = { "\342\200\272" };
+static const char* const lang_zh_CN_f1076[] = { "\351\242\204\350\256\276" };
+static const char* const lang_zh_CN_f1077[] = { "\346\212\212\345\267\246\346\221\207\346\235\206\346\214\211\344\270\213\345\216\273" };
+static const char* const lang_zh_CN_f1078[] = { "\346\212\212\345\267\246\346\221\207\346\235\206\345\276\200\345\267\246\346\216\250" };
+static const char* const lang_zh_CN_f1079[] = { "\346\212\212\345\267\246\346\221\207\346\235\206\345\276\200\344\270\212\346\216\250" };
+static const char* const lang_zh_CN_f1080[] = { "\344\270\213\351\235\242\347\232\204\344\270\273\346\214\211\351\224\256" };
+static const char* const lang_zh_CN_f1081[] = { "\346\211\223\345\274\200 RetroDS \350\217\234\345\215\225\347\232\204\351\224\256\357\274\210Home\343\200\201Menu \346\210\226 Function\357\274\211" };
+static const char* const lang_zh_CN_f1082[] = { "\346\250\252\345\271\205\345\233\276" };
+static const char* const lang_zh_CN_f1083[] = { "\345\267\246\350\276\271\347\232\204\344\270\273\346\214\211\351\224\256" };
+static const char* const lang_zh_CN_f1084[] = { "\345\267\246\350\202\251\351\224\256" };
+static const char* const lang_zh_CN_f1085[] = { "\345\276\275\346\240\207" };
+static const char* const lang_zh_CN_f1086[] = { "ROM \346\227\201\350\276\271\347\232\204\350\241\245\344\270\201" };
+static const char* const lang_zh_CN_f1087[] = { "\345\217\263\350\276\271\347\232\204\344\270\273\346\214\211\351\224\256" };
+static const char* const lang_zh_CN_f1088[] = { "\345\217\263\350\202\251\351\224\256" };
+static const char* const lang_zh_CN_f1089[] = { "\345\267\246\350\276\271\347\254\254\344\272\214\344\270\252\350\202\251\351\224\256" };
+static const char* const lang_zh_CN_f1090[] = { "\345\217\263\350\276\271\347\254\254\344\272\214\344\270\252\350\202\251\351\224\256" };
+static const char* const lang_zh_CN_f1091[] = { "\347\263\273\347\273\237\351\251\261\345\212\250" };
+static const char* const lang_zh_CN_f1092[] = { "\344\270\212\351\235\242\347\232\204\344\270\273\346\214\211\351\224\256" };
+static const char* const lang_zh_CN_f1093[] = { "\345\270\246" };
+static const char* const lang_zh_CN_f1094[] = { "%s" };
+static const char* const lang_zh_CN_f1095[] = { "\350\277\231\344\270\252\346\270\270\346\210\217\347\232\204\345\217\246\344\270\200\344\270\252 dump\357\274\210%s\357\274\211" };
+static const char* const lang_zh_CN_f1096[] = { "\345\217\246\344\270\200\344\270\252\347\211\210\346\234\254\347\232\204\346\270\270\346\210\217\357\274\210\345\205\266\344\273\226\350\241\245\344\270\201\357\274\214\346\210\226\345\217\246\344\270\200\344\270\252 ROM\357\274\211" };
+static const char* const lang_zh_CN_f1097[] = { "\346\234\252\346\224\271\345\212\250\347\232\204\346\270\270\346\210\217\357\274\210%s\357\274\211" };
+static const char* const lang_zh_CN_f1098[] = { "\344\270\215\345\270\246" };
+static const char* const lang_zh_CN_f1099[] = { "\346\262\241\345\274\200\350\241\245\344\270\201\347\232\204 ROM" };
+static const char* const lang_zh_CN_f1100[] = { "\342\200\271" };
+static const char* const lang_zh_CN_f1101[] = { "\342\200\272" };
 static const I18nEntry lang_zh_CN_entries[] = {
 	{ " (patch)", lang_zh_CN_f0, 1 },
 	{ " Checking for a new version...", lang_zh_CN_f1, 1 },
@@ -17018,7 +17003,7 @@ static const I18nEntry lang_zh_CN_entries[] = {
 	{ "Left stick: up", lang_zh_CN_f447, 1 },
 	{ "Less input delay, more work for the device. Frame buffer is off with it.", lang_zh_CN_f448, 1 },
 	{ "Less input delay, more work for the device. Off by default on this device: it can be too heavy for its chip. Try 1 frame first.", lang_zh_CN_f449, 1 },
-	{ "Less input delay, more work for the device. On the Duo, Yoshi's Island needs medium performance mode for 2 frames (high with Video clips on).", lang_zh_CN_f450, 1 },
+	{ "Less input delay, more work for the device. On the Duo, Yoshi's Island needs high performance mode for 2 frames.", lang_zh_CN_f450, 1 },
 	{ "Less input delay, more work for the device. With Video clips on, Yoshi's Island and Symphony of the Night need high performance mode on the Duo.", lang_zh_CN_f451, 1 },
 	{ "Let the system decide", lang_zh_CN_f452, 1 },
 	{ "Library Art", lang_zh_CN_f453, 1 },
@@ -17603,74 +17588,73 @@ static const I18nEntry lang_zh_CN_entries[] = {
 	{ "Which screen the game is on.", lang_zh_CN_f1032, 1 },
 	{ "Which screen, scale, gap", lang_zh_CN_f1033, 1 },
 	{ "With Video clips on, Symphony of the Night requires high performance mode on the Duo for run-ahead. Otherwise run-ahead turns itself off.", lang_zh_CN_f1034, 1 },
-	{ "With Video clips on, Yoshi's Island requires high performance mode on the Duo for 2 frames of run-ahead. Otherwise run-ahead defaults to 1.", lang_zh_CN_f1035, 1 },
-	{ "With a patch on, the game keeps its own battery save (\"<game> + <patch>\"): off, it uses the original's", lang_zh_CN_f1036, 1 },
-	{ "With a patch on, the game keeps its own save states: off, it uses the original's (a state can come out garbled in the other)", lang_zh_CN_f1037, 1 },
-	{ "With automatic checks on, RetroDS looks for a new version each time the game list opens, and asks before downloading anything. Updates come from the releases on github.com/iosue-iulianus/retro-ds.", lang_zh_CN_f1038, 1 },
-	{ "With tags, like (USA)", lang_zh_CN_f1039, 1 },
-	{ "Without it, RetroDS keeps them in its own folder, and Android deletes that folder, save states included, when RetroDS is uninstalled.", lang_zh_CN_f1040, 1 },
-	{ "X", lang_zh_CN_f1041, 1 },
-	{ "X plays it.", lang_zh_CN_f1042, 1 },
-	{ "X starts the game you've selected. A opens its page: where you left off, your save states, achievements and clips. Closing a game saves where you are, and starting it again picks up there (Settings > In-Game).", lang_zh_CN_f1043, 1 },
-	{ "Xbox games", lang_zh_CN_f1044, 1 },
-	{ "Xbox games: RetroDS keeps that folder.", lang_zh_CN_f1045, 1 },
-	{ "Xbox: RetroDS passes the folder to RetroDX, which sets up and starts NFL 2K5.", lang_zh_CN_f1046, 1 },
-	{ "Y", lang_zh_CN_f1047, 1 },
-	{ "Yesterday, %s", lang_zh_CN_f1048, 1 },
-	{ "Yoshi's Island requires medium performance mode on the Duo for 2 frames of run-ahead. Otherwise run-ahead defaults to 1.", lang_zh_CN_f1049, 1 },
-	{ "You chose the bottom screen for the game. The second screen goes on the other one.", lang_zh_CN_f1050, 1 },
-	{ "You chose the top screen for the game. The second screen goes on the other one.", lang_zh_CN_f1051, 1 },
-	{ "Your Xbox games", lang_zh_CN_f1052, 1 },
-	{ "Your clips and screenshots of this game, newest first.", lang_zh_CN_f1053, 1 },
-	{ "Your files", lang_zh_CN_f1054, 1 },
-	{ "Your games", lang_zh_CN_f1055, 1 },
-	{ "Your games and saves", lang_zh_CN_f1056, 1 },
-	{ "Your look", lang_zh_CN_f1057, 1 },
-	{ "Your notices look like this, here.", lang_zh_CN_f1058, 1 },
-	{ "Your own PNGs in the overlays folder. A screen without one gets the generated bezel in its default colors.", lang_zh_CN_f1059, 1 },
-	{ "Your own key, from steamgriddb.com: your profile > Preferences > API. RetroDS keeps it encrypted on this device.", lang_zh_CN_f1060, 1 },
-	{ "Your own key, from steamgriddb.com: your profile > Preferences > API. RetroDS keeps it encrypted on this device. Leave it empty to forget it.", lang_zh_CN_f1061, 1 },
-	{ "Your own key, from steamgriddb.com: your profile > Preferences > API. RetroDS keeps it on this computer, readable only by you.", lang_zh_CN_f1062, 1 },
-	{ "Your password, then Enter (Esc: cancel):", lang_zh_CN_f1063, 1 },
-	{ "Your retroachievements.org username, then Enter (Esc: cancel):", lang_zh_CN_f1064, 1 },
-	{ "Your saves and states are kept in RetroDS's folders, which an update doesn't touch.", lang_zh_CN_f1065, 1 },
-	{ "achievements", lang_zh_CN_f1066, 1 },
-	{ "color", lang_zh_CN_f1067, 1 },
-	{ "hex", lang_zh_CN_f1068, 1 },
-	{ "hue", lang_zh_CN_f1069, 1 },
-	{ "machine translated", lang_zh_CN_f1070, 1 },
-	{ "off", lang_zh_CN_f1071, 1 },
-	{ "on", lang_zh_CN_f1072, 1 },
-	{ "on the D-pad", lang_zh_CN_f1073, 1 },
-	{ "played", lang_zh_CN_f1074, 1 },
-	{ "point", lang_zh_CN_f1075, 1 },
-	{ "points", lang_zh_CN_f1076, 1 },
-	{ "presets", lang_zh_CN_f1077, 1 },
-	{ "press the left stick in", lang_zh_CN_f1078, 1 },
-	{ "push the left stick left", lang_zh_CN_f1079, 1 },
-	{ "push the left stick up", lang_zh_CN_f1080, 1 },
-	{ "the bottom face button", lang_zh_CN_f1081, 1 },
-	{ "the button that opens RetroDS's menu (Home, Menu or Function)", lang_zh_CN_f1082, 1 },
-	{ "the hero", lang_zh_CN_f1083, 1 },
-	{ "the left face button", lang_zh_CN_f1084, 1 },
-	{ "the left shoulder button", lang_zh_CN_f1085, 1 },
-	{ "the logo", lang_zh_CN_f1086, 1 },
-	{ "the patch beside the ROM", lang_zh_CN_f1087, 1 },
-	{ "the right face button", lang_zh_CN_f1088, 1 },
-	{ "the right shoulder button", lang_zh_CN_f1089, 1 },
-	{ "the second left shoulder button", lang_zh_CN_f1090, 1 },
-	{ "the second right shoulder button", lang_zh_CN_f1091, 1 },
-	{ "the system driver", lang_zh_CN_f1092, 1 },
-	{ "the top face button", lang_zh_CN_f1093, 1 },
-	{ "with", lang_zh_CN_f1094, 1 },
-	{ "with %s", lang_zh_CN_f1095, 1 },
-	{ "with another dump of the game (%s)", lang_zh_CN_f1096, 1 },
-	{ "with another version of the game (other patches, or another ROM)", lang_zh_CN_f1097, 1 },
-	{ "with the unchanged game (%s)", lang_zh_CN_f1098, 1 },
-	{ "without", lang_zh_CN_f1099, 1 },
-	{ "without the patches on", lang_zh_CN_f1100, 1 },
-	{ "\342\200\271", lang_zh_CN_f1101, 1 },
-	{ "\342\200\272", lang_zh_CN_f1102, 1 },
+	{ "With a patch on, the game keeps its own battery save (\"<game> + <patch>\"): off, it uses the original's", lang_zh_CN_f1035, 1 },
+	{ "With a patch on, the game keeps its own save states: off, it uses the original's (a state can come out garbled in the other)", lang_zh_CN_f1036, 1 },
+	{ "With automatic checks on, RetroDS looks for a new version each time the game list opens, and asks before downloading anything. Updates come from the releases on github.com/iosue-iulianus/retro-ds.", lang_zh_CN_f1037, 1 },
+	{ "With tags, like (USA)", lang_zh_CN_f1038, 1 },
+	{ "Without it, RetroDS keeps them in its own folder, and Android deletes that folder, save states included, when RetroDS is uninstalled.", lang_zh_CN_f1039, 1 },
+	{ "X", lang_zh_CN_f1040, 1 },
+	{ "X plays it.", lang_zh_CN_f1041, 1 },
+	{ "X starts the game you've selected. A opens its page: where you left off, your save states, achievements and clips. Closing a game saves where you are, and starting it again picks up there (Settings > In-Game).", lang_zh_CN_f1042, 1 },
+	{ "Xbox games", lang_zh_CN_f1043, 1 },
+	{ "Xbox games: RetroDS keeps that folder.", lang_zh_CN_f1044, 1 },
+	{ "Xbox: RetroDS passes the folder to RetroDX, which sets up and starts NFL 2K5.", lang_zh_CN_f1045, 1 },
+	{ "Y", lang_zh_CN_f1046, 1 },
+	{ "Yesterday, %s", lang_zh_CN_f1047, 1 },
+	{ "Yoshi's Island requires high performance mode on the Duo for 2 frames of run-ahead. Otherwise run-ahead defaults to 1.", lang_zh_CN_f1048, 1 },
+	{ "You chose the bottom screen for the game. The second screen goes on the other one.", lang_zh_CN_f1049, 1 },
+	{ "You chose the top screen for the game. The second screen goes on the other one.", lang_zh_CN_f1050, 1 },
+	{ "Your Xbox games", lang_zh_CN_f1051, 1 },
+	{ "Your clips and screenshots of this game, newest first.", lang_zh_CN_f1052, 1 },
+	{ "Your files", lang_zh_CN_f1053, 1 },
+	{ "Your games", lang_zh_CN_f1054, 1 },
+	{ "Your games and saves", lang_zh_CN_f1055, 1 },
+	{ "Your look", lang_zh_CN_f1056, 1 },
+	{ "Your notices look like this, here.", lang_zh_CN_f1057, 1 },
+	{ "Your own PNGs in the overlays folder. A screen without one gets the generated bezel in its default colors.", lang_zh_CN_f1058, 1 },
+	{ "Your own key, from steamgriddb.com: your profile > Preferences > API. RetroDS keeps it encrypted on this device.", lang_zh_CN_f1059, 1 },
+	{ "Your own key, from steamgriddb.com: your profile > Preferences > API. RetroDS keeps it encrypted on this device. Leave it empty to forget it.", lang_zh_CN_f1060, 1 },
+	{ "Your own key, from steamgriddb.com: your profile > Preferences > API. RetroDS keeps it on this computer, readable only by you.", lang_zh_CN_f1061, 1 },
+	{ "Your password, then Enter (Esc: cancel):", lang_zh_CN_f1062, 1 },
+	{ "Your retroachievements.org username, then Enter (Esc: cancel):", lang_zh_CN_f1063, 1 },
+	{ "Your saves and states are kept in RetroDS's folders, which an update doesn't touch.", lang_zh_CN_f1064, 1 },
+	{ "achievements", lang_zh_CN_f1065, 1 },
+	{ "color", lang_zh_CN_f1066, 1 },
+	{ "hex", lang_zh_CN_f1067, 1 },
+	{ "hue", lang_zh_CN_f1068, 1 },
+	{ "machine translated", lang_zh_CN_f1069, 1 },
+	{ "off", lang_zh_CN_f1070, 1 },
+	{ "on", lang_zh_CN_f1071, 1 },
+	{ "on the D-pad", lang_zh_CN_f1072, 1 },
+	{ "played", lang_zh_CN_f1073, 1 },
+	{ "point", lang_zh_CN_f1074, 1 },
+	{ "points", lang_zh_CN_f1075, 1 },
+	{ "presets", lang_zh_CN_f1076, 1 },
+	{ "press the left stick in", lang_zh_CN_f1077, 1 },
+	{ "push the left stick left", lang_zh_CN_f1078, 1 },
+	{ "push the left stick up", lang_zh_CN_f1079, 1 },
+	{ "the bottom face button", lang_zh_CN_f1080, 1 },
+	{ "the button that opens RetroDS's menu (Home, Menu or Function)", lang_zh_CN_f1081, 1 },
+	{ "the hero", lang_zh_CN_f1082, 1 },
+	{ "the left face button", lang_zh_CN_f1083, 1 },
+	{ "the left shoulder button", lang_zh_CN_f1084, 1 },
+	{ "the logo", lang_zh_CN_f1085, 1 },
+	{ "the patch beside the ROM", lang_zh_CN_f1086, 1 },
+	{ "the right face button", lang_zh_CN_f1087, 1 },
+	{ "the right shoulder button", lang_zh_CN_f1088, 1 },
+	{ "the second left shoulder button", lang_zh_CN_f1089, 1 },
+	{ "the second right shoulder button", lang_zh_CN_f1090, 1 },
+	{ "the system driver", lang_zh_CN_f1091, 1 },
+	{ "the top face button", lang_zh_CN_f1092, 1 },
+	{ "with", lang_zh_CN_f1093, 1 },
+	{ "with %s", lang_zh_CN_f1094, 1 },
+	{ "with another dump of the game (%s)", lang_zh_CN_f1095, 1 },
+	{ "with another version of the game (other patches, or another ROM)", lang_zh_CN_f1096, 1 },
+	{ "with the unchanged game (%s)", lang_zh_CN_f1097, 1 },
+	{ "without", lang_zh_CN_f1098, 1 },
+	{ "without the patches on", lang_zh_CN_f1099, 1 },
+	{ "\342\200\271", lang_zh_CN_f1100, 1 },
+	{ "\342\200\272", lang_zh_CN_f1101, 1 },
 };
 
 static const char* const lang_zh_TW_f0[] = { "\357\274\210\350\243\234\344\270\201\357\274\211" };
@@ -18123,7 +18107,7 @@ static const char* const lang_zh_TW_f446[] = { "\345\267\246\346\220\226\346\241
 static const char* const lang_zh_TW_f447[] = { "\345\267\246\346\220\226\346\241\277\357\274\232\344\270\212" };
 static const char* const lang_zh_TW_f448[] = { "\350\274\270\345\205\245\345\273\266\351\201\262\346\233\264\344\275\216\357\274\214\350\243\235\347\275\256\350\262\240\346\223\224\346\233\264\351\207\215\343\200\202\351\226\213\345\225\237\346\231\202\345\271\200\347\267\251\350\241\235\351\227\234\351\226\211\343\200\202" };
 static const char* const lang_zh_TW_f449[] = { "\350\274\270\345\205\245\345\273\266\351\201\262\346\233\264\344\275\216\357\274\214\350\243\235\347\275\256\350\262\240\346\223\224\346\233\264\351\207\215\343\200\202\346\255\244\350\243\235\347\275\256\344\270\212\351\240\220\350\250\255\351\227\234\351\226\211\357\274\232\345\260\215\345\205\266\346\231\266\347\211\207\345\217\257\350\203\275\350\262\240\346\223\224\351\201\216\351\207\215\343\200\202\345\217\257\345\205\210\350\251\246\350\251\246 1 \345\271\200\343\200\202" };
-static const char* const lang_zh_TW_f450[] = { "\350\274\270\345\205\245\345\273\266\351\201\262\346\233\264\344\275\216\357\274\214\350\243\235\347\275\256\350\262\240\346\223\224\346\233\264\351\207\215\343\200\202\345\234\250 Duo \344\270\212\357\274\214Yoshi's Island \347\224\250 2 \345\271\200\351\234\200\350\246\201\344\270\255\347\255\211\346\225\210\350\203\275\346\250\241\345\274\217\357\274\210\351\226\213\345\225\237\345\275\261\347\211\207\347\211\207\346\256\265\346\231\202\351\234\200\350\246\201\351\253\230\346\225\210\350\203\275\346\250\241\345\274\217\357\274\211\343\200\202" };
+static const char* const lang_zh_TW_f450[] = { "\350\274\270\345\205\245\345\273\266\351\201\262\346\233\264\344\275\216\357\274\214\350\243\235\347\275\256\350\262\240\346\223\224\346\233\264\351\207\215\343\200\202\345\234\250 Duo \344\270\212\357\274\214Yoshi's Island \347\224\250 2 \345\271\200\351\234\200\350\246\201\351\253\230\346\225\210\350\203\275\346\250\241\345\274\217\343\200\202" };
 static const char* const lang_zh_TW_f451[] = { "\350\274\270\345\205\245\345\273\266\351\201\262\346\233\264\344\275\216\357\274\214\350\243\235\347\275\256\350\262\240\346\223\224\346\233\264\351\207\215\343\200\202\351\226\213\345\225\237\345\275\261\347\211\207\347\211\207\346\256\265\346\231\202\357\274\214Yoshi's Island \345\222\214 Symphony of the Night \345\234\250 Duo \344\270\212\351\234\200\350\246\201\351\253\230\346\225\210\350\203\275\346\250\241\345\274\217\343\200\202" };
 static const char* const lang_zh_TW_f452[] = { "\347\224\261\347\263\273\347\265\261\346\261\272\345\256\232" };
 static const char* const lang_zh_TW_f453[] = { "\351\201\212\346\210\262\345\272\253\345\234\226\347\211\207" };
@@ -18708,74 +18692,73 @@ static const char* const lang_zh_TW_f1031[] = { "\344\270\212\346\254\241\351\23
 static const char* const lang_zh_TW_f1032[] = { "\351\201\212\346\210\262\345\234\250\345\223\252\345\241\212\350\236\242\345\271\225\344\270\212\343\200\202" };
 static const char* const lang_zh_TW_f1033[] = { "\345\223\252\345\200\213\350\236\242\345\271\225\343\200\201\347\270\256\346\224\276\343\200\201\351\226\223\350\267\235" };
 static const char* const lang_zh_TW_f1034[] = { "\351\226\213\345\225\237\345\275\261\347\211\207\347\211\207\346\256\265\346\231\202\357\274\214Symphony of the Night \345\234\250 Duo \344\270\212\344\275\277\347\224\250\351\240\220\345\205\210\345\237\267\350\241\214\351\234\200\350\246\201\351\253\230\346\225\210\350\203\275\346\250\241\345\274\217\343\200\202\345\220\246\345\211\207\351\240\220\345\205\210\345\237\267\350\241\214\346\234\203\350\207\252\345\213\225\351\227\234\351\226\211\343\200\202" };
-static const char* const lang_zh_TW_f1035[] = { "\351\226\213\345\225\237\345\275\261\347\211\207\347\211\207\346\256\265\346\231\202\357\274\214Yoshi's Island \345\234\250 Duo \344\270\212\344\275\277\347\224\250 2 \345\271\200\351\240\220\345\205\210\345\237\267\350\241\214\351\234\200\350\246\201\351\253\230\346\225\210\350\203\275\346\250\241\345\274\217\343\200\202\345\220\246\345\211\207\351\240\220\345\205\210\345\237\267\350\241\214\351\240\220\350\250\255\347\202\272 1\343\200\202" };
-static const char* const lang_zh_TW_f1036[] = { "\351\226\213\350\221\227\350\243\234\344\270\201\346\231\202\357\274\214\351\201\212\346\210\262\347\224\250\350\207\252\345\267\261\347\215\250\347\253\213\347\232\204\351\233\273\346\261\240\345\255\230\346\252\224\357\274\210\342\200\234<game> + <patch>\342\200\235\357\274\211\357\274\233\351\227\234\346\216\211\345\260\261\347\224\250\345\216\237\347\211\210\347\232\204" };
-static const char* const lang_zh_TW_f1037[] = { "\351\226\213\350\221\227\350\243\234\344\270\201\346\231\202\357\274\214\351\201\212\346\210\262\347\224\250\350\207\252\345\267\261\347\215\250\347\253\213\347\232\204\345\215\263\346\231\202\345\255\230\346\252\224\357\274\233\351\227\234\346\216\211\345\260\261\347\224\250\345\216\237\347\211\210\347\232\204\357\274\210\345\205\251\351\202\212\346\267\267\350\221\227\347\224\250\345\217\257\350\203\275\350\256\200\345\217\226\345\207\272\351\214\257\357\274\211" };
-static const char* const lang_zh_TW_f1038[] = { "\351\226\213\345\225\237\350\207\252\345\213\225\346\252\242\346\237\245\345\276\214\357\274\214RetroDS \346\257\217\346\254\241\351\226\213\345\225\237\351\201\212\346\210\262\345\210\227\350\241\250\346\231\202\351\203\275\346\234\203\346\237\245\350\251\242\346\226\260\347\211\210\346\234\254\357\274\214\344\270\213\350\274\211\345\211\215\346\234\203\345\205\210\350\251\242\345\225\217\343\200\202\346\233\264\346\226\260\344\276\206\350\207\252 github.com/iosue-iulianus/retro-ds \347\232\204\351\207\213\345\207\272\351\240\201\343\200\202" };
-static const char* const lang_zh_TW_f1039[] = { "\345\270\266\346\250\231\347\261\244\357\274\214\345\246\202 (USA)" };
-static const char* const lang_zh_TW_f1040[] = { "\346\262\222\346\234\211\345\256\203\357\274\214RetroDS \346\234\203\346\212\212\351\200\231\344\272\233\346\224\276\345\234\250\350\207\252\345\267\261\347\232\204\350\263\207\346\226\231\345\244\276\350\243\241\357\274\214\350\247\243\351\231\244\345\256\211\350\243\235 RetroDS \346\231\202 Android \346\234\203\345\210\252\351\231\244\351\200\231\345\200\213\350\263\207\346\226\231\345\244\276\357\274\214\345\214\205\346\213\254\345\215\263\346\231\202\345\255\230\346\252\224\343\200\202" };
-static const char* const lang_zh_TW_f1041[] = { "X" };
-static const char* const lang_zh_TW_f1042[] = { "\346\214\211X\346\222\255\346\224\276\343\200\202" };
-static const char* const lang_zh_TW_f1043[] = { "X \351\226\213\345\247\213\346\211\200\351\201\270\347\232\204\351\201\212\346\210\262\343\200\202A \351\226\213\345\225\237\345\256\203\347\232\204\351\240\201\351\235\242\357\274\232\344\270\212\346\254\241\351\233\242\351\226\213\347\232\204\345\234\260\346\226\271\343\200\201\344\275\240\347\232\204\347\213\200\346\205\213\343\200\201\346\210\220\345\260\261\345\222\214\347\211\207\346\256\265\343\200\202\351\227\234\351\226\211\351\201\212\346\210\262\346\234\203\345\204\262\345\255\230\347\233\256\345\211\215\344\275\215\347\275\256\357\274\214\345\206\215\346\254\241\351\226\213\345\247\213\346\231\202\345\276\236\351\202\243\350\243\241\347\271\274\347\272\214\357\274\210\350\250\255\345\256\232 > \351\201\212\346\210\262\344\270\255\357\274\211\343\200\202" };
-static const char* const lang_zh_TW_f1044[] = { "Xbox \351\201\212\346\210\262" };
-static const char* const lang_zh_TW_f1045[] = { "Xbox \351\201\212\346\210\262\357\274\232RetroDS \350\250\230\344\275\217\344\272\206\351\200\231\345\200\213\350\263\207\346\226\231\345\244\276\343\200\202" };
-static const char* const lang_zh_TW_f1046[] = { "Xbox\357\274\232RetroDS \346\212\212\350\263\207\346\226\231\345\244\276\344\272\244\347\265\246 RetroDX\357\274\214\347\224\261 RetroDX \350\250\255\345\256\232\344\270\246\345\225\237\345\213\225 NFL 2K5\343\200\202" };
-static const char* const lang_zh_TW_f1047[] = { "Y" };
-static const char* const lang_zh_TW_f1048[] = { "\346\230\250\345\244\251 %s" };
-static const char* const lang_zh_TW_f1049[] = { "Yoshi's Island \345\234\250 Duo \344\270\212\344\275\277\347\224\250 2 \345\271\200\351\240\220\345\205\210\345\237\267\350\241\214\351\234\200\350\246\201\344\270\255\347\255\211\346\225\210\350\203\275\346\250\241\345\274\217\343\200\202\345\220\246\345\211\207\351\240\220\345\205\210\345\237\267\350\241\214\351\240\220\350\250\255\347\202\272 1\343\200\202" };
-static const char* const lang_zh_TW_f1050[] = { "\344\275\240\347\202\272\351\201\212\346\210\262\351\201\270\346\223\207\344\272\206\344\270\213\345\261\217\343\200\202\345\211\257\345\261\217\351\241\257\347\244\272\345\234\250\345\217\246\344\270\200\345\200\213\350\236\242\345\271\225\344\270\212\343\200\202" };
-static const char* const lang_zh_TW_f1051[] = { "\344\275\240\347\202\272\351\201\212\346\210\262\351\201\270\346\223\207\344\272\206\344\270\212\345\261\217\343\200\202\345\211\257\345\261\217\351\241\257\347\244\272\345\234\250\345\217\246\344\270\200\345\200\213\350\236\242\345\271\225\344\270\212\343\200\202" };
-static const char* const lang_zh_TW_f1052[] = { "\344\275\240\347\232\204 Xbox \351\201\212\346\210\262" };
-static const char* const lang_zh_TW_f1053[] = { "\344\275\240\345\234\250\346\234\254\351\201\212\346\210\262\347\232\204\347\211\207\346\256\265\345\222\214\346\210\252\345\234\226\357\274\214\346\234\200\346\226\260\347\232\204\345\234\250\345\211\215\343\200\202" };
-static const char* const lang_zh_TW_f1054[] = { "\344\275\240\347\232\204\346\252\224\346\241\210" };
-static const char* const lang_zh_TW_f1055[] = { "\344\275\240\347\232\204\351\201\212\346\210\262" };
-static const char* const lang_zh_TW_f1056[] = { "\344\275\240\347\232\204\351\201\212\346\210\262\345\222\214\345\255\230\346\252\224" };
-static const char* const lang_zh_TW_f1057[] = { "\344\275\240\347\232\204\346\250\243\345\274\217" };
-static const char* const lang_zh_TW_f1058[] = { "\344\275\240\347\232\204\351\200\232\347\237\245\346\230\257\351\200\231\346\250\243\347\232\204\357\274\214\351\241\257\347\244\272\345\234\250\351\200\231\350\243\241\343\200\202" };
-static const char* const lang_zh_TW_f1059[] = { "\346\212\212\344\275\240\350\207\252\345\267\261\347\232\204 PNG \346\224\276\345\234\250 overlays \350\263\207\346\226\231\345\244\276\344\270\255\343\200\202\346\262\222\346\234\211 PNG \347\232\204\350\236\242\345\271\225\344\275\277\347\224\250\351\240\220\350\250\255\351\241\217\350\211\262\347\232\204\347\224\242\347\224\237\351\202\212\346\241\206\343\200\202" };
-static const char* const lang_zh_TW_f1060[] = { "\344\275\240\350\207\252\345\267\261\347\232\204\351\207\221\351\221\260\357\274\214\344\276\206\350\207\252 steamgriddb.com\357\274\232\344\275\240\347\232\204\345\200\213\344\272\272\346\252\224\346\241\210 > Preferences > API\343\200\202RetroDS \346\234\203\345\260\207\345\205\266\345\212\240\345\257\206\344\277\235\345\255\230\345\234\250\351\200\231\345\217\260\350\243\235\347\275\256\344\270\212\343\200\202" };
-static const char* const lang_zh_TW_f1061[] = { "\344\275\240\350\207\252\345\267\261\347\232\204\351\207\221\351\221\260\357\274\214\344\276\206\350\207\252 steamgriddb.com\357\274\232\344\275\240\347\232\204\345\200\213\344\272\272\346\252\224\346\241\210 > Preferences > API\343\200\202RetroDS \346\234\203\345\260\207\345\205\266\345\212\240\345\257\206\344\277\235\345\255\230\345\234\250\351\200\231\345\217\260\350\243\235\347\275\256\344\270\212\343\200\202\347\225\231\347\251\272\345\215\263\345\217\257\345\210\252\351\231\244\343\200\202" };
-static const char* const lang_zh_TW_f1062[] = { "\344\275\240\350\207\252\345\267\261\347\232\204\351\207\221\351\221\260\357\274\214\344\276\206\350\207\252 steamgriddb.com\357\274\232\344\275\240\347\232\204\345\200\213\344\272\272\346\252\224\346\241\210 > Preferences > API\343\200\202RetroDS \346\234\203\345\260\207\345\205\266\344\277\235\345\255\230\345\234\250\351\200\231\345\217\260\351\233\273\350\205\246\344\270\212\357\274\214\345\203\205\344\275\240\345\217\257\350\256\200\343\200\202" };
-static const char* const lang_zh_TW_f1063[] = { "\344\275\240\347\232\204\345\257\206\347\242\274\357\274\214\347\204\266\345\276\214\346\214\211 Enter\357\274\210Esc\357\274\232\345\217\226\346\266\210\357\274\211\357\274\232" };
-static const char* const lang_zh_TW_f1064[] = { "\344\275\240\347\232\204 retroachievements.org \344\275\277\347\224\250\350\200\205\345\220\215\347\250\261\357\274\214\347\204\266\345\276\214\346\214\211 Enter\357\274\210Esc\357\274\232\345\217\226\346\266\210\357\274\211\357\274\232" };
-static const char* const lang_zh_TW_f1065[] = { "\345\255\230\346\252\224\345\222\214\345\215\263\346\231\202\345\255\230\346\252\224\346\224\276\345\234\250 RetroDS \347\232\204\350\263\207\346\226\231\345\244\276\350\243\241\357\274\214\346\233\264\346\226\260\344\270\215\346\234\203\345\213\225\345\256\203\345\200\221\343\200\202" };
-static const char* const lang_zh_TW_f1066[] = { "\346\210\220\345\260\261" };
-static const char* const lang_zh_TW_f1067[] = { "\351\241\217\350\211\262" };
-static const char* const lang_zh_TW_f1068[] = { "\345\215\201\345\205\255\351\200\262\344\275\215\345\210\266" };
-static const char* const lang_zh_TW_f1069[] = { "\350\211\262\347\233\270" };
-static const char* const lang_zh_TW_f1070[] = { "\346\251\237\345\231\250\347\277\273\350\255\257" };
-static const char* const lang_zh_TW_f1071[] = { "\351\227\234" };
-static const char* const lang_zh_TW_f1072[] = { "\351\226\213" };
-static const char* const lang_zh_TW_f1073[] = { "\345\215\201\345\255\227\351\215\265\347\232\204" };
-static const char* const lang_zh_TW_f1074[] = { "\345\267\262\351\201\212\347\216\251" };
+static const char* const lang_zh_TW_f1035[] = { "\351\226\213\350\221\227\350\243\234\344\270\201\346\231\202\357\274\214\351\201\212\346\210\262\347\224\250\350\207\252\345\267\261\347\215\250\347\253\213\347\232\204\351\233\273\346\261\240\345\255\230\346\252\224\357\274\210\342\200\234<game> + <patch>\342\200\235\357\274\211\357\274\233\351\227\234\346\216\211\345\260\261\347\224\250\345\216\237\347\211\210\347\232\204" };
+static const char* const lang_zh_TW_f1036[] = { "\351\226\213\350\221\227\350\243\234\344\270\201\346\231\202\357\274\214\351\201\212\346\210\262\347\224\250\350\207\252\345\267\261\347\215\250\347\253\213\347\232\204\345\215\263\346\231\202\345\255\230\346\252\224\357\274\233\351\227\234\346\216\211\345\260\261\347\224\250\345\216\237\347\211\210\347\232\204\357\274\210\345\205\251\351\202\212\346\267\267\350\221\227\347\224\250\345\217\257\350\203\275\350\256\200\345\217\226\345\207\272\351\214\257\357\274\211" };
+static const char* const lang_zh_TW_f1037[] = { "\351\226\213\345\225\237\350\207\252\345\213\225\346\252\242\346\237\245\345\276\214\357\274\214RetroDS \346\257\217\346\254\241\351\226\213\345\225\237\351\201\212\346\210\262\345\210\227\350\241\250\346\231\202\351\203\275\346\234\203\346\237\245\350\251\242\346\226\260\347\211\210\346\234\254\357\274\214\344\270\213\350\274\211\345\211\215\346\234\203\345\205\210\350\251\242\345\225\217\343\200\202\346\233\264\346\226\260\344\276\206\350\207\252 github.com/iosue-iulianus/retro-ds \347\232\204\351\207\213\345\207\272\351\240\201\343\200\202" };
+static const char* const lang_zh_TW_f1038[] = { "\345\270\266\346\250\231\347\261\244\357\274\214\345\246\202 (USA)" };
+static const char* const lang_zh_TW_f1039[] = { "\346\262\222\346\234\211\345\256\203\357\274\214RetroDS \346\234\203\346\212\212\351\200\231\344\272\233\346\224\276\345\234\250\350\207\252\345\267\261\347\232\204\350\263\207\346\226\231\345\244\276\350\243\241\357\274\214\350\247\243\351\231\244\345\256\211\350\243\235 RetroDS \346\231\202 Android \346\234\203\345\210\252\351\231\244\351\200\231\345\200\213\350\263\207\346\226\231\345\244\276\357\274\214\345\214\205\346\213\254\345\215\263\346\231\202\345\255\230\346\252\224\343\200\202" };
+static const char* const lang_zh_TW_f1040[] = { "X" };
+static const char* const lang_zh_TW_f1041[] = { "\346\214\211X\346\222\255\346\224\276\343\200\202" };
+static const char* const lang_zh_TW_f1042[] = { "X \351\226\213\345\247\213\346\211\200\351\201\270\347\232\204\351\201\212\346\210\262\343\200\202A \351\226\213\345\225\237\345\256\203\347\232\204\351\240\201\351\235\242\357\274\232\344\270\212\346\254\241\351\233\242\351\226\213\347\232\204\345\234\260\346\226\271\343\200\201\344\275\240\347\232\204\347\213\200\346\205\213\343\200\201\346\210\220\345\260\261\345\222\214\347\211\207\346\256\265\343\200\202\351\227\234\351\226\211\351\201\212\346\210\262\346\234\203\345\204\262\345\255\230\347\233\256\345\211\215\344\275\215\347\275\256\357\274\214\345\206\215\346\254\241\351\226\213\345\247\213\346\231\202\345\276\236\351\202\243\350\243\241\347\271\274\347\272\214\357\274\210\350\250\255\345\256\232 > \351\201\212\346\210\262\344\270\255\357\274\211\343\200\202" };
+static const char* const lang_zh_TW_f1043[] = { "Xbox \351\201\212\346\210\262" };
+static const char* const lang_zh_TW_f1044[] = { "Xbox \351\201\212\346\210\262\357\274\232RetroDS \350\250\230\344\275\217\344\272\206\351\200\231\345\200\213\350\263\207\346\226\231\345\244\276\343\200\202" };
+static const char* const lang_zh_TW_f1045[] = { "Xbox\357\274\232RetroDS \346\212\212\350\263\207\346\226\231\345\244\276\344\272\244\347\265\246 RetroDX\357\274\214\347\224\261 RetroDX \350\250\255\345\256\232\344\270\246\345\225\237\345\213\225 NFL 2K5\343\200\202" };
+static const char* const lang_zh_TW_f1046[] = { "Y" };
+static const char* const lang_zh_TW_f1047[] = { "\346\230\250\345\244\251 %s" };
+static const char* const lang_zh_TW_f1048[] = { "Yoshi's Island \345\234\250 Duo \344\270\212\344\275\277\347\224\250 2 \345\271\200\351\240\220\345\205\210\345\237\267\350\241\214\351\234\200\350\246\201\351\253\230\346\225\210\350\203\275\346\250\241\345\274\217\343\200\202\345\220\246\345\211\207\351\240\220\345\205\210\345\237\267\350\241\214\351\240\220\350\250\255\347\202\272 1\343\200\202" };
+static const char* const lang_zh_TW_f1049[] = { "\344\275\240\347\202\272\351\201\212\346\210\262\351\201\270\346\223\207\344\272\206\344\270\213\345\261\217\343\200\202\345\211\257\345\261\217\351\241\257\347\244\272\345\234\250\345\217\246\344\270\200\345\200\213\350\236\242\345\271\225\344\270\212\343\200\202" };
+static const char* const lang_zh_TW_f1050[] = { "\344\275\240\347\202\272\351\201\212\346\210\262\351\201\270\346\223\207\344\272\206\344\270\212\345\261\217\343\200\202\345\211\257\345\261\217\351\241\257\347\244\272\345\234\250\345\217\246\344\270\200\345\200\213\350\236\242\345\271\225\344\270\212\343\200\202" };
+static const char* const lang_zh_TW_f1051[] = { "\344\275\240\347\232\204 Xbox \351\201\212\346\210\262" };
+static const char* const lang_zh_TW_f1052[] = { "\344\275\240\345\234\250\346\234\254\351\201\212\346\210\262\347\232\204\347\211\207\346\256\265\345\222\214\346\210\252\345\234\226\357\274\214\346\234\200\346\226\260\347\232\204\345\234\250\345\211\215\343\200\202" };
+static const char* const lang_zh_TW_f1053[] = { "\344\275\240\347\232\204\346\252\224\346\241\210" };
+static const char* const lang_zh_TW_f1054[] = { "\344\275\240\347\232\204\351\201\212\346\210\262" };
+static const char* const lang_zh_TW_f1055[] = { "\344\275\240\347\232\204\351\201\212\346\210\262\345\222\214\345\255\230\346\252\224" };
+static const char* const lang_zh_TW_f1056[] = { "\344\275\240\347\232\204\346\250\243\345\274\217" };
+static const char* const lang_zh_TW_f1057[] = { "\344\275\240\347\232\204\351\200\232\347\237\245\346\230\257\351\200\231\346\250\243\347\232\204\357\274\214\351\241\257\347\244\272\345\234\250\351\200\231\350\243\241\343\200\202" };
+static const char* const lang_zh_TW_f1058[] = { "\346\212\212\344\275\240\350\207\252\345\267\261\347\232\204 PNG \346\224\276\345\234\250 overlays \350\263\207\346\226\231\345\244\276\344\270\255\343\200\202\346\262\222\346\234\211 PNG \347\232\204\350\236\242\345\271\225\344\275\277\347\224\250\351\240\220\350\250\255\351\241\217\350\211\262\347\232\204\347\224\242\347\224\237\351\202\212\346\241\206\343\200\202" };
+static const char* const lang_zh_TW_f1059[] = { "\344\275\240\350\207\252\345\267\261\347\232\204\351\207\221\351\221\260\357\274\214\344\276\206\350\207\252 steamgriddb.com\357\274\232\344\275\240\347\232\204\345\200\213\344\272\272\346\252\224\346\241\210 > Preferences > API\343\200\202RetroDS \346\234\203\345\260\207\345\205\266\345\212\240\345\257\206\344\277\235\345\255\230\345\234\250\351\200\231\345\217\260\350\243\235\347\275\256\344\270\212\343\200\202" };
+static const char* const lang_zh_TW_f1060[] = { "\344\275\240\350\207\252\345\267\261\347\232\204\351\207\221\351\221\260\357\274\214\344\276\206\350\207\252 steamgriddb.com\357\274\232\344\275\240\347\232\204\345\200\213\344\272\272\346\252\224\346\241\210 > Preferences > API\343\200\202RetroDS \346\234\203\345\260\207\345\205\266\345\212\240\345\257\206\344\277\235\345\255\230\345\234\250\351\200\231\345\217\260\350\243\235\347\275\256\344\270\212\343\200\202\347\225\231\347\251\272\345\215\263\345\217\257\345\210\252\351\231\244\343\200\202" };
+static const char* const lang_zh_TW_f1061[] = { "\344\275\240\350\207\252\345\267\261\347\232\204\351\207\221\351\221\260\357\274\214\344\276\206\350\207\252 steamgriddb.com\357\274\232\344\275\240\347\232\204\345\200\213\344\272\272\346\252\224\346\241\210 > Preferences > API\343\200\202RetroDS \346\234\203\345\260\207\345\205\266\344\277\235\345\255\230\345\234\250\351\200\231\345\217\260\351\233\273\350\205\246\344\270\212\357\274\214\345\203\205\344\275\240\345\217\257\350\256\200\343\200\202" };
+static const char* const lang_zh_TW_f1062[] = { "\344\275\240\347\232\204\345\257\206\347\242\274\357\274\214\347\204\266\345\276\214\346\214\211 Enter\357\274\210Esc\357\274\232\345\217\226\346\266\210\357\274\211\357\274\232" };
+static const char* const lang_zh_TW_f1063[] = { "\344\275\240\347\232\204 retroachievements.org \344\275\277\347\224\250\350\200\205\345\220\215\347\250\261\357\274\214\347\204\266\345\276\214\346\214\211 Enter\357\274\210Esc\357\274\232\345\217\226\346\266\210\357\274\211\357\274\232" };
+static const char* const lang_zh_TW_f1064[] = { "\345\255\230\346\252\224\345\222\214\345\215\263\346\231\202\345\255\230\346\252\224\346\224\276\345\234\250 RetroDS \347\232\204\350\263\207\346\226\231\345\244\276\350\243\241\357\274\214\346\233\264\346\226\260\344\270\215\346\234\203\345\213\225\345\256\203\345\200\221\343\200\202" };
+static const char* const lang_zh_TW_f1065[] = { "\346\210\220\345\260\261" };
+static const char* const lang_zh_TW_f1066[] = { "\351\241\217\350\211\262" };
+static const char* const lang_zh_TW_f1067[] = { "\345\215\201\345\205\255\351\200\262\344\275\215\345\210\266" };
+static const char* const lang_zh_TW_f1068[] = { "\350\211\262\347\233\270" };
+static const char* const lang_zh_TW_f1069[] = { "\346\251\237\345\231\250\347\277\273\350\255\257" };
+static const char* const lang_zh_TW_f1070[] = { "\351\227\234" };
+static const char* const lang_zh_TW_f1071[] = { "\351\226\213" };
+static const char* const lang_zh_TW_f1072[] = { "\345\215\201\345\255\227\351\215\265\347\232\204" };
+static const char* const lang_zh_TW_f1073[] = { "\345\267\262\351\201\212\347\216\251" };
+static const char* const lang_zh_TW_f1074[] = { "\345\210\206" };
 static const char* const lang_zh_TW_f1075[] = { "\345\210\206" };
-static const char* const lang_zh_TW_f1076[] = { "\345\210\206" };
-static const char* const lang_zh_TW_f1077[] = { "\351\240\220\350\250\255" };
-static const char* const lang_zh_TW_f1078[] = { "\346\212\212\345\267\246\346\220\226\346\241\277\346\214\211\344\270\213\345\216\273" };
-static const char* const lang_zh_TW_f1079[] = { "\346\212\212\345\267\246\346\220\226\346\241\277\345\276\200\345\267\246\346\216\250" };
-static const char* const lang_zh_TW_f1080[] = { "\346\212\212\345\267\246\346\220\226\346\241\277\345\276\200\344\270\212\346\216\250" };
-static const char* const lang_zh_TW_f1081[] = { "\344\270\213\351\235\242\347\232\204\344\270\273\346\214\211\351\215\265" };
-static const char* const lang_zh_TW_f1082[] = { "\351\226\213\345\225\237 RetroDS \351\201\270\345\226\256\347\232\204\351\215\265\357\274\210Home\343\200\201Menu \346\210\226 Function\357\274\211" };
-static const char* const lang_zh_TW_f1083[] = { "\346\251\253\345\271\205\345\234\226" };
-static const char* const lang_zh_TW_f1084[] = { "\345\267\246\351\202\212\347\232\204\344\270\273\346\214\211\351\215\265" };
-static const char* const lang_zh_TW_f1085[] = { "\345\267\246\350\202\251\351\215\265" };
-static const char* const lang_zh_TW_f1086[] = { "\346\250\231\350\252\214" };
-static const char* const lang_zh_TW_f1087[] = { "ROM \346\227\201\351\202\212\347\232\204\350\243\234\344\270\201" };
-static const char* const lang_zh_TW_f1088[] = { "\345\217\263\351\202\212\347\232\204\344\270\273\346\214\211\351\215\265" };
-static const char* const lang_zh_TW_f1089[] = { "\345\217\263\350\202\251\351\215\265" };
-static const char* const lang_zh_TW_f1090[] = { "\345\267\246\351\202\212\347\254\254\344\272\214\345\200\213\350\202\251\351\215\265" };
-static const char* const lang_zh_TW_f1091[] = { "\345\217\263\351\202\212\347\254\254\344\272\214\345\200\213\350\202\251\351\215\265" };
-static const char* const lang_zh_TW_f1092[] = { "\347\263\273\347\265\261\351\251\205\345\213\225\347\250\213\345\274\217" };
-static const char* const lang_zh_TW_f1093[] = { "\344\270\212\351\235\242\347\232\204\344\270\273\346\214\211\351\215\265" };
-static const char* const lang_zh_TW_f1094[] = { "\345\270\266" };
-static const char* const lang_zh_TW_f1095[] = { "%s" };
-static const char* const lang_zh_TW_f1096[] = { "\351\200\231\345\200\213\351\201\212\346\210\262\347\232\204\345\217\246\344\270\200\345\200\213 dump\357\274\210%s\357\274\211" };
-static const char* const lang_zh_TW_f1097[] = { "\345\217\246\344\270\200\345\200\213\347\211\210\346\234\254\347\232\204\351\201\212\346\210\262\357\274\210\345\205\266\344\273\226\350\243\234\344\270\201\357\274\214\346\210\226\345\217\246\344\270\200\345\200\213 ROM\357\274\211" };
-static const char* const lang_zh_TW_f1098[] = { "\346\234\252\346\224\271\345\213\225\347\232\204\351\201\212\346\210\262\357\274\210%s\357\274\211" };
-static const char* const lang_zh_TW_f1099[] = { "\344\270\215\345\270\266" };
-static const char* const lang_zh_TW_f1100[] = { "\346\262\222\351\226\213\350\243\234\344\270\201\347\232\204 ROM" };
-static const char* const lang_zh_TW_f1101[] = { "\342\200\271" };
-static const char* const lang_zh_TW_f1102[] = { "\342\200\272" };
+static const char* const lang_zh_TW_f1076[] = { "\351\240\220\350\250\255" };
+static const char* const lang_zh_TW_f1077[] = { "\346\212\212\345\267\246\346\220\226\346\241\277\346\214\211\344\270\213\345\216\273" };
+static const char* const lang_zh_TW_f1078[] = { "\346\212\212\345\267\246\346\220\226\346\241\277\345\276\200\345\267\246\346\216\250" };
+static const char* const lang_zh_TW_f1079[] = { "\346\212\212\345\267\246\346\220\226\346\241\277\345\276\200\344\270\212\346\216\250" };
+static const char* const lang_zh_TW_f1080[] = { "\344\270\213\351\235\242\347\232\204\344\270\273\346\214\211\351\215\265" };
+static const char* const lang_zh_TW_f1081[] = { "\351\226\213\345\225\237 RetroDS \351\201\270\345\226\256\347\232\204\351\215\265\357\274\210Home\343\200\201Menu \346\210\226 Function\357\274\211" };
+static const char* const lang_zh_TW_f1082[] = { "\346\251\253\345\271\205\345\234\226" };
+static const char* const lang_zh_TW_f1083[] = { "\345\267\246\351\202\212\347\232\204\344\270\273\346\214\211\351\215\265" };
+static const char* const lang_zh_TW_f1084[] = { "\345\267\246\350\202\251\351\215\265" };
+static const char* const lang_zh_TW_f1085[] = { "\346\250\231\350\252\214" };
+static const char* const lang_zh_TW_f1086[] = { "ROM \346\227\201\351\202\212\347\232\204\350\243\234\344\270\201" };
+static const char* const lang_zh_TW_f1087[] = { "\345\217\263\351\202\212\347\232\204\344\270\273\346\214\211\351\215\265" };
+static const char* const lang_zh_TW_f1088[] = { "\345\217\263\350\202\251\351\215\265" };
+static const char* const lang_zh_TW_f1089[] = { "\345\267\246\351\202\212\347\254\254\344\272\214\345\200\213\350\202\251\351\215\265" };
+static const char* const lang_zh_TW_f1090[] = { "\345\217\263\351\202\212\347\254\254\344\272\214\345\200\213\350\202\251\351\215\265" };
+static const char* const lang_zh_TW_f1091[] = { "\347\263\273\347\265\261\351\251\205\345\213\225\347\250\213\345\274\217" };
+static const char* const lang_zh_TW_f1092[] = { "\344\270\212\351\235\242\347\232\204\344\270\273\346\214\211\351\215\265" };
+static const char* const lang_zh_TW_f1093[] = { "\345\270\266" };
+static const char* const lang_zh_TW_f1094[] = { "%s" };
+static const char* const lang_zh_TW_f1095[] = { "\351\200\231\345\200\213\351\201\212\346\210\262\347\232\204\345\217\246\344\270\200\345\200\213 dump\357\274\210%s\357\274\211" };
+static const char* const lang_zh_TW_f1096[] = { "\345\217\246\344\270\200\345\200\213\347\211\210\346\234\254\347\232\204\351\201\212\346\210\262\357\274\210\345\205\266\344\273\226\350\243\234\344\270\201\357\274\214\346\210\226\345\217\246\344\270\200\345\200\213 ROM\357\274\211" };
+static const char* const lang_zh_TW_f1097[] = { "\346\234\252\346\224\271\345\213\225\347\232\204\351\201\212\346\210\262\357\274\210%s\357\274\211" };
+static const char* const lang_zh_TW_f1098[] = { "\344\270\215\345\270\266" };
+static const char* const lang_zh_TW_f1099[] = { "\346\262\222\351\226\213\350\243\234\344\270\201\347\232\204 ROM" };
+static const char* const lang_zh_TW_f1100[] = { "\342\200\271" };
+static const char* const lang_zh_TW_f1101[] = { "\342\200\272" };
 static const I18nEntry lang_zh_TW_entries[] = {
 	{ " (patch)", lang_zh_TW_f0, 1 },
 	{ " Checking for a new version...", lang_zh_TW_f1, 1 },
@@ -19227,7 +19210,7 @@ static const I18nEntry lang_zh_TW_entries[] = {
 	{ "Left stick: up", lang_zh_TW_f447, 1 },
 	{ "Less input delay, more work for the device. Frame buffer is off with it.", lang_zh_TW_f448, 1 },
 	{ "Less input delay, more work for the device. Off by default on this device: it can be too heavy for its chip. Try 1 frame first.", lang_zh_TW_f449, 1 },
-	{ "Less input delay, more work for the device. On the Duo, Yoshi's Island needs medium performance mode for 2 frames (high with Video clips on).", lang_zh_TW_f450, 1 },
+	{ "Less input delay, more work for the device. On the Duo, Yoshi's Island needs high performance mode for 2 frames.", lang_zh_TW_f450, 1 },
 	{ "Less input delay, more work for the device. With Video clips on, Yoshi's Island and Symphony of the Night need high performance mode on the Duo.", lang_zh_TW_f451, 1 },
 	{ "Let the system decide", lang_zh_TW_f452, 1 },
 	{ "Library Art", lang_zh_TW_f453, 1 },
@@ -19812,85 +19795,84 @@ static const I18nEntry lang_zh_TW_entries[] = {
 	{ "Which screen the game is on.", lang_zh_TW_f1032, 1 },
 	{ "Which screen, scale, gap", lang_zh_TW_f1033, 1 },
 	{ "With Video clips on, Symphony of the Night requires high performance mode on the Duo for run-ahead. Otherwise run-ahead turns itself off.", lang_zh_TW_f1034, 1 },
-	{ "With Video clips on, Yoshi's Island requires high performance mode on the Duo for 2 frames of run-ahead. Otherwise run-ahead defaults to 1.", lang_zh_TW_f1035, 1 },
-	{ "With a patch on, the game keeps its own battery save (\"<game> + <patch>\"): off, it uses the original's", lang_zh_TW_f1036, 1 },
-	{ "With a patch on, the game keeps its own save states: off, it uses the original's (a state can come out garbled in the other)", lang_zh_TW_f1037, 1 },
-	{ "With automatic checks on, RetroDS looks for a new version each time the game list opens, and asks before downloading anything. Updates come from the releases on github.com/iosue-iulianus/retro-ds.", lang_zh_TW_f1038, 1 },
-	{ "With tags, like (USA)", lang_zh_TW_f1039, 1 },
-	{ "Without it, RetroDS keeps them in its own folder, and Android deletes that folder, save states included, when RetroDS is uninstalled.", lang_zh_TW_f1040, 1 },
-	{ "X", lang_zh_TW_f1041, 1 },
-	{ "X plays it.", lang_zh_TW_f1042, 1 },
-	{ "X starts the game you've selected. A opens its page: where you left off, your save states, achievements and clips. Closing a game saves where you are, and starting it again picks up there (Settings > In-Game).", lang_zh_TW_f1043, 1 },
-	{ "Xbox games", lang_zh_TW_f1044, 1 },
-	{ "Xbox games: RetroDS keeps that folder.", lang_zh_TW_f1045, 1 },
-	{ "Xbox: RetroDS passes the folder to RetroDX, which sets up and starts NFL 2K5.", lang_zh_TW_f1046, 1 },
-	{ "Y", lang_zh_TW_f1047, 1 },
-	{ "Yesterday, %s", lang_zh_TW_f1048, 1 },
-	{ "Yoshi's Island requires medium performance mode on the Duo for 2 frames of run-ahead. Otherwise run-ahead defaults to 1.", lang_zh_TW_f1049, 1 },
-	{ "You chose the bottom screen for the game. The second screen goes on the other one.", lang_zh_TW_f1050, 1 },
-	{ "You chose the top screen for the game. The second screen goes on the other one.", lang_zh_TW_f1051, 1 },
-	{ "Your Xbox games", lang_zh_TW_f1052, 1 },
-	{ "Your clips and screenshots of this game, newest first.", lang_zh_TW_f1053, 1 },
-	{ "Your files", lang_zh_TW_f1054, 1 },
-	{ "Your games", lang_zh_TW_f1055, 1 },
-	{ "Your games and saves", lang_zh_TW_f1056, 1 },
-	{ "Your look", lang_zh_TW_f1057, 1 },
-	{ "Your notices look like this, here.", lang_zh_TW_f1058, 1 },
-	{ "Your own PNGs in the overlays folder. A screen without one gets the generated bezel in its default colors.", lang_zh_TW_f1059, 1 },
-	{ "Your own key, from steamgriddb.com: your profile > Preferences > API. RetroDS keeps it encrypted on this device.", lang_zh_TW_f1060, 1 },
-	{ "Your own key, from steamgriddb.com: your profile > Preferences > API. RetroDS keeps it encrypted on this device. Leave it empty to forget it.", lang_zh_TW_f1061, 1 },
-	{ "Your own key, from steamgriddb.com: your profile > Preferences > API. RetroDS keeps it on this computer, readable only by you.", lang_zh_TW_f1062, 1 },
-	{ "Your password, then Enter (Esc: cancel):", lang_zh_TW_f1063, 1 },
-	{ "Your retroachievements.org username, then Enter (Esc: cancel):", lang_zh_TW_f1064, 1 },
-	{ "Your saves and states are kept in RetroDS's folders, which an update doesn't touch.", lang_zh_TW_f1065, 1 },
-	{ "achievements", lang_zh_TW_f1066, 1 },
-	{ "color", lang_zh_TW_f1067, 1 },
-	{ "hex", lang_zh_TW_f1068, 1 },
-	{ "hue", lang_zh_TW_f1069, 1 },
-	{ "machine translated", lang_zh_TW_f1070, 1 },
-	{ "off", lang_zh_TW_f1071, 1 },
-	{ "on", lang_zh_TW_f1072, 1 },
-	{ "on the D-pad", lang_zh_TW_f1073, 1 },
-	{ "played", lang_zh_TW_f1074, 1 },
-	{ "point", lang_zh_TW_f1075, 1 },
-	{ "points", lang_zh_TW_f1076, 1 },
-	{ "presets", lang_zh_TW_f1077, 1 },
-	{ "press the left stick in", lang_zh_TW_f1078, 1 },
-	{ "push the left stick left", lang_zh_TW_f1079, 1 },
-	{ "push the left stick up", lang_zh_TW_f1080, 1 },
-	{ "the bottom face button", lang_zh_TW_f1081, 1 },
-	{ "the button that opens RetroDS's menu (Home, Menu or Function)", lang_zh_TW_f1082, 1 },
-	{ "the hero", lang_zh_TW_f1083, 1 },
-	{ "the left face button", lang_zh_TW_f1084, 1 },
-	{ "the left shoulder button", lang_zh_TW_f1085, 1 },
-	{ "the logo", lang_zh_TW_f1086, 1 },
-	{ "the patch beside the ROM", lang_zh_TW_f1087, 1 },
-	{ "the right face button", lang_zh_TW_f1088, 1 },
-	{ "the right shoulder button", lang_zh_TW_f1089, 1 },
-	{ "the second left shoulder button", lang_zh_TW_f1090, 1 },
-	{ "the second right shoulder button", lang_zh_TW_f1091, 1 },
-	{ "the system driver", lang_zh_TW_f1092, 1 },
-	{ "the top face button", lang_zh_TW_f1093, 1 },
-	{ "with", lang_zh_TW_f1094, 1 },
-	{ "with %s", lang_zh_TW_f1095, 1 },
-	{ "with another dump of the game (%s)", lang_zh_TW_f1096, 1 },
-	{ "with another version of the game (other patches, or another ROM)", lang_zh_TW_f1097, 1 },
-	{ "with the unchanged game (%s)", lang_zh_TW_f1098, 1 },
-	{ "without", lang_zh_TW_f1099, 1 },
-	{ "without the patches on", lang_zh_TW_f1100, 1 },
-	{ "\342\200\271", lang_zh_TW_f1101, 1 },
-	{ "\342\200\272", lang_zh_TW_f1102, 1 },
+	{ "With a patch on, the game keeps its own battery save (\"<game> + <patch>\"): off, it uses the original's", lang_zh_TW_f1035, 1 },
+	{ "With a patch on, the game keeps its own save states: off, it uses the original's (a state can come out garbled in the other)", lang_zh_TW_f1036, 1 },
+	{ "With automatic checks on, RetroDS looks for a new version each time the game list opens, and asks before downloading anything. Updates come from the releases on github.com/iosue-iulianus/retro-ds.", lang_zh_TW_f1037, 1 },
+	{ "With tags, like (USA)", lang_zh_TW_f1038, 1 },
+	{ "Without it, RetroDS keeps them in its own folder, and Android deletes that folder, save states included, when RetroDS is uninstalled.", lang_zh_TW_f1039, 1 },
+	{ "X", lang_zh_TW_f1040, 1 },
+	{ "X plays it.", lang_zh_TW_f1041, 1 },
+	{ "X starts the game you've selected. A opens its page: where you left off, your save states, achievements and clips. Closing a game saves where you are, and starting it again picks up there (Settings > In-Game).", lang_zh_TW_f1042, 1 },
+	{ "Xbox games", lang_zh_TW_f1043, 1 },
+	{ "Xbox games: RetroDS keeps that folder.", lang_zh_TW_f1044, 1 },
+	{ "Xbox: RetroDS passes the folder to RetroDX, which sets up and starts NFL 2K5.", lang_zh_TW_f1045, 1 },
+	{ "Y", lang_zh_TW_f1046, 1 },
+	{ "Yesterday, %s", lang_zh_TW_f1047, 1 },
+	{ "Yoshi's Island requires high performance mode on the Duo for 2 frames of run-ahead. Otherwise run-ahead defaults to 1.", lang_zh_TW_f1048, 1 },
+	{ "You chose the bottom screen for the game. The second screen goes on the other one.", lang_zh_TW_f1049, 1 },
+	{ "You chose the top screen for the game. The second screen goes on the other one.", lang_zh_TW_f1050, 1 },
+	{ "Your Xbox games", lang_zh_TW_f1051, 1 },
+	{ "Your clips and screenshots of this game, newest first.", lang_zh_TW_f1052, 1 },
+	{ "Your files", lang_zh_TW_f1053, 1 },
+	{ "Your games", lang_zh_TW_f1054, 1 },
+	{ "Your games and saves", lang_zh_TW_f1055, 1 },
+	{ "Your look", lang_zh_TW_f1056, 1 },
+	{ "Your notices look like this, here.", lang_zh_TW_f1057, 1 },
+	{ "Your own PNGs in the overlays folder. A screen without one gets the generated bezel in its default colors.", lang_zh_TW_f1058, 1 },
+	{ "Your own key, from steamgriddb.com: your profile > Preferences > API. RetroDS keeps it encrypted on this device.", lang_zh_TW_f1059, 1 },
+	{ "Your own key, from steamgriddb.com: your profile > Preferences > API. RetroDS keeps it encrypted on this device. Leave it empty to forget it.", lang_zh_TW_f1060, 1 },
+	{ "Your own key, from steamgriddb.com: your profile > Preferences > API. RetroDS keeps it on this computer, readable only by you.", lang_zh_TW_f1061, 1 },
+	{ "Your password, then Enter (Esc: cancel):", lang_zh_TW_f1062, 1 },
+	{ "Your retroachievements.org username, then Enter (Esc: cancel):", lang_zh_TW_f1063, 1 },
+	{ "Your saves and states are kept in RetroDS's folders, which an update doesn't touch.", lang_zh_TW_f1064, 1 },
+	{ "achievements", lang_zh_TW_f1065, 1 },
+	{ "color", lang_zh_TW_f1066, 1 },
+	{ "hex", lang_zh_TW_f1067, 1 },
+	{ "hue", lang_zh_TW_f1068, 1 },
+	{ "machine translated", lang_zh_TW_f1069, 1 },
+	{ "off", lang_zh_TW_f1070, 1 },
+	{ "on", lang_zh_TW_f1071, 1 },
+	{ "on the D-pad", lang_zh_TW_f1072, 1 },
+	{ "played", lang_zh_TW_f1073, 1 },
+	{ "point", lang_zh_TW_f1074, 1 },
+	{ "points", lang_zh_TW_f1075, 1 },
+	{ "presets", lang_zh_TW_f1076, 1 },
+	{ "press the left stick in", lang_zh_TW_f1077, 1 },
+	{ "push the left stick left", lang_zh_TW_f1078, 1 },
+	{ "push the left stick up", lang_zh_TW_f1079, 1 },
+	{ "the bottom face button", lang_zh_TW_f1080, 1 },
+	{ "the button that opens RetroDS's menu (Home, Menu or Function)", lang_zh_TW_f1081, 1 },
+	{ "the hero", lang_zh_TW_f1082, 1 },
+	{ "the left face button", lang_zh_TW_f1083, 1 },
+	{ "the left shoulder button", lang_zh_TW_f1084, 1 },
+	{ "the logo", lang_zh_TW_f1085, 1 },
+	{ "the patch beside the ROM", lang_zh_TW_f1086, 1 },
+	{ "the right face button", lang_zh_TW_f1087, 1 },
+	{ "the right shoulder button", lang_zh_TW_f1088, 1 },
+	{ "the second left shoulder button", lang_zh_TW_f1089, 1 },
+	{ "the second right shoulder button", lang_zh_TW_f1090, 1 },
+	{ "the system driver", lang_zh_TW_f1091, 1 },
+	{ "the top face button", lang_zh_TW_f1092, 1 },
+	{ "with", lang_zh_TW_f1093, 1 },
+	{ "with %s", lang_zh_TW_f1094, 1 },
+	{ "with another dump of the game (%s)", lang_zh_TW_f1095, 1 },
+	{ "with another version of the game (other patches, or another ROM)", lang_zh_TW_f1096, 1 },
+	{ "with the unchanged game (%s)", lang_zh_TW_f1097, 1 },
+	{ "without", lang_zh_TW_f1098, 1 },
+	{ "without the patches on", lang_zh_TW_f1099, 1 },
+	{ "\342\200\271", lang_zh_TW_f1100, 1 },
+	{ "\342\200\272", lang_zh_TW_f1101, 1 },
 };
 
 const I18nLang i18nLangs[] = {
-	{ "de", "Deutsch", "", PL_ONE_OTHER, 0, 1, lang_de_entries, 1103 },
-	{ "es", "Espa\303\261ol", "", PL_ONE_OTHER, 0, 1, lang_es_entries, 1103 },
-	{ "fr", "Fran\303\247ais", "fr_FR fr_CA fr_BE fr_CH", PL_FRENCH, 0, 1, lang_fr_entries, 1103 },
-	{ "it", "Italiano", "it_IT it_CH", PL_ONE_OTHER, 0, 1, lang_it_entries, 1103 },
-	{ "ja", "\346\227\245\346\234\254\350\252\236", "ja_JP ja", PL_NONE, 3, 1, lang_ja_entries, 1103 },
-	{ "ko", "\355\225\234\352\265\255\354\226\264", "ko_KR ko", PL_NONE, 4, 1, lang_ko_entries, 1103 },
-	{ "pt", "Portugu\303\252s", "pt_BR pt_PT", PL_FRENCH, 0, 1, lang_pt_entries, 1103 },
-	{ "zh_CN", "\347\256\200\344\275\223\344\270\255\346\226\207", "zh_CN zh_SG zh_Hans zh", PL_NONE, 1, 1, lang_zh_CN_entries, 1103 },
-	{ "zh_TW", "\347\271\201\351\253\224\344\270\255\346\226\207", "zh_TW zh_HK zh_MO zh_Hant", PL_NONE, 2, 1, lang_zh_TW_entries, 1103 },
+	{ "de", "Deutsch", "", PL_ONE_OTHER, 0, 1, lang_de_entries, 1102 },
+	{ "es", "Espa\303\261ol", "", PL_ONE_OTHER, 0, 1, lang_es_entries, 1102 },
+	{ "fr", "Fran\303\247ais", "fr_FR fr_CA fr_BE fr_CH", PL_FRENCH, 0, 1, lang_fr_entries, 1102 },
+	{ "it", "Italiano", "it_IT it_CH", PL_ONE_OTHER, 0, 1, lang_it_entries, 1102 },
+	{ "ja", "\346\227\245\346\234\254\350\252\236", "ja_JP ja", PL_NONE, 3, 1, lang_ja_entries, 1102 },
+	{ "ko", "\355\225\234\352\265\255\354\226\264", "ko_KR ko", PL_NONE, 4, 1, lang_ko_entries, 1102 },
+	{ "pt", "Portugu\303\252s", "pt_BR pt_PT", PL_FRENCH, 0, 1, lang_pt_entries, 1102 },
+	{ "zh_CN", "\347\256\200\344\275\223\344\270\255\346\226\207", "zh_CN zh_SG zh_Hans zh", PL_NONE, 1, 1, lang_zh_CN_entries, 1102 },
+	{ "zh_TW", "\347\271\201\351\253\224\344\270\255\346\226\207", "zh_TW zh_HK zh_MO zh_Hant", PL_NONE, 2, 1, lang_zh_TW_entries, 1102 },
 };
 const int i18nLangCount = 9;

@@ -137,7 +137,7 @@ static void draw(int scr, View_* v, const char* name) {
 				ui_font_text(scr, TF_BOLD, tg.x + tg.w / 2, tg.y + tg.h / 2, tc, "Game", ui_accent_color(AC_HI_INK), 0);
 			}
 		}
-		if (on) note = off ? off : config_setting_note(st[i]);
+		if (on) note = off ? off : config_setting_note(&v->game, st[i]);
 	}
 	if (n > VISIBLE) page_scrollbar(scr, row_rect(scr, v, v->top), row_rect(scr, v, v->top + VISIBLE - 1), v->top, n, VISIBLE);
 	if (!n) page_text(scr, tab_rect(scr, v, 0).y + px * 22, tr("Nothing on this page can be set for one game."), PAGE_DIM);
