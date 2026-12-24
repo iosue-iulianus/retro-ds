@@ -78,8 +78,9 @@ void dkc2_pieces(const Dkc2* d, void (*piece)(const char*, int, int, int, int, i
 uint32_t* dkc2_title(const Dkc2* d, int* w, int* h);
 
 /* wram: the console's 128 KB. look: the world the player looks at on a map
- * (-1: the one the Kongs are in) */
-void dkc2_state(const Dkc2* d, const uint8_t* wram, int look, Dkc2State* st);
+ * (-1: the one the Kongs are in). was: the page that's up, as a message over
+ * a map leaves it there and one after a level doesn't (DKC2-1) */
+void dkc2_state(const Dkc2* d, const uint8_t* wram, int look, Dkc2Page was, Dkc2State* st);
 /* where the Kongs stand on the maps (a swipe ends when it changes) */
 int dkc2_spot(const uint8_t* wram);
 /* the name of a level or a boss, of a world, in the game's own lettering:

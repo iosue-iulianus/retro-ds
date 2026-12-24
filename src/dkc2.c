@@ -730,11 +730,12 @@ static void animate(const uint8_t* w, Dkc2State* st) {
 	}
 }
 
-void dkc2_state(const Dkc2* d, const uint8_t* w, int look, Dkc2State* st) {
+void dkc2_state(const Dkc2* d, const uint8_t* w, int look, Dkc2Page was, Dkc2State* st) {
 	memset(st, 0, sizeof *st); /* (its gaps too: pages are compared whole) */
 	st->world = -1;
 	const Version* v = d->v;
 	int routine = u16(w + RAM_ROUTINE);
+	if (routine == v->message && was == DKC2_LEVEL) return; /* (the Lost World's ending: the logo) */
 	if (routine == v->loading || routine == v->message || u16(w + RAM_MODE) == MODE_LOADING) {
 		st->page = DKC2_SAME;
 		return;
