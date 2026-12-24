@@ -3362,24 +3362,27 @@ static void draw_help(const Config* cfg, int scr, int sel) {
 	int x = p.x + px * 10, w = p.w - px * 20, y = help_tab(scr, 0).y + help_tab(scr, 0).h + px * 8;
 	size_t n = helpTab ? (size_t) supported_games() : sizeof(helpTopics) / sizeof(*helpTopics);
 	/* (set smaller, a little at a time, until it fits above the buttons: the
-	 * card doesn't scroll, and the text grows, translated too) */
+	 * card doesn't scroll, and the text grows, translated too; at the
+	 * smallest that's read, the entries closer together instead, and only
+	 * then smaller still) */
 	int room = help_button(scr, 0).y - (int) (px * 4) - y;
-	float s = px;
+	float s = px, gap = 7;
 	for (;;) {
 		int h = 0;
 		for (size_t i = 0; i < n; ++i) {
 			const char *title, *what;
 			help_line((int) i, &title, &what);
-			h += (int) (s * 9) + ui_font_wrap_height(TF_BODY, w, s * 4, tr(what)) + (int) (s * 7);
+			h += (int) (s * 9) + ui_font_wrap_height(TF_BODY, w, s * 4, tr(what)) + (int) (s * gap);
 		}
-		if (h <= room || s < px * 0.6f) break;
-		s *= 0.97f;
+		if (h <= room || s < px * 0.4f) break;
+		if (s < px * 0.6f && gap > 3) gap -= 0.5f;
+		else s *= 0.97f;
 	}
 	for (size_t i = 0; i < n; ++i) {
 		const char *title, *what;
 		help_line((int) i, &title, &what);
 		ui_font_text(scr, TF_BOLD, x, y + s * 3, fit_cap(TF_BOLD, s * 6, w, title), title, C_TEXT, -1);
-		y = draw_wrapped(scr, x, y + s * 9, w, s, tr(what), C_DIM) + s * 7;
+		y = draw_wrapped(scr, x, y + s * 9, w, s, tr(what), C_DIM) + s * gap;
 	}
 	for (int i = helpTab ? 0 : 1; i < 2; ++i) {
 		SDL_Rect b = help_button(scr, i);
