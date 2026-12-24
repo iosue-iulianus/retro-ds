@@ -108,8 +108,8 @@ TOOLS = {
 # what can't change what a case runs
 NO_EFFECT = ["wiki/*", "README.md", "CHANGELOG.md", "CLAUDE.md", "CONTRIBUTING.md", "VERSION", "LICENSE", ".gitignore", "android/*", "src/android.[ch]", "docs/*",
              ".github/*",
-             # (the translations' and the art's sources: what's compiled in is generated from them, src/i18n_data.c, menus_data.c ...)
-             "assets/i18n/*", "assets/brand/*", "assets/menus/*", "assets/icons/*", "assets/fonts/*", "assets/overlays/*", "assets/sounds/*",
+             # (the translations' and the art's sources: what's compiled in is generated from them, src/i18n_data.c, crt_data.c, menus_data.c ...)
+             "third_party/crt-shaders/*", "assets/i18n/*", "assets/brand/*", "assets/menus/*", "assets/icons/*", "assets/fonts/*", "assets/overlays/*", "assets/sounds/*",
              "scripts/build-android.sh", "scripts/build-local.sh", "scripts/install-duo.sh", "scripts/duo-*.sh", "scripts/ci/*",
              "scripts/heavy-run.sh", "scripts/issue-start.sh", "scripts/issue-names.sh", "scripts/status.sh", "scripts/look.sh", "scripts/prove-fix.sh", "scripts/setup-host.sh",
              # (the check itself: it calls the suite, and has its own self-test)
