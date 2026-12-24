@@ -2529,6 +2529,7 @@
    "checks": [],
    "never_log": []
   },
+  {"id": "app-settings-shader-crt-note", "rules": [], "golden": [], "settings": {"shader": "crt-gdv-mini"}, "expect": "The owner, Dec 24, 2026: Settings > In-Game with Shader on CRT gdv-mini, its row chosen: the note beside Back is \"CRT shaders need medium performance mode or higher. Not tested on the Duo Lite or Pocket DS: use Basic scanlines there.\", whole, on two lines. Left takes Shader to Off, and the note is the plain one (Basic scanlines: a pattern over both screens...).", "state": "list", "script": ["60 START", "+4 -", "+16 A", "+4 -", "+16 DOWN", "+4 -", "+10 DOWN", "+4 -", "+16 SHOT:crt", "+4 LEFT", "+4 -", "+16 SHOT:off"], "checks": [{"type": "log", "what": "the note is the CRT shaders'", "match": "^settings: Shader's note says what the CRT shaders need"}, {"type": "log", "what": "Left on Shader's row turns it off", "match": "^setting: shader = off"}]},
   {
    "id": "app-settings-run-ahead",
    "rules": [],

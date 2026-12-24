@@ -216,8 +216,8 @@ typedef struct {
 	const char* note; /* one line, for the selected row */
 } Setting;
 const Setting* config_setting(const char* key);
-/* The note for the selected row: the setting's own, or Run-ahead's on a device it's off by default on */
-const char* config_setting_note(const Setting* s);
+/* The note for the selected row: the setting's own, Run-ahead's on a device it's off by default on, or what the chosen CRT shader needs */
+const char* config_setting_note(const Config* c, const Setting* s);
 /* Run-ahead is on by default here (2 frames): the Retroid Pocket Duo and the AYN Thor (#188) */
 bool config_runs_ahead_here(void);
 int config_setting_count(void);

@@ -71,6 +71,13 @@ shader hotkey turns on the last one chosen, Basic scanlines until then. They nee
 device; on the PC, `SDL_RENDER_DRIVER=opengles2`). Where one can't run or
 doesn't compile, the picture is drawn with no shader and the log says why.
 A Dreamcast picture of over 512 lines is drawn without.
+With one chosen, Shader's note (Settings, Settings for this game, the pause
+menu) is "CRT shaders need medium performance mode or higher. Not tested on
+the Duo Lite or Pocket DS: use Basic scanlines there." (the owner, Dec 24,
+2026; on every device). Medium is the Duo's Performance, between Standard and
+High Performance. It's advice, nothing is switched off: on the Duo in
+Standard, a game that lowered Run-ahead held full speed with gdv-mini
+(**device**, #229, #239).
 
 **This game** holds Super Mario World's (Second screen backdrop, Second
 screen panels, Run meter, Game screen status bar: SMW-20), Donkey Kong
