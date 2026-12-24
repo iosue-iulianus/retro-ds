@@ -658,6 +658,7 @@ static void draw_map_page(int s, int dx) {
 		              (SDL_Rect) { ox + layout.paneX * scale, oy + layout.paneY * scale, layout.paneW * scale, layout.paneH * scale });
 	if (layout.logoW > 0) draw_logo_in(s, (SDL_Rect) { ox + (int) (layout.logoX * scale), oy + (int) (layout.logoY * scale), (int) (layout.logoW * scale),
 	                                                  (int) (layout.logoH * scale) });
+	if (SHADER_ON) ui_shader_over(s, (SDL_Rect) { dx, oy, r.w, ch * scale }, ch);
 }
 
 /* SOTN-6, 7: the menu page: the game's menu widened, or the window alone
@@ -680,6 +681,7 @@ static void draw_menu_page(int s, int dx) {
 			ui_clip(s, &clip);
 			ui_image_part(s, wideTex, (SDL_Rect) { 0, 0, wideW, wideH },
 			              (SDL_Rect) { (int) lroundf(f.x) + dx, (int) lroundf(a.y), (int) lroundf(f.w), (int) lroundf(a.h) });
+			if (SHADER_ON) ui_shader_over(s, (SDL_Rect) { (int) lroundf(f.x) + dx, (int) lroundf(a.y), (int) lroundf(f.w), (int) lroundf(a.h) }, picH);
 			ui_clip(s, NULL);
 		}
 	} else if (bgPx && composed) {
@@ -688,6 +690,7 @@ static void draw_menu_page(int s, int dx) {
 		int ox, oy;
 		origin(&ox, &oy);
 		ui_image_part(s, bgTex, (SDL_Rect) { 0, 0, cw, ch }, (SDL_Rect) { ox + dx, oy, cw * scale, ch * scale });
+		if (SHADER_ON) ui_shader_over(s, (SDL_Rect) { dx, oy, screens[s].rect.w, ch * scale }, ch);
 	}
 }
 

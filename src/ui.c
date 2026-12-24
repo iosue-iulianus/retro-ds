@@ -77,7 +77,7 @@ static int lastTouchScreen = -1; /* the screen touches came from (Android: eithe
 /* Per-view caches for the pixel pipeline. Several entries, because the game
  * and the map can differ in size (e.g. the cropped Metroid maps); a single
  * slot made them evict each other twice per frame. */
-#define PIPE_CACHE 4
+#define PIPE_CACHE 6
 typedef struct {
 	SDL_Texture* tex;
 	int w, h, k, strength;
@@ -2745,8 +2745,14 @@ void ui_shader_over(int screen, SDL_Rect r, int lines) {
 		return;
 	}
 	Screen* s = &screens[screen];
-	/* (scanlines are the same all the way across: a strip of them, stretched) */
+	/* (scanlines are the same all the way across: a strip of them, stretched,
+	 * and only as far as the screen goes: a page sliding in) */
 	bool strip = cfg->shader == SH_SCANLINES;
+	if (strip) {
+		int x1 = SDL_min(r.x + r.w, s->rect.w);
+		r.x = SDL_max(r.x, 0), r.w = x1 - r.x;
+		if (r.w <= 0) return;
+	}
 	SDL_Texture* mask = shader_mask(s->view, strip ? 1 : r.w, r.h, strip ? 1 : lines * r.w / r.h, lines, 0);
 	SDL_Rect dst = { r.x + s->rect.x, r.y + s->rect.y, r.w, r.h };
 	if (mask) SDL_RenderCopy(views[s->view].ren, mask, NULL, &dst);

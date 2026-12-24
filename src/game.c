@@ -3337,6 +3337,7 @@ void draw_logo_at(int s, int dy) {
 		SDL_Rect area = ui_image_rect(s, SNES_W, SNES_H, cfg->mapScale);
 		area.y += dy;
 		ui_image(s, logoTex, logoW, logoH, logoPixel ? "integer" : "fit", &area);
+		if (SHADER_ON) ui_shader_over(s, area, SNES_H);
 	} else if (gm->logoScreen) {
 		/* no logo to show (none extracted for this game yet): its name */
 		const GameModule* tp = module_own(emu.sys, emu.gameCode);

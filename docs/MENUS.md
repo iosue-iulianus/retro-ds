@@ -49,6 +49,13 @@ Run-ahead on, Second screen scale for
 a game whose second screen RetroDS draws to fit, Rewind and Fast forward in
 PlayStation games (they use L2 and R2).
 
+**Shader** is over every pixel the player sees as the game's, on both
+screens: a page drawn as one picture takes it with the picture
+(`ui_image_pixels`), one put together from pieces, or a cover over the
+game's screen, has it laid over once at the end (`ui_shader_over`; each
+game has a `<game>-scanlines` case). Not the Dreamcast's VMU, an LCD of
+its own, nor RetroDS's menus.
+
 **This game** holds Super Mario World's (Second screen backdrop, Second
 screen panels, Run meter, Game screen status bar: SMW-20), Donkey Kong
 Country's (Game screen counters: DKC-7), Yoshi's

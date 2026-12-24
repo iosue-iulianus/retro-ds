@@ -528,7 +528,9 @@ static void yi_draw_map_cover(int s, SDL_Rect img) {
 	Uint8 mod = (Uint8) (bright * 255 / 15);
 	for (int i = 0; i < nViews; ++i)
 		if (coverTex[i]) SDL_SetTextureColorMod(coverTex[i], mod, mod, mod);
-	ui_image_part(s, coverTex, (SDL_Rect) { 0, 0, YI_FW, YI_COVER_H }, (SDL_Rect) { img.x, img.y, img.w, (int) lroundf(YI_COVER_H * ky) });
+	SDL_Rect to = { img.x, img.y, img.w, (int) lroundf(YI_COVER_H * ky) };
+	ui_image_part(s, coverTex, (SDL_Rect) { 0, 0, YI_FW, YI_COVER_H }, to);
+	if (SHADER_ON) ui_shader_over(s, to, YI_COVER_H);
 }
 
 /* the keys before the game gets them (game.c): START's A (YI-15) */
@@ -1298,6 +1300,8 @@ static int yi_touch(const Pointer* p) {
 static bool yi_draw(int s) {
 	if (!yi_shown()) return false;
 	draw_yi(s);
+	/* (its pieces are of several sizes: the lines of a picture the console's height) */
+	if (SHADER_ON) ui_shader_over(s, (SDL_Rect) { 0, 0, screens[s].rect.w, screens[s].rect.h }, SNES_H);
 	return true;
 }
 
@@ -1314,6 +1318,7 @@ static void yi_over_game(int s, SDL_Rect img, bool covers) {
 		int dw = (int) lroundf(YI_TITLE_W * kx), dh = (int) lroundf(YI_TITLE_H * ky);
 		game_picture_part(s, (SDL_Rect) { YI_TITLE_X, YI_TITLE_Y, YI_TITLE_W, YI_TITLE_H },
 		                  (SDL_Rect) { img.x + (img.w - dw) / 2, img.y + (img.h - dh) / 2, dw, dh });
+		if (SHADER_ON) ui_shader_over(s, img, picH);
 	}
 }
 

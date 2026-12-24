@@ -548,6 +548,19 @@
     }
    ],
    "timeout": 900
+  },
+  {
+   "id": "sotn-scanlines",
+   "rules": [],
+   "settings": {
+    "shader": "scanlines",
+    "lcd_strength": 60
+   },
+   "expect": "The castle map with its pane and logo. Shader on Scanlines at 60%: dark lines, even and only once, over all of the second screen as over the game's (the owner, Dec 24, 2026: they were on the game's screen alone).",
+   "state": "duo-auto-2026-11-25-first-save",
+   "script": [
+    "60 SHOT:map"
+   ]
   }
  ]
 }

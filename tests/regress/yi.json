@@ -572,6 +572,20 @@
      "match": "^write "
     }
    ]
+  },
+  {
+   "id": "yi-scanlines",
+   "rules": [],
+   "settings": {
+    "shader": "scanlines",
+    "lcd_strength": 60
+   },
+   "expect": "The overworld page, and on the game's screen the logo that covers its level panel. Shader on Scanlines at 60%: dark lines, even and only once, over all of the second screen as over the game's (the owner, Dec 24, 2026: they were on the game's screen alone).",
+   "state": "duo-2026-12-06-2330-auto",
+   "save": "duo-2026-12-06-2330.srm",
+   "script": [
+    "90 SHOT:page"
+   ]
   }
  ]
 }
