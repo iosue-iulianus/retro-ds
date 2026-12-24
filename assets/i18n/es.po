@@ -4365,5 +4365,9 @@ msgstr "Ocultar: los plátanos, las letras KONG, las monedas y las vidas solo en
 msgid "In a level, your letters, coins, lives and the bonus rooms won; on the map, what's still to find in each level."
 msgstr "En un nivel, tus letras, monedas, vidas y las salas de bonus ganadas; en el mapa, lo que falta en cada nivel."
 
+#: src/game_mmx.c
+msgid "The weapons screen, always in view: tap a weapon to switch to it."
+msgstr "La pantalla de armas, siempre a la vista: toca un arma para cambiar a ella."
+
 msgid "In a level, your bananas, KONG letters, animal tokens, lives and the bonus rooms found; on the map, the world's levels and the bonus rooms still to find."
 msgstr "En un nivel, tus plátanos, las letras KONG, las fichas de animales, las vidas y las salas de bonus encontradas; en el mapa, los niveles del mundo y las salas de bonus que faltan."

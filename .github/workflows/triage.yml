@@ -42,6 +42,7 @@ jobs:
               "Super Mario World 2 - Yoshi's Island": "game: Yoshi's Island",
               "Donkey Kong Country": "game: Donkey Kong Country",
               "Donkey Kong Country 2": "game: Donkey Kong Country 2",
+              "Mega Man X": "game: Mega Man X",
               "Final Fantasy VI": "game: Final Fantasy VI",
               "Castlevania - Symphony of the Night": "game: Symphony of the Night",
             };

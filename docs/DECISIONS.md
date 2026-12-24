@@ -142,6 +142,12 @@ are any.
   Country's own counters are made of (DKC-7), hidden by default too; the
   same exception for a second game, not a new one. Donkey Kong Country 2's
   counters go by the same call, as it is (DKC2-7, #232, Dec 24, 2026).
+- **Mega Man X: the game's own weapons screen, bigger** (Dec 24, 2026, #243,
+  from mockups): its arrangement kept, over X beside the weapons (easier to
+  hit, but not the screen players know) and the game's own size (5 mm to
+  tap). The weapons not in use as dark as the game makes them; the Escape
+  Unit kept, to look at; at the stage select, what the next stage starts
+  with, since the game's memory has empty weapons there after a password.
 - **One fix to SwanStation's state check, the owner's exception** (Dec 20,
   2026, #183): `scripts/cores/swanstation-states.patch` changes one bound
   in its check of a state's timing events, from a frame to the core's own

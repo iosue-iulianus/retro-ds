@@ -123,6 +123,7 @@ Their rules: [Super Metroid](games/super-metroid.md),
 |---|---|---|
 | **Donkey Kong Country** (USA 1.0, 1.1, 1.2) | SNES | Picked by the owner, Dec 23, 2026 (#224). In a level, the counters the game shows only for a moment (KONG letters, bananas, lives, animal tokens), off the game's screen, and which of the level's bonus rooms are found. On a map, the world's levels reached, with the bonus rooms found in each, a swipe through the other worlds, and the percentage. Its icons move as the game's do ([rules](games/donkey-kong-country.md)). Mapped with the reverse-engineering kit (#46). On two screens already: no; an unofficial widescreen PC port, one screen (Dec 23, 2026). |
 | **Donkey Kong Country 2** (USA 1.0, 1.1) | SNES | Picked by the owner, Dec 24, 2026 (#232). In a level, the KONG letters, its DK Coin, a Kremkoin for each bonus room won, bananas, Banana Coins and lives, the game's own counters off its screen. On a map, the world's levels reached with what's still to find in each, the coins and the percentage, a swipe through the other worlds; in English and French ([rules](games/donkey-kong-country-2.md)). Mapped with the kit. On two screens already: no; unofficial PC ports, one screen (Dec 24, 2026). |
+| **Mega Man X** (USA 1.0, 1.1) | SNES | Picked by the owner, Dec 24, 2026 (#243). In a stage and at the stage select, the game's own weapons screen, live and bigger; a tap on a weapon switches to it with the game's own buttons ([rules](games/mega-man-x.md)). Three public memory maps, each address proven with the kit in both versions. On two screens already: not on Android; a New 3DS port (Dec 24, 2026). |
 
 ### Candidates
 
@@ -137,7 +138,7 @@ picks; the pick gets its own issue.
 
 | | Game | System | Mapped by others | Ours to map |
 |---|---|---|---|---|
-| 1 | **Mega Man X** | SNES | Nearly all the second screen reads: three RAM maps that agree, 3,984 named RAM addresses | The pause screen's art; the 1.0 cartridge. The least |
+| 1 | **Mega Man X** (in progress) | SNES | Nearly all the second screen reads: three RAM maps that agree, 3,984 named RAM addresses | Done: above |
 | 2 | **Donkey Kong Country 2** (in progress) | SNES | Two disassemblies, the save file's layout | Done: above |
 | 3 | **Silent Hill** | PSX | All code matched; the save's structure laid out | The paper map's marks (unnamed code); the first 3D game |
 | 4 | **Parasite Eve II** | PSX | Complete decompilation, the map screen's code included | Each area's map, drawn by code; two discs |

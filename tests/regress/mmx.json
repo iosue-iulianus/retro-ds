@@ -1,0 +1,485 @@
+{
+ "game": "mmx",
+ "cases": [
+  {
+   "id": "mmx-fresh-boot",
+   "rules": [
+    "MMX-1",
+    "MMX-7"
+   ],
+   "expect": "From power-on: at the title the second screen shows the logo, the title screen's own; a new game, and once the highway is up the weapons screen: the X.Buster alone, lit and full, the Escape Unit dark, no Sub Tank, X without armor, his short bar full, 2 lives.",
+   "script": [
+    "900 START",
+    "904 -",
+    "994 START",
+    "998 -",
+    "1600 START",
+    "1604 -",
+    "1700 SHOT:title",
+    "1701 START",
+    "1704 -",
+    "2200 PEEK:7E00D1,4",
+    "2201 SHOT:stage"
+   ],
+   "fresh_boot": true,
+   "checks": [
+    {
+     "type": "log",
+     "what": "in the first stage",
+     "match": "peek 7E00D1: 02 04 04"
+    }
+   ],
+   "sanitize": true
+  },
+  {
+   "id": "mmx-page",
+   "rules": [
+    "MMX-2",
+    "MMX-3",
+    "MMX-4",
+    "MMX-9"
+   ],
+   "expect": "Partly used: Homing Torpedo two thirds full, Chameleon Sting full, Rolling Shield under half; Storm Tornado lit, full; Electric Spark a quarter; Shotgun Ice nearly full; Fire Wave's and Boomerang Cutter's places empty; the Escape Unit dark. One Sub Tank full, one a third, one empty, the fourth's place empty. X in full armor, purple, his bar three quarters; 3 lives. The frame fills the wide screen, pipes at its edges.",
+   "state": "stage-part-used",
+   "script": [
+    "60 SHOT:page"
+   ]
+  },
+  {
+   "id": "mmx-page-lower-screen",
+   "rules": [
+    "MMX-2",
+    "MMX-9"
+   ],
+   "expect": "The same with the game on the top screen: the page on the 4:3 screen below, nothing cut off or touching.",
+   "state": "stage-part-used",
+   "script": [
+    "60 SHOT:page"
+   ],
+   "settings": {
+    "swap": 0
+   }
+  },
+  {
+   "id": "mmx-page-all",
+   "rules": [
+    "MMX-2",
+    "MMX-3"
+   ],
+   "expect": "Every weapon, full, the X.Buster lit; four empty Sub Tanks; X in blue with full armor, his longest bar full.",
+   "state": "stage-all-weapons",
+   "script": [
+    "60 SHOT:page"
+   ]
+  },
+  {
+   "id": "mmx-scanlines",
+   "rules": [
+    "MMX-9"
+   ],
+   "expect": "With Shader on Basic scanlines at 60%: dark lines across the whole page, even from top to bottom.",
+   "state": "stage-part-used",
+   "script": [
+    "60 SHOT:page"
+   ],
+   "settings": {
+    "shader": "scanlines",
+    "lcd_strength": 60
+   }
+  },
+  {
+   "id": "mmx-select",
+   "rules": [
+    "MMX-1",
+    "MMX-6"
+   ],
+   "expect": "At the stage select, left with two weapons used up: every weapon full, the X.Buster lit, X's bar full; the first Sub Tank half full.",
+   "state": "select-energy-used",
+   "script": [
+    "60 SHOT:page"
+   ]
+  },
+  {
+   "id": "mmx-password",
+   "rules": [
+    "MMX-7"
+   ],
+   "expect": "At the password after a stage: the logo.",
+   "state": "password",
+   "script": [
+    "60 SHOT:logo"
+   ]
+  },
+  {
+   "id": "mmx-tap",
+   "rules": [
+    "MMX-5",
+    "MMX-3",
+    "MMX-8",
+    "MMX-10"
+   ],
+   "expect": "A tap on Homing Torpedo with Storm Tornado in use: it's lit, X on both screens in its color, the game's own bar and icon its. Then one on the X.Buster: X blue, the game's weapon bar gone.",
+   "state": "stage-part-used",
+   "script": [
+    "60 PEEK:7E0BDB,1",
+    "61 TAP:top:0.25,0.29",
+    "100 PEEK:7E0BDB,1",
+    "101 SHOT:torpedo",
+    "102 TAP:top:0.25,0.19",
+    "140 PEEK:7E0BDB,1",
+    "141 SHOT:buster"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "Storm Tornado, Homing Torpedo, the X.Buster",
+     "match": "peek 7E0BDB: 0A\\n(.*\\n)*.*peek 7E0BDB: 02\\n(.*\\n)*.*peek 7E0BDB: 00"
+    },
+    {
+     "type": "no_log",
+     "what": "nothing written to the game (MMX-10)",
+     "match": "^write "
+    }
+   ]
+  },
+  {
+   "id": "mmx-tap-lower-screen",
+   "rules": [
+    "MMX-5"
+   ],
+   "expect": "The same taps on the lower screen, where the game is above: they land on the weapons drawn there.",
+   "state": "stage-part-used",
+   "script": [
+    "61 TAP:bottom:0.25,0.32",
+    "100 PEEK:7E0BDB,1",
+    "102 TAP:bottom:0.75,0.5",
+    "140 PEEK:7E0BDB,1",
+    "141 SHOT:ice"
+   ],
+   "settings": {
+    "swap": 0
+   },
+   "checks": [
+    {
+     "type": "log",
+     "what": "Homing Torpedo, then Shotgun Ice",
+     "match": "peek 7E0BDB: 02\\n(.*\\n)*.*peek 7E0BDB: 10"
+    }
+   ]
+  },
+  {
+   "id": "mmx-tap-twice",
+   "rules": [
+    "MMX-5"
+   ],
+   "expect": "Two taps quickly, the second before the first has got there: the second one's weapon in use, and it stays.",
+   "state": "stage-all-weapons",
+   "script": [
+    "60 TAP:top:0.25,0.60",
+    "64 TAP:top:0.75,0.39",
+    "100 PEEK:7E0BDB,1",
+    "200 PEEK:7E0BDB,1"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "Boomerang Cutter, and it stays",
+     "match": "peek 7E0BDB: 0E\\n(.*\\n)*.*peek 7E0BDB: 0E"
+    }
+   ]
+  },
+  {
+   "id": "mmx-tap-shot",
+   "rules": [
+    "MMX-5"
+   ],
+   "expect": "A tap just after a shot: nothing while the shot is on the screen, then the weapon changes by itself.",
+   "state": "stage-all-weapons",
+   "script": [
+    "60 Y",
+    "63 -",
+    "66 TAP:top:0.25,0.50",
+    "74 PEEK:7E0BDB,1",
+    "160 PEEK:7E0BDB,1"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "not yet, then the Rolling Shield",
+     "match": "peek 7E0BDB: 00\\n(.*\\n)*.*peek 7E0BDB: 06"
+    }
+   ]
+  },
+  {
+   "id": "mmx-tap-hurt",
+   "rules": [
+    "MMX-5"
+   ],
+   "expect": "X thrown back by a hit: a tap switches as the game's buttons do then.",
+   "state": "stage-hurt",
+   "script": [
+    "5 TAP:top:0.75,0.19",
+    "40 PEEK:7E0BDB,1"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "Storm Tornado",
+     "match": "peek 7E0BDB: 0A"
+    }
+   ]
+  },
+  {
+   "id": "mmx-tap-riding",
+   "rules": [
+    "MMX-5"
+   ],
+   "expect": "In the ride armor: a tap switches, X in it in the weapon's color, and he stays in.",
+   "state": "stage-riding",
+   "script": [
+    "30 TAP:top:0.75,0.50",
+    "70 PEEK:7E0BDB,1",
+    "71 PEEK:7E0E18,3",
+    "72 SHOT:ice"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "Shotgun Ice",
+     "match": "peek 7E0BDB: 10"
+    },
+    {
+     "type": "log",
+     "what": "still in the ride armor",
+     "match": "peek 7E0E18: 01 .. 02"
+    }
+   ]
+  },
+  {
+   "id": "mmx-tap-moved-buttons",
+   "rules": [
+    "MMX-5"
+   ],
+   "expect": "Select L on SELECT and Select R on L in Option Mode: a tap presses those.",
+   "state": "stage-buttons-moved",
+   "script": [
+    "30 TAP:top:0.75,0.19",
+    "70 PEEK:7E0BDB,1",
+    "71 TAP:top:0.75,0.50",
+    "110 PEEK:7E0BDB,1",
+    "111 TAP:top:0.25,0.19",
+    "150 PEEK:7E0BDB,1"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "Storm Tornado, Shotgun Ice, the X.Buster",
+     "match": "peek 7E0BDB: 0A\\n(.*\\n)*.*peek 7E0BDB: 10\\n(.*\\n)*.*peek 7E0BDB: 00"
+    }
+   ]
+  },
+  {
+   "id": "mmx-tap-nothing",
+   "rules": [
+    "MMX-5",
+    "MMX-4"
+   ],
+   "expect": "Taps where there's nothing to switch to: the weapon in use, an empty place, the Escape Unit, a Sub Tank, X: nothing pressed.",
+   "state": "stage-two-weapons",
+   "script": [
+    "30 TAP:top:0.25,0.19",
+    "50 TAP:top:0.25,0.39",
+    "70 TAP:top:0.75,0.60",
+    "90 TAP:top:0.17,0.8",
+    "110 TAP:top:0.5,0.8",
+    "150 PEEK:7E0BDB,1"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "still the X.Buster",
+     "match": "peek 7E0BDB: 00"
+    },
+    {
+     "type": "no_log",
+     "what": "no way to a weapon begun",
+     "match": "MMX-5: weapon"
+    }
+   ]
+  },
+  {
+   "id": "mmx-tap-one-weapon",
+   "rules": [
+    "MMX-5",
+    "MMX-4"
+   ],
+   "expect": "With the X.Buster alone: taps all over the page do nothing.",
+   "state": "stage-new-game",
+   "script": [
+    "30 TAP:top:0.25,0.19",
+    "50 TAP:top:0.75,0.19",
+    "70 TAP:top:0.75,0.50",
+    "100 PEEK:7E0BDB,1"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "still the X.Buster",
+     "match": "peek 7E0BDB: 00"
+    },
+    {
+     "type": "no_log",
+     "what": "no way to a weapon begun",
+     "match": "MMX-5: weapon"
+    }
+   ]
+  },
+  {
+   "id": "mmx-tap-paused",
+   "rules": [
+    "MMX-5",
+    "MMX-1"
+   ],
+   "expect": "The game's own weapons screen up: a tap does nothing, there or after.",
+   "state": "menu-all-weapons",
+   "script": [
+    "30 TAP:top:0.25,0.60",
+    "60 PEEK:7E0BDB,1",
+    "61 SHOT:up",
+    "62 START",
+    "65 -",
+    "200 PEEK:7E0BDB,1"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "still the X.Buster",
+     "match": "peek 7E0BDB: 00\\n(.*\\n)*.*peek 7E0BDB: 00"
+    },
+    {
+     "type": "no_log",
+     "what": "no way to a weapon begun",
+     "match": "MMX-5: weapon"
+    }
+   ]
+  },
+  {
+   "id": "mmx-tap-scene",
+   "rules": [
+    "MMX-5",
+    "MMX-1"
+   ],
+   "expect": "Zero talking at Sigma's gate: the page stays up, a tap does nothing.",
+   "state": "scene-zero",
+   "script": [
+    "30 TAP:top:0.25,0.60",
+    "60 PEEK:7E0BDB,1",
+    "61 SHOT:talk"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "still the X.Buster",
+     "match": "peek 7E0BDB: 00"
+    },
+    {
+     "type": "no_log",
+     "what": "no way to a weapon begun",
+     "match": "MMX-5: weapon"
+    }
+   ]
+  },
+  {
+   "id": "mmx-tap-select",
+   "rules": [
+    "MMX-5",
+    "MMX-6"
+   ],
+   "expect": "At the stage select a tap does nothing: the cursor and the page as they were.",
+   "state": "select-all-weapons",
+   "script": [
+    "28 PEEK:7E1E4C,4",
+    "30 TAP:top:0.25,0.60",
+    "80 PEEK:7E1E4C,4",
+    "81 SHOT:page"
+   ],
+   "checks": [
+    {
+     "type": "no_log",
+     "what": "no way to a weapon begun",
+     "match": "MMX-5: weapon"
+    }
+   ]
+  },
+  {
+   "id": "mmx-leaving",
+   "rules": [
+    "MMX-1",
+    "MMX-7"
+   ],
+   "expect": "With START and the Escape Unit out of a stage: the page while the game's weapons screen is up, then the logo at the password.",
+   "state": "menu-all-weapons",
+   "script": [
+    "30 SHOT:up",
+    "31 RIGHT",
+    "34 -",
+    "50 UP",
+    "53 -",
+    "80 START",
+    "83 -",
+    "700 SHOT:password"
+   ]
+  },
+  {
+   "id": "mmx-check-own",
+   "rules": [
+    "MMX-2",
+    "MMX-3",
+    "MMX-4",
+    "MMX-11"
+   ],
+   "expect": "The page's pieces put together as the game has them are its own weapons screen, pixel for pixel, at 69 moments in each version.",
+   "check": "mmxown"
+  },
+  {
+   "id": "mmx-check-tap",
+   "rules": [
+    "MMX-5",
+    "MMX-11"
+   ],
+   "expect": "From every weapon to every other by the game's own presses, the fewest, and only when its code switches; the buttons moved in the options.",
+   "check": "mmxtap"
+  },
+  {
+   "id": "mmx-check-screens",
+   "rules": [
+    "MMX-1",
+    "MMX-6",
+    "MMX-7",
+    "MMX-11"
+   ],
+   "expect": "What the second screen shows from the title through a stage and out of it, in both versions; the logo the title screen's.",
+   "check": "mmxscreens"
+  },
+  {
+   "id": "mmx-soak",
+   "rules": [
+    "MMX-10"
+   ],
+   "expect": "2500 ticks of seeded random taps, swipes and pad presses in a stage, under the sanitizers: no crash, no sanitizer report, nothing written to the game.",
+   "state": "stage-part-used",
+   "heavy": true,
+   "soak": {
+    "ticks": 2500,
+    "seed": 7
+   },
+   "checks": [
+    {
+     "type": "no_log",
+     "what": "nothing written to the game (MMX-10)",
+     "match": "^write "
+    }
+   ]
+  }
+ ]
+}

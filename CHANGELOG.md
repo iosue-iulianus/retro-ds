@@ -22,6 +22,11 @@ on [GBA DS's GitHub](https://github.com/kyannon/gba-ds)).
   of the game is done; swipe for the other worlds you've reached. The names
   are in French when the game is. The game's own counters are off its screen,
   with the same setting to bring them back.
+- **Mega Man X (USA 1.0 and 1.1)** gets its second screen
+  ([rules](docs/games/mega-man-x.md)) (#243): the game's own weapons screen,
+  always in view, with each weapon's energy, your Sub Tanks, health and
+  lives. Tap a weapon to switch to it: RetroDS presses the game's own
+  buttons, the ones you chose in its Option Mode.
 - **Scanlines and the other shaders cover the second screen in every game**
   (#224): they were missing from Super Mario World's, Yoshi's Island's and
   Symphony of the Night's pages, Final Fantasy VI's battle and menu pages, A
