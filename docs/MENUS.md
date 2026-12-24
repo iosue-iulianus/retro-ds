@@ -64,9 +64,9 @@ finished picture and draw it anew, so they never go through
 is: `draw_game` makes its picture in the game's own pixels, what covers
 part of it included (`ui_crt_begin`, `ui_crt_end`), and `crt.c` draws that
 at the game's place, at either Game screen scale. The second screen, overlays and
-menus aren't touched. gdv-mini is the default one (the owner, Dec 24, 2026,
-from pictures): first after Off, and what the shader hotkey turns on until
-another is chosen. Shader itself starts at Off (Philosophy 4). They need SDL's OpenGL ES 2 renderer (every Android
+menus aren't touched. gdv-mini is first in the list after Off (the
+owner, Dec 24, 2026, from pictures). Shader still starts at Off, and the
+shader hotkey turns on the last one chosen, Scanlines until then. They need SDL's OpenGL ES 2 renderer (every Android
 device; on the PC, `SDL_RENDER_DRIVER=opengles2`). Where one can't run or
 doesn't compile, the picture is drawn with no shader and the log says why.
 A Dreamcast picture of over 512 lines is drawn without.

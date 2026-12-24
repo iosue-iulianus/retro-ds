@@ -24,8 +24,6 @@ enum { OVL_OFF = 0, OVL_TOP = 1, OVL_BOTTOM = 2, OVL_BOTH = 3 };
 enum { SH_OFF, SH_GRID, SH_SCANLINES, SH_SOFT, SH_SUB_LIGHT, SH_SUB, SH_SUB_STRONG, SH_CRT_GDV_MINI, SH_CRT_PI, SH_CRT_ZFAST, SH_COUNT };
 #define SHADER_IS_CRT(sh) ((sh) >= SH_CRT_GDV_MINI && (sh) < SH_COUNT)
 #define SHADER_IS_PATTERN(sh) ((sh) > SH_OFF && (sh) < SH_CRT_GDV_MINI)
-/* the shader hotkey's until another is chosen (the owner, Dec 24, 2026, #229); the setting itself starts at Off */
-#define SH_DEFAULT SH_CRT_GDV_MINI
 /* the ones the menus offer: GBA DS's handheld patterns are gone */
 #define SHADER_OFFERED(sh) ((sh) == SH_SCANLINES || SHADER_IS_CRT(sh))
 extern const char* const shaderNames[SH_COUNT]; /* retrods.cfg's names: off, grid, ... */

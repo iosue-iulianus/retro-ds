@@ -30,7 +30,7 @@ void config_defaults(Config* c) {
 	strcpy(c->raSoundRare, "green");
 	strcpy(c->hotkey, "home");
 	for (int i = 0; i < HK_COUNT; ++i) strcpy(c->hotkeyBtn[i], hotkeyDefaults[i]);
-	c->shaderLast = SH_DEFAULT;
+	c->shaderLast = SH_SCANLINES;
 	strcpy(c->menuCombo, "none");
 	strcpy(c->romDir, "/storage/roms/snes");
 	strcpy(c->screenshotDir, "/storage/roms/screenshots");
@@ -269,7 +269,7 @@ static bool set_option(Config* c, const char* key, const char* val) {
 		for (int i = 1; i < SH_COUNT; ++i) {
 			if (!strcasecmp(val, shaderNames[i])) c->shaderLast = i;
 		}
-		if (!SHADER_OFFERED(c->shaderLast)) c->shaderLast = SH_DEFAULT;
+		if (!SHADER_OFFERED(c->shaderLast)) c->shaderLast = SH_SCANLINES;
 		return true;
 	}
 	STR("menu_combo", menuCombo)
