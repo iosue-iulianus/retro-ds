@@ -4219,8 +4219,8 @@ msgstr "入力遅延が減り、本体の負荷が増えます。オンの間フ
 msgid "Less input delay, more work for the device. Off by default on this device: it can be too heavy for its chip. Try 1 frame first."
 msgstr "入力遅延が減り、本体の負荷が増えます。この本体では標準でオフです：チップには重すぎる場合があります。まずは1フレームでお試しください。"
 
-msgid "Less input delay, more work for the device. On the Duo, Yoshi's Island needs medium performance mode for 2 frames (high with Video clips on)."
-msgstr "入力遅延が減り、本体の負荷が増えます。Duo では、Yoshi's Island の 2 フレームにはパフォーマンスモード「中」が必要です (ビデオクリップがオンなら「高」)。"
+msgid "Less input delay, more work for the device. On the Duo, Yoshi's Island needs high performance mode for 2 frames."
+msgstr "入力遅延が減り、本体の負荷が増えます。Duo では、Yoshi's Island の 2 フレームにはパフォーマンスモード「高」が必要です。"
 
 msgid "Less input delay, more work for the device. With Video clips on, Yoshi's Island and Symphony of the Night need high performance mode on the Duo."
 msgstr "入力遅延が減り、本体の負荷が増えます。ビデオクリップがオンのとき、Duo では Yoshi's Island と Symphony of the Night にパフォーマンスモード「高」が必要です。"
@@ -4333,17 +4333,14 @@ msgstr "中断したところ"
 msgid "With Video clips on, Symphony of the Night requires high performance mode on the Duo for run-ahead. Otherwise run-ahead turns itself off."
 msgstr "ビデオクリップがオンのとき、Duo の Symphony of the Night でランアヘッドを使うにはパフォーマンスモード「高」が必要です。そうでなければランアヘッドは自動でオフになります。"
 
-msgid "With Video clips on, Yoshi's Island requires high performance mode on the Duo for 2 frames of run-ahead. Otherwise run-ahead defaults to 1."
-msgstr "ビデオクリップがオンのとき、Duo の Yoshi's Island でランアヘッド 2 フレームを使うにはパフォーマンスモード「高」が必要です。そうでなければランアヘッドは 1 になります。"
-
 msgid "X starts the game you've selected. A opens its page: where you left off, your save states, achievements and clips. Closing a game saves where you are, and starting it again picks up there (Settings > In-Game)."
 msgstr "X で選んだゲームを始めます。A でそのページを開きます: 中断したところ、セーブステート、実績、クリップ。ゲームを閉じると今の場所が保存され、次に始めるとそこから再開します (設定 > ゲーム中)。"
 
 msgid "Yesterday, %s"
 msgstr "昨日 %s"
 
-msgid "Yoshi's Island requires medium performance mode on the Duo for 2 frames of run-ahead. Otherwise run-ahead defaults to 1."
-msgstr "Duo の Yoshi's Island でランアヘッド 2 フレームを使うにはパフォーマンスモード「中」が必要です。そうでなければランアヘッドは 1 になります。"
+msgid "Yoshi's Island requires high performance mode on the Duo for 2 frames of run-ahead. Otherwise run-ahead defaults to 1."
+msgstr "Duo の Yoshi's Island でランアヘッド 2 フレームを使うにはパフォーマンスモード「高」が必要です。そうでなければランアヘッドは 1 になります。"
 
 msgid "Your clips and screenshots of this game, newest first."
 msgstr "このゲームのクリップとスクリーンショット (新しい順)。"

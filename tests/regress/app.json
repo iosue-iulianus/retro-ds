@@ -2540,7 +2540,7 @@
     "run_ahead": 2,
     "frame_buffer": 1
    },
-   "expect": "#135: Settings > Speed and Sound has Run-ahead under Frame buffer. With Run-ahead on, Frame buffer is greyed, Off, and passed over: Down from Show FPS lands on Run-ahead. At 2 frames at the Duo's sizes its note is \"Less input delay, more work for the device. On the Duo, Yoshi's Island needs medium performance mode for 2 frames (high with Video clips on).\" (the owner, Dec 17, 2026); Left takes it to 1 frame for all games, and the note is the plain one: \"Less input delay, more work for the device. Frame buffer is off with it.\"",
+   "expect": "#135: Settings > Speed and Sound has Run-ahead under Frame buffer. With Run-ahead on, Frame buffer is greyed, Off, and passed over: Down from Show FPS lands on Run-ahead. At 2 frames at the Duo's sizes its note is \"Less input delay, more work for the device. On the Duo, Yoshi's Island needs high performance mode for 2 frames.\" (the owner, Dec 17, 2026, amended Dec 24, #239); Left takes it to 1 frame for all games, and the note is the plain one: \"Less input delay, more work for the device. Frame buffer is off with it.\"",
    "state": "list",
    "script": [
     "60 START",
@@ -2561,8 +2561,8 @@
    "checks": [
     {
      "type": "log",
-     "what": "at 2 on the Duo the note names Yoshi's Island's performance modes",
-     "match": "^settings: Run-ahead's note names Yoshi's Island's performance modes on the Duo"
+     "what": "at 2 on the Duo the note names Yoshi's Island's performance mode",
+     "match": "^settings: Run-ahead's note names Yoshi's Island \\(high performance mode\\) on the Duo"
     },
     {
      "type": "log",

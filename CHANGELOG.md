@@ -27,6 +27,9 @@ on [GBA DS's GitHub](https://github.com/kyannon/gba-ds)).
   counted the time spent emulating, so with a CRT shader or video clips on, a
   game could stay a little slow with its sound breaking up. Now it goes by the
   game's speed and its sound too, over about 15 seconds. Your setting stays.
+  On the Retroid Pocket Duo in Standard mode, Super Metroid now drops from 2
+  frames to 1: it was running a little slow. Yoshi's Island's note now asks
+  for High performance mode for 2 frames, with video clips on or off.
 
 ## v2.0.2 (December 23, 2026)
 

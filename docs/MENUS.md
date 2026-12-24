@@ -794,22 +794,24 @@ the 16.6 there are, and the frames a second it held):
 
 bsnes pays a whole frame for the picture run ahead and about half of one
 for each frame between; SwanStation's frames are cheap and its state costs
-about 9 ms out and in. So on the Duo both systems hold 2 frames, but
-Yoshi's Island (the Super FX) only 1, and 2 in the Duo's medium
-performance mode (`performance_mode` 1, the owner's switch: 15.0 ms a
-frame, never lowered). **Its label** (the owner, Dec 17, 2026): in Yoshi's
-Island on the Duo, with Run-ahead at 2, the row's note on the pause menu
-is "Yoshi's Island requires medium performance mode on the Duo for 2
-frames of run-ahead. Otherwise run-ahead defaults to 1.", and with Video
-clips on "With Video clips on, Yoshi's Island requires high performance
-mode on the Duo for 2 frames of run-ahead. Otherwise run-ahead defaults to
-1." (in a mode below, the step-down that follows is what lowers it); not
-on other devices (`ui_known_gap`'s device). The row's own note is "Less
-input delay, more work for the device. Frame buffer is off with it."; in
-the game list's Settings on the Duo, where no game is open to say it in,
-at 2 frames it is "Less input delay, more work for the device. On the
-Duo, Yoshi's Island needs medium performance mode for 2 frames (high with
-Video clips on)." Frame buffer's row is greyed, Off, on both menus.
+about 9 ms out and in. **Again on Dec 24, 2026** (**device**, #239, 90
+seconds each at 2 frames, clips off): Yoshi's Island in medium mode took
+15.4 ms, with a shader and without, and lowered itself to 1 (11.7 ms,
+59.9); in high mode it holds 2 (12.8 ms, 59.9). Super Metroid in mode 0
+took the same 15.0 ms as in the table but ran at 58.2, its sound low, and
+now lowers itself to 1 (11.6 ms, 59.9); it holds 2 in medium (12.5) and
+high (10.7). Symphony of the Night holds 2 in mode 0 (14.1). **Yoshi's
+Island's label** (the owner, Dec 17, 2026; high mode with clips on or off
+since Dec 24, #239): on the Duo, with Run-ahead at 2, the row's note on the
+pause menu is "Yoshi's Island requires high performance mode on the Duo for
+2 frames of run-ahead. Otherwise run-ahead defaults to 1." (in a mode
+below, the step-down that follows is what lowers it); not on other devices
+(`ui_known_gap`'s device). The row's own note is "Less input delay, more
+work for the device. Frame buffer is off with it."; in the game list's
+Settings on the Duo, where no game is open to say it in, at 2 frames it is
+"Less input delay, more work for the device. On the Duo, Yoshi's Island
+needs high performance mode for 2 frames." Frame buffer's row is greyed,
+Off, on both menus.
 **Symphony of the Night with Video clips on** (the owner, Dec 17, 2026,
 from playing it on the Duo: run-ahead turned itself off below high): its
 row's note on the Duo, at 1 frame as at 2, is "With Video clips on,
@@ -859,8 +861,7 @@ and Symphony of the Night (12.9 to 13.0) hold 59.8 to 59.9 with a clip of
 doesn't: 16.1 ms, 55 to 56 frames a second, so with clips on it lowers
 itself to 1 frame even in medium mode (12.6 ms, 59.9). In the Duo's high
 performance mode (`performance_mode` 2) it holds 2 with a 1-minute clip at
-30 or 60 frames a second: 13.6 to 13.7 ms, 59.8, never lowered; hence its
-second label. The step-down goes by the whole turn's emulation for that
+30 or 60 frames a second: 13.6 to 13.7 ms, 59.8, never lowered. The step-down goes by the whole turn's emulation for that
 reason, the clip's part included.
 
 ## Where settings are kept

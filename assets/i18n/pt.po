@@ -4228,8 +4228,8 @@ msgstr "Menos atraso de entrada, mais trabalho para o aparelho. O frame buffer f
 msgid "Less input delay, more work for the device. Off by default on this device: it can be too heavy for its chip. Try 1 frame first."
 msgstr "Menos atraso de entrada, mais trabalho para o aparelho. Desligado por padrão neste aparelho: pode ser pesado demais para o chip dele. Experimente 1 quadro primeiro."
 
-msgid "Less input delay, more work for the device. On the Duo, Yoshi's Island needs medium performance mode for 2 frames (high with Video clips on)."
-msgstr "Menos atraso de entrada, mais trabalho para o aparelho. No Duo, Yoshi's Island precisa do modo de desempenho médio para 2 quadros (alto com Clipes de vídeo ligado)."
+msgid "Less input delay, more work for the device. On the Duo, Yoshi's Island needs high performance mode for 2 frames."
+msgstr "Menos atraso de entrada, mais trabalho para o aparelho. No Duo, Yoshi's Island precisa do modo de desempenho alto para 2 quadros."
 
 msgid "Less input delay, more work for the device. With Video clips on, Yoshi's Island and Symphony of the Night need high performance mode on the Duo."
 msgstr "Menos atraso de entrada, mais trabalho para o aparelho. Com Clipes de vídeo ligado, Yoshi's Island e Symphony of the Night precisam do modo de desempenho alto no Duo."
@@ -4342,17 +4342,14 @@ msgstr "Onde você parou"
 msgid "With Video clips on, Symphony of the Night requires high performance mode on the Duo for run-ahead. Otherwise run-ahead turns itself off."
 msgstr "Com Clipes de vídeo ligado, Symphony of the Night precisa do modo de desempenho alto no Duo para Run-ahead. Senão, Run-ahead se desliga sozinho."
 
-msgid "With Video clips on, Yoshi's Island requires high performance mode on the Duo for 2 frames of run-ahead. Otherwise run-ahead defaults to 1."
-msgstr "Com Clipes de vídeo ligado, Yoshi's Island precisa do modo de desempenho alto no Duo para 2 quadros de Run-ahead. Senão, Run-ahead usa 1."
-
 msgid "X starts the game you've selected. A opens its page: where you left off, your save states, achievements and clips. Closing a game saves where you are, and starting it again picks up there (Settings > In-Game)."
 msgstr "X inicia o jogo selecionado. A abre a página dele: onde você parou, seus estados salvos, conquistas e clipes. Fechar um jogo salva onde você está, e iniciá-lo de novo continua dali (Configurações > No jogo)."
 
 msgid "Yesterday, %s"
 msgstr "Ontem, %s"
 
-msgid "Yoshi's Island requires medium performance mode on the Duo for 2 frames of run-ahead. Otherwise run-ahead defaults to 1."
-msgstr "Yoshi's Island precisa do modo de desempenho médio no Duo para 2 quadros de Run-ahead. Senão, Run-ahead usa 1."
+msgid "Yoshi's Island requires high performance mode on the Duo for 2 frames of run-ahead. Otherwise run-ahead defaults to 1."
+msgstr "Yoshi's Island precisa do modo de desempenho alto no Duo para 2 quadros de Run-ahead. Senão, Run-ahead usa 1."
 
 msgid "Your clips and screenshots of this game, newest first."
 msgstr "Seus clipes e capturas deste jogo, os mais recentes primeiro."
