@@ -21,7 +21,7 @@
 7E0617 2 language  0 English, 1 French
     1 written: Pirate Panic is Panique à bord on the map
 7E06AB 2 spot  the map's spot the Kongs stand on
-    saves made with each of 92 spots: the game starts there
+    saves made with each of 92 spots of the worlds: the game starts there; on the island a save always starts at the first
 7E06B1 2 map  0 the island, 1 to 9 a world (4 and 9 both Krazy Kremland), A to E the Lost World's five
     the same saves
 7E08A4 2 front_kong  0 Diddy, 1 Dixie
@@ -41,7 +41,7 @@
 7E08CE 2 dk_coins
     one picked up in two levels, each Kong; the file select shows the save's
 7E0902 2 kong_letters  K 1, O 2, N 4, G 8; 0 on entering a level
-    each picked up, in two levels, each Kong
+    each picked up, in two levels, each Kong; all four stay F after the life they give, till the level is left
 7E0904 2 percentage  the game's count, up to 102, worked out again on a map and in a level
     a level beaten with both rooms won: 2; the file select shows the save's
 7E096B 2 bananas_shown  the counter's own, going to bananas_going
@@ -50,6 +50,8 @@
     written: it comes out
 7E0973 2 lives_timer  frames the counter stays
     written: it comes out
+7E19D8 2 bananas_kept  in a bonus room that counts stars, 8000 and the player's own bananas (bananas holds the stars there); else 0
+    34 in hand, a star bonus entered by a barrel: 8034 there, 60 stars in bananas; 34 again and 0 after
 7E097B 2 letters_object  the letter picked up last's object, 0 none
     read with each picked up
 7E097D 2 coin_object  the coin picked up last's
