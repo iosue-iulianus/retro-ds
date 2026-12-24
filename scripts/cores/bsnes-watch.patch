@@ -273,9 +273,9 @@ diff --git a/bsnes/target-libretro/libretro.cpp b/bsnes/target-libretro/libretro
 index 4c38b8a..3a78d05 100644
 --- a/bsnes/target-libretro/libretro.cpp
 +++ b/bsnes/target-libretro/libretro.cpp
-@@ -865,3 +865,11 @@ extern "C" RETRO_API void retrods_hide(int bg3Lines, int objX, int objY)
- 	SuperFamicom::snesdsHideObjX = objX;
- 	SuperFamicom::snesdsHideObjY = objY;
+@@ -881,3 +881,11 @@ extern "C" RETRO_API void retrods_hide_sprites(const int* rules, int n)
+ 		for (int j = 0; j < 7; ++j) SuperFamicom::retrodsHideRule[i][j] = rules[i * 7 + j];
+ 	SuperFamicom::retrodsHideRules = n;
  }
 +
 +// RetroDS's mapping kit (issue #213; the end of sfc/cpu/cpu.hpp): seen is called for
