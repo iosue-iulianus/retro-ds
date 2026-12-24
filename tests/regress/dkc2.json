@@ -466,6 +466,7 @@
   },
   {
    "id": "dkc2-check-art",
+   "heavy": true,
    "rules": [
     "DKC2-2",
     "DKC2-6",
@@ -476,6 +477,7 @@
   },
   {
    "id": "dkc2-check-walk-1",
+   "heavy": true,
    "rules": [
     "DKC2-1",
     "DKC2-3",
@@ -491,6 +493,7 @@
   },
   {
    "id": "dkc2-check-walk-2",
+   "heavy": true,
    "rules": [
     "DKC2-1",
     "DKC2-3",
@@ -506,6 +509,7 @@
   },
   {
    "id": "dkc2-check-walk-3",
+   "heavy": true,
    "rules": [
     "DKC2-1",
     "DKC2-3",
@@ -521,6 +525,7 @@
   },
   {
    "id": "dkc2-check-enter-1",
+   "heavy": true,
    "rules": [
     "DKC2-1",
     "DKC2-2",
@@ -535,6 +540,7 @@
   },
   {
    "id": "dkc2-check-enter-2",
+   "heavy": true,
    "rules": [
     "DKC2-1",
     "DKC2-2",
@@ -549,6 +555,7 @@
   },
   {
    "id": "dkc2-check-enter-3",
+   "heavy": true,
    "rules": [
     "DKC2-1",
     "DKC2-2",
@@ -563,6 +570,7 @@
   },
   {
    "id": "dkc2-check-enter-4",
+   "heavy": true,
    "rules": [
     "DKC2-1",
     "DKC2-2",
@@ -594,6 +602,7 @@
   },
   {
    "id": "dkc2-check-moves",
+   "heavy": true,
    "rules": [
     "DKC2-12"
    ],
@@ -602,6 +611,7 @@
   },
   {
    "id": "dkc2-check-hide",
+   "heavy": true,
    "rules": [
     "DKC2-7",
     "DKC2-10"
