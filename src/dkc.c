@@ -84,6 +84,7 @@ static const Version VERSIONS[] = {
 #define PLACE_ANIMAL_BONUS 0x0400 /* its own count is on the bananas' counter */
 #define RAM_LIVES_OBJ 0x1E25  /* the lives' balloon's slot, 0 when it isn't there */
 
+#define PLACE_CREDITS 0x5E    /* a room to the game, still in the level last entered */
 #define SPOT_GALLEON 0x68     /* Gang-Plank Galleon: a boss, in no world */
 #define WORLDS 6
 
@@ -437,7 +438,7 @@ void dkc_state(const Dkc* d, const uint8_t* w, DkcState* st) {
 	if (st->lives > 99) st->lives = 99;
 	if (routine == d->v->level || routine == d->v->busy) {
 		int l = d->levelOf[w[RAM_LEVEL]];
-		if (!l) return;
+		if (!l || w[RAM_PLACE] == PLACE_CREDITS) return;
 		st->page = DKC_LEVEL;
 		st->level = l;
 		if (u16(w + RAM_PLACE_FLAGS) & PLACE_ANIMAL_BONUS) st->bananas = u16(w + RAM_BANANAS_KEPT);

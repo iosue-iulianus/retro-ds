@@ -313,6 +313,32 @@
    ]
   },
   {
+   "id": "dkc-ending",
+   "rules": [
+    "DKC-6"
+   ],
+   "expect": "The game's own ending in the harness, from the last boss beaten: the credits' cast in Donkey's house have the logo, not Jungle Hijinxs' page (the level the game still says).",
+   "harness": [
+    "load {data}/credits.state",
+    "wait 60",
+    "dkc state",
+    "peek 7E003E 1",
+    "peek 7E0563 1",
+    "wait 1200",
+    "dkc state",
+    "peek 7E003E 1"
+   ],
+   "expect_log": [
+    "^dkc logo\\n?",
+    "^peek 7E003E: 5E",
+    "^peek 7E0563: 16"
+   ],
+   "never_log": [
+    "^dkc level",
+    "^dkc world"
+   ]
+  },
+  {
    "id": "dkc-this-game",
    "rules": [
     "DKC-7"
