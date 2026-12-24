@@ -4354,5 +4354,11 @@ msgstr "遊戲畫面計數器"
 msgid "Hide: bananas, KONG letters, tokens and lives only on the second screen."
 msgstr "隱藏：香蕉、KONG 字母、動物代幣和生命數只在副屏顯示。"
 
+msgid "Hide: bananas, KONG letters, coins and lives only on the second screen."
+msgstr "隱藏：香蕉、KONG 字母、硬幣和生命數只在副屏顯示。"
+
+msgid "In a level, your KONG letters, bananas, Banana Coins and lives, its DK Coin and the bonus rooms won; on the map, the world's levels, what's still to find in each, and your coins."
+msgstr "在關卡中顯示 KONG 字母、香蕉、香蕉幣、生命數、該關卡的 DK 幣和已贏得的獎勵房間；在地圖上顯示該世界的關卡、每關尚未找到的內容和你的硬幣。"
+
 msgid "In a level, your bananas, KONG letters, animal tokens, lives and the bonus rooms found; on the map, the world's levels and the bonus rooms still to find."
 msgstr "在關卡中顯示香蕉、KONG 字母、動物代幣、生命數和已找到的獎勵房間；在地圖上顯示該世界的關卡和尚未找到的獎勵房間。"

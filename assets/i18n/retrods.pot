@@ -1841,6 +1841,10 @@ msgid "Hide"
 msgstr ""
 
 #: src/config.c
+msgid "Hide: bananas, KONG letters, coins and lives only on the second screen."
+msgstr ""
+
+#: src/config.c
 msgid "Hide: bananas, KONG letters, tokens and lives only on the second screen."
 msgstr ""
 
@@ -1938,6 +1942,10 @@ msgstr ""
 
 #: src/game_dkc.c
 msgid "In a level, your bananas, KONG letters, animal tokens, lives and the bonus rooms found; on the map, the world's levels and the bonus rooms still to find."
+msgstr ""
+
+#: src/game_dkc2.c
+msgid "In a level, your KONG letters, bananas, Banana Coins and lives, its DK Coin and the bonus rooms won; on the map, the world's levels, what's still to find in each, and your coins."
 msgstr ""
 
 #: src/library.c

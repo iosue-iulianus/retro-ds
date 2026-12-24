@@ -17,7 +17,6 @@
 #define POSE_COIN 0x317C      /* the coins turning, eight poses each, 4 apart */
 #define POSE_KREMKOIN 0x0FC8
 #define POSE_DK_COIN 0x1118
-static const uint16_t POSE_LETTERS[4] = { 0x31A8, 0x31B8, 0x31B0, 0x31A0 }; /* K O N G, as in the row at the top */
 #define COIN_FACE 2           /* the pose with the face to us: what a grey one shows */
 #define KREMKOIN_FACE 1
 #define DK_COIN_FACE 4
@@ -26,6 +25,7 @@ static const uint16_t POSE_LETTERS[4] = { 0x31A8, 0x31B8, 0x31B0, 0x31A0 }; /* K
 #define PAL_MAP 0xFD6428      /* the map's lettering, Diddy's and Dixie's heads */
 #define PAL_KREMLING 0xFD6466
 #define PAL_BOSS 0xFD763C
+#define LETTERS 0xC02401      /* K O N G as in the row at the top, 16 x 16: the top halves, the bottom ones 0x100 on */
 #define DIGITS 0xFD88CD       /* 0 to 9, 8 x 16: the top halves, the bottom ones 0x140 on */
 #define BANANA 0xFD8B4D       /* the counter's banana, eight pictures: the same, 0x200 on */
 #define FONT 0xFC0660         /* the map's lettering: 8 x 16, 64 bytes a picture */
@@ -66,6 +66,7 @@ static const Version VERSIONS[] = {
 };
 #define ROUTINE_LEVEL 0x8608  /* 7E0020 in a level, and 7E0024 with it (the game over has another) */
 #define MODE_LEVEL 0x8819
+#define MODE_LOADING 0x87E1   /* a level or a room: set a frame before the routine is */
 
 /* ---- the maps */
 #define SPOTS 0x78
@@ -428,7 +429,7 @@ static bool make_atlas(Dkc2* d) {
 	d->dot[1] = greyed(d, d->dot[0], 38);
 	palette(d, PAL_COUNTERS, pal);
 	for (int i = 0; i < 4; ++i) {
-		d->letter[0][i] = pose(d, POSE_LETTERS[i], pal);
+		d->letter[0][i] = block(d, at(d, LETTERS + (uint32_t) i * 64), 2, 2, 0x100, pal);
 		d->letter[1][i] = greyed(d, d->letter[0][i], 38);
 		if (!d->letter[1][i].w) return false;
 	}
@@ -720,7 +721,7 @@ void dkc2_state(const Dkc2* d, const uint8_t* w, int look, Dkc2State* st) {
 	st->world = -1;
 	const Version* v = d->v;
 	int routine = u16(w + RAM_ROUTINE);
-	if (routine == v->loading || routine == v->message) {
+	if (routine == v->loading || routine == v->message || u16(w + RAM_MODE) == MODE_LOADING) {
 		st->page = DKC2_SAME;
 		return;
 	}
