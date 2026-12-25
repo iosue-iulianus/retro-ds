@@ -15,7 +15,7 @@
 #define SET_TITLE_TILES 0x13  /* the title's, from tile 10 too */
 #define SET_TITLE_FRONT 0x14  /* its layer in front */
 #define TITLE_BACK 0xACCCA0   /* the one behind, not packed */
-#define SET_TITLE_TEXT 0x0F   /* the third layer's, 2 bits a pixel: the registered mark is its tiles 7B to 7E */
+#define SET_TEXT 0x0F         /* the text layer's, 2 bits a pixel: the letters, by their place in ASCII; on the title the registered mark, tiles 7B to 7E */
 #define TEXT_COLOURS 0x85D140
 #define FIRST_TILE 0x10       /* (those before it are one colour each, their number's) */
 #define COLOURS 0x85DEE0      /* the weapons screen's eight palettes, 16 colours each */
@@ -51,6 +51,7 @@
 #define PAL_TANK 6
 #define PAL_NAME 7
 #define PAL_ICON 5
+#define PAL_TALK 3            /* (of the text's, four colours each) */
 #define GREEN 15              /* the frame's, behind everything */
 /* tiles */
 #define BAR_END 0x82
@@ -66,20 +67,26 @@
 #define RAM_MODE 0x00D1
 #define RAM_GAME_STEP 0x00D2
 #define RAM_STAGE_STEP 0x00D3
+#define RAM_X 0x0BA8          /* his object: his place at +5 and +8 */
 #define RAM_X_STATE 0x0BAA
 #define RAM_HEALTH 0x0BCF
 #define RAM_WEAPON 0x0BDB
 #define RAM_SHOTS 0x0BDD
 #define RAM_X_PAD 0x0BDE      /* what X was told in the last frame: 20 Select L, 10 Select R */
 #define RAM_X_PAD_2 0x0BDF    /* ... 40 shot */
+#define RAM_COUNT 0x0B9C      /* one more each frame */
+#define RAM_X_BLINKS 0x0C13   /* frames he can't be hit again for */
 #define RAM_CLEARED 0x1F23
 #define RAM_MENU 0x1F24
 #define RAM_SCENE 0x1F31
 #define RAM_ENDING 0x1F7F     /* from Sigma's end through the credits: the game doesn't read the pad */
 #define RAM_LIVES 0x1F80
 #define RAM_HEARTS 0x1F9C
-#define RAM_CURSOR 0x1ED2
-#define RAM_BRIGHT 0x00B3
+#define ITEMS_AT 0x1628       /* what lies about in a stage: 16 places */
+#define ITEMS_END 0x1928
+#define ITEM_SIZE 0x30
+#define ITEM_HEALTH 2         /* a health capsule's number */
+#define RAM_STILL 0x1F13      /* 7 bytes: what stands still while something's picked up */
 #define RAM_MENU_OFF 0x1F3B
 #define RAM_BOSS 0x1F0E       /* the boss's object */
 #define RAM_LAST_SHOT 0x1F1D
@@ -115,7 +122,7 @@ struct Mmx {
 	int penX, penY, penH;
 	/* [1]: darker */
 	Pic icon[2][MMX_ITEMS], name[2][MMX_ITEMS], bar[2][5], barEnd[2][2], halfEnd[4];
-	Pic tank[2][TANK_FULL + 1], digit[10], head, title, subTank;
+	Pic tank[2][TANK_FULL + 1], digit[10], head, title, subTank, use;
 	Pic x[MMX_WEAPONS];       /* his tiles, in each weapon's colours */
 	int xTop, xBottom;        /* his highest and lowest pixel, as xParts places him */
 	/* the stage page's. face, [1]: beaten; the items, [1]: the dark shape */
@@ -304,6 +311,22 @@ static Pic words(Mmx* d, const char* s, int palette) {
 	}
 	return p;
 }
+/* in the letters its people talk in, the yellow ones (two bits a pixel, by
+ * their place in ASCII): the weapons screen's have no question mark */
+static Pic talk(Mmx* d, const char* s) {
+	uint8_t* t = calloc(1, 0x4000);
+	Pic p = { 0 };
+	if (t && unpack(d, SET_TEXT, t, 0x4000)) p = room_for(d, (int) strlen(s) * 8, 8);
+	for (int i = 0; p.w && s[i]; ++i)
+		for (int y = 0; y < 8; ++y)
+			for (int x = 0; x < 8; ++x) {
+				const uint8_t* b = t + (s[i] - FIRST_TILE) * 16 + y * 2;
+				int v = (b[0] >> (7 - x) & 1) | (b[1] >> (7 - x) & 1) << 1;
+				if (v) d->atlas[(p.y + y) * ATLAS_W + p.x + i * 8 + x] = colour(u16(at(d, TEXT_COLOURS + (uint32_t) (PAL_TALK * 4 + v) * 2)), 0);
+			}
+	free(t);
+	return p;
+}
 static void find_items(Mmx* d) {
 	for (int s = 0; s < MMX_STAGES; ++s) {
 		/* a column, then its records of 7 bytes, 80 in the last byte of the
@@ -426,6 +449,7 @@ static bool make_atlas(Mmx* d) {
 	}
 	d->title = from_frame(d, 9, 3, 14, 1);
 	d->subTank = from_frame(d, 4, 24, 5, 1);
+	d->use = talk(d, "USE?");
 	d->head = from_frame(d, 24, 18, 3, 2);
 	for (int k = 0; k < MMX_WEAPONS; ++k) {
 		const uint8_t* e = at(d, 0x860000u | (uint32_t) u16(at(d, X_COLOURS + (uint32_t) k * 2)));
@@ -499,7 +523,7 @@ uint32_t* mmx_title(const Mmx* d, int* w, int* h) {
 				if (v && (e & 0x3FF) >= FIRST_TILE) p[y * LOGO_W + x] = colour(u16(at(d, TITLE_COLOURS + (uint32_t) (((e >> 10 & 7) * 16 + v) * 2))), 0);
 			}
 	/* the registered mark beside it, 16 x 16 at (224, 88) */
-	if (unpack(d, SET_TITLE_TEXT, t, 0x4000)) {
+	if (unpack(d, SET_TEXT, t, 0x4000)) {
 		for (int i = 0; i < 256; ++i) {
 			int x = i % 16, y = i / 16;
 			const uint8_t* b = t + (0x7B - FIRST_TILE + y / 8 * 2 + x / 8) * 16 + y % 8 * 2;
@@ -575,8 +599,12 @@ int mmx_shot_button(const uint8_t* w) {
 	return pad_of(w[RAM_SHOT]);
 }
 const WriteRange* mmx_write_ranges(int* n) {
-	static const WriteRange ok[] = { { 0x7E0000 + RAM_WEAPON, 1, "the weapon in use (MMX-5)" } };
-	*n = 1;
+	static const WriteRange ok[] = {
+		{ 0x7E0000 + RAM_WEAPON, 1, "the weapon in use (MMX-5)" },
+		{ 0x7E0000 + ITEMS_AT, ITEMS_END - ITEMS_AT, "the game's items: a health capsule (MMX-13)" },
+		{ 0x7E0000 + RAM_TANKS, MMX_TANKS, "the Sub Tanks (MMX-13)" },
+	};
+	*n = 3;
 	return ok;
 }
 void mmx_tap_start(MmxTap* t, int weapon) {
@@ -639,88 +667,99 @@ int mmx_tap_after(MmxTap* t, const uint8_t* w, Write out[1]) {
 	return 1;
 }
 
-/* ---- MMX-13: a Sub Tank, through the game's own weapons screen */
+/* ---- MMX-13: a Sub Tank, by one of the game's own health capsules */
 static int tank_of(const uint8_t* w, int tank) {
 	int t = w[RAM_TANKS + tank];
 	return t & 0x80 ? t & 15 : 0;
 }
-/* (the game's cursor comes to a tank of the left two, or from one of those
- * to the one beside it: it keeps the full ones first, so that does) */
-static bool tank_reached(const uint8_t* w, int tank) {
-	return tank_of(w, tank) && (tank % 2 == 0 || tank_of(w, tank - 1));
+/* what it gives, as on the game's weapons screen (80C6D3): a unit for each of
+ * its own, or two. The game means to ask if this tank is full, but looks for
+ * it by X's health: with 9 or less it reads where no memory is, and the
+ * answer's yes */
+static int tank_gives(const uint8_t* w, int tank) {
+	int health = w[RAM_HEALTH] & 127;
+	return tank_of(w, tank) * (health < 10 || (w[RAM_TANKS + health - 10] & 15) >= TANK_FULL ? 2 : 1);
+}
+static bool standing_still(const uint8_t* w) {
+	for (int i = 0; i < 7; ++i) {
+		if (w[RAM_STILL + i]) return true;
+	}
+	return false;
 }
 bool mmx_tank_usable(const uint8_t* w, int tank) {
 	int health = w[RAM_HEALTH] & 127;
-	return tank >= 0 && tank < MMX_TANKS && tank_reached(w, tank) && health && health < w[RAM_CAP] && w[RAM_SHOT] && w[RAM_MENU_KEY]
-	    && w[RAM_MODE] == 2 && w[RAM_GAME_STEP] == 4 && w[RAM_STAGE_STEP] == 4 && !w[RAM_MENU] && !w[RAM_MENU_OFF] && !w[RAM_CLEARED] && !w[RAM_SCENE] && !w[RAM_ENDING];
+	return tank >= 0 && tank < MMX_TANKS && tank_of(w, tank) && health && health < w[RAM_CAP] && w[RAM_MENU_KEY]
+	    && w[RAM_MODE] == 2 && w[RAM_GAME_STEP] == 4 && w[RAM_STAGE_STEP] == 4 && !w[RAM_MENU] && !w[RAM_MENU_OFF] && !w[RAM_CLEARED] && !w[RAM_SCENE] && !w[RAM_ENDING] && !standing_still(w);
 }
-enum { USE_OPEN, USE_FADE, USE_GO, USE_FILL, USE_CLOSE, USE_BACK };
-#define PAD_UP 0x0800
-#define PAD_DOWN 0x0400
-#define PAD_LEFT 0x0200
-#define PAD_RIGHT 0x0100
+int mmx_tank_would(const uint8_t* w, int tank) {
+	int to = (w[RAM_HEALTH] & 127) + tank_gives(w, tank);
+	return to > w[RAM_CAP] ? w[RAM_CAP] : to;
+}
+int mmx_menu_button(const uint8_t* w) {
+	return pad_of(w[RAM_MENU_KEY]);
+}
 void mmx_tank_start(MmxTankUse* u, int tank) {
 	*u = (MmxTankUse) { .tank = tank };
 }
-static int use_press(MmxTankUse* u, int pad) {
-	u->pad = pad, u->hold = 1, u->gap = 2; /* (this frame and one more, then two without) */
-	return pad;
-}
-static int use_step(MmxTankUse* u, int step) {
-	u->step = step, u->frames = 0;
-	return 0;
+void mmx_tank_resume(MmxTankUse* u, int tank, int at) {
+	if (tank >= 0 && tank < MMX_TANKS && at >= ITEMS_AT && at < ITEMS_END && (at - ITEMS_AT) % ITEM_SIZE == 0) *u = (MmxTankUse) { .tank = tank, .at = at };
 }
 static int use_end(MmxTankUse* u, const char* why) {
 	u->tank = -1, u->why = why;
 	return 0;
 }
-int mmx_tank_frame(MmxTankUse* u, const uint8_t* w, bool* alone) {
-	*alone = u->step > USE_OPEN && u->step < USE_BACK;
-	if (u->hold > 0) {
-		--u->hold;
-		return u->pad;
-	}
-	++u->frames;
-	if (w[RAM_STAGE_STEP] != 4 || w[RAM_MODE] != 2) return use_end(u, "the stage is over");
-	if (u->step > USE_FADE && u->step < USE_BACK && !w[RAM_MENU]) return use_end(u, "the weapons screen closed");
-	if (u->gap > 0) {
-		--u->gap;
-		return 0;
-	}
-	int menu = pad_of(w[RAM_MENU_KEY]), cursor = w[RAM_CURSOR], to = 10 + u->tank;
-	switch (u->step) {
-	case USE_OPEN:
-		if (!mmx_tank_usable(w, u->tank)) return use_end(u, "it can't be used now");
-		use_step(u, USE_FADE);
-		return use_press(u, menu);
-	case USE_FADE: /* (it takes buttons once it's faded out of the game and in again) */
-		if (w[RAM_BRIGHT] != 15) u->dimmed = true;
-		else if (u->dimmed && w[RAM_MENU]) return use_step(u, USE_GO);
-		if (u->frames > 90) return w[RAM_MENU] ? use_step(u, USE_CLOSE) : use_end(u, "the weapons screen didn't open");
-		return 0;
-	case USE_GO: { /* the cursor to it: over to the left column, up from its top to the tanks, then among those */
-		if (cursor == to) {
-			use_step(u, USE_FILL);
-			return use_press(u, pad_of(w[RAM_SHOT]));
+static Write byte_at(int at, int value) {
+	return (Write) { 0x7E0000u + (uint32_t) at, (uint8_t) value };
+}
+#define TANK_WAIT 60          /* frames for a free place, or for the game to begin it: a second */
+int mmx_tank_before(MmxTankUse* u, const uint8_t* w, Write out[MMX_TANK_WRITES]) {
+	if (u->at) return 0;
+	if (!mmx_tank_usable(w, u->tank)) return use_end(u, "it can't be used now");
+	/* (hit a moment ago X blinks, there every other frame (818273): the game
+	 * stands still as it is, so not in one that would leave him out) */
+	if ((w[RAM_X_BLINKS] || w[RAM_X_STATE] == 0x0E) && !(w[RAM_COUNT] & 1) && ++u->frames <= TANK_WAIT) return 0;
+	int at = ITEMS_AT;
+	while (at < ITEMS_END && u16(w + at)) at += ITEM_SIZE; /* (as the game looks for one: 8282B9) */
+	if (at >= ITEMS_END) return ++u->frames > TANK_WAIT ? use_end(u, "no place for a capsule") : 0;
+	/* big, where X stands (off the screen the game would take it away), and
+	 * just picked up */
+	int n = 0;
+	out[n++] = byte_at(at + 0x01, 2);
+	out[n++] = byte_at(at + 0x02, 6);
+	out[n++] = byte_at(at + 0x03, 0);
+	out[n++] = byte_at(at + 0x05, w[RAM_X + 5]);
+	out[n++] = byte_at(at + 0x06, w[RAM_X + 6]);
+	out[n++] = byte_at(at + 0x08, w[RAM_X + 8]);
+	out[n++] = byte_at(at + 0x09, w[RAM_X + 9]);
+	out[n++] = byte_at(at + 0x0A, ITEM_HEALTH);
+	out[n++] = byte_at(at + 0x0B, 0);
+	out[n++] = byte_at(at, 1);
+	u->at = at, u->frames = 0;
+	return n;
+}
+int mmx_tank_after(MmxTankUse* u, const uint8_t* w, Write out[MMX_TANK_WRITES]) {
+	int at = u->at, n = 0;
+	if (!at) return 0;
+	const uint8_t* o = w + at;
+	bool ours = o[0] && o[1] == 2 && o[2] == 6 && o[0x0A] == ITEM_HEALTH;
+	int gives = tank_gives(w, u->tank);
+	if (ours && !(w[RAM_HEALTH] & 127)) return use_end(u, "X was lost"); /* (the capsule ends by itself, the tank's still full) */
+	if (ours && o[3] == 2 && gives) { /* begun: how much, and the tank's done with */
+		uint8_t t[MMX_TANKS];
+		memcpy(t, w + RAM_TANKS, sizeof t);
+		t[u->tank] = 0x80;
+		for (int i = u->tank; i + 1 < MMX_TANKS && t[i + 1] & 0x80 && t[i + 1] & 15; ++i) t[i] = t[i + 1], t[i + 1] = 0x80; /* (80CDA1) */
+		out[n++] = byte_at(at + 0x27, gives);
+		for (int i = 0; i < MMX_TANKS; ++i) {
+			if (t[i] != w[RAM_TANKS + i]) out[n++] = byte_at(RAM_TANKS + i, t[i]);
 		}
-		if (++u->tries > 16) return use_step(u, USE_CLOSE);
-		if (cursor < 5) return use_press(u, PAD_UP);
-		if (cursor < 10) return use_press(u, PAD_LEFT);
-		int row = (cursor - 10) / 2 - u->tank / 2;
-		return use_press(u, row ? row < 0 ? PAD_DOWN : PAD_UP : cursor < to ? PAD_RIGHT : PAD_LEFT);
+		use_end(u, "X's health fills");
+		return n;
 	}
-	case USE_FILL: /* (empty, the game puts its cursor back on the weapon in use) */
-		if (cursor < 10 || u->frames > 120) use_step(u, USE_CLOSE);
-		return 0;
-	case USE_CLOSE:
-		use_step(u, USE_BACK);
-		return use_press(u, menu);
-	default:
-		if (!w[RAM_MENU]) return use_end(u, "done");
-		/* (pressed too soon after the last thing: again) */
-		if (u->frames > 60) return ++u->tries > 20 ? use_end(u, "the weapons screen didn't close") : use_step(u, USE_CLOSE);
-		return 0;
-	}
+	if (ours && !o[3] && gives && ++u->frames <= TANK_WAIT) return 0; /* (a frame the game took two for) */
+	if (ours && !o[3]) out[n++] = byte_at(at, 0), out[n++] = byte_at(at + 1, 0), out[n++] = byte_at(at + 2, 0);
+	use_end(u, "the game didn't take it");
+	return n;
 }
 
 /* ---- MMX-14: a boss's weakness */
@@ -837,13 +876,13 @@ static int health_tiles(const MmxState* st) {
 }
 static void health(Page* p, const MmxState* st, int x, int y, int k) {
 	const Mmx* d = p->d;
-	int whole = st->cap / 4;
+	int whole = st->cap / 4, now = st->would ? st->would : st->health;
 	put(p, d->barEnd[0][0], x, y, k);
 	for (int i = 0; i < whole; ++i) {
-		int left = st->health - i * 4;
+		int left = now - i * 4;
 		put(p, d->bar[0][left < 0 ? 0 : left > 4 ? 4 : left], x + (i + 1) * 8 * k, y, k);
 	}
-	int over = st->health - whole * 4;
+	int over = now - whole * 4;
 	put(p, st->cap & 2 ? d->halfEnd[over > 0 ? over : 0] : d->barEnd[0][1], x + (whole + 1) * 8 * k, y, k);
 }
 /* X, (x, y) where the game has (0, 0) */
@@ -957,7 +996,8 @@ int mmx_layout(Mmx* d, const MmxState* st, int w, int h, MmxQuad* out, int hits[
 		int* q = hits[MMX_ITEMS + i];
 		q[0] = i % 2 ? c1 : left, q[1] = i / 2 ? middle : ceiling, q[2] = i % 2 ? ox + u1 * t - c1 : c1 - left, q[3] = i / 2 ? floor_ - middle : middle - ceiling;
 	}
-	put(&p, d->subTank, c1 - d->subTank.w * k / 2, floor_ - 7 * k, k);
+	Pic label = st->lit >= 0 && d->use.w ? d->use : d->subTank; /* MMX-13: USE? */
+	put(&p, label, c1 - label.w * k / 2, floor_ - 7 * k, k);
 	x_himself(&p, st, c2 - X_MIDDLE * big, floor_ - 11 * k - (d->xBottom + 1) * big, big);
 	health(&p, st, c2 - (health_tiles(st) * 8 - (st->cap & 2 ? 4 : 0)) * k / 2, floor_ - 7 * k, k);
 	int mid = (ceiling + floor_) / 2;

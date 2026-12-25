@@ -152,8 +152,8 @@
     },
     {
      "type": "no_log",
-     "what": "nothing written but the weapon's own byte (MMX-10)",
-     "match": "^write (?!MMX-5 [^\\n]*: \\$7E0BDB [0-9A-F]{2}>[0-9A-F]{2}$)"
+     "what": "nothing written but what MMX-10 lists",
+     "match": "^write (?!MMX-5 [^\\n]*: \\$7E0BDB [0-9A-F]{2}>[0-9A-F]{2}$|MMX-13 (?![^\\n]*refused))"
     }
    ]
   },
@@ -583,8 +583,8 @@
     },
     {
      "type": "no_log",
-     "what": "nothing written but the weapon's own byte (MMX-10)",
-     "match": "^write (?!MMX-5 [^\\n]*: \\$7E0BDB [0-9A-F]{2}>[0-9A-F]{2}$)"
+     "what": "nothing written but what MMX-10 lists",
+     "match": "^write (?!MMX-5 [^\\n]*: \\$7E0BDB [0-9A-F]{2}>[0-9A-F]{2}$|MMX-13 (?![^\\n]*refused))"
     }
    ]
   },
@@ -613,8 +613,8 @@
     },
     {
      "type": "no_log",
-     "what": "nothing written but the weapon's own byte (MMX-10)",
-     "match": "^write (?!MMX-5 [^\\n]*: \\$7E0BDB [0-9A-F]{2}>[0-9A-F]{2}$)"
+     "what": "nothing written but what MMX-10 lists",
+     "match": "^write (?!MMX-5 [^\\n]*: \\$7E0BDB [0-9A-F]{2}>[0-9A-F]{2}$|MMX-13 (?![^\\n]*refused))"
     }
    ]
   },
@@ -624,28 +624,36 @@
     "MMX-13",
     "MMX-10"
    ],
-   "expect": "A tap on the full Sub Tank lights it (lit). A second uses it, by the game's own weapons screen, which opens and closes by itself. used: the game plays on, X's bar full, that Sub Tank empty, the part-full one now first in the row, Storm Tornado still in use.",
+   "expect": "A tap on the full Sub Tank asks (ask): it's lit, USE? in yellow where SUB.T was, X's health bar blinks up to full (ask) and back to what it is (blink). A second tap uses it right there: the game's weapons screen doesn't open, the game stands still while X's bar fills one at a time (filling). used: SUB.T again, X full, the part-full tank first in the row now, two empty after it, Storm Tornado still in use.",
    "state": "stage-part-used",
    "script": [
     "60 PEEK:7E0BCF,1",
     "61 TAP:bottom:0.172,0.74",
-    "70 SHOT:lit",
+    "65 SHOT:ask",
+    "77 SHOT:blink",
     "90 TAP:bottom:0.172,0.74",
-    "330 SHOT:used",
-    "331 PEEK:7E0BCF,1",
-    "332 PEEK:7E0BDB,1",
-    "333 PEEK:7E1F24,1"
+    "98 SHOT:filling",
+    "99 PEEK:7E1F24,1",
+    "130 SHOT:used",
+    "131 PEEK:7E0BCF,1",
+    "132 PEEK:7E0BDB,1",
+    "133 PEEK:7E1F83,4"
    ],
    "checks": [
     {
      "type": "log",
-     "what": "22 of 26 health, then 26; Storm Tornado; the menu closed",
-     "match": "peek 7E0BCF: 16\\n(.*\\n)*.*peek 7E0BCF: 1A\\n(.*\\n)*.*peek 7E0BDB: 0A\\n(.*\\n)*.*peek 7E1F24: 00"
+     "what": "22 of 26 health; no menu; then 26, Storm Tornado, the tanks moved up",
+     "match": "peek 7E0BCF: 16\\n(.*\\n)*.*peek 7E1F24: 00\\n(.*\\n)*.*peek 7E0BCF: 1A\\n(.*\\n)*.*peek 7E0BDB: 0A\\n(.*\\n)*.*peek 7E1F83: 85 80 80 00"
+    },
+    {
+     "type": "log",
+     "what": "used once",
+     "match": "MMX-13: Sub Tank 1: X's health fills"
     },
     {
      "type": "no_log",
-     "what": "nothing written",
-     "match": "^write "
+     "what": "nothing written but what MMX-10 lists",
+     "match": "^write (?!MMX-5 [^\\n]*: \\$7E0BDB [0-9A-F]{2}>[0-9A-F]{2}$|MMX-13 (?![^\\n]*refused))"
     }
    ]
   },
@@ -654,18 +662,19 @@
    "rules": [
     "MMX-13"
    ],
-   "expect": "One tap lights the Sub Tank and nothing more: still lit after nearly five seconds (still), out after five (out). Lit again, a tap on Homing Torpedo puts it out (else) and switches; the next tap on the Sub Tank only lights it again. No Sub Tank is used.",
+   "expect": "One tap asks and nothing more: still asking after nearly three seconds (still), SUB.T again after three (out). Asked again, a tap on Homing Torpedo stops it (else) and switches; the next tap on the Sub Tank only asks again. No Sub Tank is used.",
    "state": "stage-part-used",
    "script": [
     "60 TAP:bottom:0.172,0.74",
-    "350 SHOT:still",
-    "380 SHOT:out",
-    "390 TAP:bottom:0.172,0.74",
-    "400 TAP:bottom:0.30,0.30",
-    "410 SHOT:else",
-    "430 TAP:bottom:0.172,0.74",
-    "460 PEEK:7E1F24,1",
-    "461 PEEK:7E0BCF,1"
+    "232 SHOT:still",
+    "250 SHOT:out",
+    "260 TAP:bottom:0.172,0.74",
+    "270 TAP:bottom:0.30,0.30",
+    "280 SHOT:else",
+    "290 TAP:bottom:0.172,0.74",
+    "300 SHOT:again",
+    "310 PEEK:7E1F83,4",
+    "311 PEEK:7E0BCF,1"
    ],
    "checks": [
     {
@@ -675,8 +684,8 @@
     },
     {
      "type": "log",
-     "what": "the menu never opened, X as he was",
-     "match": "peek 7E1F24: 00\\n(.*\\n)*.*peek 7E0BCF: 16"
+     "what": "the tanks and X as they were",
+     "match": "peek 7E1F83: 8E 85 80 00\\n(.*\\n)*.*peek 7E0BCF: 16"
     }
    ]
   },
@@ -705,6 +714,163 @@
      "type": "log",
      "what": "no menu",
      "match": "peek 7E1F24: 00"
+    }
+   ]
+  },
+  {
+   "id": "mmx-tank-another",
+   "rules": [
+    "MMX-13"
+   ],
+   "expect": "Asked about the full Sub Tank, then a tap on the part-full one: it asks about that one (lit, the first not). Tapped again, that one is used, the full one kept.",
+   "state": "stage-part-used",
+   "script": [
+    "60 TAP:bottom:0.172,0.74",
+    "80 TAP:bottom:0.228,0.74",
+    "84 SHOT:second",
+    "100 TAP:bottom:0.228,0.74",
+    "150 PEEK:7E0BCF,1",
+    "151 PEEK:7E1F83,4"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "X full, the second tank empty",
+     "match": "peek 7E0BCF: 1A\\n(.*\\n)*.*peek 7E1F83: 8E 80 80 00"
+    },
+    {
+     "type": "no_log",
+     "what": "nothing written but what MMX-10 lists",
+     "match": "^write (?!MMX-5 [^\\n]*: \\$7E0BDB [0-9A-F]{2}>[0-9A-F]{2}$|MMX-13 (?![^\\n]*refused))"
+    }
+   ]
+  },
+  {
+   "id": "mmx-tank-upper-screen",
+   "rules": [
+    "MMX-13"
+   ],
+   "expect": "The question on the wide screen above, the player's own choice.",
+   "state": "stage-part-used",
+   "script": [
+    "61 TAP:top:0.17,0.76",
+    "65 SHOT:ask"
+   ],
+   "checks": [
+    {
+     "type": "no_log",
+     "what": "nothing written but what MMX-10 lists",
+     "match": "^write (?!MMX-5 [^\\n]*: \\$7E0BDB [0-9A-F]{2}>[0-9A-F]{2}$|MMX-13 (?![^\\n]*refused))"
+    }
+   ],
+   "settings": {
+    "swap": 1
+   }
+  },
+  {
+   "id": "mmx-tank-run-ahead",
+   "rules": [
+    "MMX-13"
+   ],
+   "expect": "With Run-ahead on (2 frames), the same.",
+   "state": "stage-part-used",
+   "script": [
+    "61 TAP:bottom:0.172,0.74",
+    "90 TAP:bottom:0.172,0.74",
+    "130 PEEK:7E0BCF,1",
+    "131 PEEK:7E1F83,4"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "X full, the tanks moved up",
+     "match": "peek 7E0BCF: 1A\\n(.*\\n)*.*peek 7E1F83: 85 80 80 00"
+    },
+    {
+     "type": "no_log",
+     "what": "nothing written but what MMX-10 lists",
+     "match": "^write (?!MMX-5 [^\\n]*: \\$7E0BDB [0-9A-F]{2}>[0-9A-F]{2}$|MMX-13 (?![^\\n]*refused))"
+    }
+   ],
+   "settings": {
+    "run_ahead": 2
+   }
+  },
+  {
+   "id": "mmx-tank-saved-asking",
+   "rules": [
+    "MMX-13"
+   ],
+   "expect": "A state saved while it asks, loaded later: SUB.T, no question; a tap asks again and uses nothing.",
+   "state": "stage-part-used",
+   "script": [
+    "60 TAP:bottom:0.172,0.74",
+    "70 HOME",
+    "74 HOME+R",
+    "80 -",
+    "90 TAP:bottom:0.30,0.30",
+    "110 HOME",
+    "114 HOME+L",
+    "120 -",
+    "130 SHOT:back",
+    "140 TAP:bottom:0.172,0.74",
+    "160 PEEK:7E1F83,4"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "saved and loaded",
+     "match": "hotkey: save_state\\n(.*\\n)*.*hotkey: load_state"
+    },
+    {
+     "type": "no_log",
+     "what": "none used",
+     "match": "MMX-13: "
+    },
+    {
+     "type": "log",
+     "what": "the tanks as they were",
+     "match": "peek 7E1F83: 8E 85 80 00"
+    },
+    {
+     "type": "no_log",
+     "what": "nothing written but what MMX-10 lists",
+     "match": "^write (?!MMX-5 [^\\n]*: \\$7E0BDB [0-9A-F]{2}>[0-9A-F]{2}$|MMX-13 (?![^\\n]*refused))"
+    }
+   ]
+  },
+  {
+   "id": "mmx-tank-saved-filling",
+   "rules": [
+    "MMX-13"
+   ],
+   "expect": "In the fight with Chill Penguin, X almost lost: the tank used, everything standing still, him too (filling). A state saved while it fills goes on filling when it's loaded, by the game itself, and the tank is empty in it.",
+   "state": "fight-penguin-tank",
+   "script": [
+    "10 TAP:bottom:0.172,0.74",
+    "20 TAP:bottom:0.172,0.74",
+    "24 HOME",
+    "26 HOME+R",
+    "30 -",
+    "60 SHOT:filling",
+    "120 PEEK:7E0BCF,1",
+    "130 HOME",
+    "134 HOME+L",
+    "140 -",
+    "141 PEEK:7E0BCF,1",
+    "230 PEEK:7E0BCF,1",
+    "231 PEEK:7E1F83,1"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "saved and loaded; the tank empty",
+     "match": "hotkey: save_state\\n(.*\\n)*.*hotkey: load_state\\n(.*\\n)*.*peek 7E1F83: 80"
+    },
+    {
+     "type": "no_log",
+     "what": "nothing written but what MMX-10 lists",
+     "match": "^write (?!MMX-5 [^\\n]*: \\$7E0BDB [0-9A-F]{2}>[0-9A-F]{2}$|MMX-13 (?![^\\n]*refused))"
     }
    ]
   },
@@ -795,7 +961,7 @@
     "MMX-13",
     "MMX-11"
    ],
-   "expect": "Every Sub Tank the game's cursor gets to, used by its own buttons, only that one; refused when it can't be; both versions.",
+   "expect": "133 Sub Tanks at seven healths used by the game's own weapons screen and by RetroDS: the same after, in both versions. One at a time with everything still: in the air, a shot flying or charged, riding, hit, a boss fight. Neither asked nor used when it can't be.",
    "check": "mmxtank"
   },
   {
@@ -843,7 +1009,7 @@
    "rules": [
     "MMX-10"
    ],
-   "expect": "2500 ticks of seeded random taps, swipes and pad presses in a stage, under the sanitizers: no crash, no sanitizer report, nothing written to the game.",
+   "expect": "2500 ticks of seeded random taps, swipes and pad presses in a stage, under the sanitizers: no crash, no sanitizer report, nothing written but what MMX-10 lists.",
    "state": "stage-part-used",
    "heavy": true,
    "soak": {
@@ -853,8 +1019,8 @@
    "checks": [
     {
      "type": "no_log",
-     "what": "nothing written but the weapon's own byte (MMX-10)",
-     "match": "^write (?!MMX-5 [^\\n]*: \\$7E0BDB [0-9A-F]{2}>[0-9A-F]{2}$)"
+     "what": "nothing written but what MMX-10 lists",
+     "match": "^write (?!MMX-5 [^\\n]*: \\$7E0BDB [0-9A-F]{2}>[0-9A-F]{2}$|MMX-13 (?![^\\n]*refused))"
     }
    ]
   }

@@ -20,9 +20,10 @@ Mega Man X (docs/games/mega-man-x.md; test-data/mega-man-x), each in 1.0 and
               each item's bit lights its own stage's picture alone, and a dark
               shape only where the boss is beaten; Storm Eagle's real Heart
               Tank there or gone by the bit the page reads
-  mmxtank     MMX-13: a Sub Tank used from every weapon, each tank, any of the
-              others empty: X filled, that tank emptied, the weapon as it was,
-              the screen closed; refused where the game would
+  mmxtank     MMX-13: every tank of eight sets, at three healths, used by the
+              game's own weapons screen and by RetroDS: the same after; one
+              at a time with everything still, in the air, riding, in a boss
+              fight; when it neither asks nor writes
   mmxweak     MMX-14: each boss hit by every weapon, plain and charged: a skull
               for the one the game's table has most for, none before it; it's
               known in Sigma's fortress too
@@ -232,39 +233,86 @@ def mmx_stages(rom, data, out):
 
 
 def mmx_tank(rom, data, out):
+    slots = ["peek 7E%04X 1" % a for a in range(0x1628, 0x1928, 0x30)]
     for name, r, st in versions(rom):
         o, d = os.path.join(out, name), os.path.join(data, MMX)
         load = ["load %s/stage-part-used%s.state" % (d, st), "wait 2"]
+        # the same tank by the game's own weapons screen (its cursor put on it) and by RetroDS
         plan, lines = [], []
-        fills = [(14, 9, 5, 3), (14, 0, 0, 0), (3, 7, None, None), (14, 14, 6, None), (0, 0, 9, 0), (0, 0, 14, 14), (5, 0, 6, 0)]
+        fills = [(14, 9, 5, 3), (14, 0, 0, 0), (3, 7, None, None), (14, 14, 6, None), (0, 0, 9, 0), (0, 0, 14, 14), (5, 0, 6, 0), (1, 14, 14, 14)]
         for n, fill in enumerate(fills):
             for t in range(4):
                 if not fill[t]:
                     continue
-                weapon = [0, 1, 3, 5, 6, 8][(n + t) % 6]   # (those X has there)
-                lines += load + [x for i, v in enumerate(fill) for x in poke(0x1F83 + i, 0 if v is None else 0x80 | v)] + poke(0x0BCF, 4) + ["mmx tap %d" % weapon, "wait 2"]
-                lines += ["mmx use %d" % (t + 1), "wait 2", "peek 7E0BDB 1", "peek 7E0BCF 1", "peek 7E1F83 4", "peek 7E1F24 1"]
-                plan.append((fill, t, weapon))
+                for health in (1, 9, 10, 11, 12, 18, 24):
+                    ready = load + [x for i, v in enumerate(fill) for x in poke(0x1F83 + i, 0 if v is None else 0x80 | v)] + poke(0x0BCF, health)
+                    end = ["peek 7E0BCF 1", "peek 7E1F83 4", "peek 7E0BDB 1", "peek 7E0BAA 1", "peek 7E1F13 7", "peek 7E1F24 1", "peek 7E1628 768"]
+                    lines += ready + ["hold START 2", "wait 100"] + poke(0x1ED2, 10 + t) + ["wait 2", "hold Y 2", "wait 90", "hold START 2", "wait 100"] + end
+                    lines += ready + ["mmx ask %d" % (t + 1), "mmx use %d" % (t + 1), "peek 7E1F24 1", "wait 130"] + end
+                    plan.append((fill, t, health))
         text = harness(r, o, lines, "use")
-        ends = re.findall(r"mmx use \d: (.*), (\d+) frames", text)
-        weapon, health, tanks, menu = [re.findall(r"%s: ([0-9A-F ]+)" % a, text) for a in ("7E0BDB", "7E0BCF", "7E1F83", "7E1F24")]
+        ends = re.findall(r"mmx use \d: (.*), (\d+) frames, (\d+) written", text)
+        asked = [int(v) for v in re.findall(r"mmx ask \d: yes, health to (\d+)", text)]
+        got = list(zip(*[re.findall(r"%s: ([0-9A-F ]+)" % a, text) for a in ("7E0BCF", "7E1F83", "7E0BDB", "7E0BAA", "7E1F13", "7E1628")]))
+        # (of the game's 16 items, which places are taken: a capsule gone leaves its bytes)
+        got = [g[:5] + (g[5].split()[::48],) for g in got]
         bad = []
-        for i, (fill, t, w) in enumerate(plan):
-            left = [(int(v, 16) & 15) if int(v, 16) & 0x80 else 0 for v in tanks[i].split()]
-            others = sorted(v or 0 for k, v in enumerate(fill) if k != t)   # (the game moves the next one up into an empty one)
-            fine = ends[i][0] == "done" and int(weapon[i], 16) == 2 * w and int(menu[i], 16) == 0 and sorted(left)[1:] == others and not sorted(left)[0] and int(health[i], 16) & 127 > 4
+        for i, (fill, t, health) in enumerate(plan):
+            game, mine = got[2 * i], got[2 * i + 1]
+            if game != mine or ends[i][0] != "X's health fills" or ends[i][1] != "1" or asked[i] != int(mine[0], 16):
+                bad.append("tank %d of %s at %d: %s, the game's %s, RetroDS's %s, asked for %d" % (t + 1, fill, health, ends[i][0], game[:5], mine[:5], asked[i]))
+        full = sum(int(g[0], 16) == 0x1A for g in got[::2])
+        report("mmxtank", len(got) == 2 * len(plan) == 2 * len(ends) and not bad and 0 < full < len(plan), "%s: %d Sub Tanks used, X's health, the tanks and the rest as the game's own weapons screen leaves them%s" % (name, len(plan), "; not: " + "; ".join(bad[:4]) if bad else ""))
+        # one at a time, everything still, and on from where it was
+        def moment(state, before, during="", after=130):
+            return ["load %s/%s%s.state" % (d, state, st), "wait 2"] + poke(0x1F83, 0x8E, 0x80, 0x80, 0x80) + poke(0x0BCF, 4) + poke(0x1F9A, 16) + before
+        moments = {"in the air": ("stage-part-used", ["hold B 12"]), "a shot flying": ("stage-part-used", ["hold Y 2", "wait 2"]), "a shot being charged": ("stage-part-used", ["hold Y 60"]),
+                   "in the ride armor": ("stage-riding", []), "thrown back by a hit": ("stage-hurt", []), "a boss fight": ("fight-penguin", ["wait 40"] + poke(0x0BCF, 4))}
+        bad = []
+        for k, (state, before) in moments.items():
+            see = ["peek 7E0BAA 12", "peek 7E1228 192", "peek 7E0E68 64", "peek 7E0BDD 1"]
+            lines = moment(state, before) + see[:1] + ["mmx use 1"]
+            for _ in range(40):
+                lines += ["peek 7E0BCF 1", "peek 7E1F13 1"] + see[1:3] + ["wait 1"]
+            lines += ["until 7E1F13:00 max=200", "wait 1"] + see[:1] + ["peek 7E0BCF 1", "wait 60", "peek 7E1F13 7"] + slots
+            text = harness(r, o, lines, "moment")
+            at = lambda a: re.findall(r"peek %s: ([0-9A-F ]+)" % a, text)
+            health = [int(v, 16) & 127 for v in at("7E0BCF")]
+            steps = [b - a for a, b in zip(health[:40], health[1:40])]
+            x = [v.split() for v in at("7E0BAA")]
+            fine = set(steps) == {0, 1} and 8 <= sum(steps) <= 10 and x[1][0] not in ('18', '0C') and set(at("7E1F13")[:40]) == {"01"} and set(at("7E1F13")[-1].split()) == {"00"}
+            fine &= len(set(at("7E1228")[1:40])) == 1 and "X's health fills" in text and health[-1] == 16
             if not fine:
-                bad.append("tank %d of %s with weapon %d: %s, left %s" % (t + 1, fill, w, ends[i][0], left))
-        report("mmxtank", len(ends) == len(plan) and not bad, "%s: %d ways to a Sub Tank, each used and only it, in at most %d frames%s" % (name, len(plan), max(int(e[1]) for e in ends), "; not: " + "; ".join(bad[:4]) if bad else ""))
-        refused = {"X full": poke(0x0BCF, 0x1A), "an empty tank": poke(0x1F83, 0x80), "one the game's cursor can't reach": poke(0x1F83, 0x80, 0x86) + ["mmx use 2"], "one not found": poke(0x1F83, 0), "a scene": poke(0x1F31, 1), "START off": poke(0x1F3B, 1),
-                   "the boss beaten": poke(0x1F23, 0x80), "the ending": poke(0x1F7F, 1), "no menu button": poke(0xFFC5, 0)}
-        lines = [x for w in refused.values() for x in load + poke(0x0BCF, 8) + w + ["mmx use 1", "peek 7E1F24 1"]]
-        # and with the buttons moved: the menu's on SELECT, the shot on A
-        lines += load + poke(0x0BCF, 8) + poke(0xFFC0, 0x20) + poke(0xFFC2, 0x40) + poke(0xFFC5, 0x02) + ["mmx use 1", "wait 2", "peek 7E0BCF 1"]
+                bad.append("%s: %s, X's state %s to %s, still %s" % (k, health, x[0][0], x[-1][0], len(set(at("7E1228")[1:40]))))
+        report("mmxtank", not bad, "%s: one at a time with everything still, then on as before: %s%s" % (name, ", ".join(moments), "; not: " + "; ".join(bad) if bad else ""))
+        # just hit: X stays in view, though he blinks (his blue, where he stands)
+        lines = []
+        for k in range(16):
+            lines += ["load %s/fight-penguin-tank%s.state" % (d, st), "wait %d" % (8 + k), "mmx use 1", "wait 12", "shot seen%d" % k]
+        ends = re.findall(r"mmx use \d: (.*), (\d+) frames", harness(r, o, lines, "seen"))
+        blue = []
+        for k in range(16):
+            at = png(o + "/seen%d.png" % k)[150:200, :60]
+            blue.append(int(((at[..., 2] > 180) & (at[..., 0] < 90)).sum()))
+        report("mmxtank", min(blue) > 30 and [e[0] for e in ends] == ["X's health fills"] * 16 and {e[1] for e in ends} <= {"1", "2"}, "%s: just hit, X stays in view while it fills, a frame later at most: %s" % (name, blue))
+        # not at all: nothing written
+        low = load + poke(0x0BCF, 8)
+        refused = {"X full": poke(0x0BCF, 0x1A), "X lost": poke(0x0BCF, 0), "an empty tank": poke(0x1F83, 0x80), "one not found": poke(0x1F83, 0), "a scene": poke(0x1F31, 1), "START off": poke(0x1F3B, 1), "the boss beaten": poke(0x1F23, 0x80),
+                   "the ending": poke(0x1F7F, 1), "no menu button": poke(0xFFC5, 0), "the weapons screen up": poke(0x1F24, 1), "something else being picked up": poke(0x1F13, 1)}
+        lines = [x for w in refused.values() for x in low + w + ["mmx ask 1", "mmx use 1"]]
         text = harness(r, o, lines, "refused")
-        ends = re.findall(r"mmx use \d: (.*), (\d+) frames", text)
-        ok = [e == ("it can't be used now", "0") for e in ends[:-1]] == [True] * (len(refused) + 1) and set(re.findall(r"7E1F24: (\w\w)", text)) == {"00"} and ends[-1][0] == "done" and re.findall(r"7E0BCF: (\w\w)", text)[-1] == "1A"
-        report("mmxtank", ok, "%s: refused with %s; with the menu and shot buttons moved in the options it works" % (name, ", ".join(refused)))
+        ends = re.findall(r"mmx use \d: (.*), (\d+) frames, (\d+) written", text)
+        ok = ends == [("it can't be used now", "0", "0")] * len(refused) and len(re.findall(r"mmx ask 1: no", text)) == len(refused)
+        report("mmxtank", ok, "%s: neither asked nor used with %s" % (name, ", ".join(refused)))
+        # its awkward moments
+        every = [x for a in range(0x1628, 0x1928, 0x30) for x in poke(a, 1)]   # (things of kind 0: they do nothing)
+        lines = low + every + ["mmx use 1", "peek 7E1F83 1"]
+        lines += low + ["mmx use 1 START", "wait 60", "peek 7E1F24 1", "peek 7E1F83 1"]
+        lines += low + poke(0xFFC0, 0) + ["mmx use 1", "wait 60", "peek 7E1F83 1"]
+        text = harness(r, o, lines, "awkward")
+        ends = re.findall(r"mmx use \d: (.*), (\d+) frames, (\d+) written", text)
+        ok = ends[0][0] == "no place for a capsule" and ends[0][2] == "0" and [e[0] for e in ends[1:]] == ["X's health fills"] * 2 and re.findall(r"7E1F83: (\w\w)", text)[0] == "8E" and re.findall(r"7E1F24: (\w\w)", text) == ["00"]
+        report("mmxtank", ok, "%s: with no place among the game's items nothing is written; with START held, and with no shot button set, it fills" % name)
 
 
 def damage(r, row):

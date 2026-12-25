@@ -50,7 +50,12 @@ Everything on it is what the game has at that moment, and changes as the game ch
 
 **MMX-9. The look.** Everything is the game's own art and lettering at whole-pixel sizes. The frame is made of its own repeating pieces, so it fills the screen it's on, the wide top ones and the lower ones of the Duo and the Thor. The player's Shader is over the page as it is over the game.
 
-**MMX-10. One byte written, for a tap.** The weapon in use (`weapon`, `7E0BDB`), only for a tap on a weapon more than one press away (MMX-5), only when the game would switch in that frame, and never the X.Buster's number: with that one in place the game would take the fourth Sub Tank's byte for its energy. Through `emu_apply`, which writes nowhere else. Everything else a tap does is the game's own buttons (MMX-5, MMX-13). What it remembers itself, which weaknesses were found (MMX-14), is in its own part of a save state.
+**MMX-10. What's written, and only for a tap.** Through `emu_apply`, which writes nowhere else.
+
+- **The weapon in use** (`weapon`, `7E0BDB`, one byte), for a tap on a weapon more than one press away (MMX-5), only when the game would switch in that frame, and never the X.Buster's number: with that one in place the game would take the fourth Sub Tank's byte for its energy.
+- **For the second tap on a Sub Tank** (MMX-13): one of the game's own health capsules, in a free place among its items (`7E1628` to `7E1927`), as the game's own code drops one, already picked up; how much it holds; and the four Sub Tanks (`7E1F83` to `7E1F86`), as the game leaves them when one is used. X's health is never written: the game's own code fills it.
+
+Everything else a tap does is the game's own buttons (MMX-5). What it remembers itself, which weaknesses were found (MMX-14), is in its own part of a save state.
 
 **MMX-11. The same in 1.0 and 1.1.** The same moment gives the same page in both.
 
@@ -61,12 +66,16 @@ Everything on it is what the game has at that moment, and changes as the game ch
 - **Which stage has what is the cartridge's:** a Heart Tank each, a Sub Tank in four, armor in four. The secret in Armored Armadillo's stage isn't one of them, and the page gives no hint of it.
 - It's to look at: a tap does nothing. The stage is chosen with the pad, as ever.
 
-**MMX-13. Two taps on a Sub Tank use it.** The first lights it, as the game lights the one its cursor is on. The second uses it: RetroDS opens the game's weapons screen, goes to that tank, uses it with the game's own shot button and closes the screen again. The game stands still for about two and a half seconds, and the player's own buttons wait until it's back.
+**MMX-13. Two taps on a Sub Tank use it, right there.** The first asks, the second uses it. The game's weapons screen doesn't open.
 
-- **A tank always empties, however little X needed:** that's the game's rule, and why it takes two taps. The light goes out after five seconds, or with a tap anywhere else.
-- **Nothing lights** when the tank is empty, X's health is full, or the game wouldn't open its weapons screen: a scene, the boss beaten, X lost, or the screen up already.
+- **The first tap says what the second does.** The tank lights up, as the game lights the one its cursor is on; the words under the tanks, SUB.T, become USE?; and X's health bar on the page blinks up to where this tank would fill it. There's no standing hint: after one time the player knows.
+- **It stops asking** after three seconds, with a tap anywhere else (on a weapon, that weapon too: MMX-5), or when the tank can't be used any more. A tap on another tank asks about that one.
+- **The second tap** fills X's health the way a health capsule does, by the game's own code: everything stands still, his health goes up one at a time with the game's sound, and it goes on where it was. Fifteen a second.
+- **X stays in view.** Hit a moment ago he blinks, and the game would stand still with him gone half the time (a real capsule does that): it begins a frame later then.
+- **How much is as on the game's weapons screen:** one for each part of the tank, two when X has 9 health or less, never past his most. The tank is empty then, however little he needed, and still his; the ones after it with something in them move up.
+- **Nothing asks, and nothing is used,** when the tank is empty, X's health is full, or the game wouldn't open its weapons screen: a scene, the boss beaten, X lost, or the screen up already; nor while the game stands still for something else.
 - Each tank is tapped anywhere in its quarter of the panel.
-- If the game doesn't follow, RetroDS closes the screen and stops.
+- If the game doesn't take it, the capsule is taken away again and the tank stays as it was.
 
 **MMX-14. A boss's weakness, once the player has found it.** When a weapon hits a boss that hurts him more than any other does, a skull, the one on his health bar, comes up beside that weapon, and is there whenever X fights him. Nothing shows before: not which weapon it is, nor that there is one.
 
@@ -79,7 +88,8 @@ Everything on it is what the game has at that moment, and changes as the game ch
 ## Exceptions
 
 - **MMX-10 (`docs/DECISIONS.md`, press rather than write): the weapon's byte,** the owner's word of Dec 25, 2026: pressing through the weapons between was slow to see.
-
+- **MMX-10, MMX-13: a Sub Tank by a health capsule,** the owner's word of Dec 25, 2026: the weapons screen opening and its cursor going to the tank was slow to see. The filling is the game's own.
+- **MMX-13 (Philosophy 3): USE? and the blinking bar.** The game asks nothing. The letters and their color are the ones its people talk in.
 - **MMX-2 (Philosophy 3): the game's arrangement, bigger.** The frame is wider and taller than the game's, and the parts are drawn larger than it: laid out for touch.
 - **MMX-12 (Philosophy 3): the stage page.** The game never says what a stage holds. All its pieces are the game's own art and letters.
 - **MMX-12 (Philosophy 3): the dark shapes** for what wasn't found.
@@ -87,11 +97,13 @@ Everything on it is what the game has at that moment, and changes as the game ch
 
 ## How it's found (host)
 
-How it's written: `mmx_write_ranges: $0BDB`, one byte, by `emu_apply` alone.
+How it's written: `mmx_write_ranges: $0BDB`, one byte; `$1628`, the game's 16 items of 30 (hex) bytes; `$1F83`, the 4 Sub Tanks; by `emu_apply` alone.
 
 The memory, and how each address was proven, is in `tools/labels/DED53C64.txt` (1.1) and `1033EBA4.txt` (1.0), the same in both. What the page uses: `mode`, `game_step`, `stage_step`, `ending` (what is up), `weapon`, `weapon_energy`, `escape_unit`, `sub_tanks`, `lives`, `health`, `health_max`, `upgrades`, `heart_tanks`; `boss_slot`, `last_shot`; and for a tap `shots`, `x_state`, `stage_cleared`, `scene`, `menu_open`, `buttons`.
 
 **The switch** is the code at `8199D3`: R goes on to the next weapon owned and from the last to the X.Buster, L back, both together straight to the X.Buster. It does nothing with a shot on the screen, in a scene, with the stage cleared, or with X in states 18 or 42 (hex).
+
+**A health capsule** is the game's item 2 (its code: `82E342` in 1.1). An enemy drops one with `84A35A` and `84A3D2`: the first free of 16 places from `7E1628`, 30 (hex) bytes each; then its number at +0A, big (0) or small (1) at +0B, its place at +05 and +08, and 1 at +00. X touching it puts 6 at +02 and 0 at +03, and from there it's `82E4D5`: stop everything (`7E1F13` to `7E1F19`, X's state 18), then every 4 frames one more health with sound 0C, as many times as +27 says (8 or 2) or till X is full; let go; free the place. RetroDS makes one at that point (+01 2, +02 6, +03 0) where X stands, so it's never drawn, and once the game has begun it, puts what the tank gives at +27. In the game's weapons screen a tank gives 1 a step or 2 (`80C6D3`): 2 when the byte at `7E1F83` plus X's health less 10 ends in E or F. It looks meant for the tank's own byte, so that a full one gives double; as it is, X's health decides: 9 or less reads past the memory, where the console answers 1F, so always 2; more, a tank's or a weapon's byte, nearly always 1. Then the tanks after it move up (`80CDA1`).
 
 **In the cartridge** (Dec 24, 2026): the same bytes at the same addresses in both versions.
 

@@ -1,9 +1,9 @@
 /* Mega Man X's second screen (docs/games/mega-man-x.md, MMX-1 and on): the
  * game's weapons screen, bigger, and the page of its eight stages, laid out
  * from the cartridge's own art and tables and the game's memory; what a tap
- * on a weapon or a Sub Tank presses (MMX-5, MMX-13); a boss's weakness once
+ * on a weapon or a Sub Tank presses and writes (MMX-5, MMX-13); a boss's weakness once
  * it's found (MMX-14).
- * The same code for 1.0 and 1.1 (MMX-11). Nothing here writes to the game. */
+ * The same code for 1.0 and 1.1 (MMX-11). Nothing here writes to the game: the caller does. */
 #ifndef RETRODS_MMX_H
 #define RETRODS_MMX_H
 
@@ -35,7 +35,8 @@ typedef struct {
 	int lives;
 	int armor;              /* 1 head, 2 arm, 4 body, 8 legs */
 	int mark;               /* the weapon with the skull, 1 to 8 (MMX-14); 0 none */
-	int lit;                /* the tank lit, 0 to 3 (MMX-13); -1 none */
+	int lit;                /* the tank it asks about, 0 to 3 (MMX-13); -1 none */
+	int would;              /* its health bar drawn up to here instead; 0: as it is */
 	/* the stage page's, a stage each (MMX-12) */
 	uint8_t beaten[MMX_STAGES];
 	uint8_t found[MMX_STAGES];   /* MMX_HEART and so on */
@@ -100,21 +101,24 @@ int mmx_tap_after(MmxTap* t, const uint8_t* wram, Write out[1]);
 const WriteRange* mmx_write_ranges(int* n); /* MMX-10, for emu_apply */
 int mmx_shot_button(const uint8_t* wram);
 
-/* MMX-13: a Sub Tank used through the game's own weapons screen. Would it be
- * now? (there's something in it, X needs it, the screen would open) */
+/* MMX-13: a Sub Tank used where X stands. Would it be now? (there's something
+ * in it, X needs it, the game would open its weapons screen) */
 bool mmx_tank_usable(const uint8_t* wram, int tank);
+int mmx_tank_would(const uint8_t* wram, int tank); /* X's health with it */
+int mmx_menu_button(const uint8_t* wram);          /* a pad, as MMX-5's */
 typedef struct {
-	int tank;       /* -1: nothing being done */
-	int step, frames, tries;
-	int hold, gap;
-	int pad;
-	bool dimmed;    /* the screen has begun to fade */
+	int tank;        /* -1: nothing being done */
+	int at;          /* the capsule's place in the game's memory; 0 not made yet */
+	int frames;
 	const char* why; /* how it ended (for the log) */
 } MmxTankUse;
+#define MMX_TANK_WRITES 10
 void mmx_tank_start(MmxTankUse* u, int tank);
-/* before each frame, while u->tank >= 0: what it holds. alone: the player's
- * own buttons wait */
-int mmx_tank_frame(MmxTankUse* u, const uint8_t* wram, bool* alone);
+void mmx_tank_resume(MmxTankUse* u, int tank, int at); /* one a state has begun; nothing if it can't be */
+/* before each frame, while u->tank >= 0, and after it: the bytes to write, how
+ * many. The menu button waits for that long */
+int mmx_tank_before(MmxTankUse* u, const uint8_t* wram, Write out[MMX_TANK_WRITES]);
+int mmx_tank_after(MmxTankUse* u, const uint8_t* wram, Write out[MMX_TANK_WRITES]);
 
 /* MMX-14: the weaknesses the player has found, and the fight going on */
 typedef struct {

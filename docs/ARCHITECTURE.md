@@ -160,7 +160,8 @@ Each game's rules, addresses and data formats are its page in
   only when that changes. A tap on a weapon writes the one beside it to the
   game's memory (one byte, `$7E0BDB`: MMX-10) and presses the game's Select L
   or Select R once, as the player set them (MMX-5); a Sub Tank is used by
-  buttons alone (MMX-13). The weaknesses found (MMX-14) are kept in RetroDS's
+  one of the game's own health capsules, written into a free place among its
+  items, so the game does the filling (MMX-13). The weaknesses found (MMX-14) are kept in RetroDS's
   states (`MMXW`).
 - **Super Mario World 2: Yoshi's Island** (USA 1.0 and Rev 1; `src/yi.c`,
   `game_yi.c`; YI-1 to 24). A Super FX game. The second screen is put

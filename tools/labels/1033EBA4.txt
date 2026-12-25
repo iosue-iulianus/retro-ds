@@ -20,10 +20,13 @@
     04 written: L went to the Homing Torpedo; 10 with two weapons only: the weapons screen opened on the Shotgun Ice
 7E0BDD 1 shots  X's on the screen: L and R do nothing until it is 0
     02 held: R did nothing
+7E0C13 1 x_blinks  frames X can't be hit again for, 3C at the most; he's drawn every other one
 7E1ED2 1 menu_cursor  the weapons screen's: 0 X.Buster, 1 to 8 the weapons as in weapon, 9 Escape Unit, A to D the Sub Tanks
     05 written: the Storm Tornado lit, and in use once the screen was closed
+7E1628 16x48 items  what lies about in a stage, 16 places: +0 there, +0A its number (2 a health capsule, 1 a weapon's), +0B big (0) or small (1), +05 and +08 its place, +02 6 once X has it, +27 how much is still to come
 7E1F0E 2 boss_slot  the object that has the boss's health bar; 0 none. In it: +0 there, +0A its number, +27 its health (80 more, just hit), +28 its row of the damage table
     the same in this version
+7E1F13 1x7 standing_still  1 while X takes something: what stands still, a kind of thing each
 7E1F1D 1 last_shot  the kind of the shot that hit last: 00 to 06 the X.Buster's, 07 to 0E the weapons in their order, 10 to 17 the same charged
     the same in this version
 7E1F23 1 stage_cleared  80 the boss beaten: L and R do nothing, and the stage ends

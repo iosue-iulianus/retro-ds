@@ -3,8 +3,7 @@
  * stage select the page of its stages, elsewhere the logo. src/mmx.c reads the
  * game and lays the pages out as pieces of one picture: a change of the
  * numbers sends nothing to the GPU. A tap on a weapon switches to it (MMX-5),
- * two on a Sub Tank use it (MMX-13), with the game's own buttons and one byte
- * of its memory (MMX-10). Which weaknesses were found (MMX-14) is kept for the
+ * two on a Sub Tank use it (MMX-13): what's written for them is MMX-10's. Which weaknesses were found (MMX-14) is kept for the
  * session and in its states. */
 #include "game_screens.h"
 #include "i18n.h"
@@ -21,17 +20,18 @@ static int hits[MMX_HITS][4];
 static SDL_Texture* art[2];
 static bool artOld[2];    /* the frame made again since it was sent */
 static MmxTap tap = { .to = -1 }; /* MMX-5: the weapon tapped */
-/* MMX-13: the tank lit, for how many frames more, and the one being used */
+/* MMX-13: the tank it asks about, for how many frames more, and the one being used */
 static int lit = -1, litFor;
 static MmxTankUse use = { .tank = -1 };
-#define LIT_FOR 300       /* five seconds */
+#define LIT_FOR 180       /* three seconds */
+#define BLINK 12          /* frames of the health bar each way */
 static MmxWeak weak;      /* MMX-14 */
 
 /* what was tapped let go: another moment of the game, or the session's end */
 static void forget_taps(void) {
 	tap = (MmxTap) { .to = -1 };
 	lit = -1;
-	use.tank = -1, use.hold = 0;
+	use.tank = -1;
 }
 
 static void mx_close(void) {
@@ -82,8 +82,8 @@ static uint32_t keys_of(int pad) {
 	}
 	return keys;
 }
-/* the one byte this game is written at (MMX-10) */
-static void put_weapon(const Write* w, int n, const char* what) {
+/* where this game is written (MMX-10) */
+static void put(const Write* w, int n, const char* what) {
 	int nOk;
 	const WriteRange* ok = mmx_write_ranges(&nOk);
 	if (n > 0) emu_apply(&emu, what, w, n, ok, nOk);
@@ -92,11 +92,13 @@ static void put_weapon(const Write* w, int n, const char* what) {
 static uint32_t mx_keys(uint32_t keys) {
 	if (use.tank >= 0) { /* MMX-13 */
 		const uint8_t* w = wram();
-		bool alone;
+		if (!w) return keys;
+		Write out[MMX_TANK_WRITES];
 		int tank = use.tank;
-		uint32_t mine = w ? keys_of(mmx_tank_frame(&use, w, &alone)) : 0;
+		put(out, mmx_tank_before(&use, w, out), "MMX-13 a health capsule");
 		if (use.tank < 0) fprintf(stderr, "MMX-13: Sub Tank %d: %s\n", tank + 1, use.why);
-		return w && alone ? mine : keys | mine;
+		else keys &= ~keys_of(mmx_menu_button(w)); /* (with its screen up the game wouldn't get to it) */
+		return keys;
 	}
 	if (tap.to >= 0) { /* MMX-5 */
 		const uint8_t* w = wram();
@@ -106,7 +108,7 @@ static uint32_t mx_keys(uint32_t keys) {
 		bool noShot;
 		int player = keys & keys_of(mmx_shot_button(w)) ? mmx_shot_button(w) : 0;
 		uint32_t mine = keys_of(mmx_tap_frame(&tap, w, player, out, &n, &noShot));
-		put_weapon(out, n, "MMX-5 beside the weapon tapped");
+		put(out, n, "MMX-5 beside the weapon tapped");
 		if (tap.to < 0) fprintf(stderr, "MMX-5: weapon %d: %s\n", to, tap.why);
 		if (noShot) keys &= ~keys_of(mmx_shot_button(w));
 		return keys | mine;
@@ -118,15 +120,21 @@ static void mx_tick(void) {
 	const uint8_t* w = mx ? wram() : NULL;
 	if (!w) return;
 	Write back[1];
-	put_weapon(back, mmx_tap_after(&tap, w, back), "MMX-5 put back");
+	put(back, mmx_tap_after(&tap, w, back), "MMX-5 put back");
+	if (use.tank >= 0) { /* MMX-13 */
+		Write out[MMX_TANK_WRITES];
+		int tank = use.tank;
+		put(out, mmx_tank_after(&use, w, out), "MMX-13 what it holds, the tanks");
+		if (use.tank < 0) fprintf(stderr, "MMX-13: Sub Tank %d: %s\n", tank + 1, use.why);
+	}
 	MmxState now;
 	MmxWeak was = weak;
 	int mark = mmx_weak_tick(mx, w, &weak);
 	if (mark && was.known[weak.boss] != mark) fprintf(stderr, "MMX-14: boss %02X: weapon %d is his weakness\n", (unsigned) weak.boss, mark);
-	/* (lit five seconds, while it could still be used, and while it is) */
-	if (lit >= 0 && use.tank < 0 && (--litFor <= 0 || !mmx_tank_usable(w, lit))) lit = -1;
+	/* (it asks for three seconds, while the tank could still be used) */
+	if (lit >= 0 && (--litFor <= 0 || !mmx_tank_usable(w, lit))) lit = -1;
 	mmx_state(mx, w, &now);
-	if (now.page == MMX_WEAPONS_PAGE) now.mark = mark, now.lit = lit;
+	if (now.page == MMX_WEAPONS_PAGE) now.mark = mark, now.lit = lit, now.would = lit >= 0 && (LIT_FOR - litFor) / BLINK % 2 == 0 ? mmx_tank_would(w, lit) : 0;
 	if (now.page != MMX_SAME && memcmp(&now, &st, sizeof st)) st = now, laidW = 0; /* MMX-1: loading, the last page stays */
 }
 
@@ -178,8 +186,8 @@ static int mx_touch(const Pointer* p) {
 		if (hit(MMX_ITEMS + i, p) && mmx_tank_usable(w, i)) tank = i;
 	}
 	if (tank >= 0 && tank == lit) {
-		fprintf(stderr, "MMX-13: Sub Tank %d used with the game's buttons\n", tank + 1);
-		tap.to = -1;
+		fprintf(stderr, "MMX-13: Sub Tank %d used\n", tank + 1);
+		tap.to = lit = -1;
 		mmx_tank_start(&use, tank);
 		return 1;
 	}
@@ -206,9 +214,17 @@ static void mx_state_load(const uint8_t* b, size_t n, bool replay) {
 	for (uint32_t i = 0; k && size == sizeof weak.known && i < size; ++i) {
 		if (k[i] && k[i] <= MMX_STAGES) weak.known[i] = k[i];
 	}
+	uint16_t u[2];
+	if ((k = blob_find(b, n, "MMXU", &size)) && size == sizeof u) {
+		memcpy(u, k, sizeof u);
+		mmx_tank_resume(&use, u[0], u[1]);
+	}
 }
 static void mx_state_save(Blob* b) {
 	if (mx) blob_section(b, "MMXW", weak.known, sizeof weak.known);
+	/* MMX-13: a capsule made that the game hasn't begun yet */
+	const uint16_t u[2] = { (uint16_t) use.tank, (uint16_t) use.at };
+	if (mx && use.tank >= 0 && use.at) blob_section(b, "MMXU", u, sizeof u);
 }
 static void mx_restart(void) {
 	forget_taps();

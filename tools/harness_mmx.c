@@ -28,6 +28,7 @@
 
 static Mmx* mmx;
 static MmxWeak weak;
+static int asked = -1; /* the tank `ask` was about, for `page` */
 static int mark;
 
 static bool opened(const char* romPath) {
@@ -97,7 +98,7 @@ static int script(Emu* e, const char* rom, const HarnessLine* l) {
 	static MmxState st; /* (while the game loads the last page stays, as in the app) */
 	MmxState now;
 	mmx_state(mmx, w, &now);
-	if (now.page == MMX_WEAPONS_PAGE) now.mark = mark;
+	if (now.page == MMX_WEAPONS_PAGE) now.mark = mark, now.lit = asked, now.would = asked >= 0 ? mmx_tank_would(w, asked) : 0;
 	if (now.page != MMX_SAME) st = now;
 	if (!strcmp(l->s1, "state")) {
 		if (now.page == MMX_SAME) printf("mmx as it was\n");
@@ -139,17 +140,25 @@ static int script(Emu* e, const char* rom, const HarnessLine* l) {
 		uint32_t* t = mmx_title(mmx, &tw, &th);
 		if (t) picture(l->s2, t, tw, th);
 		free(t);
+	} else if (!strcmp(l->s1, "ask")) {
+		int t = atoi(l->s2) - 1;
+		asked = mmx_tank_usable(w, t) ? t : -1;
+		printf("mmx ask %s: %s, health to %d\n", l->s2, asked < 0 ? "no" : "yes", asked < 0 ? 0 : mmx_tank_would(w, t));
 	} else if (!strcmp(l->s1, "use")) {
 		MmxTankUse u;
 		mmx_tank_start(&u, atoi(l->s2) - 1);
-		int frames = 0;
-		for (; frames < 900; ++frames) {
-			bool alone;
-			int pad = mmx_tank_frame(&u, w, &alone);
+		uint32_t held = *l->s3 ? parse_keys(l->s3) : 0;
+		int frames = 0, writes = 0, nOk;
+		const WriteRange* ok = mmx_write_ranges(&nOk);
+		for (; u.tank >= 0 && frames < 900; ++frames) {
+			Write out[MMX_TANK_WRITES];
+			int k = mmx_tank_before(&u, w, out);
 			if (u.tank < 0) break;
-			frame(e, keys_of(pad));
+			if (k) writes += emu_apply(e, "capsule", out, k, ok, nOk);
+			frame(e, held & ~keys_of(mmx_menu_button(w)));
+			if ((k = mmx_tank_after(&u, w, out))) writes += emu_apply(e, "tank", out, k, ok, nOk);
 		}
-		printf("mmx use %s: %s, %d frames\n", l->s2, u.tank < 0 ? u.why : "never ended", frames);
+		printf("mmx use %s: %s, %d frames, %d written\n", l->s2, u.tank < 0 ? u.why : "never ended", frames, writes);
 	} else if (!strcmp(l->s1, "weak")) {
 		printf("mmx weak boss %02X weapon %d\n", (unsigned) weak.boss, mark);
 	} else if (!strcmp(l->s1, "tap")) {
@@ -180,7 +189,7 @@ static int script(Emu* e, const char* rom, const HarnessLine* l) {
 		const WriteRange* ok = mmx_write_ranges(&nOk);
 		printf("mmx offlist %d, weapon %02X\n", emu_apply(e, "offlist", two, 2, ok, nOk), w[0xBDB]);
 	} else {
-		fprintf(stderr, "mmx: state, page NAME [W H], own NAME, title NAME, use N, weak, tap N [KEYS], can, offlist\n");
+		fprintf(stderr, "mmx: state, page NAME [W H], own NAME, title NAME, ask N, use N [KEYS], weak, tap N [KEYS], can, offlist\n");
 	}
 	return 0;
 }

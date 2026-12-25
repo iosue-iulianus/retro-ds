@@ -153,7 +153,11 @@ are any.
   two taps use a Sub Tank (MMX-13); a skull beside a boss's weakness once the
   player has found it (MMX-14). A tap on a far weapon writes one byte, so
   that it switches straight there (MMX-5, MMX-10): a listed exception. The
-  game starts on the top screen (MMX-15).
+  game starts on the top screen (MMX-15). After playing it, the same day: a
+  Sub Tank is used without the weapons screen opening, by one of the game's
+  own health capsules (MMX-10, a listed exception), and the first tap asks
+  USE? with X's health bar blinking up to what it would be (MMX-13), so the
+  player learns the two taps by doing them, with no standing hint.
 - **One fix to SwanStation's state check, the owner's exception** (Dec 20,
   2026, #183): `scripts/cores/swanstation-states.patch` changes one bound
   in its check of a state's timing events, from a frame to the core's own
