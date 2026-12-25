@@ -22,6 +22,10 @@
     02 held: R did nothing
 7E1ED2 1 menu_cursor  the weapons screen's: 0 X.Buster, 1 to 8 the weapons as in weapon, 9 Escape Unit, A to D the Sub Tanks
     05 written: the Storm Tornado lit, and in use once the screen was closed
+7E1F0E 2 boss_slot  the object that has the boss's health bar; 0 none. In it: +0 there, +0A its number, +27 its health (80 more, just hit), +28 its row of the damage table
+    the same in this version
+7E1F1D 1 last_shot  the kind of the shot that hit last: 00 to 06 the X.Buster's, 07 to 0E the weapons in their order, 10 to 17 the same charged
+    the same in this version
 7E1F23 1 stage_cleared  80 the boss beaten: L and R do nothing, and the stage ends
     80 written in Launch Octopus's stage: the weapon won
 7E1F24 1 menu_open  the weapons screen: 1 up, 80 more closing, 40 more a weapon chosen
@@ -46,5 +50,7 @@
     0A written: X on the weapons screen with the arm and legs
 7E1F9A 1 health_max  10 at the start, 2 more a Heart Tank, 20 at most
     18 written: the bar that long
+7E1F9C 1 heart_tanks  a bit a stage: Chill Penguin 01, Armored Armadillo 02, Storm Eagle 04, Sting Chameleon 08, Flame Mammoth 10, Boomer Kuwanger 20, Spark Mandrill 40, Launch Octopus 80
+    the same in this version
 7EFFC0 1x6 buttons  the options' buttons, a byte each: shot, jump, dash, Select L, Select R, menu; Y 40, B 80, A 20, X 10, L 08, R 04, SELECT 02, START 01, 0 none
     10 written for Select R: X stepped the weapon and R didn't; 0 for Select L: L did nothing; 02 for menu: SELECT opened the weapons screen
