@@ -814,7 +814,7 @@ msgid "Basic scanlines"
 msgstr ""
 
 #: src/config.c
-msgid "Basic scanlines: a pattern over both screens. CRT: the game's screen drawn as an old television's."
+msgid "Basic scanlines: a pattern over both screens. CRT: both screens drawn as an old television's."
 msgstr ""
 
 #: src/library.c

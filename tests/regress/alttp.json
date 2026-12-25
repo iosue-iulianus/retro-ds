@@ -529,6 +529,8 @@
     "seed": 5
    }
   },
+  {"id": "alttp-shader-pages", "rules": [], "golden": [], "settings": {"shader": "crt-gdv-mini"}, "env": {"SDL_RENDER_DRIVER": "opengles2"}, "expect": "#238, a page that fills the screen, and a map that zooms. Shader on CRT gdv-mini: the items, then (X) the map, its ground and its markers' words as sharp as without, under even lines that stay where they are; slide: the items going down off the map, one set of lines all the while.", "state": "harness-pendants-outside", "script": ["60 SHOT:items", "61 X", "65 -", "66 SHEET:slide,102,12", "160 SHOT:map"], "checks": [{"type": "no_log", "what": "the shader was drawn", "match": "^shader.*(not drawn|didn't|is plain)"}, {"type": "log", "what": "the lines of the items' picture, over the whole screen", "match": "^shader: the second screen's page: 224 lines in 0,0 1920x1080"}]},
+  {"id": "alttp-shader-logo", "rules": [], "golden": [], "settings": {"shader": "crt-gdv-mini"}, "env": {"SDL_RENDER_DRIVER": "opengles2"}, "expect": "#238: the logo through CRT gdv-mini (Link in a house): whole, dimmed as without, its lines the television's 224.", "state": "harness-castle-house", "script": ["61 X", "65 -", "160 SHOT:logo"], "checks": [{"type": "no_log", "what": "the shader was drawn", "match": "^shader.*(not drawn|didn't|is plain)"}, {"type": "log", "what": "the logo's 224 lines", "match": "^shader: the second screen's page: 224 lines in 343,0 1234x1080|^shader: the second screen's page: 224 lines in 343,-\\d+ 1234x1080"}]},
   {
    "id": "alttp-scanlines",
    "rules": [],

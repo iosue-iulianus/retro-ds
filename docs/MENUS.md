@@ -60,16 +60,29 @@ its own, nor RetroDS's menus.
 
 **The CRT shaders** (#229, a trial: CRT gdv-mini, CRT pi, CRT zfast) are
 kept apart from the patterns. A pattern only darkens what's already drawn; these read the
-finished picture and draw it anew, so they never go through
-`ui_shader_over`. They're on the game's screen only, whichever screen that
-is: `draw_game` makes its picture in the game's own pixels, what covers
-part of it included (`ui_crt_begin`, `ui_crt_end`), and `crt.c` draws that
-at the game's place, at either Game screen scale. The second screen, overlays and
-menus aren't touched. gdv-mini is first in the list after Off (the
+finished picture and draw it anew. They're on both screens (#238: on the
+game's alone until Dec 25, 2026), one setting for the two:
+
+- **The game's screen:** `draw_game` makes its picture in the game's own
+  pixels, what covers part of it included (`ui_crt_begin`, `ui_crt_end`),
+  and `crt.c` draws that at the game's place, at either Game screen scale.
+- **The second screen's page** (every kind of page, the logo too: the owner,
+  Dec 25, 2026, from pictures) is drawn as without a shader into a picture
+  the screen's size (`ui_crt_page_begin`), and the shader runs over it once.
+  It keeps its own detail: read at a television's lines alone, as the game's
+  picture is, small numbers and a map zoomed out blurred. Only the lines and
+  the glow are the shader's.
+- **How many lines a page has, its module says** as it draws, with the call
+  Basic scanlines use: `if (SHADER_ON) ui_shader_over(s, r, lines)`, or a
+  picture drawn whole with `SHADER_ON`. They go on to the screen's edges.
+  Two pages beside each other (Symphony of the Night's, sliding) each have
+  their own. A page that says none stays plain, and the log says so.
+
+Overlays, menus, notices and the Dreamcast's VMU aren't touched. gdv-mini is first in the list after Off (the
 owner, Dec 24, 2026, from pictures). Shader still starts at Off, and the
 shader hotkey turns on the last one chosen, Basic scanlines until then. They need SDL's OpenGL ES 2 renderer (every Android
 device; on the PC, `SDL_RENDER_DRIVER=opengles2`). Where one can't run or
-doesn't compile, the picture is drawn with no shader and the log says why.
+doesn't compile, the picture or the page is drawn with no shader and the log says why.
 A Dreamcast picture of over 512 lines is drawn without.
 With one chosen, Shader's note (Settings, Settings for this game, the pause
 menu) is "CRT shaders need medium performance mode or higher. Not tested on

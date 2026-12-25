@@ -394,7 +394,7 @@
     "DKC2-7",
     "DKC2-9"
    ],
-   "expect": "The G taken with K, O and N in hand, the counters hidden and Shader on CRT gdv-mini, drawn by the PC's OpenGL ES 2 (#229). The game's screen has the shader's lines: the G seen rising, then no row of letters and no lives, as without it. The page has none: pixel for pixel the page with no shader.",
+   "expect": "The G taken with K, O and N in hand, the counters hidden and Shader on CRT gdv-mini, drawn by the PC's OpenGL ES 2 (#229). The game's screen has the shader's lines: the G seen rising, then no row of letters and no lives, as without it. The page has them too, 224 of them (#238): its letters, numbers and coins as sharp as without.",
    "state": "level-before-g",
    "settings": {
     "shader": "crt-gdv-mini"
@@ -402,19 +402,17 @@
    "env": {
     "SDL_RENDER_DRIVER": "opengles2"
    },
-   "golden_mask": [
-    [
-     320,
-     1080,
-     1600,
-     2040
-    ]
-   ],
+   "golden": [],
    "checks": [
     {
      "type": "log",
      "what": "the shader compiled",
      "match": "^shader crt-gdv-mini: compiled in "
+    },
+    {
+     "type": "log",
+     "what": "the page through it too",
+     "match": "^shader: the second screen's page: 224 lines in 0,0 1920x1080"
     },
     {
      "type": "no_log",
