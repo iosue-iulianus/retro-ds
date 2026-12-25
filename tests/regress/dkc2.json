@@ -417,7 +417,7 @@
     {
      "type": "no_log",
      "what": "and was drawn",
-     "match": "^shader .*(not drawn|didn't)"
+     "match": "^shader.*(not drawn|didn't|is plain)"
     }
    ],
    "script": [

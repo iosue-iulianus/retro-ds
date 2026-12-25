@@ -22,6 +22,11 @@ Fails when:
            (the app's soaks: "ticks" over "short_ticks", regress.py's
            SHORT_SOAK_TICKS by default; a check's: on regress.py's
            SOAK_CHECKS and reading RETRODS_SOAKS for its two lengths)
+  shaders  a game has no case that shows its second screen's page under a
+           CRT shader and reads in the log how many lines the page says it
+           has, or it doesn't fail where the log says the page is plain
+           (#238: a page that forgets ui_shader_over looks right until a
+           player turns a shader on). A game left out: NO_PAGE_SHADER, with why
   parts    a check split into cases side by side ("part": [k, n], #106)
            isn't parts 1 to n each once, or its function doesn't take its
            share (check_part())
@@ -71,6 +76,15 @@ RULE = re.compile(r"^\*\*([A-Z0-9]+-\d+)\.(.*)$", re.M)
 PLAYED_ELSEWHERE = {
     "NFL 2K5 (Beta)": "played in RetroDX, from the Xbox games folder RetroDS hands it (#128)",
 }
+
+
+# Games whose second screen no shader goes over: no case for it (check_shaders). Its tag, and why.
+NO_PAGE_SHADER = {
+    "dc": "its second screen is the VMU, an LCD of its own (docs/MENUS.md, Shader)",
+}
+# What the app says of a page under a CRT shader (src/ui.c's crt_page_draw): its lines, or that it gave none
+PAGE_LINES = "shader: the second screen's page: "
+PAGE_PLAIN = "shader: the second screen's page is plain: it doesn't say how many lines it has"
 
 
 def read(path):
@@ -129,6 +143,7 @@ def collect():
         "theme_pages": [(p[0], p[1]) for r in theme_check.RUNS for p in r["pages"]],
         "marks": dict(theme_check.MARKS),
         "check_games": "\n".join(read(f) for f in git_files("tools") if re.match(r"tools/check(_\w+|s_\w+)\.py$", f)),   # (check_games.py, check_lib.py, each game's checks_<game>.py)
+        "crt_shaders": re.findall(r'\{\s*"([^"]+)",\s*"[^"]+",\s*SH_CRT_', config_c), "ui_c": read("src/ui.c"), "no_page_shader": dict(NO_PAGE_SHADER),
         "soak_checks": list(regress.SOAK_CHECKS), "short_ticks": regress.SHORT_SOAK_TICKS,
         "scripts": scripts,
         "times": regress.recorded_times(),
@@ -271,6 +286,36 @@ def check_soaks(d, fail, warn):
             fail("soaks: %s's check %s is a soak not on tools/regress.py's SOAK_CHECKS (its short run's time is kept apart there)" % (c["id"], c["check"]))
 
 
+def check_shaders(d, fail, warn):
+    """each game's page under a CRT shader (#238): a case with one on, drawn
+    by OpenGL ES 2 (no other renderer runs them), whose log checks want the
+    page's lines and refuse a plain page; not a heavy one alone, which no
+    pull request would run"""
+    if not d["crt_shaders"] or PAGE_LINES not in d["ui_c"] or PAGE_PLAIN not in d["ui_c"]:
+        fail("shaders: src/config.c's CRT shaders, or what src/ui.c logs of a page's lines (%r, %r), aren't found: "
+             "change tools/suite_check.py with them" % (PAGE_LINES, PAGE_PLAIN))
+        return
+    for tag in d["no_page_shader"]:
+        if tag not in d["games"]:
+            fail("shaders: NO_PAGE_SHADER has %r, which isn't a game in tools/games.py's GAMES" % tag)
+    cases = all_cases(d)
+    for tag in d["games"]:
+        if tag in d["no_page_shader"]:
+            continue
+        on = [c for c in cases if c["game"] == tag and c.get("settings", {}).get("shader") in d["crt_shaders"] and
+              c.get("env", {}).get("SDL_RENDER_DRIVER") == "opengles2" and not c.get("heavy")]
+
+        def says(c):
+            logs = [k for k in c.get("checks", []) if k.get("type") in ("log", "no_log")]
+            return (any(k["type"] == "log" and PAGE_LINES in k["match"] for k in logs) and
+                    any(k["type"] == "no_log" and re.search(k["match"], PAGE_PLAIN, re.M) for k in logs))
+        if not any(says(c) for c in on):
+            fail("shaders: %s has no case for its page under a CRT shader (\"settings\": {\"shader\": \"crt-gdv-mini\"}, \"env\": {\"SDL_RENDER_DRIVER\": \"opengles2\"}, "
+                 "a \"log\" check for \"^%sN lines in \", a \"no_log\" check that finds \"is plain\"; not \"heavy\")%s: its page has to say how many "
+                 "lines it has (ui_shader_over; docs/ARCHITECTURE.md, Adding a game; docs/TESTING.md, Adding a game to the suite)"
+                 % (tag, PAGE_LINES, ": %s don't check it" % " ".join(c["id"] for c in on) if on else ""))
+
+
 def check_parts(d, fail, warn):
     """a check split into cases run side by side (#106: "part": [k, n]):
     its parts are 1 to n, each once, and its function takes its share"""
@@ -366,7 +411,7 @@ def check_serial(d, fail, warn):
                      "and no \"serial:\" comment saying why" % f)
 
 
-CHECKS = [check_games, check_cases, check_soaks, check_parts, check_files, check_pages, check_times, check_serial]
+CHECKS = [check_games, check_cases, check_soaks, check_shaders, check_parts, check_files, check_pages, check_times, check_serial]
 
 
 def run_checks(d):
@@ -426,6 +471,29 @@ def self_test():
     expect("a soak no longer than a short one", short_soak, "no short length")
     expect("a soak check not reading RETRODS_SOAKS", lambda d: d.__setitem__("check_games", d["check_games"].replace("RETRODS_SOAKS", "X")), "doesn't read RETRODS_SOAKS")
     expect("a soak check off SOAK_CHECKS", lambda d: d["soak_checks"].clear(), "ff6soak is a soak not on tools/regress.py's SOAK_CHECKS")
+
+    def no_shader(d):
+        d["cases"]["yi.json"]["cases"] = [c for c in d["cases"]["yi.json"]["cases"] if c.get("settings", {}).get("shader") not in d["crt_shaders"]]
+    expect("a game with no case for its page under a CRT shader", no_shader, "yi has no case for its page under a CRT shader")
+
+    def unread(kind):
+        def change(d):
+            for c in d["cases"]["dkc.json"]["cases"]:
+                if c.get("settings", {}).get("shader") in d["crt_shaders"]:
+                    c["checks"] = [k for k in c["checks"] if k["type"] != kind]
+        return change
+    expect("... one that doesn't read the page's lines", unread("log"), "dkc has no case for its page under a CRT shader")
+    expect("... one that lets a plain page through", unread("no_log"), "dkc has no case for its page under a CRT shader")
+
+    def heavy_shader(d):
+        for c in d["cases"]["yi.json"]["cases"]:
+            if c.get("settings", {}).get("shader") in d["crt_shaders"]:
+                c["heavy"] = True
+    expect("... only in the heavy run", heavy_shader, "yi has no case for its page under a CRT shader")
+    expect("... a new game", add_game, "ct has no case for its page under a CRT shader")
+    expect("a game left out of it that isn't one", lambda d: d["no_page_shader"].__setitem__("ct", "x"), "NO_PAGE_SHADER has 'ct'")
+    expect("the log's line changed", lambda d: d.__setitem__("ui_c", d["ui_c"].replace("second screen's page", "page")), "aren't found")
+
     def drop_part(d):
         d["cases"]["ff6.json"]["cases"] = [c for c in d["cases"]["ff6.json"]["cases"] if c.get("part", [0])[0] != 3]
     expect("a part of a split check removed", drop_part, "aren't parts 1 to n")
