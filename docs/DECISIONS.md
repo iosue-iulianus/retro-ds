@@ -148,6 +148,12 @@ are any.
   tap). The weapons not in use as dark as the game makes them; the Escape
   Unit kept, to look at; at the stage select, what the next stage starts
   with, since the game's memory has empty weapons there after a password.
+  *Dec 25, 2026 (#247):* at the stage select a page of the eight stages
+  instead (MMX-12), what wasn't found a dark shape once its boss is beaten;
+  two taps use a Sub Tank (MMX-13); a skull beside a boss's weakness once the
+  player has found it (MMX-14). A tap on a far weapon writes one byte, so
+  that it switches straight there (MMX-5, MMX-10): a listed exception. The
+  game starts on the top screen (MMX-15).
 - **One fix to SwanStation's state check, the owner's exception** (Dec 20,
   2026, #183): `scripts/cores/swanstation-states.patch` changes one bound
   in its check of a state's timing events, from a frame to the core's own

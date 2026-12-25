@@ -11,6 +11,8 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#include "writes.h"
+
 #define MMX_ITEMS 10    /* in the game's order: the X.Buster, its eight weapons, the Escape Unit */
 #define MMX_WEAPONS 9   /* those X can use: all but the last */
 #define MMX_TANKS 4
@@ -77,10 +79,26 @@ typedef enum {
 	MMX_CAN
 } MmxSwitch;
 MmxSwitch mmx_can_switch(const uint8_t* wram);
-/* the next press on the way to a weapon, as the console's pad has it (B 8000,
- * Y 4000, SELECT 2000, START 1000, A 80, X 40, L 20, R 10), in the buttons
- * the player gave Select L and Select R; 0: none, it's there or can't be */
-int mmx_press(const uint8_t* wram, int weapon);
+/* a tap on a weapon on its way there. A pad here is the console's (B 8000,
+ * Y 4000, SELECT 2000, START 1000, up 800, down 400, left 200, right 100,
+ * A 80, X 40, L 20, R 10), in the buttons the player gave each */
+typedef struct {
+	int to;           /* the weapon, 0 to 8; -1: nothing being done */
+	int wait, stuck;  /* frames waited for a shot to go; presses the game hasn't answered */
+	int hold, gap;    /* frames left of a press, and before the next */
+	int pad;
+	int from, beside; /* the weapon there was, and the one written for this frame (0 none) */
+	const char* why;  /* how it ended (for the log) */
+} MmxTap;
+void mmx_tap_start(MmxTap* t, int weapon);
+/* before each frame, while t->to >= 0: what it holds. player: what the player
+ * holds, a pad too. out: the byte to write first, *n of them; noShot: the
+ * player's shot button waits this frame */
+int mmx_tap_frame(MmxTap* t, const uint8_t* wram, int player, Write out[1], int* n, bool* noShot);
+/* after that frame: the byte to put back if the game didn't take the press */
+int mmx_tap_after(MmxTap* t, const uint8_t* wram, Write out[1]);
+const WriteRange* mmx_write_ranges(int* n); /* MMX-10, for emu_apply */
+int mmx_shot_button(const uint8_t* wram);
 
 /* MMX-13: a Sub Tank used through the game's own weapons screen. Would it be
  * now? (there's something in it, X needs it, the screen would open) */
@@ -88,14 +106,14 @@ bool mmx_tank_usable(const uint8_t* wram, int tank);
 typedef struct {
 	int tank;       /* -1: nothing being done */
 	int step, frames, tries;
-	int hold, gap;  /* frames left of a press, and before the next */
+	int hold, gap;
 	int pad;
 	bool dimmed;    /* the screen has begun to fade */
 	const char* why; /* how it ended (for the log) */
 } MmxTankUse;
 void mmx_tank_start(MmxTankUse* u, int tank);
-/* before each frame, while u->tank >= 0: the buttons it holds, as
- * mmx_press has them. alone: the player's own wait */
+/* before each frame, while u->tank >= 0: what it holds. alone: the player's
+ * own buttons wait */
 int mmx_tank_frame(MmxTankUse* u, const uint8_t* wram, bool* alone);
 
 /* MMX-14: the weaknesses the player has found, and the fight going on */

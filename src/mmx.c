@@ -70,6 +70,8 @@
 #define RAM_HEALTH 0x0BCF
 #define RAM_WEAPON 0x0BDB
 #define RAM_SHOTS 0x0BDD
+#define RAM_X_PAD 0x0BDE      /* what X was told in the last frame: 20 Select L, 10 Select R */
+#define RAM_X_PAD_2 0x0BDF    /* ... 40 shot */
 #define RAM_CLEARED 0x1F23
 #define RAM_MENU 0x1F24
 #define RAM_SCENE 0x1F31
@@ -569,16 +571,72 @@ static bool usable(const uint8_t* w, int weapon) {
 static int pad_of(int b) {
 	return (b & 0x80 ? 0x8000 : 0) | (b & 0x40 ? 0x4000 : 0) | (b & 0x20 ? 0x80 : 0) | (b & 0x10 ? 0x40 : 0) | (b & 0x08 ? 0x20 : 0) | (b & 0x04 ? 0x10 : 0) | (b & 0x02 ? 0x2000 : 0) | (b & 0x01 ? 0x1000 : 0);
 }
-int mmx_press(const uint8_t* w, int weapon) {
-	int now = w[RAM_WEAPON] / 2, l = pad_of(w[RAM_SELECT_L]), r = pad_of(w[RAM_SELECT_R]);
-	if (now >= MMX_WEAPONS || weapon < 0 || weapon >= MMX_WEAPONS || now == weapon || !usable(w, weapon)) return 0;
+int mmx_shot_button(const uint8_t* w) {
+	return pad_of(w[RAM_SHOT]);
+}
+const WriteRange* mmx_write_ranges(int* n) {
+	static const WriteRange ok[] = { { 0x7E0000 + RAM_WEAPON, 1, "the weapon in use (MMX-5)" } };
+	*n = 1;
+	return ok;
+}
+void mmx_tap_start(MmxTap* t, int weapon) {
+	*t = (MmxTap) { .to = weapon };
+}
+static int tap_end(MmxTap* t, const char* why) {
+	t->to = -1, t->why = why;
+	return 0;
+}
+#define TAP_WAIT 60           /* frames for a shot to go: a second */
+#define TAP_STUCK 5
+int mmx_tap_frame(MmxTap* t, const uint8_t* w, int player, Write out[1], int* n, bool* noShot) {
+	*n = 0, *noShot = false;
+	int now = w[RAM_WEAPON] / 2, to = t->to;
+	MmxSwitch can = mmx_can_switch(w);
+	if (can == MMX_CANT || now >= MMX_WEAPONS || !usable(w, to)) return tap_end(t, "the game doesn't switch now");
+	if (t->hold > 0) {
+		--t->hold;
+		return t->pad;
+	}
+	if (now == to) return tap_end(t, "in use");
+	if (t->gap > 0) {
+		--t->gap;
+		return 0;
+	}
+	if (can == MMX_WAIT) return ++t->wait > TAP_WAIT ? tap_end(t, "a shot on the screen for a second") : 0;
+	/* (Select L or R still down from before: another press of it wouldn't be new) */
+	if (w[RAM_X_PAD] & 0x30) return ++t->wait > TAP_WAIT ? tap_end(t, "Select L or R held") : 0;
+	t->stuck = t->from == now ? t->stuck + 1 : 0;
+	if (t->stuck > TAP_STUCK) return tap_end(t, "the game doesn't answer");
+	t->from = now;
+	int l = pad_of(w[RAM_SELECT_L]), r = pad_of(w[RAM_SELECT_R]);
 	int on = 0, back = 0; /* presses each way, past those not X's */
-	for (int i = now; i != weapon; i = (i + 1) % MMX_WEAPONS) on += usable(w, (i + 1) % MMX_WEAPONS);
-	for (int i = now; i != weapon; i = (i + MMX_WEAPONS - 1) % MMX_WEAPONS) back += usable(w, (i + MMX_WEAPONS - 1) % MMX_WEAPONS);
-	if (!l || !r) return l | r;
-	/* (both at once: straight to the X.Buster) */
-	if (!weapon && on > 1 && back > 1) return l | r;
-	return on <= back ? r : l;
+	for (int i = now; i != to; i = (i + 1) % MMX_WEAPONS) on += usable(w, (i + 1) % MMX_WEAPONS);
+	for (int i = now; i != to; i = (i + MMX_WEAPONS - 1) % MMX_WEAPONS) back += usable(w, (i + MMX_WEAPONS - 1) % MMX_WEAPONS);
+	t->hold = 1, t->gap = 2;
+	if (r && on == 1) return t->pad = r;
+	if (l && back == 1) return t->pad = l;
+	if (!to && l && r) return t->pad = l | r; /* (both at once: straight to the X.Buster) */
+	/* further: from the place beside it, X's weapon or not (the game steps
+	 * from there to the next that is). Never from the X.Buster's, 0: with that
+	 * in place the game would keep its energy in the fourth Sub Tank's byte */
+	int beside = r && to >= 2 ? to - 1 : l && to && to < MMX_WEAPONS - 1 ? to + 1 : 0;
+	if (beside) {
+		/* no shot may leave in this frame: one charged that the player lets go
+		 * of now goes first; a new press of the button comes a frame later */
+		bool shot = (player & pad_of(w[RAM_SHOT])) != 0, was = w[RAM_X_PAD_2] & 0x40;
+		if (was && !shot) return t->hold = t->gap = 0;
+		out[0] = (Write) { 0x7E0000 + RAM_WEAPON, (uint8_t) (beside * 2) };
+		*n = 1, *noShot = shot && !was, t->beside = beside, t->hold = 0;
+		return beside < to ? r : l;
+	}
+	return t->pad = !l || (r && on <= back) ? r : l; /* (0 with neither: it ends as not answered) */
+}
+int mmx_tap_after(MmxTap* t, const uint8_t* w, Write out[1]) {
+	int beside = t->beside;
+	t->beside = 0;
+	if (!beside || w[RAM_WEAPON] != beside * 2) return 0;
+	out[0] = (Write) { 0x7E0000 + RAM_WEAPON, (uint8_t) (t->from * 2) };
+	return 1;
 }
 
 /* ---- MMX-13: a Sub Tank, through the game's own weapons screen */
@@ -586,9 +644,14 @@ static int tank_of(const uint8_t* w, int tank) {
 	int t = w[RAM_TANKS + tank];
 	return t & 0x80 ? t & 15 : 0;
 }
+/* (the game's cursor comes to a tank of the left two, or from one of those
+ * to the one beside it: it keeps the full ones first, so that does) */
+static bool tank_reached(const uint8_t* w, int tank) {
+	return tank_of(w, tank) && (tank % 2 == 0 || tank_of(w, tank - 1));
+}
 bool mmx_tank_usable(const uint8_t* w, int tank) {
 	int health = w[RAM_HEALTH] & 127;
-	return tank >= 0 && tank < MMX_TANKS && tank_of(w, tank) && health && health < w[RAM_CAP] && w[RAM_SHOT] && w[RAM_MENU_KEY]
+	return tank >= 0 && tank < MMX_TANKS && tank_reached(w, tank) && health && health < w[RAM_CAP] && w[RAM_SHOT] && w[RAM_MENU_KEY]
 	    && w[RAM_MODE] == 2 && w[RAM_GAME_STEP] == 4 && w[RAM_STAGE_STEP] == 4 && !w[RAM_MENU] && !w[RAM_MENU_OFF] && !w[RAM_CLEARED] && !w[RAM_SCENE] && !w[RAM_ENDING];
 }
 enum { USE_OPEN, USE_FADE, USE_GO, USE_FILL, USE_CLOSE, USE_BACK };
@@ -792,7 +855,7 @@ static void x_himself(Page* p, const MmxState* st, int x, int y, int k) {
 	}
 }
 /* an item: its icon, its name over its bar */
-#define ITEM_W 94             /* (the widest name's end) */
+#define ITEM_W 88             /* (the longest name's end, and the bar's) */
 static void item(Page* p, const MmxState* st, int i, int x, int y, int k) {
 	const Mmx* d = p->d;
 	bool dark = i != st->weapon;
@@ -872,10 +935,11 @@ int mmx_layout(Mmx* d, const MmxState* st, int w, int h, MmxQuad* out, int hits[
 		hits[i][0] = x, hits[i][1] = y, hits[i][2] = column, hits[i][3] = row;
 		int left = x + (column - ITEM_W * ki) / 2;
 		item(&p, st, i, left, y + (row - 16 * ki) / 2, ki);
-		if (i && i == st->mark) { /* MMX-14: in what's left of its half, up to a little more than the icon's scale */
-			int side = x + column - (left + ITEM_W * ki), ks = least(ki + 1, side / 14);
-			if (ks < 3 * ki / 5) ks = 3 * ki / 5;
-			put(&p, d->skull, side >= 24 * ks ? left + (ITEM_W + 4) * ki : left + ITEM_W * ki + (side - 12 * ks) / 2, y + (row - 13 * ks) / 2, ks);
+		if (i && i == st->mark) { /* MMX-14: between it and what's to its right, as big as there's room for */
+			int room = column - ITEM_W * ki, ks = least(ki + 1, (room - 4 * k) / 12);
+			if (ks < 1) ks = 1;
+			int from = left + ITEM_W * ki;
+			put(&p, d->skull, room > 24 * ks ? from + 6 * ki : from + (room - 12 * ks) / 2, y + (row - 13 * ks) / 2, ks);
 		}
 	}
 

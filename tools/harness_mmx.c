@@ -12,8 +12,12 @@
  *                           a session, until it's done; how it ended, how long
  *   mmx weak                MMX-14: the boss's number and the weapon marked now
  *                           (looked at after every frame from the first `mmx`)
- *   mmx press N             MMX-5: what a tap on weapon N presses next, as the
- *                           console's pad has it, and whether the game takes it */
+ *   mmx tap N [KEYS]        MMX-5: a tap on weapon N, a frame at a time as in a
+ *                           session (KEYS held by the player), until it's done:
+ *                           how it ended, how long, the weapons seen after each
+ *                           frame, how many bytes were written
+ *   mmx can                 does the game switch weapon now?
+ *   mmx offlist             a write off the game's list (emu_apply must refuse it) */
 #include "harness.h"
 #include "../src/mmx.h"
 #include "png.h"
@@ -62,9 +66,26 @@ static void draw(const MmxState* st, int w, int h, uint32_t* px) {
 		}
 	}
 	printf("mmx pieces %d of %d\n", n, MMX_QUADS);
+	/* (the stage page: the frame, its title, then the portraits, the names and the items) */
+	static const int ORDER[MMX_STAGES] = { 0, 7, 3, 6, 1, 5, 4, 2 };
+	for (int i = 2, k = 0; st->page == MMX_STAGE_PAGE && i < n && k < MMX_STAGES; ++i) {
+		if (q[i].sw == 42 && q[i].sh == 41) printf("mmx face %d at %d,%d %dx%d\n", ORDER[k++], q[i].x, q[i].y, q[i].w, q[i].h);
+	}
 	for (int i = 0; i < MMX_HITS; ++i) {
 		if (hits[i][2]) printf("mmx item %d at %d,%d %dx%d\n", i, hits[i][0], hits[i][1], hits[i][2], hits[i][3]);
 	}
+}
+
+static uint32_t keys_of(int pad) {
+	static const struct { int pad; uint32_t key; } K[] = {
+		{ 0x8000, K_B }, { 0x4000, K_Y }, { 0x2000, K_SELECT }, { 0x1000, K_START }, { 0x800, K_UP }, { 0x400, K_DOWN },
+		{ 0x200, K_LEFT }, { 0x100, K_RIGHT }, { 0x80, K_A }, { 0x40, K_X }, { 0x20, K_L }, { 0x10, K_R },
+	};
+	uint32_t keys = 0;
+	for (size_t i = 0; i < sizeof K / sizeof *K; ++i) {
+		if (pad & K[i].pad) keys |= K[i].key;
+	}
+	return keys;
 }
 
 static int script(Emu* e, const char* rom, const HarnessLine* l) {
@@ -119,31 +140,47 @@ static int script(Emu* e, const char* rom, const HarnessLine* l) {
 		if (t) picture(l->s2, t, tw, th);
 		free(t);
 	} else if (!strcmp(l->s1, "use")) {
-		static const struct { int pad; uint32_t key; } K[] = {
-			{ 0x8000, K_B }, { 0x4000, K_Y }, { 0x2000, K_SELECT }, { 0x1000, K_START }, { 0x800, K_UP }, { 0x400, K_DOWN },
-			{ 0x200, K_LEFT }, { 0x100, K_RIGHT }, { 0x80, K_A }, { 0x40, K_X }, { 0x20, K_L }, { 0x10, K_R },
-		};
 		MmxTankUse u;
 		mmx_tank_start(&u, atoi(l->s2) - 1);
 		int frames = 0;
 		for (; frames < 900; ++frames) {
 			bool alone;
-			uint32_t keys = 0;
 			int pad = mmx_tank_frame(&u, w, &alone);
 			if (u.tank < 0) break;
-			for (size_t i = 0; i < sizeof K / sizeof *K; ++i) {
-				if (pad & K[i].pad) keys |= K[i].key;
-			}
-			frame(e, keys);
+			frame(e, keys_of(pad));
 		}
 		printf("mmx use %s: %s, %d frames\n", l->s2, u.tank < 0 ? u.why : "never ended", frames);
 	} else if (!strcmp(l->s1, "weak")) {
 		printf("mmx weak boss %02X weapon %d\n", (unsigned) weak.boss, mark);
-	} else if (!strcmp(l->s1, "press")) {
-		static const char* const CAN[] = { "can't", "wait", "now" };
-		printf("mmx press %s: %04X %s\n", l->s2, (unsigned) mmx_press(w, atoi(l->s2)), CAN[mmx_can_switch(w)]);
+	} else if (!strcmp(l->s1, "tap")) {
+		MmxTap t;
+		uint32_t held = *l->s3 ? parse_keys(l->s3) : 0;
+		mmx_tap_start(&t, atoi(l->s2));
+		int frames = 0, writes = 0, nOk, last = w[0xBDB] / 2;
+		const WriteRange* ok = mmx_write_ranges(&nOk);
+		printf("mmx tap %s: %d", l->s2, last);
+		for (; frames < 300; ++frames) {
+			Write out[1];
+			int k;
+			bool noShot;
+			uint32_t mine = keys_of(mmx_tap_frame(&t, w, held & keys_of(mmx_shot_button(w)) ? mmx_shot_button(w) : 0, out, &k, &noShot));
+			if (t.to < 0) break;
+			if (k) writes += emu_apply(e, "tap", out, k, ok, nOk);
+			frame(e, (noShot ? held & ~keys_of(mmx_shot_button(w)) : held) | mine);
+			if ((k = mmx_tap_after(&t, w, out))) writes += emu_apply(e, "back", out, k, ok, nOk);
+			if (w[0xBDB] / 2 != last) printf(" %d", last = w[0xBDB] / 2);
+		}
+		printf(": %s, %d frames, %d written\n", t.to < 0 ? t.why : "never ended", frames, writes);
+	} else if (!strcmp(l->s1, "can")) {
+		static const char* const CAN[] = { "no", "wait", "yes" };
+		printf("mmx can %s\n", CAN[mmx_can_switch(w)]);
+	} else if (!strcmp(l->s1, "offlist")) {
+		const Write two[2] = { { 0x7E0BDB, 2 }, { 0x7E1F86, 0 } };
+		int nOk;
+		const WriteRange* ok = mmx_write_ranges(&nOk);
+		printf("mmx offlist %d, weapon %02X\n", emu_apply(e, "offlist", two, 2, ok, nOk), w[0xBDB]);
 	} else {
-		fprintf(stderr, "mmx: state, page NAME [W H], own NAME, title NAME, use N, weak, press N\n");
+		fprintf(stderr, "mmx: state, page NAME [W H], own NAME, title NAME, use N, weak, tap N [KEYS], can, offlist\n");
 	}
 	return 0;
 }

@@ -30,13 +30,17 @@ Everything on it is what the game has at that moment, and changes as the game ch
 
 **MMX-4. A weapon not earned yet isn't shown.** Its place stays empty, as in the game, so that each weapon is always in the same spot. The same for a Sub Tank not found.
 
-**MMX-5. A tap on a weapon switches to it,** with the game's own buttons: Select L or Select R, whichever is fewer presses away, both together for the X.Buster, until that weapon is the one in use. RetroDS presses the buttons the player gave them in the game's Option Mode. A press is made only when the one before it has been seen to work.
+**MMX-5. A tap on a weapon switches straight to it,** without going through the ones between (the owner, Dec 25, 2026), and the game makes the switch: its colors, its sound, its energy bar.
+
+- **Both Select L and Select R for the X.Buster,** as the game has it; one of them for a weapon beside the one in use. Only presses, of the buttons the player gave them in the game's Option Mode.
+- **For one further away,** RetroDS puts the game on the weapon beside it (one byte, MMX-10) and presses once, before the same frame. If the game doesn't take the press, the byte is put back at the end of that frame, so the weapon between is never the one in use. No shot leaves in that frame: a charged one the player lets go of goes first, a new press comes a frame later.
+- **Where that can't be** (only one of the two buttons set, and the X.Buster in the way), it goes there a press at a time.
 
 - **The game doesn't switch while one of X's shots is on the screen.** A tap waits for it to go, a second at most, then does nothing.
 - **A tap does nothing** while the game's own weapons screen is up, while somebody talks or the game moves X itself, once the boss is beaten, when X is lost, or at the stage select. The game doesn't switch there either.
 - **Another tap** on the way takes the first one's place.
 - The Escape Unit and X are to look at: a tap on them does nothing. The Sub Tanks: MMX-13.
-- With both Select L and Select R set to no button, a tap does nothing. With one of them, it goes round that way.
+- With both Select L and Select R set to no button, a tap does nothing. With one of them, it goes round that way where it has to.
 
 **MMX-6.** *Retired (Dec 25, 2026): at the stage select, the weapons screen with what the next stage starts with. The stage page (MMX-12) is there instead.*
 
@@ -46,7 +50,7 @@ Everything on it is what the game has at that moment, and changes as the game ch
 
 **MMX-9. The look.** Everything is the game's own art and lettering at whole-pixel sizes. The frame is made of its own repeating pieces, so it fills the screen it's on, the wide top ones and the lower ones of the Duo and the Thor. The player's Shader is over the page as it is over the game.
 
-**MMX-10. Nothing written.** RetroDS writes nothing to this game's memory: a tap presses buttons (MMX-5, MMX-13). What it remembers itself, which weaknesses were found (MMX-14), is in its own part of a save state.
+**MMX-10. One byte written, for a tap.** The weapon in use (`weapon`, `7E0BDB`), only for a tap on a weapon more than one press away (MMX-5), only when the game would switch in that frame, and never the X.Buster's number: with that one in place the game would take the fourth Sub Tank's byte for its energy. Through `emu_apply`, which writes nowhere else. Everything else a tap does is the game's own buttons (MMX-5, MMX-13). What it remembers itself, which weaknesses were found (MMX-14), is in its own part of a save state.
 
 **MMX-11. The same in 1.0 and 1.1.** The same moment gives the same page in both.
 
@@ -70,7 +74,11 @@ Everything on it is what the game has at that moment, and changes as the game ch
 - Which weapon hurts him most is the cartridge's own table.
 - It's remembered until the game is closed, and in save states. A state from before doesn't take it away.
 
+**MMX-15. The game above.** Until the player picks a screen for it (Screens > Game screen), this game is on the top screen and its second screen below, on every device, as Final Fantasy VI (FF6-6; the owner, Dec 25, 2026). The pages are laid out for the lower screens first, and for the wide top ones.
+
 ## Exceptions
+
+- **MMX-10 (`docs/DECISIONS.md`, press rather than write): the weapon's byte,** the owner's word of Dec 25, 2026: pressing through the weapons between was slow to see.
 
 - **MMX-2 (Philosophy 3): the game's arrangement, bigger.** The frame is wider and taller than the game's, and the parts are drawn larger than it: laid out for touch.
 - **MMX-12 (Philosophy 3): the stage page.** The game never says what a stage holds. All its pieces are the game's own art and letters.
@@ -78,6 +86,8 @@ Everything on it is what the game has at that moment, and changes as the game ch
 - **MMX-14 (Philosophy 3): the skull beside a weapon.** The game shows no weakness.
 
 ## How it's found (host)
+
+How it's written: `mmx_write_ranges: $0BDB`, one byte, by `emu_apply` alone.
 
 The memory, and how each address was proven, is in `tools/labels/DED53C64.txt` (1.1) and `1033EBA4.txt` (1.0), the same in both. What the page uses: `mode`, `game_step`, `stage_step`, `ending` (what is up), `weapon`, `weapon_energy`, `escape_unit`, `sub_tanks`, `lives`, `health`, `health_max`, `upgrades`, `heart_tanks`; `boss_slot`, `last_shot`; and for a tap `shots`, `x_state`, `stage_cleared`, `scene`, `menu_open`, `buttons`.
 

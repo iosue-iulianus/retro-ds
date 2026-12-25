@@ -2,10 +2,10 @@
  * docs/games/mega-man-x.md): in a stage the game's weapons screen, at the
  * stage select the page of its stages, elsewhere the logo. src/mmx.c reads the
  * game and lays the pages out as pieces of one picture: a change of the
- * numbers sends nothing to the GPU. A tap on a weapon presses the game's own
- * buttons till it's the one in use (MMX-5), two on a Sub Tank use it (MMX-13).
- * Nothing is written to the game; which weaknesses were found (MMX-14) is kept
- * for the session and in its states. */
+ * numbers sends nothing to the GPU. A tap on a weapon switches to it (MMX-5),
+ * two on a Sub Tank use it (MMX-13), with the game's own buttons and one byte
+ * of its memory (MMX-10). Which weaknesses were found (MMX-14) is kept for the
+ * session and in its states. */
 #include "game_screens.h"
 #include "i18n.h"
 #include "mmx.h"
@@ -20,16 +20,7 @@ static int nQuads, laidW, laidH;
 static int hits[MMX_HITS][4];
 static SDL_Texture* art[2];
 static bool artOld[2];    /* the frame made again since it was sent */
-/* MMX-5: a tapped weapon reached with the game's own Select L and Select R */
-static int tapTo = -1;    /* the weapon (-1: none) */
-static int tapWait;       /* frames waited for a shot to go */
-static int tapFrom, tapStuck; /* the weapon before the last press; presses it hasn't answered */
-static int tapHold, tapGap; /* frames left of the press, and before the next is chosen */
-static uint32_t tapKeys;
-#define TAP_WAIT 60       /* a second */
-#define TAP_HOLD 2
-#define TAP_GAP 2
-#define TAP_STUCK 5
+static MmxTap tap = { .to = -1 }; /* MMX-5: the weapon tapped */
 /* MMX-13: the tank lit, for how many frames more, and the one being used */
 static int lit = -1, litFor;
 static MmxTankUse use = { .tank = -1 };
@@ -38,7 +29,7 @@ static MmxWeak weak;      /* MMX-14 */
 
 /* what was tapped let go: another moment of the game, or the session's end */
 static void forget_taps(void) {
-	tapTo = -1, tapHold = 0;
+	tap = (MmxTap) { .to = -1 };
 	lit = -1;
 	use.tank = -1, use.hold = 0;
 }
@@ -80,10 +71,6 @@ static const uint8_t* wram(void) {
 }
 
 /* ---- MMX-5: the tap */
-static void tap_stop(const char* why) {
-	fprintf(stderr, "MMX-5: stopped (%s)\n", why);
-	tapTo = -1;
-}
 static uint32_t keys_of(int pad) {
 	static const struct { int bit; uint32_t key; } K[] = {
 		{ 0x8000, K_B }, { 0x4000, K_Y }, { 0x2000, K_SELECT }, { 0x1000, K_START }, { 0x80, K_A }, { 0x40, K_X }, { 0x20, K_L }, { 0x10, K_R },
@@ -95,38 +82,11 @@ static uint32_t keys_of(int pad) {
 	}
 	return keys;
 }
-/* once a frame: the next press toward the tapped weapon, each one checked */
-static void tap_tick(const uint8_t* w) {
-	if (tapTo < 0 || tapHold > 0) return;
-	if (tapGap > 0) {
-		--tapGap;
-		return;
-	}
-	MmxSwitch can = mmx_can_switch(w);
-	if (can == MMX_CANT) {
-		tap_stop("the game doesn't switch now");
-		return;
-	}
-	if (st.weapon == tapTo) { /* there */
-		fprintf(stderr, "MMX-5: weapon %d in use\n", tapTo);
-		tapTo = -1;
-		return;
-	}
-	if (can == MMX_WAIT) {
-		if (++tapWait > TAP_WAIT) tap_stop("a shot on the screen for a second");
-		return;
-	}
-	int pad = mmx_press(w, tapTo);
-	if (!pad) {
-		tap_stop("no button for it");
-		return;
-	}
-	tapStuck = tapFrom == st.weapon ? tapStuck + 1 : 0;
-	if (tapStuck >= TAP_STUCK) { /* (the player holding the same button) */
-		tap_stop("the game doesn't answer");
-		return;
-	}
-	tapFrom = st.weapon, tapKeys = keys_of(pad), tapHold = TAP_HOLD, tapGap = TAP_GAP;
+/* the one byte this game is written at (MMX-10) */
+static void put_weapon(const Write* w, int n, const char* what) {
+	int nOk;
+	const WriteRange* ok = mmx_write_ranges(&nOk);
+	if (n > 0) emu_apply(&emu, what, w, n, ok, nOk);
 }
 /* the keys before the game gets them (game.c) */
 static uint32_t mx_keys(uint32_t keys) {
@@ -138,17 +98,27 @@ static uint32_t mx_keys(uint32_t keys) {
 		if (use.tank < 0) fprintf(stderr, "MMX-13: Sub Tank %d: %s\n", tank + 1, use.why);
 		return w && alone ? mine : keys | mine;
 	}
-	if (tapHold <= 0) return keys;
-	--tapHold;
-	/* (a press that came with the weapons screen or a scene isn't made: a
-	 * button moved to START or a shot would do something else there) */
-	const uint8_t* w = wram();
-	return w && mmx_can_switch(w) != MMX_CANT ? keys | tapKeys : keys;
+	if (tap.to >= 0) { /* MMX-5 */
+		const uint8_t* w = wram();
+		if (!w) return keys;
+		Write out[1];
+		int n, to = tap.to;
+		bool noShot;
+		int player = keys & keys_of(mmx_shot_button(w)) ? mmx_shot_button(w) : 0;
+		uint32_t mine = keys_of(mmx_tap_frame(&tap, w, player, out, &n, &noShot));
+		put_weapon(out, n, "MMX-5 beside the weapon tapped");
+		if (tap.to < 0) fprintf(stderr, "MMX-5: weapon %d: %s\n", to, tap.why);
+		if (noShot) keys &= ~keys_of(mmx_shot_button(w));
+		return keys | mine;
+	}
+	return keys;
 }
 
 static void mx_tick(void) {
 	const uint8_t* w = mx ? wram() : NULL;
 	if (!w) return;
+	Write back[1];
+	put_weapon(back, mmx_tap_after(&tap, w, back), "MMX-5 put back");
 	MmxState now;
 	int was = weak.boss ? weak.known[weak.boss] : 0, mark = mmx_weak_tick(mx, w, &weak);
 	if (mark && !was) fprintf(stderr, "MMX-14: boss %02X: weapon %d is his weakness\n", (unsigned) weak.boss, mark);
@@ -157,7 +127,6 @@ static void mx_tick(void) {
 	mmx_state(mx, w, &now);
 	if (now.page == MMX_WEAPONS_PAGE) now.mark = mark, now.lit = lit;
 	if (now.page != MMX_SAME && memcmp(&now, &st, sizeof st)) st = now, laidW = 0; /* MMX-1: loading, the last page stays */
-	tap_tick(w);
 }
 
 /* the second screen: its page; else the logo (MMX-7) */
@@ -209,7 +178,7 @@ static int mx_touch(const Pointer* p) {
 	}
 	if (tank >= 0 && tank == lit) {
 		fprintf(stderr, "MMX-13: Sub Tank %d used with the game's buttons\n", tank + 1);
-		tapTo = -1, tapHold = 0;
+		tap.to = -1;
 		mmx_tank_start(&use, tank);
 		return 1;
 	}
@@ -217,9 +186,9 @@ static int mx_touch(const Pointer* p) {
 	if (tank >= 0) return 1;
 	for (int i = 0; i < MMX_WEAPONS; ++i) {
 		if (st.energy[i] < 0 || !hit(i, p)) continue;
-		if (mmx_can_switch(w) == MMX_CANT || (i == st.weapon && tapTo < 0)) break;
-		fprintf(stderr, "MMX-5: weapon %d to %d with the game's buttons\n", st.weapon, i);
-		tapTo = i, tapWait = tapStuck = 0, tapFrom = -1;
+		if (mmx_can_switch(w) == MMX_CANT || (i == st.weapon && tap.to < 0)) break;
+		fprintf(stderr, "MMX-5: weapon %d to %d\n", st.weapon, i);
+		mmx_tap_start(&tap, i);
 		break;
 	}
 	return 1;
@@ -268,6 +237,7 @@ const GameModule mmxModule = {
 	.help = N_("The weapons screen, always in view: tap a weapon to switch to it, a Sub Tank twice to use it; at the stage select, what you've found in each stage."),
 	.secondScreen = true,
 	.logoScreen = true,
+	.gameFirst = true, /* MMX-15 */
 	.open = mx_open,
 	.close = mx_close,
 	.textures = mx_textures,
