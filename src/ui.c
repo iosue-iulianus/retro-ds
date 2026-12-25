@@ -2842,6 +2842,10 @@ bool ui_crt_begin(int screen, int w, int h, SDL_Rect dst) {
 
 bool ui_crt_page_begin(int screen) {
 	if (!SHADER_IS_CRT(cfg->shader)) return false;
+	/* (RETRODS_CRT_GAME_ONLY: a measurement's, the shader on the game's screen alone beside both) */
+	static int gameOnly = -1;
+	if (gameOnly < 0 && (gameOnly = getenv("RETRODS_CRT_GAME_ONLY") != NULL)) fprintf(stderr, "shader: on the game's screen alone (RETRODS_CRT_GAME_ONLY)\n");
+	if (gameOnly) return false;
 	SDL_Rect r = screens[screen].rect;
 	bool ok = crt_begin(screen, true, r.w, r.h, (SDL_Rect) { 0, 0, r.w, r.h });
 	static bool said;

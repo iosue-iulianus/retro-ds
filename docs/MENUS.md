@@ -77,6 +77,8 @@ game's alone until Dec 25, 2026), one setting for the two:
   picture drawn whole with `SHADER_ON`. They go on to the screen's edges.
   Two pages beside each other (Symphony of the Night's, sliding) each have
   their own. A page that says none stays plain, and the log says so.
+  (`RETRODS_CRT_GAME_ONLY=1`, for measuring: the shader on the game's screen
+  alone.)
 
 Overlays, menus, notices and the Dreamcast's VMU aren't touched. gdv-mini is first in the list after Off (the
 owner, Dec 24, 2026, from pictures). Shader still starts at Off, and the
