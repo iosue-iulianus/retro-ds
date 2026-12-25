@@ -4367,8 +4367,8 @@ msgid "In a level, your letters, coins, lives and the bonus rooms won; on the ma
 msgstr "In un livello, le tue lettere, le monete, le vite e le stanze bonus vinte; sulla mappa, cosa manca in ogni livello."
 
 #: src/game_mmx.c
-msgid "The weapons screen, always in view: tap a weapon to switch to it."
-msgstr "La schermata delle armi, sempre in vista: tocca un'arma per passare a quella."
+msgid "The weapons screen, always in view: tap a weapon to switch to it, a Sub Tank twice to use it; at the stage select, what you've found in each stage."
+msgstr "La schermata delle armi, sempre in vista: tocca un'arma per passare a quella, un Sub Tank due volte per usarlo; nella selezione del livello, cosa hai trovato in ognuno."
 
 msgid "In a level, your bananas, KONG letters, animal tokens, lives and the bonus rooms found; on the map, the world's levels and the bonus rooms still to find."
 msgstr "In un livello, le tue banane, le lettere KONG, i gettoni degli animali, le vite e le stanze bonus trovate; sulla mappa, i livelli del mondo e le stanze bonus ancora da trovare."

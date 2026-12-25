@@ -4612,7 +4612,7 @@ msgid "The VMU Pro will be found on the Wi-Fi."
 msgstr ""
 
 #: src/game_mmx.c
-msgid "The weapons screen, always in view: tap a weapon to switch to it."
+msgid "The weapons screen, always in view: tap a weapon to switch to it, a Sub Tank twice to use it; at the stage select, what you've found in each stage."
 msgstr ""
 
 #: src/ra.c

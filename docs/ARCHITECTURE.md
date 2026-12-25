@@ -153,11 +153,15 @@ Each game's rules, addresses and data formats are its page in
   (DKC2-7). Read only, nothing written.
 - **Mega Man X** (USA 1.0 and 1.1; `src/mmx.c`, `game_mmx.c`;
   `docs/games/mega-man-x.md`). The game's weapons screen, live and bigger, in
-  a stage and at the stage select. Its art is packed in the cartridge
+  a stage; at the stage select, a page of the eight stages (MMX-12). Its art
+  is packed in the cartridge
   (`unpack`); the frame is drawn at the size the screen needs from its own
   repeating tiles (`make_frame`), so the picture is sent to the GPU again
-  only when that changes. A tap presses the game's Select L and Select R, as
-  the player set them, each press checked (MMX-5); nothing is written.
+  only when that changes. A tap on a weapon writes the one beside it to the
+  game's memory (one byte, `$7E0BDB`: MMX-10) and presses the game's Select L
+  or Select R once, as the player set them (MMX-5); a Sub Tank is used by
+  buttons alone (MMX-13). The weaknesses found (MMX-14) are kept in RetroDS's
+  states (`MMXW`).
 - **Super Mario World 2: Yoshi's Island** (USA 1.0 and Rev 1; `src/yi.c`,
   `game_yi.c`; YI-1 to 24). A Super FX game. The second screen is put
   together from the game's own pictures taken on a hidden core copy (YI-7:

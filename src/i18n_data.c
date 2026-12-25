@@ -947,7 +947,7 @@ static const char* const lang_de_f942[] = { "Die Schritte vom ersten Start von R
 static const char* const lang_de_f943[] = { "Die Schritte vom ersten Start von RetroDS noch einmal: deine Spiele, die Bildschirme, Bilder, Erfolge, Clips und Updates." };
 static const char* const lang_de_f944[] = { "Der Systemtreiber" };
 static const char* const lang_de_f945[] = { "Das System legt die Geschwindigkeit fest, wie bei seinen anderen Emulatoren. Wenn Spiele ruckeln oder der Ton aussetzt, probiere \342\200\236Auf Maximum setzen\342\200\234." };
-static const char* const lang_de_f946[] = { "Der Waffenbildschirm, immer im Blick: Tippe auf eine Waffe, um zu ihr zu wechseln." };
+static const char* const lang_de_f946[] = { "Der Waffenbildschirm, immer im Blick: Tippe auf eine Waffe, um zu ihr zu wechseln, und zweimal auf einen Sub Tank, um ihn zu benutzen; bei der Levelauswahl, was du in jedem Level gefunden hast." };
 static const char* const lang_de_f947[] = { "Ihr Set f\303\274r dieses Spiel braucht eine andere Version der ROM" };
 static const char* const lang_de_f948[] = { "Design" };
 static const char* const lang_de_f949[] = { "Design, Men\303\274s, Bilder, Animation" };
@@ -2051,7 +2051,7 @@ static const I18nEntry lang_de_entries[] = {
 	{ "The steps from RetroDS's first start again: your games, the screens, art, achievements, clips and updates.", lang_de_f943, 1 },
 	{ "The system driver", lang_de_f944, 1 },
 	{ "The system sets the speed, as for its other emulators. If games stutter or the sound breaks up, try Set to max.", lang_de_f945, 1 },
-	{ "The weapons screen, always in view: tap a weapon to switch to it.", lang_de_f946, 1 },
+	{ "The weapons screen, always in view: tap a weapon to switch to it, a Sub Tank twice to use it; at the stage select, what you've found in each stage.", lang_de_f946, 1 },
 	{ "Their set for this game needs another version of the ROM", lang_de_f947, 1 },
 	{ "Theme", lang_de_f948, 1 },
 	{ "Theme, menus, art, animation", lang_de_f949, 1 },
@@ -3156,7 +3156,7 @@ static const char* const lang_es_f942[] = { "Los pasos del primer inicio de Retr
 static const char* const lang_es_f943[] = { "Los pasos del primer inicio de RetroDS otra vez: tus juegos, las pantallas, el arte, los logros, los clips y las actualizaciones." };
 static const char* const lang_es_f944[] = { "El controlador del sistema" };
 static const char* const lang_es_f945[] = { "El sistema fija la velocidad, como con sus otros emuladores. Si los juegos van a tirones o el sonido se corta, prueba Poner al m\303\241ximo." };
-static const char* const lang_es_f946[] = { "La pantalla de armas, siempre a la vista: toca un arma para cambiar a ella." };
+static const char* const lang_es_f946[] = { "La pantalla de armas, siempre a la vista: toca un arma para cambiar a ella y un Sub Tank dos veces para usarlo; en la selecci\303\263n de nivel, lo que has encontrado en cada uno." };
 static const char* const lang_es_f947[] = { "Su set para este juego necesita otra versi\303\263n de la ROM" };
 static const char* const lang_es_f948[] = { "Tema" };
 static const char* const lang_es_f949[] = { "Tema, men\303\272s, arte, animaci\303\263n" };
@@ -4260,7 +4260,7 @@ static const I18nEntry lang_es_entries[] = {
 	{ "The steps from RetroDS's first start again: your games, the screens, art, achievements, clips and updates.", lang_es_f943, 1 },
 	{ "The system driver", lang_es_f944, 1 },
 	{ "The system sets the speed, as for its other emulators. If games stutter or the sound breaks up, try Set to max.", lang_es_f945, 1 },
-	{ "The weapons screen, always in view: tap a weapon to switch to it.", lang_es_f946, 1 },
+	{ "The weapons screen, always in view: tap a weapon to switch to it, a Sub Tank twice to use it; at the stage select, what you've found in each stage.", lang_es_f946, 1 },
 	{ "Their set for this game needs another version of the ROM", lang_es_f947, 1 },
 	{ "Theme", lang_es_f948, 1 },
 	{ "Theme, menus, art, animation", lang_es_f949, 1 },
@@ -5365,7 +5365,7 @@ static const char* const lang_fr_f942[] = { "Les \303\251tapes du premier lancem
 static const char* const lang_fr_f943[] = { "Les \303\251tapes du premier lancement de RetroDS \303\240 nouveau : vos jeux, les \303\251crans, les visuels, les succ\303\250s, les clips et les mises \303\240 jour." };
 static const char* const lang_fr_f944[] = { "Le pilote du syst\303\250me" };
 static const char* const lang_fr_f945[] = { "Le syst\303\250me r\303\250gle la vitesse, comme pour ses autres \303\251mulateurs. Si les jeux saccadent ou si le son se coupe, essayez Mettre au max." };
-static const char* const lang_fr_f946[] = { "L'\303\251cran des armes, toujours visible : touchez une arme pour la prendre." };
+static const char* const lang_fr_f946[] = { "L'\303\251cran des armes, toujours visible : touchez une arme pour la prendre, un Sub Tank deux fois pour l'utiliser ; au choix du niveau, ce que vous avez trouv\303\251 dans chacun." };
 static const char* const lang_fr_f947[] = { "Leur set pour ce jeu demande une autre version de la ROM" };
 static const char* const lang_fr_f948[] = { "Th\303\250me" };
 static const char* const lang_fr_f949[] = { "Th\303\250me, menus, visuels, animation" };
@@ -6469,7 +6469,7 @@ static const I18nEntry lang_fr_entries[] = {
 	{ "The steps from RetroDS's first start again: your games, the screens, art, achievements, clips and updates.", lang_fr_f943, 1 },
 	{ "The system driver", lang_fr_f944, 1 },
 	{ "The system sets the speed, as for its other emulators. If games stutter or the sound breaks up, try Set to max.", lang_fr_f945, 1 },
-	{ "The weapons screen, always in view: tap a weapon to switch to it.", lang_fr_f946, 1 },
+	{ "The weapons screen, always in view: tap a weapon to switch to it, a Sub Tank twice to use it; at the stage select, what you've found in each stage.", lang_fr_f946, 1 },
 	{ "Their set for this game needs another version of the ROM", lang_fr_f947, 1 },
 	{ "Theme", lang_fr_f948, 1 },
 	{ "Theme, menus, art, animation", lang_fr_f949, 1 },
@@ -7574,7 +7574,7 @@ static const char* const lang_it_f942[] = { "I passi del primo avvio di RetroDS 
 static const char* const lang_it_f943[] = { "I passi del primo avvio di RetroDS di nuovo: i tuoi giochi, gli schermi, le immagini, gli obiettivi, le clip e gli aggiornamenti." };
 static const char* const lang_it_f944[] = { "Il driver di sistema" };
 static const char* const lang_it_f945[] = { "Il sistema imposta la velocit\303\240, come per i suoi altri emulatori. Se i giochi scattano o l'audio si interrompe, prova Imposta al massimo." };
-static const char* const lang_it_f946[] = { "La schermata delle armi, sempre in vista: tocca un'arma per passare a quella." };
+static const char* const lang_it_f946[] = { "La schermata delle armi, sempre in vista: tocca un'arma per passare a quella, un Sub Tank due volte per usarlo; nella selezione del livello, cosa hai trovato in ognuno." };
 static const char* const lang_it_f947[] = { "Il loro set per questo gioco richiede un'altra versione della ROM" };
 static const char* const lang_it_f948[] = { "Tema" };
 static const char* const lang_it_f949[] = { "Tema, menu, immagini, animazione" };
@@ -8678,7 +8678,7 @@ static const I18nEntry lang_it_entries[] = {
 	{ "The steps from RetroDS's first start again: your games, the screens, art, achievements, clips and updates.", lang_it_f943, 1 },
 	{ "The system driver", lang_it_f944, 1 },
 	{ "The system sets the speed, as for its other emulators. If games stutter or the sound breaks up, try Set to max.", lang_it_f945, 1 },
-	{ "The weapons screen, always in view: tap a weapon to switch to it.", lang_it_f946, 1 },
+	{ "The weapons screen, always in view: tap a weapon to switch to it, a Sub Tank twice to use it; at the stage select, what you've found in each stage.", lang_it_f946, 1 },
 	{ "Their set for this game needs another version of the ROM", lang_it_f947, 1 },
 	{ "Theme", lang_it_f948, 1 },
 	{ "Theme, menus, art, animation", lang_it_f949, 1 },
@@ -9783,7 +9783,7 @@ static const char* const lang_ja_f942[] = { "RetroDS \343\201\256\345\210\235\34
 static const char* const lang_ja_f943[] = { "RetroDS \343\201\256\345\210\235\345\233\236\350\265\267\345\213\225\343\201\256\346\211\213\351\240\206\343\202\222\343\202\202\343\201\206\344\270\200\345\272\246\357\274\232\343\202\262\343\203\274\343\203\240\343\200\201\347\224\273\351\235\242\343\200\201\343\202\242\343\203\274\343\203\210\343\200\201\345\256\237\347\270\276\343\200\201\343\202\257\343\203\252\343\203\203\343\203\227\343\200\201\346\233\264\346\226\260\343\200\202" };
 static const char* const lang_ja_f944[] = { "\343\202\267\343\202\271\343\203\206\343\203\240\343\201\256\343\203\211\343\203\251\343\202\244\343\203\220\343\203\274" };
 static const char* const lang_ja_f945[] = { "\343\201\273\343\201\213\343\201\256\343\202\250\343\203\237\343\203\245\343\203\254\343\203\274\343\202\277\343\201\250\345\220\214\346\247\230\343\201\253\343\200\201\343\202\267\343\202\271\343\203\206\343\203\240\343\201\214\351\200\237\345\272\246\343\202\222\346\261\272\343\202\201\343\201\276\343\201\231\343\200\202\343\202\262\343\203\274\343\203\240\343\201\214\343\202\253\343\202\257\343\201\244\343\201\217\343\200\201\343\201\276\343\201\237\343\201\257\351\237\263\343\201\214\351\200\224\345\210\207\343\202\214\343\202\213\345\240\264\345\220\210\343\201\257\343\200\214\346\234\200\345\244\247\343\201\253\343\201\231\343\202\213\343\200\215\343\202\222\350\251\246\343\201\227\343\201\246\343\201\217\343\201\240\343\201\225\343\201\204\343\200\202" };
-static const char* const lang_ja_f946[] = { "\346\255\246\345\231\250\347\224\273\351\235\242\343\202\222\343\201\204\343\201\244\343\201\247\343\202\202\350\241\250\347\244\272\343\200\202\346\255\246\345\231\250\343\202\222\343\202\277\343\203\203\343\203\227\343\201\231\343\202\213\343\201\250\345\210\207\343\202\212\346\233\277\343\202\217\343\202\212\343\201\276\343\201\231\343\200\202" };
+static const char* const lang_ja_f946[] = { "\346\255\246\345\231\250\347\224\273\351\235\242\343\202\222\343\201\204\343\201\244\343\201\247\343\202\202\350\241\250\347\244\272\343\200\202\346\255\246\345\231\250\343\202\222\343\202\277\343\203\203\343\203\227\343\201\231\343\202\213\343\201\250\345\210\207\343\202\212\346\233\277\343\202\217\343\202\212\343\200\201\343\202\265\343\203\226\343\202\277\343\203\263\343\202\257\343\201\2572\345\233\236\343\202\277\343\203\203\343\203\227\343\201\247\344\275\277\343\201\204\343\201\276\343\201\231\343\200\202\343\202\271\343\203\206\343\203\274\343\202\270\343\202\273\343\203\254\343\202\257\343\203\210\343\201\247\343\201\257\343\200\201\345\220\204\343\202\271\343\203\206\343\203\274\343\202\270\343\201\247\350\246\213\343\201\244\343\201\221\343\201\237\343\202\202\343\201\256\343\200\202" };
 static const char* const lang_ja_f947[] = { "\343\201\223\343\201\256\343\202\262\343\203\274\343\203\240\343\201\256\343\202\273\343\203\203\343\203\210\343\201\253\343\201\257\345\210\245\343\201\256\343\203\220\343\203\274\343\202\270\343\203\247\343\203\263\343\201\256 ROM \343\201\214\345\277\205\350\246\201\343\201\247\343\201\231" };
 static const char* const lang_ja_f948[] = { "\343\203\206\343\203\274\343\203\236" };
 static const char* const lang_ja_f949[] = { "\343\203\206\343\203\274\343\203\236\343\200\201\343\203\241\343\203\213\343\203\245\343\203\274\343\200\201\343\202\242\343\203\274\343\203\210\343\200\201\343\202\242\343\203\213\343\203\241\343\203\274\343\202\267\343\203\247\343\203\263" };
@@ -10887,7 +10887,7 @@ static const I18nEntry lang_ja_entries[] = {
 	{ "The steps from RetroDS's first start again: your games, the screens, art, achievements, clips and updates.", lang_ja_f943, 1 },
 	{ "The system driver", lang_ja_f944, 1 },
 	{ "The system sets the speed, as for its other emulators. If games stutter or the sound breaks up, try Set to max.", lang_ja_f945, 1 },
-	{ "The weapons screen, always in view: tap a weapon to switch to it.", lang_ja_f946, 1 },
+	{ "The weapons screen, always in view: tap a weapon to switch to it, a Sub Tank twice to use it; at the stage select, what you've found in each stage.", lang_ja_f946, 1 },
 	{ "Their set for this game needs another version of the ROM", lang_ja_f947, 1 },
 	{ "Theme", lang_ja_f948, 1 },
 	{ "Theme, menus, art, animation", lang_ja_f949, 1 },
@@ -11992,7 +11992,7 @@ static const char* const lang_ko_f942[] = { "RetroDS \354\262\253 \354\213\244\3
 static const char* const lang_ko_f943[] = { "RetroDS \354\262\253 \354\213\244\355\226\211\354\235\230 \353\213\250\352\263\204\353\245\274 \353\213\244\354\213\234: \352\262\214\354\236\204, \355\231\224\353\251\264, \354\225\204\355\212\270, \354\227\205\354\240\201, \355\201\264\353\246\275, \354\227\205\353\215\260\354\235\264\355\212\270." };
 static const char* const lang_ko_f944[] = { "\354\213\234\354\212\244\355\205\234 \353\223\234\353\235\274\354\235\264\353\262\204" };
 static const char* const lang_ko_f945[] = { "\354\213\234\354\212\244\355\205\234\354\235\264 \353\213\244\353\245\270 \354\227\220\353\256\254\353\240\210\354\235\264\355\204\260\354\231\200 \353\247\210\354\260\254\352\260\200\354\247\200\353\241\234 \354\206\215\353\217\204\353\245\274 \354\240\225\355\225\251\353\213\210\353\213\244. \352\262\214\354\236\204\354\235\264 \353\201\212\352\270\260\352\261\260\353\202\230 \354\206\214\353\246\254\352\260\200 \353\266\210\354\225\210\354\240\225\355\225\230\353\251\264 \354\265\234\353\214\200\353\241\234 \354\204\244\354\240\225\354\235\204 \354\213\234\353\217\204\355\225\230\354\204\270\354\232\224." };
-static const char* const lang_ko_f946[] = { "\353\254\264\352\270\260 \355\231\224\353\251\264\354\235\204 \355\225\255\354\203\201 \355\221\234\354\213\234\355\225\251\353\213\210\353\213\244. \353\254\264\352\270\260\353\245\274 \355\203\255\355\225\230\353\251\264 \352\267\270 \353\254\264\352\270\260\353\241\234 \353\260\224\353\200\235\353\213\210\353\213\244." };
+static const char* const lang_ko_f946[] = { "\353\254\264\352\270\260 \355\231\224\353\251\264\354\235\204 \355\225\255\354\203\201 \355\221\234\354\213\234\355\225\251\353\213\210\353\213\244. \353\254\264\352\270\260\353\245\274 \355\203\255\355\225\230\353\251\264 \352\267\270 \353\254\264\352\270\260\353\241\234 \353\260\224\353\200\214\352\263\240, \354\204\234\353\270\214 \355\203\261\355\201\254\353\212\224 \353\221\220 \353\262\210 \355\203\255\355\225\230\353\251\264 \354\202\254\354\232\251\355\225\251\353\213\210\353\213\244. \354\212\244\355\205\214\354\235\264\354\247\200 \354\204\240\355\203\235\354\227\220\354\204\234\353\212\224 \352\260\201 \354\212\244\355\205\214\354\235\264\354\247\200\354\227\220\354\204\234 \354\260\276\354\235\200 \352\262\203\354\235\204 \353\263\264\354\227\254 \354\244\215\353\213\210\353\213\244." };
 static const char* const lang_ko_f947[] = { "\354\235\264 \352\262\214\354\236\204\354\235\230 \354\204\270\355\212\270\354\227\220\353\212\224 \353\213\244\353\245\270 \353\262\204\354\240\204\354\235\230 ROM\354\235\264 \355\225\204\354\232\224\355\225\251\353\213\210\353\213\244" };
 static const char* const lang_ko_f948[] = { "\355\205\214\353\247\210" };
 static const char* const lang_ko_f949[] = { "\355\205\214\353\247\210, \353\251\224\353\211\264, \354\225\204\355\212\270, \354\225\240\353\213\210\353\251\224\354\235\264\354\205\230" };
@@ -13096,7 +13096,7 @@ static const I18nEntry lang_ko_entries[] = {
 	{ "The steps from RetroDS's first start again: your games, the screens, art, achievements, clips and updates.", lang_ko_f943, 1 },
 	{ "The system driver", lang_ko_f944, 1 },
 	{ "The system sets the speed, as for its other emulators. If games stutter or the sound breaks up, try Set to max.", lang_ko_f945, 1 },
-	{ "The weapons screen, always in view: tap a weapon to switch to it.", lang_ko_f946, 1 },
+	{ "The weapons screen, always in view: tap a weapon to switch to it, a Sub Tank twice to use it; at the stage select, what you've found in each stage.", lang_ko_f946, 1 },
 	{ "Their set for this game needs another version of the ROM", lang_ko_f947, 1 },
 	{ "Theme", lang_ko_f948, 1 },
 	{ "Theme, menus, art, animation", lang_ko_f949, 1 },
@@ -14201,7 +14201,7 @@ static const char* const lang_pt_f942[] = { "Os passos do primeiro in\303\255cio
 static const char* const lang_pt_f943[] = { "Os passos do primeiro in\303\255cio do RetroDS de novo: seus jogos, as telas, a arte, as conquistas, os clipes e as atualiza\303\247\303\265es." };
 static const char* const lang_pt_f944[] = { "O driver do sistema" };
 static const char* const lang_pt_f945[] = { "O sistema define a velocidade, como para os outros emuladores dele. Se os jogos travarem ou o som falhar, tente Definir no m\303\241ximo." };
-static const char* const lang_pt_f946[] = { "A tela de armas, sempre \303\240 vista: toque em uma arma para trocar para ela." };
+static const char* const lang_pt_f946[] = { "A tela de armas, sempre \303\240 vista: toque em uma arma para trocar para ela e duas vezes em um Sub Tank para us\303\241-lo; na sele\303\247\303\243o de fases, o que voc\303\252 encontrou em cada uma." };
 static const char* const lang_pt_f947[] = { "O set deles para este jogo precisa de outra vers\303\243o da ROM" };
 static const char* const lang_pt_f948[] = { "Tema" };
 static const char* const lang_pt_f949[] = { "Tema, menus, arte, anima\303\247\303\243o" };
@@ -15305,7 +15305,7 @@ static const I18nEntry lang_pt_entries[] = {
 	{ "The steps from RetroDS's first start again: your games, the screens, art, achievements, clips and updates.", lang_pt_f943, 1 },
 	{ "The system driver", lang_pt_f944, 1 },
 	{ "The system sets the speed, as for its other emulators. If games stutter or the sound breaks up, try Set to max.", lang_pt_f945, 1 },
-	{ "The weapons screen, always in view: tap a weapon to switch to it.", lang_pt_f946, 1 },
+	{ "The weapons screen, always in view: tap a weapon to switch to it, a Sub Tank twice to use it; at the stage select, what you've found in each stage.", lang_pt_f946, 1 },
 	{ "Their set for this game needs another version of the ROM", lang_pt_f947, 1 },
 	{ "Theme", lang_pt_f948, 1 },
 	{ "Theme, menus, art, animation", lang_pt_f949, 1 },
@@ -16410,7 +16410,7 @@ static const char* const lang_zh_CN_f942[] = { "\345\206\215\350\265\260\344\270
 static const char* const lang_zh_CN_f943[] = { "\345\206\215\350\265\260\344\270\200\351\201\215 RetroDS \351\246\226\346\254\241\345\220\257\345\212\250\347\232\204\346\255\245\351\252\244\357\274\232\344\275\240\347\232\204\346\270\270\346\210\217\343\200\201\345\261\217\345\271\225\343\200\201\345\233\276\347\211\207\343\200\201\346\210\220\345\260\261\343\200\201\347\211\207\346\256\265\345\222\214\346\233\264\346\226\260\343\200\202" };
 static const char* const lang_zh_CN_f944[] = { "\347\263\273\347\273\237\351\251\261\345\212\250" };
 static const char* const lang_zh_CN_f945[] = { "\347\224\261\347\263\273\347\273\237\345\206\263\345\256\232\351\200\237\345\272\246\357\274\214\345\222\214\345\256\203\347\232\204\345\205\266\344\273\226\346\250\241\346\213\237\345\231\250\344\270\200\346\240\267\343\200\202\345\246\202\346\236\234\346\270\270\346\210\217\345\215\241\351\241\277\346\210\226\345\243\260\351\237\263\346\226\255\346\226\255\347\273\255\347\273\255\357\274\214\345\217\257\344\273\245\350\257\225\350\257\225\342\200\234\350\256\276\344\270\272\346\234\200\351\253\230\342\200\235\343\200\202" };
-static const char* const lang_zh_CN_f946[] = { "\345\247\213\347\273\210\346\230\276\347\244\272\346\255\246\345\231\250\347\224\273\351\235\242\357\274\232\347\202\271\346\214\211\346\255\246\345\231\250\345\215\263\345\217\257\345\210\207\346\215\242\343\200\202" };
+static const char* const lang_zh_CN_f946[] = { "\345\247\213\347\273\210\346\230\276\347\244\272\346\255\246\345\231\250\347\224\273\351\235\242\357\274\232\347\202\271\346\214\211\346\255\246\345\231\250\345\215\263\345\217\257\345\210\207\346\215\242\357\274\214\347\202\271\346\214\211\344\270\244\346\254\241 Sub Tank \345\215\263\345\217\257\344\275\277\347\224\250\357\274\233\345\234\250\351\200\211\345\205\263\347\224\273\351\235\242\346\230\276\347\244\272\346\257\217\345\205\263\345\267\262\346\211\276\345\210\260\347\232\204\345\206\205\345\256\271\343\200\202" };
 static const char* const lang_zh_CN_f947[] = { "\344\273\226\344\273\254\344\270\272\350\277\231\344\270\252\346\270\270\346\210\217\345\201\232\347\232\204\346\210\220\345\260\261\351\233\206\351\234\200\350\246\201\345\217\246\344\270\200\344\270\252\347\211\210\346\234\254\347\232\204 ROM" };
 static const char* const lang_zh_CN_f948[] = { "\344\270\273\351\242\230" };
 static const char* const lang_zh_CN_f949[] = { "\344\270\273\351\242\230\343\200\201\350\217\234\345\215\225\343\200\201\345\233\276\347\211\207\343\200\201\345\212\250\347\224\273" };
@@ -17514,7 +17514,7 @@ static const I18nEntry lang_zh_CN_entries[] = {
 	{ "The steps from RetroDS's first start again: your games, the screens, art, achievements, clips and updates.", lang_zh_CN_f943, 1 },
 	{ "The system driver", lang_zh_CN_f944, 1 },
 	{ "The system sets the speed, as for its other emulators. If games stutter or the sound breaks up, try Set to max.", lang_zh_CN_f945, 1 },
-	{ "The weapons screen, always in view: tap a weapon to switch to it.", lang_zh_CN_f946, 1 },
+	{ "The weapons screen, always in view: tap a weapon to switch to it, a Sub Tank twice to use it; at the stage select, what you've found in each stage.", lang_zh_CN_f946, 1 },
 	{ "Their set for this game needs another version of the ROM", lang_zh_CN_f947, 1 },
 	{ "Theme", lang_zh_CN_f948, 1 },
 	{ "Theme, menus, art, animation", lang_zh_CN_f949, 1 },
@@ -18619,7 +18619,7 @@ static const char* const lang_zh_TW_f942[] = { "\345\206\215\350\265\260\344\270
 static const char* const lang_zh_TW_f943[] = { "\345\206\215\350\265\260\344\270\200\351\201\215 RetroDS \351\246\226\346\254\241\345\225\237\345\213\225\347\232\204\346\255\245\351\251\237\357\274\232\344\275\240\347\232\204\351\201\212\346\210\262\343\200\201\350\236\242\345\271\225\343\200\201\345\234\226\347\211\207\343\200\201\346\210\220\345\260\261\343\200\201\347\211\207\346\256\265\345\222\214\346\233\264\346\226\260\343\200\202" };
 static const char* const lang_zh_TW_f944[] = { "\347\263\273\347\265\261\351\251\205\345\213\225\347\250\213\345\274\217" };
 static const char* const lang_zh_TW_f945[] = { "\347\224\261\347\263\273\347\265\261\346\261\272\345\256\232\351\200\237\345\272\246\357\274\214\345\222\214\345\256\203\347\232\204\345\205\266\344\273\226\346\250\241\346\223\254\345\231\250\344\270\200\346\250\243\343\200\202\345\246\202\346\236\234\351\201\212\346\210\262\345\215\241\351\240\223\346\210\226\350\201\262\351\237\263\346\226\267\346\226\267\347\272\214\347\272\214\357\274\214\345\217\257\344\273\245\350\251\246\350\251\246\342\200\234\350\250\255\347\202\272\346\234\200\351\253\230\342\200\235\343\200\202" };
-static const char* const lang_zh_TW_f946[] = { "\351\232\250\346\231\202\351\241\257\347\244\272\346\255\246\345\231\250\347\225\253\351\235\242\357\274\232\351\273\236\344\270\200\344\270\213\346\255\246\345\231\250\345\215\263\345\217\257\345\210\207\346\217\233\343\200\202" };
+static const char* const lang_zh_TW_f946[] = { "\351\232\250\346\231\202\351\241\257\347\244\272\346\255\246\345\231\250\347\225\253\351\235\242\357\274\232\351\273\236\344\270\200\344\270\213\346\255\246\345\231\250\345\215\263\345\217\257\345\210\207\346\217\233\357\274\214\351\273\236\345\205\251\344\270\213 Sub Tank \345\215\263\345\217\257\344\275\277\347\224\250\357\274\233\345\234\250\351\201\270\351\227\234\347\225\253\351\235\242\351\241\257\347\244\272\346\257\217\351\227\234\345\267\262\346\211\276\345\210\260\347\232\204\345\205\247\345\256\271\343\200\202" };
 static const char* const lang_zh_TW_f947[] = { "\344\273\226\345\200\221\347\202\272\351\200\231\345\200\213\351\201\212\346\210\262\345\201\232\347\232\204\346\210\220\345\260\261\351\233\206\351\234\200\350\246\201\345\217\246\344\270\200\345\200\213\347\211\210\346\234\254\347\232\204 ROM" };
 static const char* const lang_zh_TW_f948[] = { "\344\270\273\351\241\214" };
 static const char* const lang_zh_TW_f949[] = { "\344\270\273\351\241\214\343\200\201\351\201\270\345\226\256\343\200\201\345\234\226\347\211\207\343\200\201\345\213\225\347\225\253" };
@@ -19723,7 +19723,7 @@ static const I18nEntry lang_zh_TW_entries[] = {
 	{ "The steps from RetroDS's first start again: your games, the screens, art, achievements, clips and updates.", lang_zh_TW_f943, 1 },
 	{ "The system driver", lang_zh_TW_f944, 1 },
 	{ "The system sets the speed, as for its other emulators. If games stutter or the sound breaks up, try Set to max.", lang_zh_TW_f945, 1 },
-	{ "The weapons screen, always in view: tap a weapon to switch to it.", lang_zh_TW_f946, 1 },
+	{ "The weapons screen, always in view: tap a weapon to switch to it, a Sub Tank twice to use it; at the stage select, what you've found in each stage.", lang_zh_TW_f946, 1 },
 	{ "Their set for this game needs another version of the ROM", lang_zh_TW_f947, 1 },
 	{ "Theme", lang_zh_TW_f948, 1 },
 	{ "Theme, menus, art, animation", lang_zh_TW_f949, 1 },

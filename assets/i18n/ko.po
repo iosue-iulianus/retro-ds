@@ -4358,8 +4358,8 @@ msgid "In a level, your letters, coins, lives and the bonus rooms won; on the ma
 msgstr "스테이지에서는 글자, 코인, 목숨, 이긴 보너스 방을, 지도에서는 각 스테이지에서 아직 찾지 못한 것을 보여 줍니다."
 
 #: src/game_mmx.c
-msgid "The weapons screen, always in view: tap a weapon to switch to it."
-msgstr "무기 화면을 항상 표시합니다. 무기를 탭하면 그 무기로 바뀝니다."
+msgid "The weapons screen, always in view: tap a weapon to switch to it, a Sub Tank twice to use it; at the stage select, what you've found in each stage."
+msgstr "무기 화면을 항상 표시합니다. 무기를 탭하면 그 무기로 바뀌고, 서브 탱크는 두 번 탭하면 사용합니다. 스테이지 선택에서는 각 스테이지에서 찾은 것을 보여 줍니다."
 
 msgid "In a level, your bananas, KONG letters, animal tokens, lives and the bonus rooms found; on the map, the world's levels and the bonus rooms still to find."
 msgstr "스테이지에서는 바나나, KONG 글자, 동물 토큰, 목숨, 찾은 보너스 방을, 지도에서는 그 월드의 스테이지와 아직 찾지 못한 보너스 방을 보여 줍니다."

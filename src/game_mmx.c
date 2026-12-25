@@ -120,8 +120,9 @@ static void mx_tick(void) {
 	Write back[1];
 	put_weapon(back, mmx_tap_after(&tap, w, back), "MMX-5 put back");
 	MmxState now;
-	int was = weak.boss ? weak.known[weak.boss] : 0, mark = mmx_weak_tick(mx, w, &weak);
-	if (mark && !was) fprintf(stderr, "MMX-14: boss %02X: weapon %d is his weakness\n", (unsigned) weak.boss, mark);
+	MmxWeak was = weak;
+	int mark = mmx_weak_tick(mx, w, &weak);
+	if (mark && was.known[weak.boss] != mark) fprintf(stderr, "MMX-14: boss %02X: weapon %d is his weakness\n", (unsigned) weak.boss, mark);
 	/* (lit five seconds, while it could still be used, and while it is) */
 	if (lit >= 0 && use.tank < 0 && (--litFor <= 0 || !mmx_tank_usable(w, lit))) lit = -1;
 	mmx_state(mx, w, &now);
@@ -168,8 +169,8 @@ static bool hit(int i, const Pointer* p) {
 	return p->x >= h[0] && p->y >= h[1] && p->x < h[0] + h[2] && p->y < h[1] + h[3];
 }
 static int mx_touch(const Pointer* p) {
-	if (!mx || nScreens != 2 || st.page != MMX_WEAPONS_PAGE || p->screen != 1 - game_screen()) return 0;
-	if (p->kind != 1) return 1;
+	if (!mx || nScreens != 2 || (st.page != MMX_WEAPONS_PAGE && st.page != MMX_STAGE_PAGE) || p->screen != 1 - game_screen()) return 0;
+	if (p->kind != 1 || st.page != MMX_WEAPONS_PAGE) return 1; /* (MMX-12: the stage page is to look at) */
 	const uint8_t* w = wram();
 	if (!w || use.tank >= 0) return 1; /* (a tank being used: nothing else till it's done) */
 	int tank = -1;

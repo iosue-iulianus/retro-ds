@@ -855,7 +855,8 @@ static void x_himself(Page* p, const MmxState* st, int x, int y, int k) {
 	}
 }
 /* an item: its icon, its name over its bar */
-#define ITEM_W 88             /* (the longest name's end, and the bar's) */
+#define ITEM_W 88             /* (the longest name's end) */
+#define ITEM_BAR_END 84
 static void item(Page* p, const MmxState* st, int i, int x, int y, int k) {
 	const Mmx* d = p->d;
 	bool dark = i != st->weapon;
@@ -935,11 +936,11 @@ int mmx_layout(Mmx* d, const MmxState* st, int w, int h, MmxQuad* out, int hits[
 		hits[i][0] = x, hits[i][1] = y, hits[i][2] = column, hits[i][3] = row;
 		int left = x + (column - ITEM_W * ki) / 2;
 		item(&p, st, i, left, y + (row - 16 * ki) / 2, ki);
-		if (i && i == st->mark) { /* MMX-14: between it and what's to its right, as big as there's room for */
+		if (i && i == st->mark) { /* MMX-14: at its end, nearer it than what's to its right, as big as there's room for */
 			int room = column - ITEM_W * ki, ks = least(ki + 1, (room - 4 * k) / 12);
 			if (ks < 1) ks = 1;
-			int from = left + ITEM_W * ki;
-			put(&p, d->skull, room > 24 * ks ? from + 6 * ki : from + (room - 12 * ks) / 2, y + (row - 13 * ks) / 2, ks);
+			int name = 24 + d->name[0][i].w, end = left + (name > ITEM_BAR_END ? name : ITEM_BAR_END) * ki;
+			put(&p, d->skull, end + (room > 24 * ks ? 6 : 2) * ki, y + (row - 13 * ks) / 2, ks);
 		}
 	}
 
