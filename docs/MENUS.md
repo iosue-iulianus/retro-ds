@@ -80,6 +80,12 @@ game's alone until Dec 25, 2026), one setting for the two:
   (`RETRODS_CRT_GAME_ONLY=1`, for measuring: the shader on the game's screen
   alone.)
 
+On the Duo (**device**, Dec 26, 2026, Performance and High, Run-ahead 2, clips
+off and on) gdv-mini on both screens held full speed in Donkey Kong Country
+2, Super Metroid with its map dragged and Yoshi's Island, as with it on the
+game's alone: about 0.1 ms more a redraw at most where the page moves all
+the time, and nothing while a page stands still (it isn't redrawn).
+
 Overlays, menus, notices and the Dreamcast's VMU aren't touched. gdv-mini is first in the list after Off (the
 owner, Dec 24, 2026, from pictures). Shader still starts at Off, and the
 shader hotkey turns on the last one chosen, Basic scanlines until then. They need SDL's OpenGL ES 2 renderer (every Android
