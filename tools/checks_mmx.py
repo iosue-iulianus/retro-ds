@@ -20,10 +20,12 @@ Mega Man X (docs/games/mega-man-x.md; test-data/mega-man-x), each in 1.0 and
               each item's bit lights its own stage's picture alone, and a dark
               shape only where the boss is beaten; Storm Eagle's real Heart
               Tank there or gone by the bit the page reads
-  mmxtank     MMX-13: every tank of eight sets, at three healths, used by the
-              game's own weapons screen and by RetroDS: the same after; one
-              at a time with everything still, in the air, riding, in a boss
-              fight; when it neither asks nor writes
+  mmxtank     MMX-13: a few Sub Tanks used by the game's own weapons screen
+              and by RetroDS: the same after; one at a time with everything
+              still, in the air, riding, in a boss fight; when it neither asks
+              nor writes
+  mmxtanks    MMX-13: the same after for every tank of eight sets at seven
+              healths (133)
   mmxweak     MMX-14: each boss hit by every weapon, plain and charged: a skull
               for the one the game's table has most for, none before it; it's
               known in Sigma's fortress too
@@ -33,6 +35,7 @@ Mega Man X (docs/games/mega-man-x.md; test-data/mega-man-x), each in 1.0 and
 """
 import os
 import re
+from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
 
@@ -232,37 +235,56 @@ def mmx_stages(rom, data, out):
         report("mmxstages", got[0] == ["01", "00"] and got[1][0] == "0B 04", "%s: Storm Eagle's own Heart Tank, there without its bit and gone with it: %s" % (name, got))
 
 
+TANK_FILLS = [(14, 9, 5, 3), (14, 0, 0, 0), (3, 7, None, None), (14, 14, 6, None), (0, 0, 9, 0), (0, 0, 14, 14), (5, 0, 6, 0), (1, 14, 14, 14)]
+
+
+def tanks_used(r, o, d, st, plan):
+    """each (what's in the four, which, X's health) of plan used by the game's own weapons
+    screen (its cursor put on the tank) and by RetroDS: (those that differ, how many filled X)"""
+    load, lines = ["load %s/stage-part-used%s.state" % (d, st), "wait 2"], []
+    for fill, t, health in plan:
+        ready = load + [x for i, v in enumerate(fill) for x in poke(0x1F83 + i, 0 if v is None else 0x80 | v)] + poke(0x0BCF, health)
+        end = ["peek 7E0BCF 1", "peek 7E1F83 4", "peek 7E0BDB 1", "peek 7E0BAA 1", "peek 7E1F13 7", "peek 7E1F24 1", "peek 7E1628 768"]
+        lines += ready + ["hold START 2", "wait 100"] + poke(0x1ED2, 10 + t) + ["wait 2", "hold Y 2", "wait 90", "hold START 2", "wait 100"] + end
+        lines += ready + ["mmx ask %d" % (t + 1), "mmx use %d" % (t + 1), "peek 7E1F24 1", "wait 130"] + end
+    text = harness(r, o, lines, "use")
+    ends = re.findall(r"mmx use \d: (.*), (\d+) frames, (\d+) written", text)
+    asked = [int(v) for v in re.findall(r"mmx ask \d: yes, health to (\d+)", text)]
+    got = list(zip(*[re.findall(r"%s: ([0-9A-F ]+)" % a, text) for a in ("7E0BCF", "7E1F83", "7E0BDB", "7E0BAA", "7E1F13", "7E1628")]))
+    if len(got) != 2 * len(plan) or len(ends) != len(plan) or len(asked) != len(plan):
+        return ["%d of %d played, %d asked (%s)" % (len(ends), len(plan), len(asked), o)], 0
+    # (of the game's 16 items, which places are taken: a capsule gone leaves its bytes)
+    got = [g[:5] + (g[5].split()[::48],) for g in got]
+    bad = []
+    for i, (fill, t, health) in enumerate(plan):
+        game, mine = got[2 * i], got[2 * i + 1]
+        if game != mine or ends[i][0] != "X's health fills" or ends[i][1] != "1" or asked[i] != int(mine[0], 16):
+            bad.append("tank %d of %s at %d: %s, the game's %s, RetroDS's %s, asked for %d" % (t + 1, fill, health, ends[i][0], game[:5], mine[:5], asked[i]))
+    return bad, sum(int(g[0], 16) == 0x1A for g in got[::2])
+
+
+def mmx_tanks(rom, data, out):
+    """every tank of eight sets at seven healths (heavy: each is seven seconds of play), on every core"""
+    plan = [(fill, t, health) for fill in TANK_FILLS for t in range(4) if fill[t] for health in (1, 9, 10, 11, 12, 18, 24)]
+    parts = 12
+    with ThreadPoolExecutor(os.cpu_count() or 4) as pool:
+        runs = [(name, pool.submit(tanks_used, r, os.path.join(out, name, "part%d" % k), os.path.join(data, MMX), st, plan[k::parts])) for name, r, st in versions(rom) for k in range(parts)]
+        for name in dict.fromkeys(n for n, _ in runs):
+            got = [f.result() for n, f in runs if n == name]
+            bad, full = [b for g in got for b in g[0]], sum(g[1] for g in got)
+            report("mmxtanks", not bad and 0 < full < len(plan), "%s: %d Sub Tanks used, X's health, the tanks and the rest as the game's own weapons screen leaves them%s" % (name, len(plan), "; not: " + "; ".join(bad[:4]) if bad else ""))
+
+
 def mmx_tank(rom, data, out):
     slots = ["peek 7E%04X 1" % a for a in range(0x1628, 0x1928, 0x30)]
     for name, r, st in versions(rom):
         o, d = os.path.join(out, name), os.path.join(data, MMX)
         load = ["load %s/stage-part-used%s.state" % (d, st), "wait 2"]
-        # the same tank by the game's own weapons screen (its cursor put on it) and by RetroDS
-        plan, lines = [], []
-        fills = [(14, 9, 5, 3), (14, 0, 0, 0), (3, 7, None, None), (14, 14, 6, None), (0, 0, 9, 0), (0, 0, 14, 14), (5, 0, 6, 0), (1, 14, 14, 14)]
-        for n, fill in enumerate(fills):
-            for t in range(4):
-                if not fill[t]:
-                    continue
-                for health in (1, 9, 10, 11, 12, 18, 24):
-                    ready = load + [x for i, v in enumerate(fill) for x in poke(0x1F83 + i, 0 if v is None else 0x80 | v)] + poke(0x0BCF, health)
-                    end = ["peek 7E0BCF 1", "peek 7E1F83 4", "peek 7E0BDB 1", "peek 7E0BAA 1", "peek 7E1F13 7", "peek 7E1F24 1", "peek 7E1628 768"]
-                    lines += ready + ["hold START 2", "wait 100"] + poke(0x1ED2, 10 + t) + ["wait 2", "hold Y 2", "wait 90", "hold START 2", "wait 100"] + end
-                    lines += ready + ["mmx ask %d" % (t + 1), "mmx use %d" % (t + 1), "peek 7E1F24 1", "wait 130"] + end
-                    plan.append((fill, t, health))
-        text = harness(r, o, lines, "use")
-        ends = re.findall(r"mmx use \d: (.*), (\d+) frames, (\d+) written", text)
-        asked = [int(v) for v in re.findall(r"mmx ask \d: yes, health to (\d+)", text)]
-        got = list(zip(*[re.findall(r"%s: ([0-9A-F ]+)" % a, text) for a in ("7E0BCF", "7E1F83", "7E0BDB", "7E0BAA", "7E1F13", "7E1628")]))
-        # (of the game's 16 items, which places are taken: a capsule gone leaves its bytes)
-        got = [g[:5] + (g[5].split()[::48],) for g in got]
-        bad = []
-        for i, (fill, t, health) in enumerate(plan):
-            game, mine = got[2 * i], got[2 * i + 1]
-            if game != mine or ends[i][0] != "X's health fills" or ends[i][1] != "1" or asked[i] != int(mine[0], 16):
-                bad.append("tank %d of %s at %d: %s, the game's %s, RetroDS's %s, asked for %d" % (t + 1, fill, health, ends[i][0], game[:5], mine[:5], asked[i]))
-        full = sum(int(g[0], 16) == 0x1A for g in got[::2])
-        report("mmxtank", len(got) == 2 * len(plan) == 2 * len(ends) and not bad and 0 < full < len(plan), "%s: %d Sub Tanks used, X's health, the tanks and the rest as the game's own weapons screen leaves them%s" % (name, len(plan), "; not: " + "; ".join(bad[:4]) if bad else ""))
+        # a few of them against the game's own weapons screen (mmx_tanks: all): X's health on
+        # both sides of where a tank gives double, a tank moved up, one wasted
+        plan = [((14, 9, 5, 3), 0, 9), ((14, 9, 5, 3), 1, 11), ((14, 9, 5, 3), 3, 1), ((0, 0, 14, 14), 2, 11), ((3, 7, None, None), 1, 12), ((14, 0, 0, 0), 0, 24)]
+        bad, full = tanks_used(r, o, d, st, plan)
+        report("mmxtank", not bad and 0 < full < len(plan), "%s: %d Sub Tanks used, X's health, the tanks and the rest as the game's own weapons screen leaves them%s" % (name, len(plan), "; not: " + "; ".join(bad[:4]) if bad else ""))
         # one at a time, everything still, and on from where it was
         def moment(state, before, during="", after=130):
             return ["load %s/%s%s.state" % (d, state, st), "wait 2"] + poke(0x1F83, 0x8E, 0x80, 0x80, 0x80) + poke(0x0BCF, 4) + poke(0x1F9A, 16) + before
@@ -425,6 +447,7 @@ CHECKS = {
     "mmxtap": ("mmx", mmx_tap),
     "mmxstages": ("mmx", mmx_stages),
     "mmxtank": ("mmx", mmx_tank),
+    "mmxtanks": ("mmx", mmx_tanks),
     "mmxweak": ("mmx", mmx_weak),
     "mmxscreens": ("mmx", mmx_screens),
 }

@@ -961,8 +961,18 @@
     "MMX-13",
     "MMX-11"
    ],
-   "expect": "133 Sub Tanks at seven healths used by the game's own weapons screen and by RetroDS: the same after, in both versions. One at a time with everything still: in the air, a shot flying or charged, riding, hit, a boss fight. Neither asked nor used when it can't be.",
+   "expect": "A few Sub Tanks used by the game's own weapons screen and by RetroDS: the same after (mmx-check-tanks: 133). One at a time with everything still: in the air, a shot flying or charged, riding, hit, a boss fight. Neither asked nor used when it can't be; both versions.",
    "check": "mmxtank"
+  },
+  {
+   "id": "mmx-check-tanks",
+   "rules": [
+    "MMX-13",
+    "MMX-11"
+   ],
+   "expect": "133 Sub Tanks, every one of eight sets at seven healths, used by the game's own weapons screen and by RetroDS: X's health, the tanks, the weapon and X as he stood the same after, in both versions.",
+   "check": "mmxtanks",
+   "heavy": true
   },
   {
    "id": "mmx-check-weak",
