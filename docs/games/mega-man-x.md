@@ -88,7 +88,7 @@ Everything else a tap does is the game's own buttons (MMX-5). What it remembers 
 ## Exceptions
 
 - **MMX-10 (`docs/DECISIONS.md`, press rather than write): the weapon's byte,** the owner's word of Dec 25, 2026: pressing through the weapons between was slow to see.
-- **MMX-10, MMX-13: a Sub Tank by a health capsule,** the owner's word of Dec 25, 2026: the weapons screen opening and its cursor going to the tank was slow to see. The filling is the game's own.
+- **MMX-10, MMX-13: a Sub Tank by a health capsule.** *Not agreed yet, to be asked before the pull request.* The owner's word of Dec 25, 2026, was for writing X's health and the tank's energy, since the weapons screen opening and its cursor going to the tank was slow to see. A capsule put among the game's items is another write than that: it leaves X's health alone, and the filling is the game's own.
 - **MMX-13 (Philosophy 3): USE? and the blinking bar.** The game asks nothing. The letters and their color are the ones its people talk in.
 - **MMX-2 (Philosophy 3): the game's arrangement, bigger.** The frame is wider and taller than the game's, and the parts are drawn larger than it: laid out for touch.
 - **MMX-12 (Philosophy 3): the stage page.** The game never says what a stage holds. All its pieces are the game's own art and letters.

@@ -184,7 +184,7 @@ static int script(Emu* e, const char* rom, const HarnessLine* l) {
 		static const char* const CAN[] = { "no", "wait", "yes" };
 		printf("mmx can %s\n", CAN[mmx_can_switch(w)]);
 	} else if (!strcmp(l->s1, "offlist")) {
-		const Write two[2] = { { 0x7E0BDB, 2 }, { 0x7E1F86, 0 } };
+		const Write two[2] = { { 0x7E0BDB, 2 }, { 0x7E0BCF, 1 } }; /* (X's health: never) */
 		int nOk;
 		const WriteRange* ok = mmx_write_ranges(&nOk);
 		printf("mmx offlist %d, weapon %02X\n", emu_apply(e, "offlist", two, 2, ok, nOk), w[0xBDB]);

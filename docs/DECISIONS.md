@@ -155,7 +155,8 @@ are any.
   that it switches straight there (MMX-5, MMX-10): a listed exception. The
   game starts on the top screen (MMX-15). After playing it, the same day: a
   Sub Tank is used without the weapons screen opening, by one of the game's
-  own health capsules (MMX-10, a listed exception), and the first tap asks
+  own health capsules (MMX-10, a listed exception, the capsule itself still
+  to be agreed), and the first tap asks
   USE? with X's health bar blinking up to what it would be (MMX-13), so the
   player learns the two taps by doing them, with no standing hint.
 - **One fix to SwanStation's state check, the owner's exception** (Dec 20,
