@@ -71,7 +71,6 @@ Everything else a tap does is the game's own buttons (MMX-5). What it remembers 
 - **The first tap says what the second does.** The tank lights up, as the game lights the one its cursor is on; the words under the tanks, SUB.T, become USE?; and X's health bar on the page blinks up to where this tank would fill it. There's no standing hint: after one time the player knows.
 - **It stops asking** after three seconds, with a tap anywhere else (on a weapon, that weapon too: MMX-5), or when the tank can't be used any more. A tap on another tank asks about that one.
 - **The second tap** fills X's health the way a health capsule does, by the game's own code: everything stands still, his health goes up one at a time with the game's sound, and it goes on where it was. Fifteen a second.
-- **X stays in view.** Hit a moment ago he blinks, and the game would stand still with him gone half the time (a real capsule does that): it begins a frame later then.
 - **How much is as on the game's weapons screen:** one for each part of the tank, two when X has 9 health or less, never past his most. The tank is empty then, however little he needed, and still his; the ones after it with something in them move up.
 - **Nothing asks, and nothing is used,** when the tank is empty, X's health is full, or the game wouldn't open its weapons screen: a scene, the boss beaten, X lost, or the screen up already; nor while the game stands still for something else.
 - Each tank is tapped anywhere in its quarter of the panel.

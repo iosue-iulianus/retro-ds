@@ -74,8 +74,6 @@
 #define RAM_SHOTS 0x0BDD
 #define RAM_X_PAD 0x0BDE      /* what X was told in the last frame: 20 Select L, 10 Select R */
 #define RAM_X_PAD_2 0x0BDF    /* ... 40 shot */
-#define RAM_COUNT 0x0B9C      /* one more each frame */
-#define RAM_X_BLINKS 0x0C13   /* frames he can't be hit again for */
 #define RAM_CLEARED 0x1F23
 #define RAM_MENU 0x1F24
 #define RAM_SCENE 0x1F31
@@ -715,9 +713,6 @@ static Write byte_at(int at, int value) {
 int mmx_tank_before(MmxTankUse* u, const uint8_t* w, Write out[MMX_TANK_WRITES]) {
 	if (u->at) return 0;
 	if (!mmx_tank_usable(w, u->tank)) return use_end(u, "it can't be used now");
-	/* (hit a moment ago X blinks, there every other frame (818273): the game
-	 * stands still as it is, so not in one that would leave him out) */
-	if ((w[RAM_X_BLINKS] || w[RAM_X_STATE] == 0x0E) && !(w[RAM_COUNT] & 1) && ++u->frames <= TANK_WAIT) return 0;
 	int at = ITEMS_AT;
 	while (at < ITEMS_END && u16(w + at)) at += ITEM_SIZE; /* (as the game looks for one: 8282B9) */
 	if (at >= ITEMS_END) return ++u->frames > TANK_WAIT ? use_end(u, "no place for a capsule") : 0;

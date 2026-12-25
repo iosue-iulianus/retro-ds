@@ -285,16 +285,14 @@ def mmx_tank(rom, data, out):
             if not fine:
                 bad.append("%s: %s, X's state %s to %s, still %s" % (k, health, x[0][0], x[-1][0], len(set(at("7E1228")[1:40]))))
         report("mmxtank", not bad, "%s: one at a time with everything still, then on as before: %s%s" % (name, ", ".join(moments), "; not: " + "; ".join(bad) if bad else ""))
-        # just hit: X stays in view, though he blinks (his blue, where he stands)
-        lines = []
-        for k in range(16):
-            lines += ["load %s/fight-penguin-tank%s.state" % (d, st), "wait %d" % (8 + k), "mmx use 1", "wait 12", "shot seen%d" % k]
-        ends = re.findall(r"mmx use \d: (.*), (\d+) frames", harness(r, o, lines, "seen"))
-        blue = []
-        for k in range(16):
+        # just hit: he goes on blinking through it as in play, never gone for two frames (his blue, where he stands)
+        lines = ["load %s/fight-penguin-tank%s.state" % (d, st), "wait 11", "mmx use 1"] + [x for k in range(20) for x in ("shot seen%d" % k, "wait 1")]
+        harness(r, o, lines, "seen")
+        there = ""
+        for k in range(20):
             at = png(o + "/seen%d.png" % k)[150:200, :60]
-            blue.append(int(((at[..., 2] > 180) & (at[..., 0] < 90)).sum()))
-        report("mmxtank", min(blue) > 30 and [e[0] for e in ends] == ["X's health fills"] * 16 and {e[1] for e in ends} <= {"1", "2"}, "%s: just hit, X stays in view while it fills, a frame later at most: %s" % (name, blue))
+            there += "X" if ((at[..., 2] > 180) & (at[..., 0] < 90)).sum() > 30 else "."
+        report("mmxtank", "X" in there and ".." not in there, "%s: just hit, X blinks on while it fills: %s" % (name, there))
         # not at all: nothing written
         low = load + poke(0x0BCF, 8)
         refused = {"X full": poke(0x0BCF, 0x1A), "X lost": poke(0x0BCF, 0), "an empty tank": poke(0x1F83, 0x80), "one not found": poke(0x1F83, 0), "a scene": poke(0x1F31, 1), "START off": poke(0x1F3B, 1), "the boss beaten": poke(0x1F23, 0x80),
