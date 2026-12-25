@@ -8,6 +8,10 @@
  *   mmx own NAME            the game's own weapons screen from the same pieces
  *                           (NAME.png, 256 x 224), to compare with the game's
  *   mmx title NAME          the logo (NAME.png)
+ *   mmx use N               MMX-13: Sub Tank N (1 to 4) used, a frame at a time as in
+ *                           a session, until it's done; how it ended, how long
+ *   mmx weak                MMX-14: the boss's number and the weapon marked now
+ *                           (looked at after every frame from the first `mmx`)
  *   mmx press N             MMX-5: what a tap on weapon N presses next, as the
  *                           console's pad has it, and whether the game takes it */
 #include "harness.h"
@@ -19,6 +23,8 @@
 #include <string.h>
 
 static Mmx* mmx;
+static MmxWeak weak;
+static int mark;
 
 static bool opened(const char* romPath) {
 	if (mmx) return true;
@@ -40,7 +46,7 @@ static void picture(const char* name, const uint32_t* px, int w, int h) {
  * clear one leaves what's under it */
 static void draw(const MmxState* st, int w, int h, uint32_t* px) {
 	static MmxQuad q[MMX_QUADS];
-	int aw, ah, hits[MMX_ITEMS][4];
+	int aw, ah, hits[MMX_HITS][4];
 	bool again;
 	int n = mmx_layout(mmx, st, w, h, q, hits, &again);
 	const uint32_t* a = mmx_atlas(mmx, &aw, &ah);
@@ -56,7 +62,7 @@ static void draw(const MmxState* st, int w, int h, uint32_t* px) {
 		}
 	}
 	printf("mmx pieces %d of %d\n", n, MMX_QUADS);
-	for (int i = 0; i < MMX_ITEMS; ++i) {
+	for (int i = 0; i < MMX_HITS; ++i) {
 		if (hits[i][2]) printf("mmx item %d at %d,%d %dx%d\n", i, hits[i][0], hits[i][1], hits[i][2], hits[i][3]);
 	}
 }
@@ -69,13 +75,27 @@ static int script(Emu* e, const char* rom, const HarnessLine* l) {
 	if (!w || n < 0x20000) return 0;
 	static MmxState st; /* (while the game loads the last page stays, as in the app) */
 	MmxState now;
-	mmx_state(w, &now);
+	mmx_state(mmx, w, &now);
+	if (now.page == MMX_WEAPONS_PAGE) now.mark = mark;
 	if (now.page != MMX_SAME) st = now;
 	if (!strcmp(l->s1, "state")) {
 		if (now.page == MMX_SAME) printf("mmx as it was\n");
 		else if (st.page == MMX_NONE) printf("mmx logo\n");
 		else {
-			printf("mmx %s weapon %d energy", st.select ? "select" : "stage", st.weapon);
+			if (st.page == MMX_STAGE_PAGE) {
+				static const char* const NAME[MMX_STAGES] = { "octopus", "chameleon", "armadillo", "mammoth", "eagle", "mandrill", "kuwanger", "penguin" };
+				printf("mmx select");
+				for (int i = 0; i < MMX_STAGES; ++i) {
+					printf(" %s%s:", NAME[i], st.beaten[i] ? "*" : "");
+					for (int j = 0; j < 3; ++j) {
+						if (st.found[i] >> j & 1) printf("%c", "HSA"[j]);
+						if (st.missing[i] >> j & 1) printf("%c", "hsa"[j]);
+					}
+				}
+				printf("\n");
+				return 0;
+			}
+			printf("mmx stage weapon %d energy", st.weapon);
 			for (int i = 0; i < MMX_ITEMS; ++i) st.energy[i] < 0 ? printf(" -") : printf(" %d", st.energy[i]);
 			printf(" tanks");
 			for (int i = 0; i < MMX_TANKS; ++i) st.tank[i] < 0 ? printf(" -") : printf(" %d", st.tank[i]);
@@ -98,13 +118,41 @@ static int script(Emu* e, const char* rom, const HarnessLine* l) {
 		uint32_t* t = mmx_title(mmx, &tw, &th);
 		if (t) picture(l->s2, t, tw, th);
 		free(t);
+	} else if (!strcmp(l->s1, "use")) {
+		static const struct { int pad; uint32_t key; } K[] = {
+			{ 0x8000, K_B }, { 0x4000, K_Y }, { 0x2000, K_SELECT }, { 0x1000, K_START }, { 0x800, K_UP }, { 0x400, K_DOWN },
+			{ 0x200, K_LEFT }, { 0x100, K_RIGHT }, { 0x80, K_A }, { 0x40, K_X }, { 0x20, K_L }, { 0x10, K_R },
+		};
+		MmxTankUse u;
+		mmx_tank_start(&u, atoi(l->s2) - 1);
+		int frames = 0;
+		for (; frames < 900; ++frames) {
+			bool alone;
+			uint32_t keys = 0;
+			int pad = mmx_tank_frame(&u, w, &alone);
+			if (u.tank < 0) break;
+			for (size_t i = 0; i < sizeof K / sizeof *K; ++i) {
+				if (pad & K[i].pad) keys |= K[i].key;
+			}
+			frame(e, keys);
+		}
+		printf("mmx use %s: %s, %d frames\n", l->s2, u.tank < 0 ? u.why : "never ended", frames);
+	} else if (!strcmp(l->s1, "weak")) {
+		printf("mmx weak boss %02X weapon %d\n", (unsigned) weak.boss, mark);
 	} else if (!strcmp(l->s1, "press")) {
 		static const char* const CAN[] = { "can't", "wait", "now" };
 		printf("mmx press %s: %04X %s\n", l->s2, (unsigned) mmx_press(w, atoi(l->s2)), CAN[mmx_can_switch(w)]);
 	} else {
-		fprintf(stderr, "mmx: state, page NAME [W H], own NAME, title NAME, press N\n");
+		fprintf(stderr, "mmx: state, page NAME [W H], own NAME, title NAME, use N, weak, press N\n");
 	}
 	return 0;
 }
 
-const HarnessGame harnessMmx = { .script = script };
+static void after_frame(Emu* e) {
+	if (!mmx || e != &inst[0]) return;
+	size_t n = 0;
+	const uint8_t* w = emu_memory(e, EMU_MEM_WRAM, &n);
+	if (w && n >= 0x20000) mark = mmx_weak_tick(mmx, w, &weak);
+}
+
+const HarnessGame harnessMmx = { .script = script, .frame = after_frame };

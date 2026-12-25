@@ -26,6 +26,25 @@
 #define ICON_BUSTER 0xA0
 #define X_TILES 0xAE8000      /* X as he stands there, two rows of 16 tiles, not packed */
 #define X_COLOURS 0x868233    /* a pointer a weapon: how many colours, where in bank 85 */
+#define SET_STAGES 0x37       /* the stage select's tiles, from tile 10 too */
+#define SET_STAGES_TABLE 0x3E
+#define STAGES_COLOURS 0x85DA20
+#define STAGES_BEHIND 0x85DA5E /* what's see-through in a portrait shows this */
+#define SET_HEART 0x36        /* a Heart Tank: its tiles 4 to 7 */
+#define HEART_COLOURS 0x85BC60
+#define SET_SUB 0x8C          /* a Sub Tank as it lies in a stage: the left half, and what's in its middle */
+#define SET_SKULL 0x0A        /* the end of a boss's health bar, at tile 2A */
+#define SUB_COLOURS 0x85B7C0  /* the skull's too */
+#define OBJECTS 0x8582C2      /* a pointer a stage, the highway first: its objects */
+#define OBJECT_HEART 0x0B
+#define OBJECT_SUB 0x05
+#define ARMOR_OF 0x86D362     /* a byte a stage: which armor its capsule gives, FF none */
+#define ARMOR_BIT 0x86D3D5
+#define SECRET_STAGE 3        /* (its capsule gives something else, and the page doesn't tell) */
+#define DAMAGE 0x86EF37       /* a pointer (from here) a kind of enemy, then a byte a shot */
+#define DAMAGE_ROWS 0x14
+#define SHOT_FIRST 0x07       /* the first weapon's; charged 9 more */
+#define SHOT_CHARGED 0x10
 /* (the palettes) */
 #define PAL_HEAD 1
 #define PAL_FRAME 2
@@ -56,10 +75,21 @@
 #define RAM_SCENE 0x1F31
 #define RAM_ENDING 0x1F7F     /* from Sigma's end through the credits: the game doesn't read the pad */
 #define RAM_LIVES 0x1F80
+#define RAM_HEARTS 0x1F9C
+#define RAM_CURSOR 0x1ED2
+#define RAM_BRIGHT 0x00B3
+#define RAM_MENU_OFF 0x1F3B
+#define RAM_BOSS 0x1F0E       /* the boss's object */
+#define RAM_LAST_SHOT 0x1F1D
+#define OBJ_NUMBER 0x0A
+#define OBJ_HEALTH 0x27
+#define OBJ_ROW 0x28
 #define RAM_TANKS 0x1F83
 #define RAM_ENERGY 0x1F88     /* 2 bytes each: the eight weapons, then the Escape Unit */
 #define RAM_UPGRADES 0x1F99
 #define RAM_CAP 0x1F9A
+#define RAM_SHOT 0xFFC0
+#define RAM_MENU_KEY 0xFFC5
 #define RAM_SELECT_L 0xFFC3   /* the options' buttons */
 #define RAM_SELECT_R 0xFFC4
 #define OWNED 0x40
@@ -68,7 +98,7 @@
 #define FRAME_W 640
 #define FRAME_H 360
 #define ATLAS_W FRAME_W
-#define ATLAS_H (FRAME_H + 160)
+#define ATLAS_H (FRAME_H + 280)
 #define DARKER 8              /* of 31 steps, each colour: what isn't chosen (MMX-3) */
 typedef struct {
 	int x, y, w, h;
@@ -83,9 +113,12 @@ struct Mmx {
 	int penX, penY, penH;
 	/* [1]: darker */
 	Pic icon[2][MMX_ITEMS], name[2][MMX_ITEMS], bar[2][5], barEnd[2][2], halfEnd[4];
-	Pic tank[TANK_FULL + 1], digit[10], head, title, subTank;
+	Pic tank[2][TANK_FULL + 1], digit[10], head, title, subTank;
 	Pic x[MMX_WEAPONS];       /* his tiles, in each weapon's colours */
 	int xTop, xBottom;        /* his highest and lowest pixel, as xParts places him */
+	/* the stage page's. face, [1]: beaten; the items, [1]: the dark shape */
+	Pic face[2][MMX_STAGES], stageName[MMX_STAGES], stages, heart[2], sub[2], part[2][4], skull;
+	uint8_t holds[MMX_STAGES], heartBit[MMX_STAGES], subBit[MMX_STAGES], armorBit[MMX_STAGES];
 };
 
 static const uint8_t* at(const Mmx* d, uint32_t cpu) { /* (its banks are of 32 KB) */
@@ -228,6 +261,136 @@ static Pic name_of(Mmx* d, int item, const uint32_t* pal) {
 	return p;
 }
 
+/* ---- the stage page's art (MMX-12) */
+/* a picture cut to what's drawn of it */
+static Pic trimmed(const Mmx* d, Pic p) {
+	int x0 = p.w, y0 = p.h, x1 = -1, y1 = -1;
+	for (int y = 0; y < p.h; ++y)
+		for (int x = 0; x < p.w; ++x) {
+			if (!(d->atlas[(p.y + y) * ATLAS_W + p.x + x] >> 24)) continue;
+			if (x < x0) x0 = x;
+			if (x > x1) x1 = x;
+			if (y < y0) y0 = y;
+			if (y > y1) y1 = y;
+		}
+	return x1 < 0 ? (Pic) { 0 } : (Pic) { p.x + x0, p.y + y0, x1 - x0 + 1, y1 - y0 + 1 };
+}
+/* its shape alone, in the panel's green at half its light: not found yet */
+static Pic shape_of(Mmx* d, Pic p) {
+	Pic q = room_for(d, p.w, p.h);
+	int g = u16(at(d, COLOURS + (PAL_FRAME * 16 + GREEN) * 2)), half = (g >> 1) & 0x3DEF;
+	for (int y = 0; q.w && y < p.h; ++y)
+		for (int x = 0; x < p.w; ++x)
+			if (d->atlas[(p.y + y) * ATLAS_W + p.x + x] >> 24) d->atlas[(q.y + y) * ATLAS_W + q.x + x] = colour(half, 0);
+	return q;
+}
+/* where the stage select has each portrait, its frame aside */
+#define FACE_W 42
+#define FACE_H 41
+static const uint8_t faceAt[MMX_STAGES][2] = { { 83, 20 }, { 131, 164 }, { 35, 68 }, { 179, 68 }, { 35, 116 }, { 83, 164 }, { 179, 116 }, { 131, 20 } };
+static const char* const surname[MMX_STAGES] = { "OCTOPUS", "CHAMELEON", "ARMADILLO", "MAMMOTH", "EAGLE", "MANDRILL", "KUWANGER", "PENGUIN" };
+/* in the weapons screen's letters: A to L, then M to X without the Q */
+static Pic words(Mmx* d, const char* s, int palette) {
+	static const char LATER[] = "MNOPRSTUVWX";
+	uint32_t pal[16];
+	screen_palette(d, palette, pal, 0);
+	Pic p = room_for(d, (int) strlen(s) * 8, 8);
+	for (int i = 0; p.w && s[i]; ++i) {
+		const char* l = strchr(LATER, s[i]);
+		int n = s[i] >= 'A' && s[i] <= 'L' ? 0xC4 + s[i] - 'A' : s[i] != ' ' && l ? 0xD4 + (int) (l - LATER) : 0;
+		if (n) tile(d, p.x + i * 8, p.y, tile_at(d, n), pal, false, false);
+	}
+	return p;
+}
+static void find_items(Mmx* d) {
+	for (int s = 0; s < MMX_STAGES; ++s) {
+		/* a column, then its records of 7 bytes, 80 in the last byte of the
+		 * last one; the same column again: the end */
+		uint32_t p = 0x850000u | (uint32_t) u16(at(d, OBJECTS + (uint32_t) (s + 1) * 2));
+		int before = -1;
+		for (int n = 0; n < 512;) {
+			int column = *at(d, p++);
+			if (column == before) break;
+			before = column;
+			for (bool last = false; !last && n < 512; ++n, p += 7) {
+				const uint8_t* q = at(d, p);
+				if (!(q[0] & 15) && q[3] == OBJECT_HEART) d->heartBit[s] = q[4];
+				if (!(q[0] & 15) && q[3] == OBJECT_SUB) d->subBit[s] = q[4];
+				last = q[6] & 0x80;
+			}
+		}
+		int a = *at(d, ARMOR_OF + (uint32_t) s + 1);
+		if (a < 4 && s + 1 != SECRET_STAGE) d->armorBit[s] = *at(d, ARMOR_BIT + (uint32_t) a) & 15;
+		d->holds[s] = (uint8_t) ((d->heartBit[s] ? MMX_HEART : 0) | (d->subBit[s] ? MMX_SUB : 0) | (d->armorBit[s] ? MMX_ARMOR : 0));
+	}
+}
+static bool make_stage_art(Mmx* d) {
+	uint32_t pal[16];
+	uint8_t* t = calloc(1, 0x8000 + 0x800);
+	uint8_t* table = t + 0x8000;
+	bool ok = t && unpack(d, SET_STAGES, t + FIRST_TILE * 32, 0x8000 - FIRST_TILE * 32) && unpack(d, SET_STAGES_TABLE, table, 0x800) == 0x800;
+	for (int dark = 0; ok && dark < 2; ++dark)
+		for (int s = 0; s < MMX_STAGES; ++s) {
+			Pic p = d->face[dark][s] = room_for(d, FACE_W, FACE_H);
+			for (int y = 0; p.w && y < FACE_H; ++y)
+				for (int x = 0; x < FACE_W; ++x) {
+					int X = faceAt[s][0] + x, Y = faceAt[s][1] + y, e = u16(table + (Y / 8 * 32 + X / 8) * 2);
+					int v = texel(t + (e & 0x3FF) * 32, e & 0x4000 ? 7 - X % 8 : X % 8, e & 0x8000 ? 7 - Y % 8 : Y % 8);
+					uint32_t from = v ? STAGES_COLOURS + (uint32_t) (((e >> 10 & 7) * 16 + v) * 2) : STAGES_BEHIND;
+					d->atlas[(p.y + y) * ATLAS_W + p.x + x] = colour(u16(at(d, from)), dark ? DARKER : 0);
+				}
+			ok &= p.w > 0;
+		}
+	for (int s = 0; s < MMX_STAGES; ++s) d->stageName[s] = words(d, surname[s], PAL_NAME);
+	d->stages = words(d, "STAGE SELECT", PAL_FRAME);
+	/* the Heart Tank, as it lies in a stage: mirrored */
+	if (ok) memset(t, 0, 0x8000), ok = unpack(d, SET_HEART, t, 0x8000) > 0;
+	if (ok) {
+		palette(at(d, HEART_COLOURS), pal, 0);
+		Pic p = room_for(d, 16, 16);
+		for (int i = 0; i < 4; ++i) tile(d, p.x + (1 - i % 2) * 8, p.y + i / 2 * 8, t + (4 + i) * 32, pal, true, false);
+		d->heart[0] = trimmed(d, p);
+	}
+	/* the Sub Tank: its left half twice, the letter over them */
+	if (ok) memset(t, 0, 0x8000), ok = unpack(d, SET_SUB, t, 0x8000) > 0;
+	if (ok) {
+		static const struct { uint16_t at; uint8_t x, y; } HALF[] = { { 0x40, 0, 0 }, { 0x60, 8, 0 }, { 0x120, 0, 8 }, { 0x140, 8, 8 }, { 0x80, 8, 16 } };
+		palette(at(d, SUB_COLOURS), pal, 0);
+		Pic p = room_for(d, 32, 24);
+		for (int i = 0; i < 5; ++i) tile(d, p.x + HALF[i].x, p.y + HALF[i].y, t + HALF[i].at, pal, false, false), tile(d, p.x + 24 - HALF[i].x, p.y + HALF[i].y, t + HALF[i].at, pal, true, false);
+		tile(d, p.x + 11, p.y + 11, t + 0xC0, pal, false, false);
+		d->sub[0] = trimmed(d, p);
+	}
+	if (ok) memset(t, 0, 0x8000), ok = unpack(d, SET_SKULL, t, 0x8000) > 0;
+	if (ok) {
+		Pic p = room_for(d, 16, 16);
+		for (int i = 0; i < 4; ++i) tile(d, p.x + i % 2 * 8, p.y + i / 2 * 8, t + (0x2A + i / 2 * 16 + i % 2) * 32, pal, false, false);
+		d->skull = (Pic) { p.x + 2, p.y + 1, 12, 13 };
+	}
+	free(t);
+	if (!ok) return false;
+	/* X's armor, a piece each: the part of him it changes, with it on */
+	static const uint8_t PIECE[4][4] = { { 117, 140, 15, 15 }, { 110, 152, 14, 13 }, { 120, 149, 19, 16 }, { 113, 163, 31, 15 } };
+	palette(at(d, 0x850000u | (uint32_t) u16(at(d, 0x860000u | (uint32_t) u16(at(d, X_COLOURS))) + 1)), pal, 0);
+	for (int k = 0; k < 4; ++k) {
+		const uint8_t* b = PIECE[k];
+		Pic p = room_for(d, b[2], b[3]);
+		for (int i = X_PARTS - 1; p.w && i >= 0; --i) {
+			if (!worn(&xParts[i], 1 << k)) continue;
+			for (int y = 0; y < 8; ++y)
+				for (int x = 0; x < 8; ++x) {
+					int v = texel(at(d, X_TILES + xParts[i].tile * 32u), x, y), X = xParts[i].x + x - b[0], Y = xParts[i].y + y - b[1];
+					if (v && X >= 0 && Y >= 0 && X < b[2] && Y < b[3]) d->atlas[(p.y + Y) * ATLAS_W + p.x + X] = pal[v];
+				}
+		}
+		d->part[0][k] = trimmed(d, p);
+		d->part[1][k] = shape_of(d, d->part[0][k]);
+	}
+	d->heart[1] = shape_of(d, d->heart[0]), d->sub[1] = shape_of(d, d->sub[0]);
+	find_items(d);
+	return d->sub[1].w > 0;
+}
+
 static bool make_atlas(Mmx* d) {
 	uint32_t pal[16];
 	d->penY = FRAME_H + 1;
@@ -249,13 +412,15 @@ static bool make_atlas(Mmx* d) {
 	screen_palette(d, PAL_FRAME, pal, 0);
 	for (int i = 0; i < 4; ++i) d->halfEnd[i] = block(d, BAR_HALF_END + i, 1, 1, pal);
 	for (int i = 0; i < 10; ++i) d->digit[i] = block(d, DIGIT + i, 1, 2, pal);
-	/* a Sub Tank: its lower half fills first (always dark: it's never chosen here) */
-	screen_palette(d, PAL_TANK, pal, DARKER);
-	for (int i = 0; i <= TANK_FULL; ++i) {
-		Pic p = d->tank[i] = room_for(d, 16, 16);
-		const uint8_t *top = tile_at(d, TANK_TOP + (i > 6 ? i - 6 : 0)), *foot = tile_at(d, TANK_FOOT + (i < 6 ? i : 6));
-		if (!p.w) return false;
-		for (int side = 0; side < 2; ++side) tile(d, p.x + side * 8, p.y, top, pal, side, false), tile(d, p.x + side * 8, p.y + 8, foot, pal, side, false);
+	/* a Sub Tank: its lower half fills first */
+	for (int dark = 0; dark < 2; ++dark) {
+		screen_palette(d, PAL_TANK, pal, dark ? DARKER : 0);
+		for (int i = 0; i <= TANK_FULL; ++i) {
+			Pic p = d->tank[dark][i] = room_for(d, 16, 16);
+			const uint8_t *top = tile_at(d, TANK_TOP + (i > 6 ? i - 6 : 0)), *foot = tile_at(d, TANK_FOOT + (i < 6 ? i : 6));
+			if (!p.w) return false;
+			for (int side = 0; side < 2; ++side) tile(d, p.x + side * 8, p.y, top, pal, side, false), tile(d, p.x + side * 8, p.y + 8, foot, pal, side, false);
+		}
 	}
 	d->title = from_frame(d, 9, 3, 14, 1);
 	d->subTank = from_frame(d, 4, 24, 5, 1);
@@ -275,7 +440,7 @@ static bool make_atlas(Mmx* d) {
 				if (xParts[i].y + y < d->xTop) d->xTop = xParts[i].y + y;
 				if (xParts[i].y + y > d->xBottom) d->xBottom = xParts[i].y + y;
 			}
-	return d->head.w > 0;
+	return d->head.w > 0 && make_stage_art(d);
 }
 
 Mmx* mmx_new(const uint8_t* rom, size_t n) {
@@ -346,28 +511,36 @@ uint32_t* mmx_title(const Mmx* d, int* w, int* h) {
 }
 
 /* ---- the game's memory */
-void mmx_state(const uint8_t* w, MmxState* st) {
+void mmx_state(const Mmx* d, const uint8_t* w, MmxState* st) {
 	memset(st, 0, sizeof *st); /* (its gaps too: pages are compared whole) */
 	int step = w[RAM_GAME_STEP], in = w[RAM_STAGE_STEP];
+	st->lit = -1;
 	if (w[RAM_MODE] != 2 || w[RAM_ENDING]) return;
 	if (step == 0) { /* the stage select, once it's up */
 		if (in != 1) {
 			st->page = MMX_SAME;
 			return;
 		}
-		st->select = true;
+		st->page = MMX_STAGE_PAGE;
+		for (int i = 0; i < MMX_STAGES; ++i) {
+			st->beaten[i] = (w[RAM_ENERGY + i * 2] & OWNED) != 0;
+			if (w[RAM_HEARTS] & d->heartBit[i]) st->found[i] |= MMX_HEART;
+			if (w[RAM_UPGRADES] & d->subBit[i]) st->found[i] |= MMX_SUB;
+			if (w[RAM_UPGRADES] & d->armorBit[i]) st->found[i] |= MMX_ARMOR;
+			if (st->beaten[i]) st->missing[i] = d->holds[i] & ~st->found[i];
+		}
+		return;
 	} else if (step != 4) return; /* a boss's introduction, the game over ... */
 	else if (in < 4) { /* a stage loading */
 		st->page = MMX_SAME;
 		return;
 	} else if (in > 6) return; /* the stage over: the weapon won, the password */
-	st->page = MMX_PAGE;
+	st->page = MMX_WEAPONS_PAGE;
 	int n = w[RAM_WEAPON] / 2;
-	st->weapon = st->select || n >= MMX_WEAPONS ? 0 : n;
+	st->weapon = n >= MMX_WEAPONS ? 0 : n;
 	for (int i = 1; i < MMX_ITEMS; ++i) {
 		int e = w[RAM_ENERGY + (i - 1) * 2], left = e & 31;
-		/* (MMX-6: the game fills them as the next stage starts) */
-		st->energy[i] = !(e & OWNED) ? -1 : st->select || left > FULL ? FULL : left;
+		st->energy[i] = !(e & OWNED) ? -1 : left > FULL ? FULL : left;
 	}
 	st->energy[0] = FULL; /* (the X.Buster's: always drawn so) */
 	/* (the game stops at the first it doesn't find) */
@@ -378,7 +551,7 @@ void mmx_state(const uint8_t* w, MmxState* st) {
 		st->tank[i] = !there ? -1 : (t & 15) > TANK_FULL ? TANK_FULL : t & 15;
 	}
 	st->cap = w[RAM_CAP] > 32 ? 32 : w[RAM_CAP] & ~1;
-	st->health = st->select ? st->cap : w[RAM_HEALTH] & 127;
+	st->health = w[RAM_HEALTH] & 127;
 	if (st->health > st->cap) st->health = st->cap;
 	st->lives = w[RAM_LIVES] > 9 ? 9 : w[RAM_LIVES];
 	st->armor = w[RAM_UPGRADES] & 15;
@@ -408,18 +581,126 @@ int mmx_press(const uint8_t* w, int weapon) {
 	return on <= back ? r : l;
 }
 
+/* ---- MMX-13: a Sub Tank, through the game's own weapons screen */
+static int tank_of(const uint8_t* w, int tank) {
+	int t = w[RAM_TANKS + tank];
+	return t & 0x80 ? t & 15 : 0;
+}
+bool mmx_tank_usable(const uint8_t* w, int tank) {
+	int health = w[RAM_HEALTH] & 127;
+	return tank >= 0 && tank < MMX_TANKS && tank_of(w, tank) && health && health < w[RAM_CAP] && w[RAM_SHOT] && w[RAM_MENU_KEY]
+	    && w[RAM_MODE] == 2 && w[RAM_GAME_STEP] == 4 && w[RAM_STAGE_STEP] == 4 && !w[RAM_MENU] && !w[RAM_MENU_OFF] && !w[RAM_CLEARED] && !w[RAM_SCENE] && !w[RAM_ENDING];
+}
+enum { USE_OPEN, USE_FADE, USE_GO, USE_FILL, USE_CLOSE, USE_BACK };
+#define PAD_UP 0x0800
+#define PAD_DOWN 0x0400
+#define PAD_LEFT 0x0200
+#define PAD_RIGHT 0x0100
+void mmx_tank_start(MmxTankUse* u, int tank) {
+	*u = (MmxTankUse) { .tank = tank };
+}
+static int use_press(MmxTankUse* u, int pad) {
+	u->pad = pad, u->hold = 1, u->gap = 2; /* (this frame and one more, then two without) */
+	return pad;
+}
+static int use_step(MmxTankUse* u, int step) {
+	u->step = step, u->frames = 0;
+	return 0;
+}
+static int use_end(MmxTankUse* u, const char* why) {
+	u->tank = -1, u->why = why;
+	return 0;
+}
+int mmx_tank_frame(MmxTankUse* u, const uint8_t* w, bool* alone) {
+	*alone = u->step > USE_OPEN && u->step < USE_BACK;
+	if (u->hold > 0) {
+		--u->hold;
+		return u->pad;
+	}
+	++u->frames;
+	if (w[RAM_STAGE_STEP] != 4 || w[RAM_MODE] != 2) return use_end(u, "the stage is over");
+	if (u->step > USE_FADE && u->step < USE_BACK && !w[RAM_MENU]) return use_end(u, "the weapons screen closed");
+	if (u->gap > 0) {
+		--u->gap;
+		return 0;
+	}
+	int menu = pad_of(w[RAM_MENU_KEY]), cursor = w[RAM_CURSOR], to = 10 + u->tank;
+	switch (u->step) {
+	case USE_OPEN:
+		if (!mmx_tank_usable(w, u->tank)) return use_end(u, "it can't be used now");
+		use_step(u, USE_FADE);
+		return use_press(u, menu);
+	case USE_FADE: /* (it takes buttons once it's faded out of the game and in again) */
+		if (w[RAM_BRIGHT] != 15) u->dimmed = true;
+		else if (u->dimmed && w[RAM_MENU]) return use_step(u, USE_GO);
+		if (u->frames > 90) return w[RAM_MENU] ? use_step(u, USE_CLOSE) : use_end(u, "the weapons screen didn't open");
+		return 0;
+	case USE_GO: { /* the cursor to it: over to the left column, up from its top to the tanks, then among those */
+		if (cursor == to) {
+			use_step(u, USE_FILL);
+			return use_press(u, pad_of(w[RAM_SHOT]));
+		}
+		if (++u->tries > 16) return use_step(u, USE_CLOSE);
+		if (cursor < 5) return use_press(u, PAD_UP);
+		if (cursor < 10) return use_press(u, PAD_LEFT);
+		int row = (cursor - 10) / 2 - u->tank / 2;
+		return use_press(u, row ? row < 0 ? PAD_DOWN : PAD_UP : cursor < to ? PAD_RIGHT : PAD_LEFT);
+	}
+	case USE_FILL: /* (empty, the game puts its cursor back on the weapon in use) */
+		if (cursor < 10 || u->frames > 120) use_step(u, USE_CLOSE);
+		return 0;
+	case USE_CLOSE:
+		use_step(u, USE_BACK);
+		return use_press(u, menu);
+	default:
+		if (!w[RAM_MENU]) return use_end(u, "done");
+		/* (pressed too soon after the last thing: again) */
+		if (u->frames > 60) return ++u->tries > 20 ? use_end(u, "the weapons screen didn't close") : use_step(u, USE_CLOSE);
+		return 0;
+	}
+}
+
+/* ---- MMX-14: a boss's weakness */
+static const uint8_t* damage_row(const Mmx* d, int row) {
+	return row < DAMAGE_ROWS ? at(d, DAMAGE + (uint32_t) u16(at(d, DAMAGE + (uint32_t) row * 2))) : NULL;
+}
+/* the weapon that does the most in a row of the table, more than any other; 0 none */
+static int weakest(const uint8_t* r) {
+	int most = 1, weapon = 0;
+	for (int i = 0; r && i < MMX_STAGES; ++i) {
+		int v = r[SHOT_FIRST + i];
+		if (v & 0x80 || v < most) continue; /* (80: something else than damage) */
+		weapon = v == most ? 0 : i + 1, most = v;
+	}
+	return weapon;
+}
+int mmx_weak_tick(const Mmx* d, const uint8_t* w, MmxWeak* k) {
+	int o = u16(w + RAM_BOSS), boss = 0, health = 0, row = 0;
+	bool in = w[RAM_MODE] == 2 && w[RAM_GAME_STEP] == 4 && w[RAM_STAGE_STEP] == 4 && !w[RAM_ENDING] && o >= 0x0E00 && o < 0x1200 && w[o];
+	if (in) boss = w[o + OBJ_NUMBER] & 127, health = w[o + OBJ_HEALTH] & 127, row = w[o + OBJ_ROW];
+	if (boss && boss == k->boss && health < k->health) {
+		int shot = w[RAM_LAST_SHOT], weapon = shot >= SHOT_CHARGED ? shot - SHOT_CHARGED + 1 : shot - SHOT_FIRST + 1;
+		/* (a hit makes him safe for a moment, another row of the table: the one before it is meant) */
+		const uint8_t* r = damage_row(d, k->row);
+		if (weapon >= 1 && weapon <= MMX_STAGES && r && weakest(r) == weapon) k->known[boss] = (uint8_t) weapon;
+	}
+	k->boss = boss, k->health = health, k->row = row;
+	return boss && health ? k->known[boss] : 0;
+}
+
 /* ---- the frame, W x H tiles with the pipes behind it, of its own tiles: the
  * sides, the top and the foot go on by repeating theirs, the rule across is
- * at `split`, the two uprights under it at u1 and u2 (each two tiles) */
+ * at `split` (0: none), the two uprights under it at u1 and u2 (each two tiles) */
 static int frame_tile(int W, int H, int split, int u1, int u2, int x, int y, int* sy) {
 	int L = 2, R = W - 3, T = 1, B = H - 2;
 	if (y < T || y > B || x < L || x > R) { /* the pipes */
 		*sy = !y ? 0 : y == H - 1 ? 27 : 1 + (y - 1) % 26;
 		return x < 2 ? x : x >= W - 2 ? 30 + x - (W - 2) : 2 + (x - 2) % 28;
 	}
-	int n = y - T, m = B - y, k = y - (split - 4);
+	int mid = split ? split : (T + B) / 2 + 1; /* (no rule: the sides' joint half way) */
+	int n = y - T, m = B - y, k = y - (mid - 4);
 	if (x == L || x == R) { /* its sides, with their joint where the rule meets them */
-		*sy = n < 4 ? 1 + n : m < 4 ? 26 - m : k >= 0 && k < 6 ? 11 + k : y < split ? 5 : m > 5 ? 17 : 21;
+		*sy = n < 4 ? 1 + n : m < 4 ? 26 - m : k >= 0 && k < 6 ? 11 + k : y < mid ? 5 : m > 5 ? 17 : 21;
 		return x == L ? 2 : 29;
 	}
 	int upright = x == u1 || x == u1 + 1 ? 9 + x - u1 : x == u2 || x == u2 + 1 ? 9 + x - u2 : 0;
@@ -430,7 +711,7 @@ static int frame_tile(int W, int H, int split, int u1, int u2, int x, int y, int
 		int s = x < 7 ? x : x > W - 8 ? x - (W - 32) : x >= from && x < from + 8 ? 12 + x - from : 7;
 		return *sy == 25 && s > 8 && s < 12 ? 8 : *sy == 25 && s > 20 && s < 23 ? 23 : s;
 	}
-	if (y == split || y == split + 1) { /* the rule, with a joint over each upright */
+	if (split && (y == split || y == split + 1)) { /* the rule, with a joint over each upright */
 		*sy = 15 + y - split;
 		for (int i = 0; i < 2; ++i) {
 			int u = i ? u2 : u1;
@@ -523,17 +804,56 @@ static int least(int a, int b) {
 	return a < b ? a : b;
 }
 
-int mmx_layout(Mmx* d, const MmxState* st, int w, int h, MmxQuad* out, int hits[MMX_ITEMS][4], bool* newFrame) {
+/* MMX-12: eight stages, four across, in the order they stand round the
+ * game's stage select from the top */
+static const uint8_t stageOrder[MMX_STAGES] = { 0, 7, 3, 6, 1, 5, 4, 2 };
+static void stage_page(Page* p, const MmxState* st, int w, int k, int ox, int oy, int W, int H) {
+	const Mmx* d = p->d;
+	int t = 8 * k, x0 = ox + 4 * t, x1 = ox + (W - 4) * t, y0 = oy + 3 * t, y1 = oy + (H - 3) * t;
+	put(p, d->stages, (w - d->stages.w * (k + 1)) / 2, y0 + k, k + 1);
+	y0 += 16 * k;
+	int across = (x1 - x0) / 4, down = (y1 - y0) / 2, kf = 1, kn, ki, tall;
+	/* the portraits as big as there's room for, the name and the items two thirds of that */
+#define SIZES(f) (ki = least((f) * 2 / 3, across / (3 * 24)), ki = ki < 1 ? 1 : ki, kn = least(ki, (across - 2 * k) / (9 * 8)), kn = kn < 1 ? 1 : kn, tall = FACE_H * (f) + 5 * k + 8 * kn + d->sub[0].h * ki)
+	while (SIZES(kf + 1) <= down - 6 * k && FACE_W * (kf + 1) <= across - 4 * k) ++kf;
+	SIZES(kf);
+#undef SIZES
+	for (int i = 0; i < MMX_STAGES; ++i) {
+		int s = stageOrder[i], mid = x0 + i % 4 * across + across / 2, y = y0 + i / 4 * down + (down - tall) / 2;
+		put(p, d->face[st->beaten[s]][s], mid - FACE_W * kf / 2, y, kf);
+		y += FACE_H * kf + 5 * k / 2;
+		put(p, d->stageName[s], mid - d->stageName[s].w * kn / 2, y, kn);
+		y += 8 * kn + 5 * k / 2 + d->sub[0].h * ki / 2;
+		/* what's shown of its items, in a row round the middle */
+		Pic row[3];
+		int n = 0, wide = 0, shown = st->found[s] | st->missing[s], piece = 0;
+		while (piece < 3 && !(d->armorBit[s] >> piece & 1)) ++piece;
+		if (shown & MMX_HEART) row[n++] = d->heart[!(st->found[s] & MMX_HEART)];
+		if (shown & MMX_SUB) row[n++] = d->sub[!(st->found[s] & MMX_SUB)];
+		if (shown & MMX_ARMOR) row[n++] = d->part[!(st->found[s] & MMX_ARMOR)][piece];
+		for (int j = 0; j < n; ++j) wide += row[j].w * ki + (j ? 5 * ki : 0);
+		for (int j = 0, x = mid - wide / 2; j < n; x += (row[j].w + 5) * ki, ++j) put(p, row[j], x, y - row[j].h * ki / 2, ki);
+	}
+}
+
+int mmx_layout(Mmx* d, const MmxState* st, int w, int h, MmxQuad* out, int hits[MMX_HITS][4], bool* newFrame) {
 	Page p = { .d = d, .q = out };
 	*newFrame = false;
-	memset(hits, 0, sizeof(int[MMX_ITEMS][4]));
-	if (st->page != MMX_PAGE || w < 256 || h < 224) return 0;
+	memset(hits, 0, sizeof(int[MMX_HITS][4]));
+	if ((st->page != MMX_WEAPONS_PAGE && st->page != MMX_STAGE_PAGE) || w < 256 || h < 224) return 0;
 	/* the frame's scale: 4 on every screen of the Duo and the Thor */
 	int k = least(h / 230, w / 300);
 	if (k < 1) k = 1;
 	int t = 8 * k, W = (w + t - 1) / t, H = (h + t - 1) / t;
 	if (W * 8 > FRAME_W) W = FRAME_W / 8;
 	if (H * 8 > FRAME_H) H = FRAME_H / 8;
+	if (st->page == MMX_STAGE_PAGE) {
+		*newFrame = make_frame(d, W, H, 0, -9);
+		int ox = (w - W * t) / 2, oy = (h - H * t) / 2;
+		put(&p, (Pic) { 0, 0, W * 8, H * 8 }, ox, oy, k);
+		stage_page(&p, st, w, k, ox, oy, W, H);
+		return p.n;
+	}
 	int foot = H >= 32 ? 7 : 6;  /* the panel's tiles below the rule */
 	int split = H - 5 - foot, u1 = 4 + ((W - 8) * (W > 48 ? 28 : 25) + 50) / 100, u2 = W - 2 - u1;
 	*newFrame = make_frame(d, W, H, split, u1);
@@ -550,7 +870,13 @@ int mmx_layout(Mmx* d, const MmxState* st, int w, int h, MmxQuad* out, int hits[
 		if (st->energy[i] < 0) continue; /* MMX-4 */
 		int x = x0 + i / 5 * column, y = y0 + i % 5 * row;
 		hits[i][0] = x, hits[i][1] = y, hits[i][2] = column, hits[i][3] = row;
-		item(&p, st, i, x + (column - ITEM_W * ki) / 2, y + (row - 16 * ki) / 2, ki);
+		int left = x + (column - ITEM_W * ki) / 2;
+		item(&p, st, i, left, y + (row - 16 * ki) / 2, ki);
+		if (i && i == st->mark) { /* MMX-14: in what's left of its half, up to a little more than the icon's scale */
+			int side = x + column - (left + ITEM_W * ki), ks = least(ki + 1, side / 14);
+			if (ks < 3 * ki / 5) ks = 3 * ki / 5;
+			put(&p, d->skull, side >= 24 * ks ? left + (ITEM_W + 4) * ki : left + ITEM_W * ki + (side - 12 * ks) / 2, y + (row - 13 * ks) / 2, ks);
+		}
 	}
 
 	/* below: the Sub Tanks, X, the lives */
@@ -560,7 +886,11 @@ int mmx_layout(Mmx* d, const MmxState* st, int w, int h, MmxQuad* out, int hits[
 	int c1 = ox + (4 + u1) * t / 2, c2 = ox + (u1 + 2 + u2) * t / 2, c3 = ox + (u2 + 2 + W - 4) * t / 2;
 	int kt = big > 1 ? big - 1 : 1;
 	for (int i = 0; i < MMX_TANKS; ++i) {
-		if (st->tank[i] >= 0) put(&p, d->tank[st->tank[i]], c1 + (i % 2 ? 4 : -20) * kt, (ceiling + floor_ - 11 * k) / 2 + (i / 2 ? 4 : -20) * kt, kt);
+		int middle = (ceiling + floor_ - 11 * k) / 2, left = ox + 4 * t;
+		if (st->tank[i] >= 0) put(&p, d->tank[i != st->lit][st->tank[i]], c1 + (i % 2 ? 4 : -20) * kt, middle + (i / 2 ? 4 : -20) * kt, kt);
+		/* (each a quarter of the panel to tap) */
+		int* q = hits[MMX_ITEMS + i];
+		q[0] = i % 2 ? c1 : left, q[1] = i / 2 ? middle : ceiling, q[2] = i % 2 ? ox + u1 * t - c1 : c1 - left, q[3] = i / 2 ? floor_ - middle : middle - ceiling;
 	}
 	put(&p, d->subTank, c1 - d->subTank.w * k / 2, floor_ - 7 * k, k);
 	x_himself(&p, st, c2 - X_MIDDLE * big, floor_ - 11 * k - (d->xBottom + 1) * big, big);
@@ -584,7 +914,7 @@ void mmx_own_screen(Mmx* d, const MmxState* st, uint32_t* px) {
 		if (st->energy[i] >= 0) item(&p, st, i, i < 5 ? 32 : 136, 40 + i % 5 * 16, 1);
 	}
 	for (int i = 0; i < MMX_TANKS; ++i) {
-		if (st->tank[i] >= 0) put(&p, d->tank[st->tank[i]], 32 + i % 2 * 24, 144 + i / 2 * 24, 1);
+		if (st->tank[i] >= 0) put(&p, d->tank[i != st->lit][st->tank[i]], 32 + i % 2 * 24, 144 + i / 2 * 24, 1);
 	}
 	put(&p, d->subTank, 32, 192, 1);
 	x_himself(&p, st, 0, 1, 1);

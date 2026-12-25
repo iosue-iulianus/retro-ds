@@ -1,6 +1,8 @@
 /* Mega Man X's second screen (docs/games/mega-man-x.md, MMX-1 and on): the
- * game's weapons screen, bigger, laid out from the cartridge's own art and
- * tables and the game's memory, and what a tap on a weapon presses (MMX-5).
+ * game's weapons screen, bigger, and the page of its eight stages, laid out
+ * from the cartridge's own art and tables and the game's memory; what a tap
+ * on a weapon or a Sub Tank presses (MMX-5, MMX-13); a boss's weakness once
+ * it's found (MMX-14).
  * The same code for 1.0 and 1.1 (MMX-11). Nothing here writes to the game. */
 #ifndef RETRODS_MMX_H
 #define RETRODS_MMX_H
@@ -12,23 +14,30 @@
 #define MMX_ITEMS 10    /* in the game's order: the X.Buster, its eight weapons, the Escape Unit */
 #define MMX_WEAPONS 9   /* those X can use: all but the last */
 #define MMX_TANKS 4
+#define MMX_STAGES 8    /* in the game's order, Launch Octopus 0 to Chill Penguin 7: a weapon's number less one */
 #define MMX_QUADS 256   /* the page's pieces, at most */
 
 typedef struct Mmx Mmx;
 
 /* (none: the logo, MMX-7; same: the game is loading, the page stays as it was) */
-typedef enum { MMX_NONE, MMX_PAGE, MMX_SAME } MmxPage;
+typedef enum { MMX_NONE, MMX_WEAPONS_PAGE, MMX_STAGE_PAGE, MMX_SAME } MmxPage;
+enum { MMX_HEART = 1, MMX_SUB = 2, MMX_ARMOR = 4 }; /* what a stage holds */
 
 /* what the page shows, all of it: two that compare the same are the same page */
 typedef struct {
 	int page;
-	bool select;            /* the stage select's: what the next stage starts with (MMX-6) */
 	int weapon;             /* the one in use, 0 to 8 */
 	int energy[MMX_ITEMS];  /* 0 to 28; -1 not X's yet */
 	int tank[MMX_TANKS];    /* how full, 0 to 14; -1 not found */
 	int health, cap;        /* 0 to 32 */
 	int lives;
 	int armor;              /* 1 head, 2 arm, 4 body, 8 legs */
+	int mark;               /* the weapon with the skull, 1 to 8 (MMX-14); 0 none */
+	int lit;                /* the tank lit, 0 to 3 (MMX-13); -1 none */
+	/* the stage page's, a stage each (MMX-12) */
+	uint8_t beaten[MMX_STAGES];
+	uint8_t found[MMX_STAGES];   /* MMX_HEART and so on */
+	uint8_t missing[MMX_STAGES]; /* those shown as a dark shape */
 } MmxState;
 
 /* a piece of the atlas (sx, sy, sw, sh) and where it goes on the screen */
@@ -49,11 +58,13 @@ const uint32_t* mmx_atlas(const Mmx* d, int* w, int* h);
 uint32_t* mmx_title(const Mmx* d, int* w, int* h);
 
 /* wram: the console's 128 KB */
-void mmx_state(const uint8_t* wram, MmxState* st);
+void mmx_state(const Mmx* d, const uint8_t* wram, MmxState* st);
 
 /* the page for a screen of w x h: its pieces, back to front, how many; where
- * a finger finds each item (x, y, w, h). newFrame: the atlas has changed */
-int mmx_layout(Mmx* d, const MmxState* st, int w, int h, MmxQuad* out, int hits[MMX_ITEMS][4], bool* newFrame);
+ * a finger finds each item, then each Sub Tank (x, y, w, h). newFrame: the
+ * atlas has changed */
+#define MMX_HITS (MMX_ITEMS + MMX_TANKS)
+int mmx_layout(Mmx* d, const MmxState* st, int w, int h, MmxQuad* out, int hits[MMX_HITS][4], bool* newFrame);
 
 /* the game's own weapons screen from the same pieces, for the tests: 256 x
  * 224, the cursor on the weapon in use */
@@ -70,5 +81,29 @@ MmxSwitch mmx_can_switch(const uint8_t* wram);
  * Y 4000, SELECT 2000, START 1000, A 80, X 40, L 20, R 10), in the buttons
  * the player gave Select L and Select R; 0: none, it's there or can't be */
 int mmx_press(const uint8_t* wram, int weapon);
+
+/* MMX-13: a Sub Tank used through the game's own weapons screen. Would it be
+ * now? (there's something in it, X needs it, the screen would open) */
+bool mmx_tank_usable(const uint8_t* wram, int tank);
+typedef struct {
+	int tank;       /* -1: nothing being done */
+	int step, frames, tries;
+	int hold, gap;  /* frames left of a press, and before the next */
+	int pad;
+	bool dimmed;    /* the screen has begun to fade */
+	const char* why; /* how it ended (for the log) */
+} MmxTankUse;
+void mmx_tank_start(MmxTankUse* u, int tank);
+/* before each frame, while u->tank >= 0: the buttons it holds, as
+ * mmx_press has them. alone: the player's own wait */
+int mmx_tank_frame(MmxTankUse* u, const uint8_t* wram, bool* alone);
+
+/* MMX-14: the weaknesses the player has found, and the fight going on */
+typedef struct {
+	uint8_t known[128];  /* by the boss's number: the weapon, 1 to 8; 0 not found */
+	int boss, health, row; /* as they were at the last frame */
+} MmxWeak;
+/* once a frame: the weapon to mark in the fight going on; 0 none */
+int mmx_weak_tick(const Mmx* d, const uint8_t* wram, MmxWeak* k);
 
 #endif
