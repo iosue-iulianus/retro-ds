@@ -334,9 +334,14 @@ From a state, so the core reads the changed code, and again from another
 place before "sure". Not tried on the Dreamcast yet. (In a script of the
 harness's own, `poke ADDR 4 00000000`.)
 
-**Where to look first** is in [the third control](mapping-control-3.md),
-question by question: what a search of snapshots found alone, what took
-Ghidra, and how long each was.
+**The order for a disc's game:** reach play; find one number that's on
+the screen with snapshots (step 3) and prove it (step 4); then read the
+code around it with Ghidra (`uses`, then `code`) before searching for
+anything else. In Symphony of the Night the routine that counts a room
+also gave the table of rooms seen, Alucard's square, the inverted castle's
+bit and what draws the map. What a search found alone, what took Ghidra
+and how long each was, question by question:
+[the third control](mapping-control-3.md).
 
 ## A save's records
 
