@@ -387,6 +387,10 @@ def dkc3_moves(rom, data, out):
     runs = [(v, len(list(g))) for v, g in itertools.groupby(turn[:560])]
     whole = [runs[i:i + 7] for i in range(1, len(runs) - 7) if runs[i][0] == 1]
     report("dkc3moves", bool(whole) and all(r == [(k, 4) for k in range(1, 8)] for r in whole) and not any(turn[562:]), "the collected letters turn once, 4 frames a picture, then rest; with none collected none turns")
+    # never drawn two frames running for what turns: on the Duo the second waited 20 ms for its display
+    all_ = re.findall(r"^dkc3 pics .*$", text, re.M)[:560]
+    new = [x != y for x, y in zip(all_, all_[1:])]
+    report("dkc3moves", sum(new) > 200 and not any(x and y for x, y in zip(new, new[1:])), "standing still, the page changes in %d of %d frames, never two running" % (sum(new), len(new)))
 
 
 def dkc3_hide(rom, data, out):

@@ -8,11 +8,11 @@
  },
  "dkc3-coins": {
   "dk": "7f95d8f83a7cdd7816f85289502e2144ce949b1217cade700a1c444b33956b2b",
-  "one": "ce4cd44f1fdf9e517e7eb0f11e48ff29178ea7a74181a90830dd2cb3d2c63a80",
+  "one": "6d94c6ca6dc1d9570a7b99dd934fd3fde367a909e244b79b28564bc571bf8f18",
   "rising": "ccde333479a9aa4c90a9f7a76a70ec10534e871127d5d49cf23a0168988dc88d"
  },
  "dkc3-coins-run-ahead": {
-  "coin": "d615a571bdbfb990abb855188ff4ff10a2e829892653920a02d0d39fe2d96447"
+  "coin": "ab3783d8ec043435de89f6a1f3f30fa8bd7220dddefb772f51583cfc63aa519c"
  },
  "dkc3-contest": {
   "page": "32786774e3bebdbbb05bdcb5b18e47722d9234c2060ad0403869cefc8ca516e6"
@@ -28,7 +28,7 @@
   "title": "07007f8f025b5077955b24a99bfc34ddff1b8e8682f5afb3efa1de5bb5107ee6"
  },
  "dkc3-kiddy": {
-  "page": "83a3dbc0197114064ccee2c6c25c52be0b505e71226fdd3a429de3c914b0c492"
+  "page": "3a3c11114b52d5a664250f02224d1337d47462fb638d77f7acbf1dee6b0b6840"
  },
  "dkc3-letters-counters-hidden": {
   "after": "e960722506f0ff7e531e13903d068afa7d4582e1e65a06b0fbad31a306f599b1",
@@ -40,7 +40,7 @@
   "flight": "fd2b603408ca147edea6bbdc2e9244e8b228cb9bf32d7e1c2f61212b0cce858c"
  },
  "dkc3-letters-turn": {
-  "turn": "be6f2c950b142bfd470d9654924cc1cfd2112701a767704c026aff4abad50079"
+  "turn": "073b7abf589bdbd6306a621d3b9b8664370272e70d57c752dbba67c76faa12d4"
  },
  "dkc3-level-page": {
   "page": "27d54ff8bc86daa85d37fd301e01cad4380f62e0874e1d3d839ee83c277f6b6c"
@@ -72,7 +72,7 @@
  },
  "dkc3-map-to-level": {
   "into": "07c403add56c775feed8e27b6aa7a1062035e8795b8581c909b635fa7ca970bb",
-  "level": "5a6ba164dc08a94981f1d9cfedbd2a8a921a3a82c8602aebc5d16826f80ae56e"
+  "level": "e164d43985ae5b73a4f9a778932105b840e99afaa4e05021d0ea6d64bd8c7396"
  },
  "dkc3-new-game": {
   "page": "737f7d5a3ce342c9c550d10c788a979fa2acab5bb61354530a0baf137e776855"
@@ -115,6 +115,6 @@
   "row": "c2f56a7610ca2324179b467b68613198ffdea1e16d85f12d1e8992cd0c9751a3"
  },
  "dkc3-three-rooms": {
-  "page": "587af87dff09b5dc15657f1ccdb2340606adfcb4a6de61f149d2bcc7846458ab"
+  "page": "236467d46d2e73d872077ba53a6a71e1cebe5ea67dfd9728ffc3f7903ca27f82"
  }
 }
