@@ -4,12 +4,13 @@
  * coins, heads and lettering are in the cartridge uncompressed; the
  * backgrounds, the title and the menu's lettering are packed (unpack). */
 #include "dkc2.h"
+#include "dkcart.h"
 
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
-#define ROM_SIZE 0x400000
+#define ROM_SIZE ART_ROM_SIZE
 
 /* ---- the cartridge: the same place in both versions, unless in VERSIONS */
 #define POSES 0xBC8000        /* 4 bytes a pose: where it is */
@@ -126,15 +127,6 @@ static const uint8_t CROSSING[2][2] = { { 0x52, 0x4F }, { 0x4E, 0x44 } };
 #define MENU_W 256
 #define MENU_H 224
 typedef struct {
-	int x, y, w, h;
-	int dx, dy; /* a coin's: from the middle of the one facing us to its corner */
-} Pic;
-typedef struct {
-	Pic turn[8], grey;
-	int w, h; /* the one facing us */
-} Coin;
-
-typedef struct {
 	int type, kind;       /* 0 a level, 1 a bonus room (kind not 0) or a warp's, 3 a boss, 6 an animal's */
 	int exits[8], nExits;
 	int start[12][2], nStarts; /* where one comes in: the start, the Star Barrel, then back from each exit but the first */
@@ -148,12 +140,11 @@ typedef struct {
 
 struct Dkc2 {
 	const Version* v;
-	uint8_t* rom;
+	DkcArt art;
 	uint32_t atlas[ATLAS_W * ATLAS_H];
-	int penX, penY, penH; /* where the next picture goes */
-	Pic font[FONT_N], letter[2][4], digit[10], banana[8], lives, percent, dot[2], head[SHEETS][DKC2_HEADS], smallDk[8], smallKremkoin[8]; /* ([1]: grey) */
-	Pic letterTurn[4][8]; /* from the middle of the one facing us, as a coin's */
-	Coin coin, kremkoin, dkCoin;
+	ArtPic font[FONT_N], letter[2][4], digit[10], banana[8], lives, percent, dot[2], head[SHEETS][DKC2_HEADS], smallDk[8], smallKremkoin[8]; /* ([1]: grey) */
+	ArtPic letterTurn[4][8]; /* from the middle of the one facing us, as a coin's */
+	ArtCoin coin, kremkoin, dkCoin;
 	struct {
 		int island;             /* its spot on the island, whose name is the world's */
 		Place place[DKC2_ROWS]; /* in the path's order, the boss last */
@@ -165,228 +156,13 @@ struct Dkc2 {
 	bool boss[256];
 };
 
-static const uint8_t* at(const Dkc2* d, uint32_t cpu) {
-	return d->rom + (cpu & (ROM_SIZE - 1));
-}
-static int u16(const uint8_t* p) {
-	return p[0] | p[1] << 8;
-}
-static int word(const Dkc2* d, uint32_t cpu) {
-	return u16(at(d, cpu));
-}
-
-/* ---- packed data: half-bytes, the high one first, after a header of 39
- * bytes with what's put down most often. Into out, n at most; how many */
-typedef struct {
-	const uint8_t *p, *end;
-	bool low;
-} Stream;
-static int nibble(Stream* s) {
-	if (s->p >= s->end) return 0; /* (0, 0: the end) */
-	int v = s->low ? *s->p++ & 15 : *s->p >> 4;
-	s->low = !s->low;
-	return v;
-}
-static int byte(Stream* s) {
-	int v = nibble(s) << 4;
-	return v | nibble(s);
-}
-static size_t unpack(const Dkc2* d, uint32_t cpu, uint8_t* out, size_t n) {
-	const uint8_t* h = at(d, cpu);
-	Stream s = { h + 0x27, d->rom + ROM_SIZE, false };
-	size_t o = 0;
-	while (o < n && s.p < s.end) {
-		int op = nibble(&s), len = 1, k;
-		size_t back = 0;
-		switch (op) {
-		case 0:
-			if (!(k = nibble(&s))) return o;
-			while (k-- && o < n) out[o++] = (uint8_t) byte(&s);
-			continue;
-		case 1: out[o++] = (uint8_t) byte(&s); continue;
-		case 2:
-			for (k = 0; k < 2 && o < n; ++k) out[o++] = (uint8_t) byte(&s);
-			continue;
-		case 3:
-		case 4:
-		case 5:
-			len = nibble(&s) + 3;
-			k = op == 3 ? byte(&s) : h[op - 3];
-			while (len-- && o < n) out[o++] = (uint8_t) k;
-			continue;
-		case 6:
-		case 15: /* two bytes of the header */
-			k = op == 6 ? 5 : 7 + nibble(&s) * 2;
-			for (len = 0; len < 2 && o < n; ++len) out[o++] = h[k + len];
-			continue;
-		case 7: out[o++] = h[3]; continue;
-		case 8: out[o++] = h[4]; continue;
-		/* what's already out, from `back` bytes ago */
-		case 9: back = (size_t) nibble(&s) + 2, len = 2; break;
-		case 10: len = nibble(&s) + 3, back = (size_t) (byte(&s) + len); break;
-		case 11:
-			len = nibble(&s) + 3, k = byte(&s) << 4;
-			back = (size_t) ((k | nibble(&s)) + 0x103);
-			break;
-		case 12:
-			len = nibble(&s) + 3, k = byte(&s) << 8;
-			back = (size_t) (k | byte(&s));
-			break;
-		case 13: back = 1; break;
-		case 14: back = 2, len = 2; break;
-		}
-		if (!back || back > o) return 0;
-		for (; len-- && o < n; ++o) out[o] = out[o - back];
-	}
-	return o;
-}
-
-/* ---- pictures */
-static uint32_t colour(int c) {
-	int r = c & 31, g = c >> 5 & 31, b = c >> 10 & 31;
-	r = r << 3 | r >> 2, g = g << 3 | g >> 2, b = b << 3 | b >> 2;
-	return 0xFF000000u | (uint32_t) b << 16 | (uint32_t) g << 8 | (uint32_t) r;
-}
-/* a colour's grey, for what isn't collected (DKC2-2) */
-static uint32_t grey(uint32_t c, int percent) {
-	if (!(c >> 24)) return 0;
-	int m = ((int) (c & 255) + (int) (c >> 8 & 255) + (int) (c >> 16 & 255)) * percent / 300 + 20;
-	return 0xFF000000u | (uint32_t) m << 16 | (uint32_t) m << 8 | (uint32_t) m;
-}
-/* a colour so much of itself */
-static uint32_t shade(uint32_t c, int percent) {
-	uint32_t o = c & 0xFF000000u;
-	for (int i = 0; i < 24; i += 8) {
-		uint32_t v = (c >> i & 255) * (uint32_t) percent / 100;
-		o |= (v > 255 ? 255 : v) << i;
-	}
-	return o;
-}
-/* a tile's pixel, four bits, planar as the console has it */
-static int texel(const uint8_t* t, int x, int y) {
-	int s = 7 - x;
-	return (t[y * 2] >> s & 1) | (t[y * 2 + 1] >> s & 1) << 1 | (t[16 + y * 2] >> s & 1) << 2 | (t[17 + y * 2] >> s & 1) << 3;
-}
-/* a place for a picture of w x h, a pixel clear round it */
-static Pic room_for(Dkc2* d, int w, int h) {
-	if (d->penX + w + 1 > ATLAS_W) d->penX = 0, d->penY += d->penH + 1, d->penH = 0;
-	Pic p = { d->penX, d->penY, w, h, 0, 0 };
-	if (p.y + h > ATLAS_H) return (Pic) { 0 };
-	d->penX += w + 1;
-	if (h > d->penH) d->penH = h;
-	return p;
-}
-static uint32_t* px(Dkc2* d, Pic p, int x, int y) {
-	return &d->atlas[(p.y + y) * ATLAS_W + p.x + x];
-}
-static void tile(Dkc2* d, Pic p, int x, int y, const uint8_t* t, const uint32_t* pal) {
-	for (int j = 0; j < 8; ++j)
-		for (int i = 0; i < 8; ++i) {
-			int v = texel(t, i, j);
-			if (v && x + i < p.w && y + j < p.h) *px(d, p, x + i, y + j) = pal[v];
-		}
-}
-static Pic greyed(Dkc2* d, Pic p, int percent) {
-	Pic q = room_for(d, p.w, p.h);
-	q.dx = p.dx, q.dy = p.dy;
-	for (int y = 0; y < q.h; ++y)
-		for (int x = 0; x < q.w; ++x) *px(d, q, x, y) = grey(*px(d, p, x, y), percent);
-	return q;
-}
-static void palette(const Dkc2* d, uint32_t cpu, uint32_t pal[16]) { /* 15 colours, from 1 */
-	pal[0] = 0;
-	for (int i = 1; i < 16; ++i) pal[i] = colour(word(d, cpu + (uint32_t) (i - 1) * 2));
-}
-/* w x h tiles whose rows are `row` bytes apart */
-static Pic block(Dkc2* d, const uint8_t* t, int w, int h, int row, const uint32_t* pal) {
-	Pic p = room_for(d, w * 8, h * 8);
-	for (int y = 0; y < h; ++y)
-		for (int x = 0; x < w; ++x) tile(d, p, x * 8, y * 8, t + y * row + x * 32, pal);
-	return p;
-}
-/* only what's drawn of a picture (it keeps its place in the atlas) */
-static Pic trimmed(Dkc2* d, Pic p) {
-	int x0 = p.w, y0 = p.h, x1 = -1, y1 = -1;
-	for (int y = 0; y < p.h; ++y)
-		for (int x = 0; x < p.w; ++x) {
-			if (!(*px(d, p, x, y) >> 24)) continue;
-			if (x < x0) x0 = x;
-			if (x > x1) x1 = x;
-			if (y < y0) y0 = y;
-			if (y > y1) y1 = y;
-		}
-	return x1 < 0 ? (Pic) { 0 } : (Pic) { p.x + x0, p.y + y0, x1 - x0 + 1, y1 - y0 + 1, 0, 0 };
-}
-
-/* a pose, cut to its own size, as the first game keeps them (dkc.c). Its
- * header: how many 16 x 16 pieces, how many 8 x 8 and their first tile, how
- * many more and theirs, how many tiles follow, where the rest of them go and
- * how many; then each piece's x and y (from 128, 128), then the tiles. */
-static Pic pose(Dkc2* d, int number, const uint32_t* pal) {
-	const uint8_t* e = at(d, POSES + (uint32_t) number);
-	const uint8_t* p = at(d, (uint32_t) (u16(e) | e[2] << 16));
-	if (p - d->rom > ROM_SIZE - 0x1000) return (Pic) { 0 };
-	int n[3] = { p[0], p[1], p[3] }, first[3] = { 0, p[2], p[4] }, count = p[5], from = p[6], more = p[7];
-	int all = n[0] + n[1] + n[2];
-	const uint8_t *xy = p + 8, *tiles = xy + all * 2;
-	if (!all || (size_t) (tiles - d->rom) + (size_t) (count + more) * 32 > ROM_SIZE) return (Pic) { 0 };
-	static uint32_t big[256 * 256];
-	memset(big, 0, sizeof big);
-	int x0 = 256, y0 = 256, x1 = -1, y1 = -1;
-	/* (the console draws the first piece over the rest) */
-	for (int i = all - 1; i >= 0; --i) {
-		int group = i < n[0] ? 0 : i < n[0] + n[1] ? 1 : 2, k = i - (group ? n[0] : 0) - (group == 2 ? n[1] : 0);
-		int size = group ? 1 : 2, t = group ? first[group] + k : k / 8 * 32 + k % 8 * 2;
-		for (int j = 0; j < size * size; ++j) {
-			int q = t + j % 2 + j / 2 * 16, at_ = q < count ? q : q >= from && q < from + more ? count + q - from : -1;
-			if (at_ < 0) continue;
-			for (int y = 0; y < 8; ++y)
-				for (int x = 0; x < 8; ++x) {
-					int v = texel(tiles + at_ * 32, x, y), X = xy[i * 2] + j % 2 * 8 + x, Y = xy[i * 2 + 1] + j / 2 * 8 + y;
-					if (!v || X > 255 || Y > 255) continue;
-					big[Y * 256 + X] = pal[v];
-					if (X < x0) x0 = X;
-					if (X > x1) x1 = X;
-					if (Y < y0) y0 = Y;
-					if (Y > y1) y1 = Y;
-				}
-		}
-	}
-	if (x1 < x0) return (Pic) { 0 };
-	Pic q = room_for(d, x1 - x0 + 1, y1 - y0 + 1);
-	q.dx = x0, q.dy = y0;
-	for (int y = 0; y < q.h; ++y) memcpy(px(d, q, 0, y), &big[(y0 + y) * 256 + x0], (size_t) q.w * 4);
-	return q;
-}
-/* a coin's eight poses, and the one facing us in grey */
-static bool coin(Dkc2* d, Coin* c, int number, int face, const uint32_t* pal) {
-	for (int i = 0; i < 8; ++i) {
-		c->turn[i] = pose(d, number + i * 4, pal);
-		if (!c->turn[i].w) return false;
-	}
-	Pic f = c->turn[face];
-	c->w = f.w, c->h = f.h;
-	for (int i = 0; i < 8; ++i) c->turn[i].dx -= f.dx + f.w / 2, c->turn[i].dy -= f.dy + f.h / 2;
-	c->grey = greyed(d, c->turn[face], 38);
-	return c->grey.w > 0;
-}
-
 /* a screen of 32 x 28 tiles, packed, into out (256 wide, `pitch` a line) */
 static bool screen_of(const Dkc2* d, uint32_t tiles, uint32_t map, uint32_t colours, int percent, uint32_t* out, int pitch) {
 	uint8_t* t = calloc(1, 0x8000 + 0x800);
 	if (!t) return false;
 	uint8_t* m = t + 0x8000;
-	bool ok = unpack(d, tiles, t, 0x8000) > 0 && unpack(d, map, m, 0x800) >= 32 * 28 * 2;
-	const uint8_t* cols = at(d, colours);
-	for (int i = 0; ok && i < 32 * 28; ++i) {
-		int e = u16(m + i * 2), pl = (e >> 10 & 7) * 16;
-		const uint8_t* one = t + (e & 1023) * 32;
-		for (int y = 0; y < 8; ++y)
-			for (int x = 0; x < 8; ++x) {
-				int v = texel(one, e & 0x4000 ? 7 - x : x, e & 0x8000 ? 7 - y : y);
-				out[(i / 32 * 8 + y) * pitch + i % 32 * 8 + x] = shade(colour(u16(cols + (v ? pl + v : 0) * 2)), percent);
-			}
-	}
+	bool ok = art_unpack(&d->art, tiles, t, 0x8000) > 0 && art_unpack(&d->art, map, m, 0x800) >= 32 * 28 * 2;
+	if (ok) art_screen(t, m, 32 * 28, art_at(&d->art, colours), percent, false, 0, 0, out, pitch);
 	free(t);
 	return ok;
 }
@@ -405,63 +181,63 @@ static bool make_atlas(Dkc2* d) {
 	uint32_t pal[16];
 	/* the file select's treasure map, darker so that what's on it stands out (DKC2-9) */
 	if (!screen_of(d, MENU_TILES, MENU_MAP, MENU_COLOURS, 50, d->atlas, ATLAS_W)) return false;
-	d->penY = MENU_H + 1;
-	palette(d, PAL_MAP, pal);
-	const uint8_t* pictures = at(d, d->v->letters);
-	for (int i = 0; i < FONT_N; ++i) d->font[i] = block(d, at(d, FONT + (uint32_t) pictures[i] * 64), 1, 2, 32, pal);
+	d->art.penY = MENU_H + 1;
+	art_palette(&d->art, PAL_MAP, pal);
+	const uint8_t* pictures = art_at(&d->art, d->v->letters);
+	for (int i = 0; i < FONT_N; ++i) d->font[i] = art_block(&d->art, art_at(&d->art, FONT + (uint32_t) pictures[i] * 64), 1, 2, 32, pal);
 	/* the percent sign and a dot, from the file select's lettering, as bright
 	 * as its chosen line */
 	uint8_t* t = calloc(1, 0x4000);
-	if (!t || unpack(d, MENU_LETTERING, t, 0x4000) < (PERCENT_TILE + 5) * 32) {
+	if (!t || art_unpack(&d->art, MENU_LETTERING, t, 0x4000) < (PERCENT_TILE + 5) * 32) {
 		free(t);
 		return false;
 	}
-	palette(d, MENU_COLOURS + LETTERING_PAL * 32 + 2, pal);
-	for (int i = 1; i < 16; ++i) pal[i] = shade(pal[i], 118);
-	d->percent = trimmed(d, block(d, t + PERCENT_TILE * 32, 2, 2, 3 * 32, pal));
-	Pic colon = trimmed(d, block(d, t + COLON_TILE * 32, 1, 1, 0, pal));
+	art_palette(&d->art, MENU_COLOURS + LETTERING_PAL * 32 + 2, pal);
+	for (int i = 1; i < 16; ++i) pal[i] = art_shade(pal[i], 118);
+	d->percent = art_trimmed(&d->art, art_block(&d->art, t + PERCENT_TILE * 32, 2, 2, 3 * 32, pal));
+	ArtPic colon = art_trimmed(&d->art, art_block(&d->art, t + COLON_TILE * 32, 1, 1, 0, pal));
 	free(t);
 	d->dot[0] = colon;
 	for (int y = 0; y < colon.h; ++y) { /* (its first dot) */
 		bool any = false;
-		for (int x = 0; x < colon.w; ++x) any |= *px(d, colon, x, y) >> 24;
+		for (int x = 0; x < colon.w; ++x) any |= *art_px(&d->art, colon, x, y) >> 24;
 		if (!any) {
 			d->dot[0].h = y;
 			break;
 		}
 	}
-	d->dot[1] = greyed(d, d->dot[0], 38);
-	palette(d, PAL_COUNTERS, pal);
+	d->dot[1] = art_greyed(&d->art, d->dot[0], 38);
+	art_palette(&d->art, PAL_COUNTERS, pal);
 	for (int i = 0; i < 4; ++i) {
-		d->letter[0][i] = block(d, at(d, LETTERS + (uint32_t) i * 64), 2, 2, 0x100, pal);
-		d->letter[1][i] = greyed(d, d->letter[0][i], 38);
+		d->letter[0][i] = art_block(&d->art, art_at(&d->art, LETTERS + (uint32_t) i * 64), 2, 2, 0x100, pal);
+		d->letter[1][i] = art_greyed(&d->art, d->letter[0][i], 38);
 		if (!d->letter[1][i].w) return false;
 		for (int k = 0; k < 8; ++k) {
-			d->letterTurn[i][k] = pose(d, POSE_LETTERS + i * 0x20 + k * 4, pal);
+			d->letterTurn[i][k] = art_pose(&d->art, POSE_LETTERS + i * 0x20 + k * 4, pal);
 			if (!d->letterTurn[i][k].w) return false;
 		}
-		Pic f = d->letterTurn[i][LETTER_FACE];
+		ArtPic f = d->letterTurn[i][LETTER_FACE];
 		for (int k = 0; k < 8; ++k) d->letterTurn[i][k].dx -= f.dx + f.w / 2, d->letterTurn[i][k].dy -= f.dy + f.h / 2;
 	}
-	for (int i = 0; i < 10; ++i) d->digit[i] = block(d, at(d, DIGITS + (uint32_t) i * 32), 1, 2, 0x140, pal);
-	for (int i = 0; i < 8; ++i) d->banana[i] = block(d, at(d, BANANA + (uint32_t) i * 64), 2, 2, 0x200, pal);
+	for (int i = 0; i < 10; ++i) d->digit[i] = art_block(&d->art, art_at(&d->art, DIGITS + (uint32_t) i * 32), 1, 2, 0x140, pal);
+	for (int i = 0; i < 8; ++i) d->banana[i] = art_block(&d->art, art_at(&d->art, BANANA + (uint32_t) i * 64), 2, 2, 0x200, pal);
 	uint32_t coins[16];
-	palette(d, MENU_COLOURS + 8 * 32 + 2, coins); /* (every coin's: the file select has it too) */
-	if (!coin(d, &d->coin, POSE_COIN, COIN_FACE, coins) || !coin(d, &d->kremkoin, POSE_KREMKOIN, KREMKOIN_FACE, coins) || !coin(d, &d->dkCoin, POSE_DK_COIN, DK_COIN_FACE, coins)) return false;
-	for (int i = 0; i < 8; ++i) d->smallDk[i] = block(d, at(d, SMALL_DK + (uint32_t) i * 128), 2, 2, 64, coins);
-	palette(d, MENU_COLOURS + 9 * 32 + 2, pal);
-	for (int i = 0; i < 8; ++i) d->smallKremkoin[i] = block(d, at(d, SMALL_KREMKOIN + (uint32_t) i * 128), 2, 2, 64, pal);
-	palette(d, PAL_LIVES, pal);
-	d->lives = pose(d, POSE_LIVES, pal);
+	art_palette(&d->art, MENU_COLOURS + 8 * 32 + 2, coins); /* (every coin's: the file select has it too) */
+	if (!art_coin(&d->art, &d->coin, POSE_COIN, 4, COIN_FACE, coins) || !art_coin(&d->art, &d->kremkoin, POSE_KREMKOIN, 4, KREMKOIN_FACE, coins) || !art_coin(&d->art, &d->dkCoin, POSE_DK_COIN, 4, DK_COIN_FACE, coins)) return false;
+	for (int i = 0; i < 8; ++i) d->smallDk[i] = art_block(&d->art, art_at(&d->art, SMALL_DK + (uint32_t) i * 128), 2, 2, 64, coins);
+	art_palette(&d->art, MENU_COLOURS + 9 * 32 + 2, pal);
+	for (int i = 0; i < 8; ++i) d->smallKremkoin[i] = art_block(&d->art, art_at(&d->art, SMALL_KREMKOIN + (uint32_t) i * 128), 2, 2, 64, pal);
+	art_palette(&d->art, PAL_LIVES, pal);
+	d->lives = art_pose(&d->art, POSE_LIVES, pal);
 	/* the map's heads: tiles 0, 2 and E of a sheet, a boss's apart */
 	static const struct {
 		int tile;
 		uint32_t pal;
 	} HEAD[3] = { { 0, PAL_MAP }, { 2, PAL_MAP }, { 14, PAL_KREMLING } };
 	for (int i = 0; i < DKC2_HEADS; ++i) {
-		palette(d, i == DKC2_BOSS ? PAL_BOSS : HEAD[i].pal, pal);
+		art_palette(&d->art, i == DKC2_BOSS ? PAL_BOSS : HEAD[i].pal, pal);
 		for (int k = 0; k < SHEETS; ++k)
-			d->head[k][i] = i == DKC2_BOSS ? block(d, at(d, BOSS_HEADS + (uint32_t) k * 0x80), 2, 2, 64, pal) : block(d, at(d, HEADS + (uint32_t) (k * 0x400 + HEAD[i].tile * 32)), 2, 2, 0x200, pal);
+			d->head[k][i] = i == DKC2_BOSS ? art_block(&d->art, art_at(&d->art, BOSS_HEADS + (uint32_t) k * 0x80), 2, 2, 64, pal) : art_block(&d->art, art_at(&d->art, HEADS + (uint32_t) (k * 0x400 + HEAD[i].tile * 32)), 2, 2, 0x200, pal);
 	}
 	return d->lives.w && d->percent.w && d->dot[1].w && d->head[SHEETS - 1][DKC2_BOSS].w;
 }
@@ -475,20 +251,20 @@ static uint32_t next(int* y, int bytes) {
 }
 static Level level_of(const Dkc2* d, int n) {
 	Level l = { .type = -1 };
-	int y = n >= 0 && n < N_LEVELS ? word(d, LEVELS + (uint32_t) n * 2) : 0;
+	int y = n >= 0 && n < N_LEVELS ? art_word(&d->art, LEVELS + (uint32_t) n * 2) : 0;
 	if (!y) return l;
-	int type = word(d, next(&y, 2));
+	int type = art_word(&d->art, next(&y, 2));
 	if (type > 6 || type == 4 || type == 5) return l;
 	l.type = type;
-	if (type == 1) l.kind = *at(d, next(&y, 1));
+	if (type == 1) l.kind = *art_at(&d->art, next(&y, 1));
 	next(&y, 3);
-	while (word(d, LEVELS | (uint32_t) (y & 0xFFFF)) && y < 0x10000) next(&y, 3); /* (what else to load) */
+	while (art_word(&d->art, LEVELS | (uint32_t) (y & 0xFFFF)) && y < 0x10000) next(&y, 3); /* (what else to load) */
 	next(&y, 6);
-	for (uint32_t s; *at(d, s = next(&y, 5)) != 0xFF && y < 0x10000;) {
-		if (l.nStarts < 12) l.start[l.nStarts][0] = word(d, s + 1), l.start[l.nStarts++][1] = word(d, s + 3);
+	for (uint32_t s; *art_at(&d->art, s = next(&y, 5)) != 0xFF && y < 0x10000;) {
+		if (l.nStarts < 12) l.start[l.nStarts][0] = art_word(&d->art, s + 1), l.start[l.nStarts++][1] = art_word(&d->art, s + 3);
 	}
 	y -= 4;
-	for (int e; (e = word(d, next(&y, 2))) < 0x8000 && l.nExits < 8;) l.exits[l.nExits++] = e;
+	for (int e; (e = art_word(&d->art, next(&y, 2))) < 0x8000 && l.nExits < 8;) l.exits[l.nExits++] = e;
 	return l;
 }
 /* DKC2-5: a level's bonus rooms, as the game counts them for its "!": those
@@ -522,35 +298,35 @@ static void find_rooms(Dkc2* d, int level) {
 }
 
 static uint32_t spot_at(const Dkc2* d, int spot) {
-	return 0xB40000 | (uint32_t) word(d, d->v->spots + (uint32_t) spot * 3 + 1);
+	return 0xB40000 | (uint32_t) art_word(&d->art, d->v->spots + (uint32_t) spot * 3 + 1);
 }
 /* a spot's name in the game's own signs: its length, ">", the letters; then the same in French */
 static int name_at(const Dkc2* d, int spot, bool french, char out[DKC2_NAME]) {
 	out[0] = 0;
 	if (spot < 0 || spot >= SPOTS) return 0;
-	uint32_t a = 0xB40000 | (uint32_t) word(d, spot_at(d, spot) + 7);
-	if (french) a += (uint32_t) *at(d, a) + 2;
-	int n = *at(d, a);
-	if (*at(d, a + 1) != '>' || n >= DKC2_NAME) return 0;
-	for (int i = 0; i < n; ++i) out[i] = (char) *at(d, a + 2 + (uint32_t) i);
+	uint32_t a = 0xB40000 | (uint32_t) art_word(&d->art, spot_at(d, spot) + 7);
+	if (french) a += (uint32_t) *art_at(&d->art, a) + 2;
+	int n = *art_at(&d->art, a);
+	if (*art_at(&d->art, a + 1) != '>' || n >= DKC2_NAME) return 0;
+	for (int i = 0; i < n; ++i) out[i] = (char) *art_at(&d->art, a + 2 + (uint32_t) i);
 	out[n] = 0;
 	return n;
 }
 static int kind_of(const Dkc2* d, int spot) {
-	return *at(d, d->v->spots + (uint32_t) spot * 3);
+	return *art_at(&d->art, d->v->spots + (uint32_t) spot * 3);
 }
 static bool on_map(const Dkc2* d, int map, int spot) {
-	uint32_t from = 0xB40000 | (uint32_t) word(d, d->v->maps + (uint32_t) map * 2);
+	uint32_t from = 0xB40000 | (uint32_t) art_word(&d->art, d->v->maps + (uint32_t) map * 2);
 	/* (each ends where the next begins; the last has five) */
-	uint32_t to = map + 1 < MAPS ? 0xB40000 | (uint32_t) word(d, d->v->maps + (uint32_t) (map + 1) * 2) : from + 24;
+	uint32_t to = map + 1 < MAPS ? 0xB40000 | (uint32_t) art_word(&d->art, d->v->maps + (uint32_t) (map + 1) * 2) : from + 24;
 	for (from += 14; from < to; from += 2) {
-		if (word(d, from) == spot) return true;
+		if (art_word(&d->art, from) == spot) return true;
 	}
 	return false;
 }
 /* a level's spot, put in the world's page: the boss's is last */
 static bool add_place(Dkc2* d, int w, int spot) {
-	int kind = kind_of(d, spot), level = word(d, spot_at(d, spot) + 9);
+	int kind = kind_of(d, spot), level = art_word(&d->art, spot_at(d, spot) + 9);
 	char name[DKC2_NAME];
 	if ((kind != KIND_LEVEL && kind != KIND_BOSS) || !level || level >= N_LEVELS || name_at(d, spot, false, name) < 2) return true;
 	for (int i = 0; i < d->world[w].n; ++i) {
@@ -575,19 +351,19 @@ static bool make_worlds(Dkc2* d) {
 	for (int w = 0; w < LOST; ++w) {
 		d->world[w].island = w;
 		/* from the spot of its first level, along the paths, the nearest first */
-		int first = *at(d, 0xB40000 | (uint32_t) word(d, d->v->worlds + (uint32_t) w * 2));
+		int first = *art_at(&d->art, 0xB40000 | (uint32_t) art_word(&d->art, d->v->worlds + (uint32_t) w * 2));
 		int queue[SPOTS], n = 0;
 		bool seen[SPOTS] = { false };
 		for (int s = 0; s < SPOTS && !n; ++s) {
 			bool here = false;
 			for (int m = 1; m < MAPS; ++m) here |= MAP_WORLD[m] == w && on_map(d, m, s);
-			if (here && kind_of(d, s) == KIND_LEVEL && word(d, spot_at(d, s) + 9) == first) queue[n++] = s, seen[s] = true;
+			if (here && kind_of(d, s) == KIND_LEVEL && art_word(&d->art, spot_at(d, s) + 9) == first) queue[n++] = s, seen[s] = true;
 		}
 		if (!n) return false;
 		for (int i = 0; i < n; ++i) {
 			uint32_t r = spot_at(d, queue[i]);
-			int dirs = *at(d, r + 5) & 15, next[6], k = 0;
-			for (uint32_t link = r + 11; dirs; dirs &= dirs - 1, link += 4) next[k++] = word(d, link);
+			int dirs = *art_at(&d->art, r + 5) & 15, next[6], k = 0;
+			for (uint32_t link = r + 11; dirs; dirs &= dirs - 1, link += 4) next[k++] = art_word(&d->art, link);
 			for (int j = 0; j < 2; ++j) {
 				if (CROSSING[j][0] == queue[i]) next[k++] = CROSSING[j][1];
 			}
@@ -614,12 +390,14 @@ Dkc2* dkc2_new(const uint8_t* rom, size_t n) {
 	if (n != ROM_SIZE) return NULL;
 	Dkc2* d = calloc(1, sizeof *d);
 	if (!d) return NULL;
-	d->rom = malloc(n);
-	if (!d->rom) {
+	d->art.rom = malloc(n);
+	if (!d->art.rom) {
 		free(d);
 		return NULL;
 	}
-	memcpy(d->rom, rom, n);
+	memcpy(d->art.rom, rom, n);
+	d->art.poses = POSES;
+	d->art.atlas = d->atlas, d->art.w = ATLAS_W, d->art.h = ATLAS_H;
 	for (size_t i = 0; i < sizeof VERSIONS / sizeof *VERSIONS; ++i) {
 		char s[DKC2_NAME], l[DKC2_NAME];
 		d->v = &VERSIONS[i];
@@ -634,7 +412,7 @@ Dkc2* dkc2_new(const uint8_t* rom, size_t n) {
 }
 void dkc2_free(Dkc2* d) {
 	if (!d) return;
-	free(d->rom);
+	free(d->art.rom);
 	free(d);
 }
 const char* dkc2_version(const Dkc2* d) {
@@ -646,7 +424,7 @@ const uint32_t* dkc2_atlas(const Dkc2* d, int* w, int* h) {
 }
 void dkc2_pieces(const Dkc2* d, void (*piece)(const char*, int, int, int, int, int)) {
 #define PIECES(name, a) \
-	for (int i = 0; i < (int) (sizeof(a) / sizeof(Pic)); ++i) piece(name, i, ((const Pic*) &(a))[i].x, ((const Pic*) &(a))[i].y, ((const Pic*) &(a))[i].w, ((const Pic*) &(a))[i].h)
+	for (int i = 0; i < (int) (sizeof(a) / sizeof(ArtPic)); ++i) piece(name, i, ((const ArtPic*) &(a))[i].x, ((const ArtPic*) &(a))[i].y, ((const ArtPic*) &(a))[i].w, ((const ArtPic*) &(a))[i].h)
 	PIECES("font", d->font);
 	PIECES("letter", d->letter[0]);
 	PIECES("letterturn", d->letterTurn); /* (K's eight, then the next's) */
@@ -694,7 +472,7 @@ static int decimal(int v) { /* digits kept as digits */
 }
 /* an object's place from the word that says which; 0 none */
 static int object(const uint8_t* w, int ram) {
-	int o = u16(w + ram);
+	int o = art_u16(w + ram);
 	return o >= OBJ_FIRST && o <= OBJ_LAST ? o : 0;
 }
 /* a level's bonus rooms won: how many, and which along it */
@@ -712,12 +490,12 @@ int dkc2_spot(const uint8_t* w) {
 
 /* the game's animations, by its own clock: each thing's picture now */
 static void animate(const uint8_t* w, Dkc2State* st) {
-	int f = u16(w + RAM_CLOCK);
+	int f = art_u16(w + RAM_CLOCK);
 	st->bananaPic = st->coinPic = f >> 2 & 7;
 	st->smallKremPic = (f + 2) >> 2 & 7; /* (a little behind the others, as on the file select) */
-	st->headPic = ((u16(w + RAM_HEADS) - (HEADS & 0xFFFF)) >> 10) & (SHEETS - 1);
+	st->headPic = ((art_u16(w + RAM_HEADS) - (HEADS & 0xFFFF)) >> 10) & (SHEETS - 1);
 	int o = object(w, RAM_LETTERS_OBJ);
-	bool all = o && u16(w + o + OBJ_STATE) == LETTERS_ALL;
+	bool all = o && art_u16(w + o + OBJ_STATE) == LETTERS_ALL;
 	/* (one turn at the game's pace, then still, facing us; still too while all four flash and fly) */
 	if (st->letters && !all && f % LETTER_REST < 8 * 4) st->letterPic = f % LETTER_REST >> 2;
 	if (st->page != DKC2_LEVEL || !all) return;
@@ -734,19 +512,19 @@ void dkc2_state(const Dkc2* d, const uint8_t* w, int look, Dkc2Page was, Dkc2Sta
 	memset(st, 0, sizeof *st); /* (its gaps too: pages are compared whole) */
 	st->world = -1;
 	const Version* v = d->v;
-	int routine = u16(w + RAM_ROUTINE);
+	int routine = art_u16(w + RAM_ROUTINE);
 	if (routine == v->message && was == DKC2_LEVEL) return; /* (the Lost World's ending: the logo) */
-	if (routine == v->loading || routine == v->message || u16(w + RAM_MODE) == MODE_LOADING) {
+	if (routine == v->loading || routine == v->message || art_u16(w + RAM_MODE) == MODE_LOADING) {
 		st->page = DKC2_SAME;
 		return;
 	}
-	bool level = u16(w + RAM_MODE) == MODE_LEVEL && (routine == ROUTINE_LEVEL || routine == v->announce);
+	bool level = art_u16(w + RAM_MODE) == MODE_LEVEL && (routine == ROUTINE_LEVEL || routine == v->announce);
 	if (!level && routine != v->map && routine != v->island) return;
-	st->french = u16(w + RAM_LANGUAGE) != 0;
-	int kept = u16(w + RAM_BANANAS_KEPT);
-	st->bananas = decimal(kept & 0x8000 ? kept & 0xFFF : u16(w + RAM_BANANAS_SHOWN));
+	st->french = art_u16(w + RAM_LANGUAGE) != 0;
+	int kept = art_u16(w + RAM_BANANAS_KEPT);
+	st->bananas = decimal(kept & 0x8000 ? kept & 0xFFF : art_u16(w + RAM_BANANAS_SHOWN));
 	/* (the counter's own while it's out, as it counts; else the game's) */
-	st->lives = (int16_t) u16(w + (level && u16(w + RAM_LIVES_TIMER) ? RAM_LIVES_SHOWN : RAM_LIVES));
+	st->lives = (int16_t) art_u16(w + (level && art_u16(w + RAM_LIVES_TIMER) ? RAM_LIVES_SHOWN : RAM_LIVES));
 	if (st->lives < 0) st->lives = 0;
 	if (st->lives > 99) st->lives = 99;
 	st->bananaCoins = w[RAM_BANANA_COINS], st->kremkoins = w[RAM_KREMKOINS], st->dkCoins = w[RAM_DK_COINS];
@@ -775,7 +553,7 @@ void dkc2_state(const Dkc2* d, const uint8_t* w, int look, Dkc2Page was, Dkc2Sta
 	}
 	if (look >= 0 && look < DKC2_WORLDS && st->worlds >> look & 1) k = look;
 	st->world = k;
-	st->percent = u16(w + RAM_PERCENT);
+	st->percent = art_u16(w + RAM_PERCENT);
 	animate(w, st);
 	for (int i = 0; i < d->world[k].n; ++i) {
 		const Place* p = &d->world[k].place[i];
@@ -805,7 +583,7 @@ void dkc2_state(const Dkc2* d, const uint8_t* w, int look, Dkc2Page was, Dkc2Sta
 int dkc2_hide(const Dkc2* d, const uint8_t* w, int rules[DKC2_HIDE][7]) {
 	(void) d;
 	int n = 0;
-	if (u16(w + RAM_ROUTINE) != ROUTINE_LEVEL || u16(w + RAM_MODE) != MODE_LEVEL) return 0;
+	if (art_u16(w + RAM_ROUTINE) != ROUTINE_LEVEL || art_u16(w + RAM_MODE) != MODE_LEVEL) return 0;
 #define RULE(...) \
 	do { \
 		if (n < DKC2_HIDE) memcpy(rules[n++], (const int[7]) { __VA_ARGS__ }, sizeof rules[0]); \
@@ -816,20 +594,20 @@ int dkc2_hide(const Dkc2* d, const uint8_t* w, int rules[DKC2_HIDE][7]) {
 	RULE(0x1CC, 0x1DF, 218, 248, -40, 40, 0);
 	RULE(0x1C0, 0x1C3, 196, 220, -40, 40, 0);
 	/* (in a room that counts stars the count is there instead: that stays) */
-	if (!(u16(w + RAM_BANANAS_KEPT) & 0x8000)) {
+	if (!(art_u16(w + RAM_BANANAS_KEPT) & 0x8000)) {
 		RULE(0x1CC, 0x1DF, 24, 40, 8, 16, 0);
 		RULE(0x1E0, 0x1EF, 8, 8, 8, 8, 3);
 	}
 	/* the row of letters, but for the one just taken while it rises */
 	int o = object(w, RAM_LETTERS_OBJ);
-	if (o && u16(w + o + OBJ_STATE) >= LETTERS_IN_ROW) {
-		int t = u16(w + o + OBJ_TILE) & 0x1FF;
+	if (o && art_u16(w + o + OBJ_STATE) >= LETTERS_IN_ROW) {
+		int t = art_u16(w + o + OBJ_TILE) & 0x1FF;
 		RULE(t, t + 7, 64, 255, -40, 60, 0);
 	}
 	/* a coin's number, and the coin once it's beside it */
 	o = object(w, RAM_COIN_OBJ);
 	if (o) {
-		int s = u16(w + o + OBJ_STATE), t = u16(w + o + OBJ_TILE) & 0x1FF;
+		int s = art_u16(w + o + OBJ_STATE), t = art_u16(w + o + OBJ_TILE) & 0x1FF;
 		RULE(0x1CC, 0x1DF, 112, 176, -40, 40, 0);
 		if (s == COIN_THERE || s == KREMKOIN_THERE) RULE(t, t + 31, 72, 176, -40, 60, 0);
 	}
@@ -853,15 +631,15 @@ static int size(const Page* p, int n) {
 	int k = (int) (n * p->grow);
 	return k < 1 ? 1 : k;
 }
-static void put(Page* p, Pic a, int x, int y, int k) {
+static void put(Page* p, ArtPic a, int x, int y, int k) {
 	if (p->n < DKC2_QUADS && a.w) p->q[p->n++] = (Dkc2Quad) { a.x, a.y, a.w, a.h, x, y, a.w * k, a.h * k };
 }
 /* its middle at (cx, cy) */
-static void put_mid(Page* p, Pic a, int cx, int cy, int k) {
+static void put_mid(Page* p, ArtPic a, int cx, int cy, int k) {
 	put(p, a, cx - a.w * k / 2, cy - a.h * k / 2, k);
 }
-static void put_coin(Page* p, const Coin* c, int pic, bool got, int cx, int cy, int k) {
-	Pic a = got ? c->turn[pic] : c->grey;
+static void put_coin(Page* p, const ArtCoin* c, int pic, bool got, int cx, int cy, int k) {
+	ArtPic a = got ? c->turn[pic] : c->grey;
 	put(p, a, cx + a.dx * k, cy + a.dy * k, k);
 }
 #define FONT_H 16
@@ -882,7 +660,7 @@ static void title(Page* p, const char* s, double y, int most) {
 static void background(Page* p) {
 	int k = (p->h + MENU_H - 1) / MENU_H, across = (p->w + MENU_W - 1) / MENU_W;
 	if (across > k) k = across;
-	put(p, (Pic) { 0, 0, MENU_W, MENU_H, 0, 0 }, (p->w - MENU_W * k) / 2, (p->h - MENU_H * k) / 2, k);
+	put(p, (ArtPic) { 0, 0, MENU_W, MENU_H, 0, 0 }, (p->w - MENU_W * k) / 2, (p->h - MENU_H * k) / 2, k);
 }
 /* a number in the counters' digits; how wide */
 static int number(Page* p, int n, int x, int mid, int k) {
@@ -920,20 +698,20 @@ static void level_page(Page* p, const Dkc2State* st) {
 	char s[DKC2_NAME];
 	dkc2_level_name(d, st->level, st->french, s);
 	title(p, s, .065, 5);
-	if (st->boss) { /* no letters, rooms or DK Coin: what's left is bigger, and spread out */
+	if (st->boss) { /* no letters, rooms or DK ArtCoin: what's left is bigger, and spread out */
 		int k = size(p, 9), mid = (int) (p->h * .42);
 		bananas(p, st, across(p, .3), 1, mid, k);
 		lives(p, st, across(p, .7), 1, mid, k);
 		banana_coins(p, st, p->w / 2, (int) (p->h * .74), k, size(p, 6));
 		return;
 	}
-	/* the letters, then the level's DK Coin */
+	/* the letters, then the level's DK ArtCoin */
 	int a = size(p, 8), b = size(p, 4), step = 21 * a;
 	int x = (p->w - (4 * 16 + 3 * 5 + 11) * a - d->dkCoin.w * b) / 2, first = x, mid = (int) (p->h * .29);
 	int face = d->letterTurn[0][LETTER_FACE].w, c = (16 * a + face / 2) / face; /* (the level's are drawn bigger: turning, as near the still ones' size as whole pixels go) */
 	for (int i = 0; i < 4; ++i, x += step) {
 		bool got = st->letters & ~st->lettersOff & 1 << i;
-		Pic t = d->letterTurn[i][(LETTER_FACE + st->letterPic) & 7];
+		ArtPic t = d->letterTurn[i][(LETTER_FACE + st->letterPic) & 7];
 		if (got && st->letterPic) put(p, t, x + 8 * a + t.dx * c, mid + t.dy * c, c);
 		else put_mid(p, d->letter[!got][i], x + 8 * a, mid, a);
 	}
