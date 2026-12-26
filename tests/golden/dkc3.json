@@ -1,0 +1,120 @@
+{
+ "dkc3-bonus-coin": {
+  "back": "949f7f138f62c167df7788ee366f53a2a80f0d70e849ce075d80ff3b3024e412",
+  "taken": "db60b99422129d3680e8b91f9bb477c5922abae2381f6518c1ad56b5c9587ec1"
+ },
+ "dkc3-boss": {
+  "page": "5febcd3704ca6bfab9b67046352675db2dd1c0157e1c77b418de1d4a9cde7d0c"
+ },
+ "dkc3-coins": {
+  "dk": "7f95d8f83a7cdd7816f85289502e2144ce949b1217cade700a1c444b33956b2b",
+  "one": "ce4cd44f1fdf9e517e7eb0f11e48ff29178ea7a74181a90830dd2cb3d2c63a80",
+  "rising": "ccde333479a9aa4c90a9f7a76a70ec10534e871127d5d49cf23a0168988dc88d"
+ },
+ "dkc3-coins-run-ahead": {
+  "coin": "d615a571bdbfb990abb855188ff4ff10a2e829892653920a02d0d39fe2d96447"
+ },
+ "dkc3-contest": {
+  "page": "32786774e3bebdbbb05bdcb5b18e47722d9234c2060ad0403869cefc8ca516e6"
+ },
+ "dkc3-ending-album": {
+  "first": "34e5b20eaef427cdc60837c3a45e389593bfb2b3c4ceaa406fadd4aaf649f5e6",
+  "later": "bc14d884a585e135b23547406a1682746af1dbb7382d0743985793a90c8fa2b5",
+  "level": "8fc8a7311793eae21e35f0e39733db8c61592bda523b3c080d6b2726c2a213ae"
+ },
+ "dkc3-fresh-boot": {
+  "files": "4d392c79e11e741dc8e18d5e9837adc23230aac51353df4804b992dbf9257508",
+  "map": "f469ae7ff40ef24d0a3b6d7234718e3db02592f34f63f798519179d962e617b7",
+  "title": "07007f8f025b5077955b24a99bfc34ddff1b8e8682f5afb3efa1de5bb5107ee6"
+ },
+ "dkc3-kiddy": {
+  "page": "83a3dbc0197114064ccee2c6c25c52be0b505e71226fdd3a429de3c914b0c492"
+ },
+ "dkc3-letters-counters-hidden": {
+  "after": "e960722506f0ff7e531e13903d068afa7d4582e1e65a06b0fbad31a306f599b1",
+  "rising": "09f3ca39344ae41dc2fde2f9bd7632634eb8f21e61c872b1e04d092cda50fa5a",
+  "row": "52fb025ad04fdc9a38b49c05fd76089873b3215d1ed50b4082d5ab6ed1ca4db1"
+ },
+ "dkc3-letters-counters-shown": {
+  "flash": "d0ec8a295f801f16a984292c7cec4310c6cb13e1984cfca389606f450257e7c9",
+  "flight": "fd2b603408ca147edea6bbdc2e9244e8b228cb9bf32d7e1c2f61212b0cce858c"
+ },
+ "dkc3-letters-turn": {
+  "turn": "be6f2c950b142bfd470d9654924cc1cfd2112701a767704c026aff4abad50079"
+ },
+ "dkc3-level-page": {
+  "page": "27d54ff8bc86daa85d37fd301e01cad4380f62e0874e1d3d839ee83c277f6b6c"
+ },
+ "dkc3-level-page-lower-screen": {
+  "page": "788f9eb6911385ed06dd0cce85b4fa38177ff57413b8cc8f1128ea14555486c6"
+ },
+ "dkc3-list": {
+  "page": "97fd5d23466429bd69e76fc44fa17cb7794b80e90988db6c75d625de15f2b316"
+ },
+ "dkc3-list-french": {
+  "page": "d8356bc0ef10fb54521f9a037af1fca87a56ee302a084c8178d9b2bbc282e826"
+ },
+ "dkc3-list-french-lower-screen": {
+  "page": "81b05efa18a37ba69a43f9cb62946f6cab5b4f8be029a058d8442a094f301535"
+ },
+ "dkc3-list-krematoa": {
+  "page": "58e4741e5cc3e6d504b8ffb6d6437a3d52c3c473a563e0626b3aa54ce1a3c9f2"
+ },
+ "dkc3-list-lower-screen": {
+  "page": "d9c361c1375a52897d328c7c1e6478e90fb416649bc85e431137465a6301c474"
+ },
+ "dkc3-list-six-rows": {
+  "page": "1b9ad6f6f729eb3ac68db1c145239b9428cd42899770dd549770238ab2a9810b"
+ },
+ "dkc3-map-to-house": {
+  "house": "2da04c72571b7e3e0b05214144dbb24be3c1785a5fccbe067d513fb05a7bc0b1",
+  "into": "d29000dfb5e153623e8779f9b29e4e06a0319598ff55e0c59b9cc137fc212d55"
+ },
+ "dkc3-map-to-level": {
+  "into": "07c403add56c775feed8e27b6aa7a1062035e8795b8581c909b635fa7ca970bb",
+  "level": "5a6ba164dc08a94981f1d9cfedbd2a8a921a3a82c8602aebc5d16826f80ae56e"
+ },
+ "dkc3-new-game": {
+  "page": "737f7d5a3ce342c9c550d10c788a979fa2acab5bb61354530a0baf137e776855"
+ },
+ "dkc3-rocket-rush": {
+  "page": "daea8aa238c1f3558f3707a32302fe8411cd04eaf006945098170a8a7db784a1"
+ },
+ "dkc3-scanlines": {
+  "page": "c11602bfe9698fccc2c237dd6b9a32a001651bee4e8c71aeb11c192fb1380660"
+ },
+ "dkc3-star-bonus": {
+  "page": "bb466a1310dde36c59281479e489d20e32dc736781128e6decc6064a93e8357c"
+ },
+ "dkc3-status-bear": {
+  "page": "933b93aed3027ff38eb6605288c26b506e8263f89d178b1332c99e17de4c0ff4"
+ },
+ "dkc3-status-big-map": {
+  "page": "8a73449cc31f73b531fbc9add7471ac36e9eb5224144b79024ab612810617fe3"
+ },
+ "dkc3-status-cave": {
+  "page": "3b63ab3bb532bf5feb552db9603770c5b6fa0642ef6f6d4f74912da446e022b7"
+ },
+ "dkc3-status-lower-screen": {
+  "page": "8086e45036479cdbc33059af126829adcd04abf61a927b97614fac57c410fc7e"
+ },
+ "dkc3-status-swanky": {
+  "page": "4a3e48fcba6e56b82cc9dd709c2fda3e36e9f5283d4274516f67ebd1ddfae891"
+ },
+ "dkc3-status-television": {
+  "page": "a4305e3c1c50188466fca5d585d655f9799208f2daf18861785bba6a18266adc"
+ },
+ "dkc3-swipe": {
+  "back": "15c1bf6d6edcda15c2225a57c3bf6cf2e3e99a28338e590814fabcdef1eba47f",
+  "end": "0e510c366874b8f6dfdc64ebbad67bdc5bd9c8c49465cd9a0056785ba734d62a",
+  "held": "222ba6ce50a79645fab9bd01cc9d1fc83d0062021e002c930afcd7e0298438d1",
+  "one": "03769b45b601959feafc77c3914eded0ff38a2e558183b3147b18e831e2025ce",
+  "status": "8a841de5a2c826651d09c7c2092b90dfece2714174fed258cacbd7131a492cee"
+ },
+ "dkc3-this-game": {
+  "row": "c2f56a7610ca2324179b467b68613198ffdea1e16d85f12d1e8992cd0c9751a3"
+ },
+ "dkc3-three-rooms": {
+  "page": "587af87dff09b5dc15657f1ccdb2340606adfcb4a6de61f149d2bcc7846458ab"
+ }
+}
