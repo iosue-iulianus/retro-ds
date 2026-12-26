@@ -2163,7 +2163,9 @@ static double viewMs[2]; /* each view's redraw, ms (a running average) */
 static Uint64 budgetStart;
 static double budgetMs;
 static int deferCount; /* for the log */
-static bool heldUp; /* the last frame waited for a display: the screen without the game rests a frame */
+static int easy; /* a frame waited for a display: for so many more, the screen without the game isn't redrawn two running */
+#define EASY_FRAMES 60
+static bool otherDrawn; /* it was, in the last frame */
 static int restCount;
 #endif
 void ui_present_budget(int first, Uint64 frameStart, double ms) {
@@ -2362,9 +2364,9 @@ void ui_present(void) {
 			++deferCount;
 			continue;
 		}
-		/* (the display held the last frame up over this view: it rests one) */
-		if (k > 0 && heldUp && views[i].retained && !pendingShot[0] && !clip_wants_view(i) && ops_sig(&ret[i]) != ret[i].lastSig) {
-			heldUp = false;
+		/* (a display held the game up: this view rests a frame after each redraw) */
+		if (k > 0 && easy > 0 && otherDrawn && views[i].retained && !pendingShot[0] && !clip_wants_view(i) && ops_sig(&ret[i]) != ret[i].lastSig) {
+			otherDrawn = false;
 			++restCount;
 			continue;
 		}
@@ -2387,11 +2389,13 @@ void ui_present(void) {
 		 * half its speed for as long as the second screen changed on every frame
 		 * (Donkey Kong Country 3's letters flying, #233). A frame's rest between
 		 * two redraws of the screen without the game brings it back to full
-		 * speed. In step with its display a frame takes its whole time and no
+		 * speed: for a second it's never redrawn two frames running. In step with its display a frame takes its whole time and no
 		 * more, however long it waits: that's left alone. */
 		double frame = budgetMs / 0.7, took = (double) (SDL_GetPerformanceCounter() - budgetStart) * 1000.0 / (double) SDL_GetPerformanceFrequency();
 		int other = nViews == 2 ? 1 - budgetFirst : -1;
-		heldUp = other >= 0 && budgetFirst >= 0 && lastRedraws >> other & 1 && took > frame * 1.1 && lastPresentMs[0] + lastPresentMs[1] > frame * 0.3;
+		otherDrawn = other >= 0 && budgetFirst >= 0 && lastRedraws >> other & 1;
+		if (otherDrawn && took > frame * 1.1 && lastPresentMs[0] + lastPresentMs[1] > frame * 0.3) easy = EASY_FRAMES;
+		else if (easy > 0) --easy;
 	}
 	if (clipMode == 2) clip_compose(nScreens);
 	clipMode = 0;
