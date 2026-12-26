@@ -2165,7 +2165,8 @@ static double budgetMs;
 static int deferCount; /* for the log */
 static int easy; /* a frame waited for a display: for so many more, the screen without the game isn't redrawn two running */
 #define EASY_FRAMES 60
-static bool otherDrawn; /* it was, in the last frame */
+static int restLeft; /* frames it still rests */
+static bool budgetNew; /* this frame is the game's: a menu's has no budget of its own */
 static int restCount;
 #endif
 void ui_present_budget(int first, Uint64 frameStart, double ms) {
@@ -2173,6 +2174,7 @@ void ui_present_budget(int first, Uint64 frameStart, double ms) {
 	budgetFirst = first;
 	budgetStart = frameStart;
 	budgetMs = ms;
+	budgetNew = true;
 #else
 	(void) first, (void) frameStart, (void) ms;
 #endif
@@ -2365,9 +2367,9 @@ void ui_present(void) {
 			continue;
 		}
 		/* (a display held the game up: this view rests a frame after each redraw) */
-		if (k > 0 && easy > 0 && otherDrawn && views[i].retained && !pendingShot[0] && !clip_wants_view(i) && ops_sig(&ret[i]) != ret[i].lastSig) {
-			otherDrawn = false;
-			++restCount;
+		if (k > 0 && budgetNew && easy > 0 && restLeft > 0 && views[i].retained && !pendingShot[0] && !clip_wants_view(i)) {
+			--restLeft;
+			if (ops_sig(&ret[i]) != ret[i].lastSig) ++restCount;
 			continue;
 		}
 		if (k > 0) deferred = 0;
@@ -2387,15 +2389,19 @@ void ui_present(void) {
 		/* On the Duo a display can come to hold up every redraw that follows
 		 * another, some 22 ms, on one screen or the other: the game then ran at
 		 * half its speed for as long as the second screen changed on every frame
-		 * (Donkey Kong Country 3's letters flying, #233). A frame's rest between
-		 * two redraws of the screen without the game brings it back to full
-		 * speed: for a second it's never redrawn two frames running. In step with its display a frame takes its whole time and no
-		 * more, however long it waits: that's left alone. */
+		 * (Donkey Kong Country 3's letters flying, #233). What keeps it at full
+		 * speed: for a second after such a frame, the screen without the game
+		 * rests a frame after each redraw, and two after one that waited. In step
+		 * with its display a frame takes its whole time and no more, however long
+		 * it waits: that's left alone. */
 		double frame = budgetMs / 0.7, took = (double) (SDL_GetPerformanceCounter() - budgetStart) * 1000.0 / (double) SDL_GetPerformanceFrequency();
-		int other = nViews == 2 ? 1 - budgetFirst : -1;
-		otherDrawn = other >= 0 && budgetFirst >= 0 && lastRedraws >> other & 1;
-		if (otherDrawn && took > frame * 1.1 && lastPresentMs[0] + lastPresentMs[1] > frame * 0.3) easy = EASY_FRAMES;
-		else if (easy > 0) --easy;
+		if (budgetNew && budgetFirst >= 0 && nViews == 2 && lastRedraws >> (1 - budgetFirst) & 1) {
+			bool waited = lastPresentMs[0] + lastPresentMs[1] > frame * 0.3;
+			if (waited && took > frame * 1.1) easy = EASY_FRAMES;
+			restLeft = waited ? 2 : 1;
+		}
+		if (easy > 0) --easy;
+		budgetNew = false;
 	}
 	if (clipMode == 2) clip_compose(nScreens);
 	clipMode = 0;
