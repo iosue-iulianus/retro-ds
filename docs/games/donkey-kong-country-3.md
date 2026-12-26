@@ -67,7 +67,7 @@ Along the bottom: the lives, the Bear Coins, the Bonus Coins, the DK Coins, and 
 - **DKC3-2, DKC3-3 (Philosophy 3): pages the game never had.** All their pieces are the game's own art, names and numbers; laying them out as pages, on its television, is RetroDS's.
 - **DKC3-2, DKC3-3 (Philosophy 3): the bonus rooms shown one by one, and counted.** The game only ever says when a level's are all won.
 - **DKC3-2, DKC3-10 (Philosophy 3): grey** for the letters, coins and rooms not collected, and for the other pages' dots. The dots are the full stop of the game's lettering.
-- **DKC3-4, DKC3-12 (Philosophy 3): the television** bigger than on the game's screen and its frame made longer, and the file's name still, in the middle.
+- **DKC3-4, DKC3-12 (Philosophy 3): the television** bigger than on the game's screen, and its frame made longer.
 - **DKC3-8 (Philosophy 1; `docs/DECISIONS.md`, one renderer patch): the counters left out of the game's picture,** by the call the first two games use, `retrods_hide_sprites`.
 - **DKC3-11 (Philosophy 3): the collected letters' turn.** The game turns those lying in a level, without a stop.
 

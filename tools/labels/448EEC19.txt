@@ -44,6 +44,8 @@
     the four letters picked up in three levels, each Kong: one more
 7E05D7 2 kong_letters  K 1, O 2, N 4, G 8; 0 on entering a level
     each picked up, in three levels, each Kong; all four stay F
+7E05D9 9 file_name  its last letter with bit 80; the television has it in the middle, above the rest
+    typed on the game's own screen: AB and C with 80; saves made with 2, 5 and 8 letters
 7E05E5 2 world  0 the overworld, 1 to 8 a world
     saves made with each; the eight entered from the overworld
 7E05E7 2 spot  the map's spot the Kongs stand on
@@ -77,7 +79,7 @@
 7EA7BA 2x85 map_names  each name's place from 7EA9DE on, unpacked for a map, ended by 0
     the names of the nine maps, read there and seen
 
-sram+0062 650 file_1  the sum (16 bits) and the exclusive or of the words from +6 on, "R", the players; at +6 a player's record, 142 long, then the contest's other. In it the name, +A play_time, +E the percentage, +F game_flags, +13 the five counts, +1D the memory from 7E05E3 to 7E06A2, +DD kong, +DE language
+sram+0062 650 file_1  the sum (16 bits) and the exclusive or of the words from +6 on, "R", the players; at +6 a player's record, 142 long, then the contest's other. In it file_name, +A play_time, +E the percentage, +F game_flags, +13 the five counts, +1D the memory from 7E05E3 to 7E06A2, +DD kong, +DE language
     saves made so are loaded: each world, spot, count and place
 sram+02EC 650 file_2
     from public notes, not proven
