@@ -4366,6 +4366,9 @@ msgstr "Ocultar: bananas, letras KONG, moedas e vidas só na segunda tela."
 msgid "In a level, your letters, coins, lives and the bonus rooms won; on the map, what's still to find in each level."
 msgstr "Em uma fase, suas letras, moedas, vidas e as salas de bônus vencidas; no mapa, o que falta em cada fase."
 
+msgid "In a level, your letters, coins, lives and the bonus rooms won; on the maps, what's still to find, your items and your birds."
+msgstr "Em uma fase, suas letras, moedas, vidas e as salas de bônus vencidas; nos mapas, o que falta, seus itens e seus pássaros."
+
 #: src/game_mmx.c
 msgid "The weapons screen, always in view: tap a weapon to switch to it, a Sub Tank twice to use it; at the stage select, what you've found in each stage."
 msgstr "A tela de armas, sempre à vista: toque em uma arma para trocar para ela e duas vezes em um Sub Tank para usá-lo; na seleção de fases, o que você encontrou em cada uma."

@@ -1968,6 +1968,10 @@ msgstr ""
 msgid "In a level, your letters, coins, lives and the bonus rooms won; on the map, what's still to find in each level."
 msgstr ""
 
+#: src/game_dkc3.c
+msgid "In a level, your letters, coins, lives and the bonus rooms won; on the maps, what's still to find, your items and your birds."
+msgstr ""
+
 #: src/library.c
 msgid "In ES-DE:"
 msgstr ""
