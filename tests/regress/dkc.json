@@ -469,6 +469,7 @@
   },
   {
    "id": "dkc-check-art",
+   "heavy": true,
    "rules": [
     "DKC-2",
     "DKC-6",
