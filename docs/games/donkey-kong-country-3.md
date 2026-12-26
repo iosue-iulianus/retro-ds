@@ -4,7 +4,10 @@
 |---|---|
 | Releases | USA, on this page; it has English and French. Europe and Japan are other ROMs with other addresses: not handled |
 | Dump | `448EEC19` "Donkey Kong Country 3 - Dixie Kong's Double Trouble! (USA) (En,Fr)" (4 MB, 2 KB battery RAM) |
-| Status | Rules agreed with the owner Dec 26, 2026 (#233); being built |
+| Module | `dkc3Module`, the row at the end of `src/game_dkc3.c` (its setting on This game, its hooks) |
+| Code | `src/dkc3.c` (the tables, the art, the pages laid out, the counters' sprites), `src/game_dkc3.c` (a play session); `src/dkcart.c` unpacks the pictures, with the second game. `tools/dkc3_save.py` makes test saves |
+| Tests | `scripts/check-games.sh dkc3` (`tests/regress/dkc3.json`, each case naming the rules it checks; the states in `test-data/donkey-kong-country-3/`); the harness's `dkc3` commands (`tools/harness_dkc3.c`) |
+| Status | Rules agreed with the owner Dec 26, 2026; built the same day (#233), not on the Duo yet |
 
 What RetroDS does with this game. Each rule is a promise; change the rule here first, then the code, then the tests. Rule numbers are never reused: a dropped rule stays, marked *retired*.
 
@@ -34,7 +37,7 @@ The page stays the same through the level's bonus rooms, their announcement, and
 
 Along the bottom: the lives, the Bear Coins, the Bonus Coins, the DK Coins, and how much of the game is done, `42%`. Houses and caves have no row. All the rows fit without scrolling: six at most.
 
-**DKC3-4. The status page** is what Wrinkly's television shows when the player saves, in the same arrangement, bigger: the file's name, the time played, the percentage, the DK Coins, the Bear Coins, the Bonus Coins, the Banana Birds, the cogs in their tray and the eight items. An item not had yet is the game's "?"; one held is in color; one given away is grey, as the television has it. It's always the game as it is now, not as it was last saved.
+**DKC3-4. The status page** is what Wrinkly's television shows when the player saves, in the same arrangement, bigger: the file's name, the time played, the percentage, the DK Coins, the Bear Coins, the Bonus Coins, the Banana Birds, the cogs in their tray (those in hand and those Boomer has, as the game counts them) and the eight items. An item not had yet is the game's "?"; one held is in color; one given away is grey, as the television has it. It's always the game as it is now, not as it was last saved.
 
 **DKC3-5. Never what isn't reached yet.** A level or boss has a row once the game's map lets the Kongs go there. A world has a page once the Kongs are in it or a level of it is beaten. What isn't reached gives nothing away: no name, no empty row, no dot. A Banana Bird's cave is never mentioned: the birds are only counted, on the status page.
 
@@ -84,4 +87,5 @@ The memory, and how each was proven, is in `tools/labels/448EEC19.txt`. What the
 ## Not seen yet
 
 - A boss's coin: by the code Belcha, Bleak, Barbos and Kastle KAOS drop a Bonus Coin and Knautilus a DK Coin.
-- The game's counters left out, the endings and the credits, and Rocket Rush's fourth letter: its list names only K, O and N.
+- The Banana Bird Queen's ending. The photo album and the credits show the logo.
+- Rocket Rush's fourth letter: its list names only K, O and N.

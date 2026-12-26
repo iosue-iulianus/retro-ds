@@ -106,8 +106,8 @@ Standard, a game that lowered Run-ahead held full speed with gdv-mini
 
 **This game** holds Super Mario World's (Second screen backdrop, Second
 screen panels, Run meter, Game screen status bar: SMW-20), Donkey Kong
-Country's and Donkey Kong Country 2's (Game screen counters: DKC-7,
-DKC2-7), Yoshi's
+Country's, Donkey Kong Country 2's and 3's (Game screen counters: DKC-7,
+DKC2-7, DKC3-8), Yoshi's
 Island's (Second screen backdrop, Baby Mario's crying, Countdown beeps:
 YI-9, YI-18), Final Fantasy VI's (Party list on the game screen: FF6-2)
 and a Dreamcast game's (Picture resolution, Anisotropic filtering,
