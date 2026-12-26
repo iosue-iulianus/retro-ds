@@ -11,6 +11,7 @@ the program in it, so it stays out of the repository as the snapshots do."""
 import concurrent.futures
 import fcntl
 import os
+import random
 import re
 import struct
 import subprocess
@@ -411,19 +412,24 @@ def cmd_ask(K, a, game):
 
 # ---- the disc ----
 
-def find_in(snap, data, least=24):
+def find_in(snap, data, least=32):
     """where a file's bytes are in a snapshot: [(index, how many of its bytes are the same there)], the best first.
-    Looked for by a few stretches of it that aren't all one value"""
+    Looked for by the six stretches of it with the most different values in them, of 64 tried along it: a picture
+    of 16 colours has no stretch with many (Symphony of the Night's F_MAP.BIN was missed for that). A stretch that
+    is in memory in more than 64 places says nothing of where the file is"""
     whole, found = snap.b.tobytes(), {}
-    for at in range(0, max(len(data) - least, 1), max(len(data) // 6, 4)):
+    spots = sorted(range(0, max(len(data) - least, 1), max(len(data) // 64, 4)), key=lambda at: -len(set(data[at:at + least])))[:6]
+    for at in spots:
         probe = data[at:at + least]
-        if len(probe) < least or len(set(probe)) < 6:
+        if len(probe) < least or len(set(probe)) < 3:
             continue
-        p = whole.find(probe)
-        while p >= 0 and len(found) < 64:
+        hits, p = [], whole.find(probe)
+        while p >= 0 and len(hits) <= 64:
+            hits.append(p)
+            p = whole.find(probe, p + 1)
+        for p in hits if len(hits) <= 64 else []:
             if p - at >= 0:
                 found[p - at] = 0
-            p = whole.find(probe, p + 1)
     mine = np.frombuffer(data, np.uint8)
     for i in found:
         there = snap.b[i:i + len(mine)]
@@ -577,6 +583,11 @@ def checks(K, check, tmp):
     path = os.path.join(tmp, "there.ram")
     open(path, "wb").write(ram)
     check("the disc's files in a snapshot", files_there(d, K.Snap(path))[0], [(0x80010000, "SLUS_999.99", 0x800, 0x800), (0x80080000, "BIN/OTHER.BIN", len(other) - 1, len(other))])
+    # a picture of few colours, mostly one of them: still found
+    picture = bytes(random.Random(5).choices((0x11, 0x1E, 0xE1, 0xEE), weights=(12, 1, 1, 1), k=4096))
+    ram[0x1E0000:0x1E0000 + 4096] = picture
+    open(path, "wb").write(ram)
+    check("a file whose bytes are much alike", find_in(K.Snap(path), bytes(picture))[:1], [(0x1E0000, 4096)])
 
     if not installed() or os.environ.get("RAMKIT_NO_GHIDRA"):
         return "Ghidra %s: its part left out" % ("isn't here" if not installed() else "not asked (RAMKIT_NO_GHIDRA)")

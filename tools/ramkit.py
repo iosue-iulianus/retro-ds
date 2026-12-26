@@ -1587,3 +1587,6 @@ if __name__ == "__main__":
     except KitError as e:
         print("ramkit: %s" % e, file=sys.stderr)
         sys.exit(2)
+    except BrokenPipeError:   # (its output cut short: `| head`)
+        os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
+        sys.exit(1)
