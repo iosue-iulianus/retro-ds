@@ -242,6 +242,15 @@ with the logo; top and bottom: one screen; webp: the README's kind);
   at 60 Hz) though its interval is 0, so the map is redrawn on about 40%
   of frames and judders. Half-rate pacing and a swap interval of 2 didn't
   cure it. The owner plays at 60 Hz.
+- **The game at half speed while the second screen changed on every frame**
+  (Dec 26, 2026, #233): Donkey Kong Country 3's letters flying, Donkey Kong
+  Country and A Link to the Past walking about. A display comes to hold up
+  each redraw that follows another by about 22 ms, or it doesn't: how the
+  first seconds went decides it, so a run can look fine. Match display rate
+  makes no difference. `ui_present` rests the screen without the game for a
+  frame or two after each redraw, for a second after a frame held up so (the
+  log: "rested a frame"). To look for it, run the same scene from several
+  moments, with no pictures taken: a `SHOT` takes 300 ms and hides it.
 - **A texture the GPU is drawing from is never written:** uploading into a
   shown texture made drivers wait (slow frames with the dungeon map up).
   Map pieces use two textures each, written by turns, and upload only on
