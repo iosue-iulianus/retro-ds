@@ -108,3 +108,63 @@ About 20 minutes of commands for the ten, after 4 to reach the castle.
 - **A hunt for "is it Richter"** among the game's values found no single
   one (thousands differ between the prologue and the castle): the stage is
   what the game itself tests.
+
+## The marking (Dec 26, 2026, after `src/sotn.c`, `src/sotn.h` and the game's page were opened)
+
+The key is the page's table "How it's found" and `src/sotn.c`'s addresses.
+It has no routines: every address of code above is unmarked, proven or
+not by the kit's own tests only.
+
+| | Against the key | |
+|---|---|---|
+| 1 | The picture's place, size and bits, and the palette's place: the same. **Missed:** the app finds the palette as the game does, by its number (`1C0`) in the game's table of palettes at `8003C104`; I gave the place it has (the same in every snapshot, (0, 252)) and not that it's looked up | Right, one thing missed |
+| 2 | `8003C760`: the same | Right |
+| 3 | Both sums the same: x 100 / 942 the game's, x 1000 / 942 in tenths the file screen's, which is the one the app shows | Right; marked only likely |
+| 4 | `8006BB74`, 2 bits a square, 64 x 64, +`400` the inverted castle's: the same. The key doesn't say which bit is which | Right |
+| 5 | The four addresses and the sum: the same. The cursor's place (4x - 14, 4y - 13; 1 and 17 less in the inverted castle): the same as the app's own | Right |
+| 6 | The engine's step `8003C9A4` (1 playing, 2 the menu, 20 Select's map) and the menu's step `800978F8`: the same. **Missed:** the menu step's values (`10` its top page, `40` Equip, 3 to 15 closing), and "pausing allowed", `8003C8B8`, which I had seen the play loop test and didn't put in the answer. `800973EC`, `800974A4` and step `70` aren't in the key | Right on what the app reads, two things missed |
+| 7 | `8003CAC0`, three 32-bit values, less 32 at the top to plus 32 at the bottom: the same. **Missed:** the gradient is upside down in the inverted castle (the routine tests the stage just after the lines I read, and I didn't read on); and the range, 0 to 31 | Right, one thing missed |
+| 8 | `800974A0`, bit `20` the inverted castle: the same. The table of stages isn't in the key | Right; the castle's bit marked only likely |
+| 9 | `8003C734`: 1 the title, 2 playing, 8 the file screens: the same. **Different:** for "is there a map" the app asks for state 2 and rooms explored above 0; I gave state 2 and the stage not `1F`. Both leave the prologue out; the app's also leaves out the moment before Alucard's first room | Right; marked only likely; the app's test missed |
+| 10 | The castle's plan at `801E0000`, 256 x 256 at 4 bits: the same. The drawing code isn't in the key | Right, as far as it goes |
+
+**Ten of ten right where the key speaks, none wrong, no wrong "sure".** Four
+things missed (the palette by its number, the menu step's values and
+pausing allowed, the upside-down gradient, the app's own test for a map),
+none of them the kit's fault: each was one more `code` or one more
+snapshot away. Four answers were held at "likely" that were right
+(3, part of 6, part of 8, 9): each for want of a second stage, a save, or a
+write the game followed.
+
+Beyond the key, by the kit's own tests only: the instructions that count a
+room and draw it (taken out, in two rooms), the two bits of a square, the
+table of stages with every stage's files, where the percentage is worked
+out, the menu's flag.
+
+### What was the kit's fault, and fixed after the answers
+
+- **`disc GAME FILE.ram` missed `F_MAP.BIN`:** it now looks for a file by
+  its most varied stretches, not by fixed ones that must be varied enough.
+- **The harness's `poke` took any size but 2 for 1:** it writes 4 now, and
+  stops the script at any other.
+- **Its output cut short (`| head`) ended in a Python error.**
+- `docs/MAPPING.md` gets taking an instruction out, which answered "which
+  code" where there is no write watch yet.
+
+### What a disc game should start with (from the times above)
+
+- **A number or a setting the player can see** (rooms, the window's
+  color, the menu open or not, playing or not): snapshots alone, a minute
+  each, proven by a write in seconds. Ghidra added nothing to finding
+  them.
+- **How something is stored or worked out** (the table of rooms and its
+  bits, Alucard's square, the percentage, the stages): Ghidra, from an
+  address the snapshots had already given. One `uses` and one `code` on
+  the rooms' count gave questions 4, 5, 8's bit and 10's routine at once.
+- **A picture in video memory:** Ghidra for its place (the rectangle is in
+  the drawing routine), snapshots for its palette.
+- **Which code does it:** Ghidra to name the instruction, then that
+  instruction taken out to prove it.
+
+So: reach the game's play, find one number on the screen with snapshots,
+and read the code around it before searching for anything else.

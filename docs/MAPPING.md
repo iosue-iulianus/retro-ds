@@ -318,6 +318,26 @@ keep (single numbers, one at a time): a routine that switches it reads
 oddly. And what a routine seems to do is still a reading: **prove it as
 before,** in the game.
 
+**Which instruction really does it: take it out.** A disc's program is in
+memory, so `prove` can write to the code itself, and on the PlayStation an
+instruction of four zeros does nothing:
+
+```sh
+tools/ramkit.py prove sotn build/ramkit/sotn/play1.state 800F20EC=00000000 \
+  --after "hold RIGHT 90; wait 20; tap START; wait 120" -o build/ramkit/count.png
+```
+
+`uses` said that instruction writes the rooms explored. Taken out, the next
+room is still marked and drawn, and the count stays: it is the one that
+counts. A call taken out (its `jal`), and what the routine does is missing.
+From a state, so the core reads the changed code, and again from another
+place before "sure". Not tried on the Dreamcast yet. (In a script of the
+harness's own, `poke ADDR 4 00000000`.)
+
+**Where to look first** is in [the third control](mapping-control-3.md),
+question by question: what a search of snapshots found alone, what took
+Ghidra, and how long each was.
+
 ## A save's records
 
 `sums A.srm B.srm sram+0000,143` finds how a record is checked, from two
