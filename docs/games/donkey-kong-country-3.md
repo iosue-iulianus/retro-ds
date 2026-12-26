@@ -77,7 +77,7 @@ The memory, and how each was proven, is in `tools/labels/448EEC19.txt`. What the
 
 - **What is up** (every house and cave entered): a level, boss or bonus room `B3:8076`; a bonus room's announcement `B2:98BA`; a map `B4:B179`; Wrinkly `B4:9930`, Funky `B4:813A`, Swanky `B4:874E`, a bear `B4:8D82`, a bird cave `B4:9ED0`. `80:8493` and `B4:807B` load one: the page keeps the last one then.
 - **A level's bonus rooms** are its record's ways out to rooms from `50` on: 81 in 39 levels, two each but Swoopy Salvo, Stampede Sprint and Tyrant Twin Tussle, which have three. The byte before a way out is the start one comes back to.
-- **The percentage** is one for each level, boss and bird cave beaten and one for each level whose bits 4, 8 and 10 are all there; Rocket Rush's are there from the start and don't count.
+- **The percentage,** by the code: one for each level, boss and bird cave beaten, one more each for Kastle KAOS and Knautilus, one for each level with every bonus room won (Rocket Rush has none), and one for a flag not seen set yet (`7E05B1`, bit 40): 103. The last two come by playing without the game's help. A save with every level and boss beaten, every room won and no bird read 89% on the television, as this gives.
 - **Every level has one DK Coin,** by its list of things; Bazza's Blockade, Fish Food Frenzy and Floodlit Fish have it in the room at their end (`1A`, `1B`, `1C`).
 
 ## Not seen yet
