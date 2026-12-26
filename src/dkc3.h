@@ -57,7 +57,7 @@ typedef struct {
 	int home;             /* the page the game is at, as a place to swipe from: 0 the status page, 1 and on a world */
 	int worlds;           /* the worlds reached, a bit each */
 	/* DKC3-11, the game's own animations: which picture each has now */
-	int bananaPic, coinPic, flagPic, tvCoinPic, birdPic;
+	int bananaPic, coinPic, dkPic, flagPic, tvCoinPic, birdPic; /* (dkPic: 0 to 15, the others to 7) */
 	int letterPic;        /* how far the collected letters are in their turn, 1 to 7; 0 still, facing us */
 	bool lettersOff;      /* all four taken: they flash, and are off now */
 	int fly[4];           /* then each flies to the lives: how far, 1 to 256; 0 it isn't */

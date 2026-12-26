@@ -71,7 +71,7 @@
 #define TWO_SKIS 0xFC3420
 #define UNKNOWN 0xFC3460
 #define CLOCK 0xFC34A0
-#define COG 0xFC3D00          /* four tiles: its right half, then its left */
+#define COG 0xFC3D00          /* four tiles, mirrored: its right one, its left, then those below */
 #define FLAGS 0xFC0000        /* (the flags' tiles are given from here) */
 #define LEVELS 0xFD0000       /* 2 bytes a level: its record */
 #define MAPS 0xB4CFB9         /* 2 bytes a map: its record; +6 its spots */
@@ -121,7 +121,7 @@
 #define RAM_FILE 0x05D9
 #define RAM_WORLD 0x05E5
 #define RAM_SPOT 0x05E7
-#define RAM_COGS 0x0603       /* those in the tray, then those on their way */
+#define RAM_COGS 0x0603       /* those in hand, then those Boomer has */
 #define RAM_HELD 0x0605
 #define RAM_GIVEN 0x0607
 #define RAM_PLACES 0x0632
@@ -165,10 +165,11 @@ struct Dkc3 {
 	DkcArt art;
 	uint32_t atlas[ATLAS_W * ATLAS_H];
 	ArtPic frame, room;       /* the television without its glass; what the glass mirrors */
-	ArtPic tray;              /* the items' row and the cogs' tray, from line 93 of the game's screen */
+	ArtPic tray;              /* the items' row and the cogs' tray, from line 92 of the game's screen */
 	ArtPic font[2][FONT_N];   /* the map's yellow, the television's green */
 	ArtPic digit[10], banana[8], lives, letter[4][8], letterGrey[4], dot[2];
 	ArtCoin bear, bonus, dk;
+	ArtPic dkBack[8];         /* its other side: the DK Coin turns all the way round */
 	ArtPic tvBear[8], tvBonus[8], tvDk[8], bird[BIRD_PICS], clock, cog;
 	ArtPic item[2][DKC3_ITEMS], twoSkis[2], unknown; /* ([1]: given away) */
 	ArtPic flag[FLAG_KINDS][2][8]; /* ([1]: with the pennant) */
@@ -427,6 +428,13 @@ static bool make_atlas(Dkc3* d) {
 	}
 	art_palette(a, PAL_COINS, pal);
 	if (!art_coin(a, &d->bonus, POSE_BONUS_COIN, POSE_STEP, BONUS_COIN_FACE, pal) || !art_coin(a, &d->dk, POSE_DK_COIN, POSE_STEP, DK_COIN_FACE, pal)) return false;
+	for (int i = 0; i < 8; ++i) { /* (the game mirrors the same eight) */
+		ArtPic p = d->dk.turn[i], q = d->dkBack[i] = art_room(a, p.w, p.h);
+		if (!q.w) return false;
+		for (int y = 0; y < q.h; ++y)
+			for (int x = 0; x < q.w; ++x) *art_px(a, q, x, y) = *art_px(a, p, p.w - 1 - x, y);
+		d->dkBack[i].dx = -(p.dx + p.w), d->dkBack[i].dy = p.dy;
+	}
 	art_palette(a, PAL_BEAR_COIN, pal);
 	if (!art_coin(a, &d->bear, POSE_BEAR_COIN, POSE_STEP, BEAR_COIN_FACE, pal)) return false;
 	for (int i = 0; i < 8; ++i) d->tvBear[i] = small_pose(d, TV_POSE_BEAR + i * POSE_STEP, TV_BEAR_TILES, pal);
@@ -450,7 +458,11 @@ static bool make_atlas(Dkc3* d) {
 	}
 	d->clock = art_block(a, art_at(a, CLOCK), 2, 2, 0x200, of[0][0]);
 	d->cog = art_room(a, 16, 16);
-	for (int i = 0; d->cog.w && i < 4; ++i) art_tile(a, d->cog, i % 2 ? 0 : 8, i / 2 * 8, art_at(a, COG + (uint32_t) i * 32), of[0][1]);
+	for (int i = 0; d->cog.w && i < 4; ++i) { /* (each tile mirrored) */
+		const uint8_t* one = art_at(a, COG + (uint32_t) i * 32);
+		for (int y = 0; y < 8; ++y)
+			for (int x = 0; x < 8; ++x) *art_px(a, d->cog, (i % 2 ? 0 : 8) + x, i / 2 * 8 + y) = of[0][1][art_texel(one, 7 - x, y)];
+	}
 	art_palette(a, PAL_UNKNOWN, pal);
 	d->unknown = art_block(a, art_at(a, UNKNOWN), 2, 2, 0x200, pal);
 	return flags(d) && d->lives.w && d->unknown.w && d->cog.w && d->bird[BIRD_PICS - 1].w && d->dot[1].w;
@@ -557,6 +569,7 @@ void dkc3_pieces(const Dkc3* d, void (*piece)(const char*, int, int, int, int, i
 	PIECES("bear", d->bear.turn);
 	PIECES("bonus", d->bonus.turn);
 	PIECES("dk", d->dk.turn);
+	PIECES("dkback", d->dkBack);
 	PIECES("tvbear", d->tvBear);
 	PIECES("tvbonus", d->tvBonus);
 	PIECES("tvdk", d->tvDk);
@@ -644,6 +657,7 @@ static void animate(const uint8_t* w, Dkc3State* st) {
 		int f = art_u16(w + RAM_PLAYED);
 		st->bananaPic = ((f - 2) & 0xFFFF) >> 2 & 7;
 		st->coinPic = f / 3 & 7;
+		st->dkPic = f / 3 & 15;
 		int o = object(w, RAM_LETTERS_OBJ);
 		bool all = o && w[o + OBJ_STATE] == LETTERS_ALL;
 		/* (one turn at the game's pace, then still, facing us; still too while all four flash and fly) */
@@ -910,7 +924,8 @@ static void level_page(Page* p, const Dkc3State* st) {
 		bool got = st->letters >> i & 1 && !st->lettersOff;
 		put_turn(p, got ? d->letter[i][(LETTER_FACE + st->letterPic) & 7] : d->letterGrey[i], x + side / 2, mid, a);
 	}
-	put_turn(p, st->dk ? d->dk.turn[(DK_COIN_FACE + st->coinPic) & 7] : d->dk.grey, (p->w + all) / 2 - d->dk.w * b / 2, mid, b);
+	int dk = (DK_COIN_FACE + st->dkPic) & 15; /* (its front, then the back the other way) */
+	put_turn(p, !st->dk ? d->dk.grey : dk < 8 ? d->dk.turn[dk] : d->dkBack[(16 - dk) & 7], (p->w + all) / 2 - d->dk.w * b / 2, mid, b);
 	/* a Bonus Coin a room */
 	int c = size(p, 4), step = 36 * c;
 	x = p->w / 2 - (st->rooms - 1) * step / 2;
@@ -982,13 +997,13 @@ static void status(Page* p, const Dkc3State* st) {
 	char s[16];
 #define NUMBER(x, y, ...) snprintf(s, sizeof s, __VA_ARGS__), text(p, s, true, X(x), Y((y) + FONT_H / 2), k)
 	put(p, d->clock, X(47), Y(76), k);
-	NUMBER(64, 77, "%02d" SIGN_COLON "%02d", least(st->minutes / 60, 99), st->minutes % 60);
-	NUMBER(120, 77, "%03d" SIGN_PERCENT, st->percent);
-	NUMBER(184, 77, "%02d", st->dkCoins);
-	NUMBER(56, 101, "%02d", st->bearCoins);
-	NUMBER(104, 101, "%02d", st->bonusCoins);
-	NUMBER(152, 101, "%02d", st->birds);
-	put(p, d->tray, X(0), Y(93), k);
+	NUMBER(64, 76, "%02d" SIGN_COLON "%02d", least(st->minutes / 60, 99), st->minutes % 60);
+	NUMBER(120, 76, "%03d" SIGN_PERCENT, st->percent);
+	NUMBER(184, 76, "%02d", st->dkCoins);
+	NUMBER(56, 100, "%02d", st->bearCoins);
+	NUMBER(104, 100, "%02d", st->bonusCoins);
+	NUMBER(152, 100, "%02d", st->birds);
+	put(p, d->tray, X(0), Y(92), k);
 	put_turn(p, d->tvDk[st->tvCoinPic], X(175), Y(91), k);
 	put_turn(p, d->tvBear[st->tvCoinPic], X(47), Y(116), k);
 	put_turn(p, d->tvBonus[st->tvCoinPic], X(94), Y(116), k);
