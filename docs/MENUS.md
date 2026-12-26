@@ -85,6 +85,9 @@ off and on) gdv-mini on both screens held full speed in Donkey Kong Country
 2, Super Metroid with its map dragged and Yoshi's Island, as with it on the
 game's alone: about 0.1 ms more a redraw at most where the page moves all
 the time, and nothing while a page stands still (it isn't redrawn).
+In Standard (clips off) the second screen's changed nothing either; the
+game's took Super Metroid, on the edge there, from 2 frames of Run-ahead to
+1, then full speed.
 
 Overlays, menus, notices and the Dreamcast's VMU aren't touched. gdv-mini is first in the list after Off (the
 owner, Dec 24, 2026, from pictures). Shader still starts at Off, and the
