@@ -29,7 +29,9 @@ on [GBA DS's GitHub](https://github.com/kyannon/gba-ds)).
   map, its levels with the flags you've earned and the bonus rooms still to
   find. On the big map and in every house, the status page the game shows
   only when you save: your time, coins, birds, cogs and the items you carry.
-  Swipe for the other pages. In French when the game is. The game's own
+  Swipe for the other pages. **Second screen backdrop** on the This game page
+  puts snowy mountains, the file select or the world's map behind them
+  instead. In French when the game is. The game's own
   counters are off its screen, with the same setting to bring them back.
 - **Mega Man X (USA 1.0 and 1.1)** gets its second screen
   ([rules](docs/games/mega-man-x.md)) (#243): the game's own weapons screen,

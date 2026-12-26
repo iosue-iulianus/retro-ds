@@ -68,6 +68,7 @@ void config_defaults(Config* c) {
 	c->smwHideStatus = true; /* (SMW-21: hidden by default, the owner, Dec 3, 2026) */
 	c->dkcHideCounters = true; /* (DKC-7: hidden by default, the owner, Dec 23, 2026) */
 	c->dkc2HideCounters = true; /* (DKC2-7: the same, Dec 24, 2026) */
+	snprintf(c->dkc3Backdrop, sizeof c->dkc3Backdrop, "tv"); /* (DKC3-16) */
 	c->dkc3HideCounters = true; /* (DKC3-8: the same, Dec 26, 2026) */
 	snprintf(c->yiBackground, sizeof c->yiBackground, "chalk"); /* (YI-9: the owner, Dec 6, 2026) */
 	c->dcAniso = 4; /* (Flycast's own) */
@@ -160,6 +161,7 @@ static bool set_option(Config* c, const char* key, const char* val) {
 	BOOL("smw_hide_status", smwHideStatus)
 	BOOL("dkc_hide_counters", dkcHideCounters)
 	BOOL("dkc2_hide_counters", dkc2HideCounters)
+	STR("dkc3_backdrop", dkc3Backdrop)
 	BOOL("dkc3_hide_counters", dkc3HideCounters)
 	STR("yi_background", yiBackground)
 	INT("dc_resolution", dcResolution)
@@ -410,7 +412,7 @@ static const char* const perGameKeys[] = {
 	"fast_forward", "ff_speed", "show_fps", "audio_latency", "screen_gap_mm",
 	"save_on_quit", "auto_load", "left_stick_dpad", "turbo_rate", "button_right", "button_bottom", "button_top", "button_left",
 	"button_l", "button_r", "button_l2", "button_r2", "button_dpad_up", "button_dpad_down", "button_dpad_left", "button_dpad_right",
-	"smw_backdrop", "smw_panels", "smw_run_meter", "smw_hide_status", "dkc_hide_counters", "dkc2_hide_counters", "dkc3_hide_counters", "yi_background", "yi_crying", "yi_beeps", "dc_resolution", "dc_anisotropic", "dc_vga", "dc_region", "dc_widescreen", "dc_vmu_size", "dc_controller", "dc_game_screen",
+	"smw_backdrop", "smw_panels", "smw_run_meter", "smw_hide_status", "dkc_hide_counters", "dkc2_hide_counters", "dkc3_backdrop", "dkc3_hide_counters", "yi_background", "yi_crying", "yi_beeps", "dc_resolution", "dc_anisotropic", "dc_vga", "dc_region", "dc_widescreen", "dc_vmu_size", "dc_controller", "dc_game_screen",
 	"ff6_party_list",
 	"clip_seconds", "clip_fps", /* (#66: the owner, Dec 10, 2026: each game its own) */
 };
@@ -575,6 +577,7 @@ static const SettingChoice chSmwBackdrop[] = { { "pattern", "Pattern", 0 }, { "s
 static const SettingChoice chShowHide[] = { { "0", "Show", 0 }, { "1", "Hide", 1 } };
 static const SettingChoice chSmwPanels[] = { { "black", "Black", 0 }, { "cream", "Cream", 0 } };
 static const SettingChoice chYiBackground[] = { { "chalk", "Chalkboard", 0 }, { "black", "Black", 0 } };
+static const SettingChoice chDkc3Backdrop[] = { { "tv", "Television", 0 }, { "mountains", "Mountains", 0 }, { "select", "File select", 0 }, { "world", "World map", 0 } };
 static const SettingChoice chTheme[] = { { "dark", "Dark", 0 }, { "light", "Light", 1 } };
 static const SettingChoice chAccent[] = {
 	{ "red", "Red", 0 }, { "purple", "Purple", 0 }, { "blue", "Blue", 0 }, { "teal", "Teal", 0 }, { "green", "Green", 0 }, { "orange", "Orange", 0 }, { "pink", "Pink", 0 },
@@ -672,6 +675,7 @@ static const Setting settingsTable[] = {
 	{ "smw_hide_status", "Game screen status bar", SF_BOOL, OFFB(smwHideStatus), ARR(chShowHide), 0, 0, 0, NULL, "Hide: the score, time and lives only on the second screen, the level to the top." },
 	{ "dkc_hide_counters", "Game screen counters", SF_BOOL, OFFB(dkcHideCounters), ARR(chShowHide), 0, 0, 0, NULL, "Hide: bananas, KONG letters, tokens and lives only on the second screen." },
 	{ "dkc2_hide_counters", "Game screen counters", SF_BOOL, OFFB(dkc2HideCounters), ARR(chShowHide), 0, 0, 0, NULL, "Hide: bananas, KONG letters, coins and lives only on the second screen." },
+	{ "dkc3_backdrop", "Second screen backdrop", SF_STR, OFFB(dkc3Backdrop), ARR(chDkc3Backdrop), 0, 0, 0, NULL, "Behind the second screen's pages: Wrinkly's television, snowy mountains, the file select's shelves, or the map of the world you're in." },
 	{ "dkc3_hide_counters", "Game screen counters", SF_BOOL, OFFB(dkc3HideCounters), ARR(chShowHide), 0, 0, 0, NULL, "Hide: bananas, KONG letters, coins and lives only on the second screen." },
 	{ "yi_background", "Second screen backdrop", SF_STR, OFFB(yiBackground), ARR(chYiBackground), 0, 0, 0, NULL, "Behind the second screen's pages: the game's chalkboard in its wooden frame, or black." },
 	{ "dc_resolution", "Picture resolution", SF_INT, OFFB(dcResolution), ARR(chDcRes), 0, 0, 0, NULL, "How finely the game's 3D is drawn. Higher is sharper and more work for the device." },

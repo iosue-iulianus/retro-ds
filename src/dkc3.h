@@ -24,6 +24,8 @@ typedef struct Dkc3 Dkc3;
 /* (none: the logo, DKC3-7; same: the game is between two screens, the page
  * stays as it was) */
 typedef enum { DKC3_NONE, DKC3_LEVEL, DKC3_LIST, DKC3_STATUS, DKC3_SAME } Dkc3Page;
+/* behind the pages (DKC3-16) */
+typedef enum { DKC3_TV, DKC3_MOUNTAINS, DKC3_SELECT, DKC3_MAP } Dkc3Backdrop;
 /* a row's flag, as the game's map has it (DKC3-3) */
 enum { DKC3_KREM, DKC3_PINK, DKC3_BLUE };
 /* an item on the television (DKC3-4) */
@@ -39,6 +41,7 @@ typedef struct {
 /* what a page shows, all of it: two that compare the same are the same page */
 typedef struct {
 	int page;
+	int behind;           /* DKC3-16: 0 the television, else a picture: DKC3_MOUNTAINS, DKC3_SELECT, DKC3_MAP and on a world's map */
 	int level;            /* the level page's */
 	bool french;          /* DKC3-14 */
 	bool boss;            /* the level is a boss's: no letters, rooms or DK Coin */
@@ -73,6 +76,9 @@ typedef struct {
 Dkc3* dkc3_new(const uint8_t* rom, size_t n);
 void dkc3_free(Dkc3* d);
 
+/* the player's backdrop: what the states from then on have behind them (DKC3-16) */
+void dkc3_backdrop(Dkc3* d, Dkc3Backdrop b);
+
 /* all the pages' art in one picture (ABGR as SDL's, w x h) */
 const uint32_t* dkc3_atlas(const Dkc3* d, int* w, int* h);
 /* each picture in it by name, for the tests: `piece(name, i, x, y, w, h)` */
@@ -97,7 +103,8 @@ int dkc3_world_levels(const Dkc3* d, int world, Dkc3Row out[DKC3_ROWS]);
 int dkc3_rooms(const Dkc3* d, int level, uint8_t out[DKC3_ROOMS]);
 
 /* the page for a screen of w x h: its pieces, back to front; how many. From
- * `slides` on they're what a swipe moves (DKC3-10) */
+ * `slides` on they're what a swipe moves (DKC3-10), and all of them when the
+ * other page has something else behind it */
 int dkc3_layout(const Dkc3* d, const Dkc3State* st, int w, int h, Dkc3Quad* out, int* slides);
 
 /* DKC3-8: the game's own counters as rules for the core's

@@ -4351,6 +4351,21 @@ msgstr "게임 화면의 카운터"
 msgid "Hide: bananas, KONG letters, tokens and lives only on the second screen."
 msgstr "숨기기: 바나나, KONG 글자, 토큰, 목숨은 두 번째 화면에만 표시합니다."
 
+msgid "Behind the second screen's pages: Wrinkly's television, snowy mountains, the file select's shelves, or the map of the world you're in."
+msgstr "두 번째 화면 페이지의 배경: 링클리의 텔레비전, 눈 덮인 산, 파일 선택 화면의 선반, 또는 지금 있는 월드의 지도."
+
+msgid "Television"
+msgstr "텔레비전"
+
+msgid "Mountains"
+msgstr "산"
+
+msgid "File select"
+msgstr "파일 선택"
+
+msgid "World map"
+msgstr "월드 맵"
+
 msgid "Hide: bananas, KONG letters, coins and lives only on the second screen."
 msgstr "숨기기: 바나나, KONG 글자, 코인, 목숨은 두 번째 화면에만 표시합니다."
 

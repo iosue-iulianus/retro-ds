@@ -4351,6 +4351,21 @@ msgstr "遊戲畫面計數器"
 msgid "Hide: bananas, KONG letters, tokens and lives only on the second screen."
 msgstr "隱藏：香蕉、KONG 字母、動物代幣和生命數只在副屏顯示。"
 
+msgid "Behind the second screen's pages: Wrinkly's television, snowy mountains, the file select's shelves, or the map of the world you're in."
+msgstr "第二螢幕頁面的背景：Wrinkly 的電視、雪山、存檔選擇畫面的木架，或目前世界的地圖。"
+
+msgid "Television"
+msgstr "電視"
+
+msgid "Mountains"
+msgstr "雪山"
+
+msgid "File select"
+msgstr "存檔選擇"
+
+msgid "World map"
+msgstr "世界地圖"
+
 msgid "Hide: bananas, KONG letters, coins and lives only on the second screen."
 msgstr "隱藏：香蕉、KONG 字母、硬幣和生命數只在副屏顯示。"
 

@@ -156,7 +156,7 @@ Each game's rules, addresses and data formats are its page in
   game's page has; on a world's map its levels, each with the map's own
   flag; on the big map and in the houses the status page Wrinkly's
   television shows, live. The television is behind them all, its frame made
-  longer to fit (DKC3-12). Its counters are left out as the first game's
+  longer to fit (DKC3-12), or one of three other backdrops (DKC3-16). Its counters are left out as the first game's
   (DKC3-8). Read only, nothing written.
 - **Mega Man X** (USA 1.0 and 1.1; `src/mmx.c`, `game_mmx.c`;
   `docs/games/mega-man-x.md`). The game's weapons screen, live and bigger, in

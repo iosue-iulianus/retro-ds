@@ -13,6 +13,9 @@
  *   dkc3 look N             the page the player looks at outside a level: 0 the
  *                           status page, 1 and on a world, -1 the game's own
  *                           (DKC3-10)
+ *   dkc3 backdrop N         what the pages have behind them (DKC3-16): 0 the
+ *                           television, 1 the mountains, 2 the file
+ *                           select, 3 the world's map
  *   dkc3 watch on|off       each frame whose page isn't the last one's, with
  *                           what the game has up (DKC3-1)
  *   dkc3 hide on|off        DKC3-8: the game's own counters left out of its
@@ -91,6 +94,10 @@ static int script(Emu* e, const char* rom, const HarnessLine* l) {
 		look = atoi(l->s2);
 		return 0;
 	}
+	if (!strcmp(l->s1, "backdrop")) {
+		dkc3_backdrop(dkc3, (Dkc3Backdrop) atoi(l->s2));
+		return 0;
+	}
 	dkc3_state(dkc3, w, look, &now);
 	if (now.page != DKC3_SAME) st = now;
 	if (!strcmp(l->s1, "state")) {
@@ -161,7 +168,7 @@ static int script(Emu* e, const char* rom, const HarnessLine* l) {
 		bool can = emu_hide_sprites(e, r, hiding ? dkc3_hide(dkc3, w, r) : 0);
 		printf("dkc3 hide %s%s\n", hiding ? "on" : "off", can ? "" : ": the core can't");
 	} else {
-		fprintf(stderr, "dkc3: state, page NAME [W H], tables, art NAME, title NAME, look N, watch on|off, hide on|off\n");
+		fprintf(stderr, "dkc3: state, page NAME [W H], tables, art NAME, title NAME, look N, backdrop N, watch on|off, hide on|off\n");
 	}
 	return 0;
 }

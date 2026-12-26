@@ -153,7 +153,7 @@
 
 /* ---- the atlas */
 #define ATLAS_W 528
-#define ATLAS_H 720
+#define ATLAS_H 1860
 #define SCREEN_W 256
 #define SCREEN_H 224
 #define FLAG_W 22
@@ -165,6 +165,8 @@ struct Dkc3 {
 	DkcArt art;
 	uint32_t atlas[ATLAS_W * ATLAS_H];
 	ArtPic frame, room;       /* the television without its glass; what the glass mirrors */
+	ArtPic behind[DKC3_MAP + DKC3_WORLDS]; /* DKC3-16 (the television's is empty) */
+	Dkc3Backdrop backdrop;
 	ArtPic tray;              /* the items' row and the cogs' tray, from line 92 of the game's screen */
 	ArtPic font[2][FONT_N];   /* the map's yellow, the television's green */
 	ArtPic digit[10], banana[8], lives, letter[4][8], letterGrey[4], dot[2];
@@ -321,6 +323,114 @@ static bool flags(Dkc3* d) {
 	return true;
 }
 
+static int least(int v, int most) {
+	return v < most ? v : most;
+}
+
+/* a screen of two bits a pixel, four colours a palette, over what's there */
+static void screen_2bpp(const uint8_t* tiles, const uint8_t* table_, int n, const uint8_t* colours, uint32_t* out, int pitch) {
+	for (int i = 0; i < n; ++i) {
+		int e = art_u16(table_ + i * 2), pl = (e >> 10 & 7) * 4;
+		const uint8_t* one = tiles + (e & 1023) * 16;
+		for (int y = 0; y < 8; ++y)
+			for (int x = 0; x < 8; ++x) {
+				int X = e & 0x4000 ? 7 - x : x, Y = e & 0x8000 ? 7 - y : y, v = (one[Y * 2] >> (7 - X) & 1) | (one[Y * 2 + 1] >> (7 - X) & 1) << 1;
+				if (v) out[(i / 32 * 8 + y) * pitch + i % 32 * 8 + x] = art_colour(art_u16(colours + (pl + v) * 2));
+			}
+	}
+}
+
+/* DKC3-16: the pictures behind the pages. Each is made as the game shows it,
+ * then darkened so that the page reads over it: the status page's green has
+ * 3 to 1 over the middle of what each picture has (a test measures it). A world's map: its land, and
+ * where that's clear the water, lit by the shallows or by a color of the
+ * world's own (the console's color math). */
+#define ROW 32
+#define SCREEN_TILES (ROW * SCREEN_H / 8)
+static const struct {
+	uint32_t tiles, table, colours, shallows, shallowsTable; /* (0: none) */
+	bool packedTable; /* packed as tiles are, not as tables */
+	uint8_t lit[3];
+} MAP_OF[DKC3_WORLDS] = {
+	{ 0xCFFF7E, 0xE86F2B, 0xFD7D41, 0xD0FE01, 0xE871D7, false, { 0, 5, 10 } },
+	{ 0xCAFDB5, 0xE86B7F, 0xFD6801, 0, 0, false, { 0, 0, 0 } },
+	{ 0xC4F05F, 0xEAFEAB, 0xFD8BE1, 0xF6688A, 0xF666BB, false, { 0, 5, 10 } },
+	{ 0xD4FFD7, 0xEA93BD, 0xFD8CE1, 0xF67029, 0xF66EE1, true, { 0, 5, 10 } },
+	{ 0xC6FEFE, 0xE867D8, 0xFD6B01, 0, 0, false, { 0, 0, 0 } },
+	{ 0xF7266A, 0xF72353, 0xFD8DE1, 0xF673D5, 0xF672D8, false, { 0, 5, 10 } },
+	{ 0xC1FC3C, 0xEB017D, 0xFD8EE1, 0xF67816, 0xF676E3, false, { 6, 11, 16 } },
+	{ 0xDBFE0E, 0xEA9638, 0xFD8FF9, 0xF67B9A, 0xF67A94, true, { 0, 5, 10 } },
+};
+#define WORLD_K3 4            /* (its map is snow) */
+#define WATER_TILES 0xEB0B39  /* packed: the same on every map */
+#define WATER_TABLE 0xEB081C
+#define SNOW_TILES 0xE5F598   /* packed: the snow levels' tiles, then their mountains' */
+#define SNOW_TILES_2 0xF70000
+#define SNOW_TILES_AT 0x6000  /* (the mountains' table counts from here on) */
+#define SNOW_TILES_2_AT 0x1140
+#define SNOW_TABLE 0xF6254B
+#define SNOW_COLOURS 0xFD5FC1
+#define SELECT_TILES 0xD3FE2A /* packed: the file select's shelves */
+#define SELECT_TABLE 0xEA0488
+#define SELECT_COLOURS 0xFD8641
+typedef struct {
+	int percent[3], more[3]; /* so much of a color, and so much added */
+} Darker;
+static void darkened(Dkc3* d, ArtPic p, const uint32_t* from, const Darker* k) {
+	for (int y = 0; y < p.h; ++y)
+		for (int x = 0; x < p.w; ++x) {
+			uint32_t c = from[y * SCREEN_W + x], o = 0xFF000000u;
+			for (int i = 0; i < 3; ++i) o |= (uint32_t) ((int) (c >> i * 8 & 255) * k->percent[i] / 100 + k->more[i]) << i * 8;
+			*art_px(&d->art, p, x, y) = o;
+		}
+}
+static bool world_map(Dkc3* d, int w, uint8_t* t, uint32_t* land, uint32_t* water, uint32_t* shallow) {
+	uint8_t* m = t + 0x10000;
+	const uint8_t* colours = art_at(&d->art, MAP_OF[w].colours);
+	memset(t, 0, 0x11000);
+	memset(land, 0, SCREEN_W * SCREEN_H * 4), memset(shallow, 0, SCREEN_W * SCREEN_H * 4);
+	if (!art_unpack(&d->art, WATER_TILES, t, 0x8000) || !art_unpack(&d->art, WATER_TABLE, m, 0x800)) return false;
+	art_screen(t, m, SCREEN_TILES, colours, 100, false, 0, 0, water, SCREEN_W);
+	if (!art_unpack(&d->art, MAP_OF[w].tiles, t, 0x8000) || table(&d->art, MAP_OF[w].table, m, 1024) < SCREEN_TILES) return false;
+	art_screen(t, m, SCREEN_TILES, colours, 100, true, 0, 0, land, SCREEN_W);
+	if (MAP_OF[w].shallows) {
+		memset(t, 0, 0x10000);
+		if (!art_unpack(&d->art, MAP_OF[w].shallows, t, 0x4000)) return false;
+		if ((MAP_OF[w].packedTable ? (int) art_unpack(&d->art, MAP_OF[w].shallowsTable, m, 0x800) / 2 : table(&d->art, MAP_OF[w].shallowsTable, m, 1024)) < SCREEN_TILES) return false;
+		screen_2bpp(t, m, SCREEN_TILES, colours, shallow, SCREEN_W);
+	}
+	for (int i = 0; i < SCREEN_W * SCREEN_H; ++i) {
+		if (land[i]) continue;
+		int c = 0;
+		for (int j = 0; j < 3; ++j) c |= least((int) (water[i] >> (j * 8 + 3) & 31) + (shallow[i] ? (int) (shallow[i] >> (j * 8 + 3) & 31) : MAP_OF[w].lit[j]), 31) << j * 5;
+		land[i] = art_colour(c);
+	}
+	return true;
+}
+static bool make_backdrops(Dkc3* d) {
+	static const Darker SNOW = { { 22, 27, 40 }, { 1, 4, 13 } }, SHELVES = { { 42, 42, 42 }, { 0 } }, MAP = { { 34, 34, 34 }, { 0 } }, SNOWY_MAP = { { 21, 21, 21 }, { 0 } };
+	uint8_t* t = calloc(1, 0x11000);
+	uint32_t* px = calloc(3, SCREEN_W * SCREEN_H * 4);
+	bool ok = t && px;
+	for (int i = DKC3_MOUNTAINS; i < DKC3_MAP + DKC3_WORLDS; ++i) d->behind[i] = art_room(&d->art, SCREEN_W, SCREEN_H), ok = ok && d->behind[i].w;
+	if (ok && (ok = art_unpack(&d->art, SNOW_TILES, t, 0x8000))) {
+		memmove(t, t + SNOW_TILES_AT, 0x2000);
+		ok = art_unpack(&d->art, SNOW_TILES_2, t + SNOW_TILES_2_AT, 0x4000);
+		art_screen(t, art_at(&d->art, SNOW_TABLE), SCREEN_TILES, art_at(&d->art, SNOW_COLOURS), 100, false, 0, 0, px, SCREEN_W);
+		darkened(d, d->behind[DKC3_MOUNTAINS], px, &SNOW);
+	}
+	if (ok && (ok = art_unpack(&d->art, SELECT_TILES, t, 0x8000) && table(&d->art, SELECT_TABLE, t + 0x10000, 1024) >= SCREEN_TILES)) {
+		memset(px, 0, SCREEN_W * SCREEN_H * 4);
+		art_screen(t, t + 0x10000, SCREEN_TILES, art_at(&d->art, SELECT_COLOURS), 100, true, 0, 0, px, SCREEN_W);
+		darkened(d, d->behind[DKC3_SELECT], px, &SHELVES);
+	}
+	for (int w = 0; ok && w < DKC3_WORLDS; ++w) {
+		if ((ok = world_map(d, w, t, px, px + SCREEN_W * SCREEN_H, px + 2 * SCREEN_W * SCREEN_H))) darkened(d, d->behind[DKC3_MAP + w], px, w == WORLD_K3 ? &SNOWY_MAP : &MAP);
+	}
+	free(t), free(px);
+	return ok;
+}
+
 /* DKC3-12: the television in two: its frame, and what its glass mirrors, so
  * that the frame can be longer and the glass's stay in the middle */
 static bool television(Dkc3* d) {
@@ -342,20 +452,11 @@ static bool television(Dkc3* d) {
 			if (X * X * X * X + Y * Y * Y * Y >= .62) continue;
 			*r = *f & 0xFFFFFF ? *f : 0, *f = 0xFF000000u;
 		}
-	/* the items' row and the cogs' tray: four colours a palette */
+	/* the items' row and the cogs' tray */
 	memset(t, 0, 0x8800);
 	d->tray = art_room(&d->art, SCREEN_W, 72);
 	ok = ok && d->tray.w && art_unpack(&d->art, TRAY_TILES, t, 0x1000) && art_unpack(&d->art, TRAY_TABLE, m, 0x800) >= 32 * 9 * 2;
-	const uint8_t* c = art_at(&d->art, TV_COLOURS);
-	for (int i = 0; ok && i < 32 * 9; ++i) {
-		int e = art_u16(m + i * 2), pl = (e >> 10 & 7) * 4;
-		const uint8_t* one = t + (e & 1023) * 16;
-		for (int y = 0; y < 8; ++y)
-			for (int x = 0; x < 8; ++x) {
-				int X = e & 0x4000 ? 7 - x : x, Y = e & 0x8000 ? 7 - y : y, v = (one[Y * 2] >> (7 - X) & 1) | (one[Y * 2 + 1] >> (7 - X) & 1) << 1;
-				if (v) *art_px(&d->art, d->tray, i % 32 * 8 + x, i / 32 * 8 + y) = art_colour(art_u16(c + (pl + v) * 2));
-			}
-	}
+	if (ok) screen_2bpp(t, m, 32 * 9, art_at(&d->art, TV_COLOURS), art_px(&d->art, d->tray, 0, 0), ATLAS_W);
 	free(t);
 	return ok;
 }
@@ -407,7 +508,7 @@ static const uint16_t BIRD[BIRD_PICS][2] = { { 0x221, 0xEA }, { 0x226, 0xEC }, {
 static bool make_atlas(Dkc3* d) {
 	DkcArt* a = &d->art;
 	uint32_t pal[16];
-	if (!television(d)) return false;
+	if (!television(d) || !make_backdrops(d)) return false;
 	const uint8_t* pictures = art_at(a, FONT_OF);
 	for (int c = 0; c < 2; ++c) {
 		art_palette(a, c ? TV_COLOURS + TV_NUMBERS_PAL * 32 + 2 : PAL_MAP, pal);
@@ -560,6 +661,7 @@ void dkc3_pieces(const Dkc3* d, void (*piece)(const char*, int, int, int, int, i
 	PIECES("frame", d->frame);
 	PIECES("room", d->room);
 	PIECES("tray", d->tray);
+	PIECES("behind", d->behind);
 	PIECES("font", d->font[0]);
 	PIECES("numbers", d->font[1]);
 	PIECES("digit", d->digit);
@@ -606,9 +708,6 @@ int dkc3_world_levels(const Dkc3* d, int world, Dkc3Row out[DKC3_ROWS]) {
 /* ---- the game's memory */
 static int decimal(int v) { /* digits kept as digits */
 	return (v >> 8 & 15) * 100 + (v >> 4 & 15) * 10 + (v & 15);
-}
-static int least(int v, int most) {
-	return v < most ? v : most;
 }
 /* an object's place from the word that says which; 0 none */
 static int object(const uint8_t* w, int ram) {
@@ -683,6 +782,17 @@ static void animate(const uint8_t* w, Dkc3State* st) {
 	st->birdPic = t < 80 ? LOOK[t / 2 & 3] : PECK[t - 80];
 }
 
+/* DKC3-16: what's behind a page: `world` its own, from 0; -1 none */
+static int behind(const Dkc3* d, int world) {
+	return d->backdrop != DKC3_MAP ? (int) d->backdrop : world < 0 ? DKC3_TV : DKC3_MAP + world;
+}
+static int world_of(const Dkc3* d, int level) {
+	for (int i = 0; i < DKC3_WORLDS; ++i)
+		for (int j = 0; j < d->world[i].n; ++j)
+			if (d->world[i].level[j] == level) return i;
+	return -1;
+}
+
 void dkc3_state(const Dkc3* d, const uint8_t* w, int look, Dkc3State* st) {
 	memset(st, 0, sizeof *st); /* (its gaps too: pages are compared whole) */
 	uint32_t mode = mode_of(w);
@@ -705,6 +815,7 @@ void dkc3_state(const Dkc3* d, const uint8_t* w, int look, Dkc3State* st) {
 		st->page = DKC3_LEVEL;
 		st->level = l;
 		st->boss = l < LEVEL_FIRST;
+		st->behind = behind(d, world_of(d, l));
 		st->bananas = decimal(kept & 0x8000 ? kept & 0xFFF : art_u16(w + (art_u16(w + RAM_BANANAS_TIMER) && !counts(w) ? RAM_BANANAS_SHOWN : RAM_BANANAS)));
 		if (!st->boss) {
 			st->rooms = d->nRooms[l], st->which = won_of(d, places[l], l);
@@ -727,6 +838,9 @@ void dkc3_state(const Dkc3* d, const uint8_t* w, int look, Dkc3State* st) {
 	st->percent = percent(w);
 	if (!at) {
 		st->page = DKC3_STATUS;
+		int near = world - 1; /* (on the big map, the last one reached) */
+		for (int i = 0; !world && i < DKC3_WORLDS; ++i) near = st->worlds >> i & 1 ? i : near;
+		st->behind = behind(d, near);
 		for (int i = 0; i < DKC3_FILE; ++i) {
 			int c = w[RAM_FILE + i];
 			st->file[i] = (char) (c & 0x7F);
@@ -745,6 +859,7 @@ void dkc3_state(const Dkc3* d, const uint8_t* w, int look, Dkc3State* st) {
 	}
 	st->page = DKC3_LIST;
 	st->world = at - 1;
+	st->behind = behind(d, st->world);
 	for (int i = 0; i < d->world[at - 1].n; ++i) {
 		int l = d->world[at - 1].level[i], p = places[l];
 		if (!(p & (REACHED | BEATEN))) continue;
@@ -853,6 +968,15 @@ static int along(int n, int all, int from[3], int len[3], int at[3], int to[3]) 
 	from[1] = half, len[1] = 1, at[1] = half, to[1] = n - all;
 	from[2] = half, len[2] = to[2] = half, at[2] = n - half;
 	return 3;
+}
+/* DKC3-16: a picture over the whole screen, cut at its sides or at its top
+ * and bottom, from a line of its own on (the file select's stops above its
+ * buttons) */
+static void picture_behind(Page* p, int which) {
+	int tall = which == DKC3_SELECT ? 184 : SCREEN_H;
+	int kx = (p->w + SCREEN_W - 1) / SCREEN_W, ky = (p->h + tall - 1) / tall, k = kx > ky ? kx : ky;
+	int from = (which == DKC3_MOUNTAINS ? 6 : which == DKC3_SELECT ? 40 : 30) * k, most = tall * k - p->h;
+	put(p, p->d->behind[which], (p->w - SCREEN_W * k) / 2, -least(from, most), k);
 }
 static void background(Page* p) {
 	int k = (p->h + SCREEN_H / 2) / SCREEN_H;
@@ -1023,13 +1147,18 @@ static void status(Page* p, const Dkc3State* st) {
 	dots(p, st, .915);
 }
 
+void dkc3_backdrop(Dkc3* d, Dkc3Backdrop b) {
+	d->backdrop = b;
+}
+
 int dkc3_layout(const Dkc3* d, const Dkc3State* st, int w, int h, Dkc3Quad* out, int* slides) {
 	Page p = { .d = d, .q = out, .w = w, .h = h };
 	p.grow = w / 1240.0 < h / 864.0 ? w / 1240.0 : h / 864.0;
 	p.wide = w < h * 4 / 3 ? w : h * 4 / 3, p.left = (w - p.wide) / 2;
 	*slides = 0;
 	if (st->page != DKC3_LEVEL && st->page != DKC3_LIST && st->page != DKC3_STATUS) return 0;
-	background(&p);
+	if (st->behind) picture_behind(&p, st->behind);
+	else background(&p);
 	*slides = p.n;
 	if (st->page == DKC3_LEVEL) level_page(&p, st), *slides = p.n;
 	else if (st->page == DKC3_LIST) list(&p, st);

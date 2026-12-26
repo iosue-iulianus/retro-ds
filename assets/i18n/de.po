@@ -4359,6 +4359,21 @@ msgstr "Zähler im Spielbildschirm"
 msgid "Hide: bananas, KONG letters, tokens and lives only on the second screen."
 msgstr "Ausblenden: Bananen, KONG-Buchstaben, Tiermarken und Leben nur auf dem zweiten Bildschirm."
 
+msgid "Behind the second screen's pages: Wrinkly's television, snowy mountains, the file select's shelves, or the map of the world you're in."
+msgstr "Hinter den Seiten des zweiten Bildschirms: Wrinklys Fernseher, verschneite Berge, die Regale der Dateiauswahl oder die Karte der Welt, in der du bist."
+
+msgid "Television"
+msgstr "Fernseher"
+
+msgid "Mountains"
+msgstr "Berge"
+
+msgid "File select"
+msgstr "Dateiauswahl"
+
+msgid "World map"
+msgstr "Weltkarte"
+
 msgid "Hide: bananas, KONG letters, coins and lives only on the second screen."
 msgstr "Ausblenden: Bananen, KONG-Buchstaben, Münzen und Leben nur auf dem zweiten Bildschirm."
 

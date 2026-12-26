@@ -57,7 +57,7 @@ Along the bottom: the lives, the Bear Coins, the Bonus Coins, the DK Coins, and 
 
 **DKC3-11. What moves in the game moves here,** with the game's own pictures, at its own pace, and still while it's paused: the coins turn, those collected only; the flags wave; on the status page the coins turn and the bird looks round. The banana turns as on the game's counter. In a level the coins and the banana change on every second frame only, a frame late at most: the page drawn two frames running made the Duo wait for its display (**device**, Dec 26, 2026). The letters collected make one turn every four seconds or so, and in between face the player. With all four, the row flashes, then each letter flies to the lives and the life is given, at the moment the game's own (hidden by DKC3-8) do. After it the four stay lit until the level is left.
 
-**DKC3-12. The look.** Everything is the game's own art and lettering at whole-pixel sizes, on Wrinkly's television, the same behind every page. Its frame keeps its corners and is made longer to fit the screen; what its glass mirrors stays in the middle. The pages are laid out for the screen they're on, the wide top ones and the lower ones of the Duo and the Thor. The player's Shader is over the page as it is over the game, Basic scanlines and the CRT ones.
+**DKC3-12. The look.** Everything is the game's own art and lettering at whole-pixel sizes, on Wrinkly's television, the same behind every page, or the backdrop the player chose (DKC3-16). The television's frame keeps its corners and is made longer to fit the screen; what its glass mirrors stays in the middle. The pages are laid out for the screen they're on, the wide top ones and the lower ones of the Duo and the Thor. The player's Shader is over the page as it is over the game, Basic scanlines and the CRT ones.
 
 **DKC3-13. Two players.** The pages show the player whose turn it is. In a contest each player has their own lives, coins, items and levels. A team shares them.
 
@@ -65,12 +65,22 @@ Along the bottom: the lives, the Bear Coins, the Bonus Coins, the DK Coins, and 
 
 **DKC3-15. Nothing written.** RetroDS writes nothing to this game: not its memory, not its save, no buttons pressed. It keeps no record of its own.
 
+**DKC3-16. The backdrop is the player's to choose** (the owner, Dec 26, 2026: some may not like the television), on This game: **Second screen backdrop**. The same one is behind every page, the status page too.
+
+- *Television* (the default): Wrinkly's, as DKC3-12 has it.
+- *Mountains:* the snowy mountains behind Skidda's Row, darkened to blue.
+- *File select:* its wooden shelves, darkened.
+- *World map:* the map of the world the page is about, darkened: in a level, that level's world; on a world's list, that world. On the status page, the world the Kongs are in, and on the big map the last one reached. With none reached yet, the television. As a swipe turns to another world its map comes in with its list.
+
+A picture covers the screen, its sides or its top and bottom cut where the shapes differ; it's never stretched or repeated.
+
 ## Exceptions
 
 - **DKC3-2, DKC3-3 (Philosophy 3): pages the game never had.** All their pieces are the game's own art, names and numbers; laying them out as pages, on its television, is RetroDS's.
 - **DKC3-2, DKC3-3 (Philosophy 3): the bonus rooms shown one by one, and counted.** The game only ever says when a level's are all won.
 - **DKC3-2, DKC3-10 (Philosophy 3): grey** for the letters, coins and rooms not collected, and for the other pages' dots. The dots are the full stop of the game's lettering.
 - **DKC3-4, DKC3-12 (Philosophy 3): the television** bigger than on the game's screen, and its frame made longer.
+- **DKC3-16 (Philosophy 3): the backdrops darkened,** so that the page reads over them. They're the game's own pictures; the game never has these pages over them.
 - **DKC3-3 (Philosophy 3): the bosses' flags.** The game's own flags, by the byte it keeps for every place, but its maps have one at Barbos's only.
 - **DKC3-8 (Philosophy 1; `docs/DECISIONS.md`, one renderer patch): the counters left out of the game's picture,** by the call the first two games use, `retrods_hide_sprites`.
 - **DKC3-11 (Philosophy 3): the collected letters' turn.** The game turns those lying in a level, without a stop.
@@ -82,6 +92,7 @@ The memory, and how each was proven, is in `tools/labels/448EEC19.txt`. What the
 - **What is up** (every house and cave entered): a level, boss or bonus room `B3:8076`; a bonus room's announcement `B2:98BA`; a map `B4:B179`; Wrinkly `B4:9930` and her television `80:B1ED`, Funky `B4:813A`, Swanky `B4:874E`, a bear `B4:8D82`, a bird cave `B4:9ED0`. Swanky's game is a level to the game: room `4D`. What loads or makes a screen keeps the last page: `80:8493`, `80:8048`, `B4:807B`, `B4:8009`, `B4:B087`. Demonstrations, the album and the credits have bit 8000 of `game_flags`.
 - **A level's bonus rooms** are its record's ways out to rooms from `50` on: 81 in 39 levels, two each but Swoopy Salvo, Stampede Sprint and Tyrant Twin Tussle, which have three. The byte before a way out is the start one comes back to.
 - **The percentage,** by the code: one for each level, boss and bird cave beaten, one more each for Kastle KAOS and Knautilus, one for each level with every bonus room won (Rocket Rush has none), and one for a flag not seen set yet (`7E05B1`, bit 40): 103. The last two come by playing without the game's help. A save with every level and boss beaten, every room won and no bird read 89% on the television, as this gives.
+- **The backdrops** (DKC3-16) are packed as the television is. The big map between the worlds isn't one of them: it's scrolled, and put together from pieces.
 - **Every level has one DK Coin,** by its list of things; Bazza's Blockade, Fish Food Frenzy and Floodlit Fish have it in the room at their end (`1A`, `1B`, `1C`).
 
 ## Not seen yet

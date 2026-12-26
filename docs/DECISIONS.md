@@ -155,7 +155,9 @@ are any.
   bigger, and comes up on the big map and inside every house and cave. A
   world's list has the flag the map hangs beside each level (the bosses too:
   a listed exception, kept after seeing the finished pages) and a count of Bonus Coins. The game starts on the
-  bottom screen (DKC3-9).
+  bottom screen (DKC3-9). The other three backgrounds of the mockups are the
+  player's to choose on This game (DKC3-16, the same day: *"Some may not like
+  the TV look"*): the snowy mountains, the file select, the world's map.
 - **Mega Man X: the game's own weapons screen, bigger** (Dec 24, 2026, #243,
   from mockups): its arrangement kept, over X beside the weapons (easier to
   hit, but not the screen players know) and the game's own size (5 mm to

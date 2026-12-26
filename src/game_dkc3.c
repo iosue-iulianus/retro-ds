@@ -60,6 +60,11 @@ static void k3_textures(void) {
 	ui_free_image(art);
 }
 
+static void backdrop(void) {
+	const char* b = cfg->dkc3Backdrop;
+	dkc3_backdrop(k3, !strcmp(b, "mountains") ? DKC3_MOUNTAINS : !strcmp(b, "select") ? DKC3_SELECT : !strcmp(b, "world") ? DKC3_MAP : DKC3_TV);
+}
+
 /* DKC3-8: the game's own counters left out while the level page shows them */
 static void hide(const uint8_t* w) {
 	int r[DKC3_HIDE][7];
@@ -111,6 +116,7 @@ static void k3_tick(void) {
 	if (!k3) return;
 	const uint8_t* w = wram();
 	if (!w) return;
+	backdrop();
 	Dkc3State now;
 	int place = dkc3_spot(w);
 	if (look >= 0 && place != lookPlace) turn_to(-1); /* they moved: back to the game's own */
@@ -153,13 +159,14 @@ static bool k3_draw(int s) {
 	}
 	int dx = (int) lroundf(off * (float) r.w), side = dx > 0 ? -r.w : r.w;
 	nBeside = 0;
+	bool all = false; /* DKC3-16: what's behind them isn't the same: it moves too */
 	if (dx) {
 		int k = swiping ? next_page(dx > 0 ? -1 : 1) : other;
 		const uint8_t* w = wram();
 		Dkc3State b;
 		if (k >= 0 && w) {
 			dkc3_state(k3, w, k, &b);
-			if (b.page == DKC3_LIST || b.page == DKC3_STATUS) nBeside = dkc3_layout(k3, &b, r.w, r.h, beside, &besideSlides);
+			if (b.page == DKC3_LIST || b.page == DKC3_STATUS) nBeside = dkc3_layout(k3, &b, r.w, r.h, beside, &besideSlides), all = b.behind != st.behind;
 		}
 	} else other = -1;
 	int aw, ah;
@@ -175,9 +182,9 @@ static bool k3_draw(int s) {
 	ui_clip(s, &r); /* (the background runs over the screen's edges) */
 	for (int i = 0; i < nQuads; ++i) {
 		const Dkc3Quad* q = &quads[i];
-		ui_image_part(s, art, (SDL_Rect) { q->sx, q->sy, q->sw, q->sh }, (SDL_Rect) { q->x + (i >= slides ? dx : 0), q->y, q->w, q->h });
+		ui_image_part(s, art, (SDL_Rect) { q->sx, q->sy, q->sw, q->sh }, (SDL_Rect) { q->x + (all || i >= slides ? dx : 0), q->y, q->w, q->h });
 	}
-	for (int i = besideSlides; i < nBeside; ++i) {
+	for (int i = all ? 0 : besideSlides; i < nBeside; ++i) {
 		const Dkc3Quad* q = &beside[i];
 		ui_image_part(s, art, (SDL_Rect) { q->sx, q->sy, q->sw, q->sh }, (SDL_Rect) { q->x + dx + side, q->y, q->w, q->h });
 	}
@@ -217,7 +224,7 @@ static int k3_touch(const Pointer* p) {
 
 /* a setting of its own changed, the menu open and the game paused */
 static void k3_setting_changed(const char* key) {
-	if (k3 && !strcmp(key, "dkc3_hide_counters")) k3_tick();
+	if (k3 && (!strcmp(key, "dkc3_hide_counters") || !strcmp(key, "dkc3_backdrop"))) k3_tick();
 }
 
 /* ---- the module (modules.h) */
@@ -234,7 +241,7 @@ static uint8_t* k3_logo_picture(const char* rom, int* w, int* h, volatile bool* 
 	return p;
 }
 
-static const char* const dkc3Settings[] = { "dkc3_hide_counters", NULL }; /* DKC3-8 */
+static const char* const dkc3Settings[] = { "dkc3_backdrop", "dkc3_hide_counters", NULL }; /* DKC3-16, 8 */
 const GameModule dkc3Module = {
 	.sys = SYS_SNES,
 	.ids = { "448EEC19" }, /* USA */

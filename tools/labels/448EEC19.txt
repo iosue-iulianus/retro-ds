@@ -104,3 +104,9 @@ D2FF14 0 television  its tiles, packed as the second game's screens are
     unpacked: the same as video memory
 D3FE2A 0 file_select  its tiles, packed so
     unpacked: the same as video memory
+F70000 0 mountains  the snow levels' mountains' tiles, packed so (from 1140 on of their own), their table F6254B as it is, colors FD5FC1
+    drawn so: the picture behind Skidda's Row, pixel for pixel
+CFFF7E 0 map_lake_orangatanga  its tiles, packed so; its table E86F2B, colors FD7D41. The other worlds' are in src/dkc3.c, MAP_OF
+    unpacked: the same as video memory, on all eight maps
+EB0B39 0 map_water  the maps' water, packed so, its table EB081C; lit by the shallows (Lake Orangatanga's D0FE01) or a color by the console's color math
+    unpacked: the same as video memory, on every map
