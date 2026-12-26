@@ -118,7 +118,7 @@ NO_EFFECT = ["wiki/*", "README.md", "CHANGELOG.md", "CLAUDE.md", "CONTRIBUTING.m
              "scripts/pr-check.sh",
              "tools/regress_changed.py", "tools/social_clip.py", "tools/i18n.py", "tools/make_*.py", "tools/embed_*.py", "tools/hooks/*",
              # (tools the suite doesn't run: by hand, for research, on the Duo or for the owner's mockups)
-             "tools/ramkit*.py", "tools/labels/*", "tools/harness_watch.c", "scripts/cores/bsnes-watch.patch", "tools/sharkport.py", "tools/logo_transparent.py", "tools/mockups.py", "tools/sheet.py", "tools/duo_run.py",
+             "tools/ramkit*.py", "tools/ghidra/*", "tools/labels/*", "tools/harness_watch.c", "scripts/cores/bsnes-watch.patch", "tools/sharkport.py", "tools/logo_transparent.py", "tools/mockups.py", "tools/sheet.py", "tools/duo_run.py",
              "tools/suite_check.py", "tests/regress/unfix/*",
              # (the theme check's: it isn't the suite's, UI says when it's run)
              "tests/theme-known.json",
@@ -250,6 +250,18 @@ def android_changes(base=None):
     return [f for f in changed_files(base) if match(f, ANDROID) or f in marked], base
 
 
+# the mapping kit's part that asks Ghidra (#226): its self-test runs Ghidra
+# on two made-up discs, 50 seconds, so a pull request runs that part only
+# when one of these changed (scripts/pr-check.sh); --full always
+GHIDRA = ["tools/ramkit_ghidra.py", "tools/ramkit_disc.py", "tools/ghidra/*"]
+
+
+def ghidra_changes(base=None):
+    """the changed files of the kit's Ghidra part, since base: (files, base)"""
+    base = base or default_base()
+    return [f for f in changed_files(base) if match(f, GHIDRA)], base
+
+
 def git(*args):
     return subprocess.run(["git", "-C", ROOT] + list(args), capture_output=True, text=True, check=True).stdout
 
@@ -340,13 +352,13 @@ def chosen(cases, tags, scope):
 
 
 if __name__ == "__main__":
-    # regress_changed.py ui|android [BASE]: the UI files changed (the theme
-    # check's), or the Android-side ones (the desktop Android build's), one
-    # a line, exit 0; none: exit 1
+    # regress_changed.py ui|android|ghidra [BASE]: the UI files changed (the
+    # theme check's), the Android-side ones (the desktop Android build's), or
+    # the mapping kit's Ghidra part's, one a line, exit 0; none: exit 1
     import sys
-    if sys.argv[1:2] not in (["ui"], ["android"]):
-        sys.exit("usage: regress_changed.py ui|android [BASE]")
-    which = ui_changes if sys.argv[1] == "ui" else android_changes
+    if sys.argv[1:2] not in (["ui"], ["android"], ["ghidra"]):
+        sys.exit("usage: regress_changed.py ui|android|ghidra [BASE]")
+    which = {"ui": ui_changes, "android": android_changes, "ghidra": ghidra_changes}[sys.argv[1]]
     files, base = which(sys.argv[2] if len(sys.argv) > 2 else None)
     print("\n".join(files))
     sys.exit(0 if files else 1)

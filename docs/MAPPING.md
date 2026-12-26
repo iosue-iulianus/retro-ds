@@ -9,7 +9,9 @@ harness takes, for the Super Nintendo, the PlayStation and the Dreamcast.
 It ends with a list of proven addresses, which is where
 [Adding or changing a game](ARCHITECTURE.md#adding-or-changing-a-game)
 begins: what the game's module reads. What the values mean, and which code
-uses them, is step 6 (issue #213), for the Super Nintendo so far.
+uses them, is step 6: on the Super Nintendo from what its core saw run
+(issue #213), on a disc from the program itself, read with Ghidra (issue
+#226).
 
 ## The rules
 
@@ -19,7 +21,9 @@ uses them, is step 6 (issue #213), for the Super Nintendo so far.
   player's.
 - **Nothing it makes goes in the repository:** memory, pictures and states
   are the game's. It refuses to write them there (`build/` is fine).
-  `tools/labels/` holds addresses, names and how each was proven.
+  `tools/labels/` holds addresses, names and how each was proven. A disc
+  is read where the owner keeps it, never copied; what Ghidra keeps of its
+  program is in `build/` too.
 - **An address isn't found until it's proven:** a value that looks right in
   five snapshots has company. Change it, and see the game follow. One
   watched and never written is **likely**, not **sure**, however well it
@@ -194,6 +198,8 @@ Some games have one already, as Mega Man X does (#139). It saves the searching
 
 ## 6. Which code, and what it means
 
+### A cartridge: what its core saw run
+
 For the Super Nintendo. Once in a worktree: `scripts/build-cores.sh watch`. It
 builds a bsnes for the harness that says what the console's processor reads,
 writes and runs, into `build/watched/`; it is never shipped. It plays the same
@@ -229,6 +235,113 @@ or the table (`lda $1234,x`, `jmp ($1234,x)`) it goes to, `tables`.
 proven, and a count read as "0 to 5" was 1 to 5. A table in the ROM is proven
 by the harness's `cheat BCBF48=80` in a script (a byte replaced as the game
 reads it): the ROM is never changed or copied.
+
+### A disc: its program, read with Ghidra
+
+For the PlayStation and the Dreamcast. Their cores don't say what ran (a
+write watch is still to come, #226), so the kit reads the program itself
+with [Ghidra](https://github.com/NationalSecurityAgency/ghidra), run
+without its window. Ghidra is on the PC only, beside the repository, and
+nothing of it is in the app. Once on a PC, both unpacked from their
+releases:
+
+| Where | What |
+|---|---|
+| `../toolchain/ghidra` | Ghidra (12.2 here), the folder or a link to it; `$RAMKIT_GHIDRA` for elsewhere |
+| `../toolchain/jdk-ghidra` | the Java it asks for (25 for 12.2: Temurin's); `$RAMKIT_GHIDRA_JAVA` |
+
+```sh
+tools/ramkit.py disc sotn                        # what the disc boots, at which address; its files
+tools/ramkit.py ghidra sotn                      # reads that program in, once: a minute (Code: Veronica's, five)
+tools/ramkit.py uses sotn 800973F0,4 --routines  # the routines that read it and write it
+tools/ramkit.py code sotn 800F24F4               # one of them as C (--asm: its instructions)
+tools/ramkit.py callers sotn 800F24F4            # what calls it, where its address is kept, what it calls
+```
+
+`disc` finds the program by the disc's own words: a PlayStation's
+`SYSTEM.CNF` names it and its header says where it runs, a Dreamcast's
+header names it and it runs at `8C010000`. `uses` prints `reads`, `writes`
+or `takes the address of` for every instruction with the address written
+in it; `code` prints each line of C with the address of its first
+instruction, and `>` at the lines of the address asked about. Every
+command takes a name where it takes an address, and an answer takes 5 to
+15 seconds.
+
+**A game's memory isn't one program.** Symphony of the Night boots
+`SLUS_000.67`, which loads `DRA.BIN` (the game), which loads a stage's
+file over the last stage's: one address holds different code at different
+times. So a game has views, and `--view NAME` picks one:
+
+```sh
+tools/ramkit.py disc sotn build/ramkit/sotn/p2.ram        # which of the disc's files are in a snapshot, and where
+tools/ramkit.py ghidra sotn --also DRA.BIN@800A0000       # the view `disc`, with a second file at its address
+tools/ramkit.py ghidra sotn --snap build/ramkit/sotn/p2.ram --as prologue   # memory as it was then, a view of its own
+```
+
+A snapshot's view has everything that was loaded then, the stage too, and
+each answer says which file an instruction is in. The disc's view has the
+values the program starts with; a snapshot's, the ones it had.
+
+**Names** are `tools/labels/CODE.txt`'s, as everywhere (a disc's code:
+`SLUS-00067`, `T1204N`). They are put on afresh at every question, so the
+C says `lives` as soon as the file does. A routine is a name of 0 bytes:
+naming the start of one Ghidra missed also makes it a routine. For code in
+a part that is only sometimes loaded, a note line says which, and the name
+is left out of the views without it:
+
+```
+801A8620 0 stage_draws_map
+    in ST/ST0/ST0.BIN
+```
+
+**Someone else's list of names** (a decompilation's symbols, a map) is
+loaded as it is, from outside the repository, and stays there:
+
+```sh
+tools/ramkit.py ghidra dc --names ~/lists/symbols.1st_read.txt
+```
+
+It answers how many of the names sit where a routine starts: a list for
+another version of the game has them in the middle of routines. **Every
+name from a list is shown with `?`** (`StatusMain?`), in every answer, and
+so is a label of ours whose notes say "not proven" (carried, or taken from
+a map). The `?` goes only when the address is in our labels with what was
+seen when it was proven (step 4): a list saves the reading, not the
+proving.
+
+**What it can't say.** It reads; it doesn't watch. An address reached
+through a pointer, or counted from a table's start, isn't "written in the
+code" and doesn't show: `uses` then finds nothing, or only the table's
+start. Which routine really ran, on which frame, with what value: the
+write watch. The Dreamcast's C is read with the float mode games mostly
+keep (single numbers, one at a time): a routine that switches it reads
+oddly. And what a routine seems to do is still a reading: **prove it as
+before,** in the game.
+
+**Which instruction really does it: take it out.** A disc's program is in
+memory, so `prove` can write to the code itself, and on the PlayStation an
+instruction of four zeros does nothing:
+
+```sh
+tools/ramkit.py prove sotn build/ramkit/sotn/play1.state 800F20EC=00000000 \
+  --after "hold RIGHT 90; wait 20; tap START; wait 120" -o build/ramkit/count.png
+```
+
+`uses` said that instruction writes the rooms explored. Taken out, the next
+room is still marked and drawn, and the count stays: it is the one that
+counts. A call taken out (its `jal`), and what the routine does is missing.
+From a state, so the core reads the changed code, and again from another
+place before "sure". Not tried on the Dreamcast yet. (In a script of the
+harness's own, `poke ADDR 4 00000000`.)
+
+**The order for a disc's game:** reach play; find one number that's on
+the screen with snapshots (step 3) and prove it (step 4); then read the
+code around it with Ghidra (`uses`, then `code`) before searching for
+anything else. In Symphony of the Night the routine that counts a room
+also gave the table of rooms seen, Alucard's square, the inverted castle's
+bit and what draws the map. What a search found alone, what took Ghidra
+and how long each was, question by question:
+[the third control](mapping-control-3.md).
 
 ## A save's records
 
@@ -271,7 +384,9 @@ video memory.
 
 `tools/ramkit.py test` checks the kit on made-up memory, and on a cartridge of
 a few instructions of our own in the harness, in a few seconds
-(`scripts/pr-check.sh` runs it; the watched core's part only where it's built). `tools/ramkit.py selftest` checks it in the
+(`scripts/pr-check.sh` runs it; the watched core's part only where it's built,
+and Ghidra's, 50 seconds on two made-up discs, where it's installed and the
+branch changes it). `tools/ramkit.py selftest` checks it in the
 owner's games, in half a minute: thirteen searches, eleven of them for
 addresses RetroDS already reads in Super Metroid, Super Mario World, A Link
 to the Past and Symphony of the Night, and four writes seen on the screen.

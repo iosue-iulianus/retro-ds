@@ -106,6 +106,7 @@ from PIL import Image, ImageDraw
 
 import games
 import ramkit_code as C
+import ramkit_ghidra
 import ramkit_more
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -336,6 +337,10 @@ class Label:
     def __init__(self, addr, size, name, what="", how=None, sram=False, count=0):
         self.addr, self.size, self.name, self.what, self.how, self.sram = addr, size * max(count, 1), name, what, how or [], sram
         self.each, self.count = size, count
+
+    def proven(self):
+        """False while its notes say "not proven": taken from someone's map or list, or carried from another version"""
+        return not any("not proven" in h for h in self.how)
 
     def text(self):
         a = ("sram+%04X" if self.sram else "%06X") % self.addr
@@ -1190,6 +1195,8 @@ def self_test():
         pv[0] = 0x4321
         import ramkit_checks
         left_out = ramkit_checks.run(sys.modules[__name__], check, tmp)
+        no_ghidra = ramkit_ghidra.checks(sys.modules[__name__], check, tmp)
+        left_out = "; ".join(x for x in (left_out, no_ghidra) if x)
         check("a PlayStation picture by its palette", draw_psx(pv.view(np.uint8), (0, 0, 1, 1), 4, (0, 10))[0].tolist(), rgb15([1, 2, 3, 4]).tolist())
     finally:
         shutil.rmtree(tmp)
@@ -1203,7 +1210,7 @@ def self_test():
 
 def build_parser():
     ap = argparse.ArgumentParser(description="Find where a game keeps something, and prove it (docs/MAPPING.md).",
-                                 formatter_class=argparse.RawDescriptionHelpFormatter, epilog=__doc__.split("\n\n", 1)[1].replace("Pictures:\n", ramkit_more.HELP + "Pictures:\n" + ramkit_more.PICTURES))
+                                 formatter_class=argparse.RawDescriptionHelpFormatter, epilog=__doc__.split("\n\n", 1)[1].replace("Pictures:\n", ramkit_more.HELP + ramkit_ghidra.HELP + "Pictures:\n" + ramkit_more.PICTURES))
     sub = ap.add_subparsers(dest="cmd", required=True)
 
     def cmd(name, *kinds):
@@ -1268,6 +1275,7 @@ def build_parser():
     p.add_argument("--long", type=int, default=250)
     p.add_argument("-j", "--jobs", type=int, default=max(1, (os.cpu_count() or 2) - 1))
     ramkit_more.parsers(cmd)
+    ramkit_ghidra.parsers(cmd)
     p = cmd("who")
     p.add_argument("what", nargs="+", metavar="GAME [STATE] SCRIPT WHERE...")
     p.add_argument("--reads", action="store_true")
@@ -1285,6 +1293,7 @@ def build_parser():
     p.add_argument("rom", metavar="GAME")
     p.add_argument("where", nargs="+")
     p.add_argument("--routines", action="store_true")
+    p.add_argument("--view")
     for name in ("code", "callers", "tables"):
         p = cmd(name)
         p.add_argument("rom", metavar="GAME")
@@ -1293,6 +1302,8 @@ def build_parser():
         p.add_argument("--m", type=int, choices=(8, 16), default=8)
         p.add_argument("--x", type=int, choices=(8, 16), default=8)
         p.add_argument("--len", type=int, default=32)
+        p.add_argument("--asm", action="store_true")
+        p.add_argument("--view")
     p = cmd("dma")
     p.add_argument("rom", metavar="GAME")
     p.add_argument("where", nargs="?")
@@ -1442,6 +1453,8 @@ def main(argv=None):
 
     if a.cmd in ramkit_more.NAMES:
         return ramkit_more.run(sys.modules[__name__], a)
+    if a.cmd in ramkit_ghidra.NAMES:
+        return ramkit_ghidra.run(sys.modules[__name__], a)
 
     if a.cmd in ("who", "trace"):
         game, rest = split_state(a.what, 3 if a.cmd == "who" else 2)
@@ -1458,6 +1471,10 @@ def main(argv=None):
 
     if a.cmd in ("uses", "code", "callers", "tables", "dma"):
         game = Game(a.rom)
+        if game.system != "snes":
+            if a.cmd not in ("uses", "code", "callers"):
+                raise KitError("%s is the Super Nintendo's so far: a disc's game has code, callers and uses" % a.cmd)
+            return ramkit_ghidra.run(sys.modules[__name__], a, game)
         labels = Labels(a.code or game_code(game.rom))
         r = reader(game, labels)
         if a.cmd == "uses":
@@ -1570,3 +1587,6 @@ if __name__ == "__main__":
     except KitError as e:
         print("ramkit: %s" % e, file=sys.stderr)
         sys.exit(2)
+    except BrokenPipeError:   # (its output cut short: `| head`)
+        os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
+        sys.exit(1)
