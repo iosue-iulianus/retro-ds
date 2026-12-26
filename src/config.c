@@ -127,7 +127,7 @@ const char* config_setting_note(const Config* c, const Setting* s) {
 	if (!strcmp(s->key, "shader") && SHADER_IS_CRT(c->shader)) {
 		static int said;
 		if (!said && (said = 1)) fprintf(stderr, "settings: Shader's note says what the CRT shaders need\n");
-		return N_("CRT shaders need medium performance mode or higher. Not tested on the Duo Lite or Pocket DS: use Basic scanlines there.");
+		return N_("CRT shaders work best in medium performance mode or higher. Not tested on the Duo Lite or Pocket DS: use Basic scanlines there.");
 	}
 	return s->note;
 }

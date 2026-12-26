@@ -1416,7 +1416,7 @@ msgid "CRT pi"
 msgstr ""
 
 #: src/config.c
-msgid "CRT shaders need medium performance mode or higher. Not tested on the Duo Lite or Pocket DS: use Basic scanlines there."
+msgid "CRT shaders work best in medium performance mode or higher. Not tested on the Duo Lite or Pocket DS: use Basic scanlines there."
 msgstr ""
 
 #: src/config.c

@@ -41,7 +41,7 @@ on [GBA DS's GitHub](https://github.com/kyannon/gba-ds)).
   second screen's pages keep their sharp text and maps. Off by default; Scanlines stays as it was, named **Basic scanlines** now, last in
   the list. The hotkey is **Shader on/off** now,
   and turns on the last shader you chose, Basic scanlines if you haven't.
-  They need your device's medium performance mode or higher, and haven't been
+  They work best in your device's medium performance mode or higher, and haven't been
   tested on the Retroid Pocket Duo Lite or the AYANEO Pocket DS: use Basic
   scanlines there.
 - **Run-ahead lowers itself whatever makes a game slow** (#239): it only
