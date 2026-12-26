@@ -87,6 +87,7 @@
     "60 SHOT:page"
    ]
   },
+  {"id": "mmx-shader-page", "rules": [], "golden": [], "settings": {"shader": "crt-gdv-mini"}, "env": {"SDL_RENDER_DRIVER": "opengles2"}, "expect": "#238: Shader on CRT gdv-mini: the weapons page through it, the weapon in use, the bars and SUB.T easy to read, the other weapons' names in the game's own dim blue, every letter whole, under even lines from top to bottom; the game above through it too.", "state": "stage-part-used", "script": ["60 SHOT:page"], "checks": [{"type": "no_log", "what": "the shader was drawn, the page not left plain", "match": "^shader.*(not drawn|didn't|is plain)"}, {"type": "log", "what": "the weapons page's 224 lines", "match": "^shader: the second screen's page: 224 lines in 0,0 1280x960"}]},
   {
    "id": "mmx-scanlines",
    "rules": [
@@ -538,6 +539,7 @@
     "60 SHOT:page"
    ]
   },
+  {"id": "mmx-shader-select", "rules": [], "golden": [], "settings": {"shader": "crt-gdv-mini"}, "env": {"SDL_RENDER_DRIVER": "opengles2"}, "expect": "#238: the stage page through CRT gdv-mini: the bosses' faces, their names and what's hidden in each stage as sharp as without, under even lines.", "state": "select-part-found", "script": ["60 SHOT:page"], "checks": [{"type": "no_log", "what": "the shader was drawn, the page not left plain", "match": "^shader.*(not drawn|didn't|is plain)"}, {"type": "log", "what": "the stage page's 224 lines", "match": "^shader: the second screen's page: 224 lines in 0,0 1280x960"}]},
   {
    "id": "mmx-select-scanlines",
    "rules": [
