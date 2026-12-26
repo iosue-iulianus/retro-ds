@@ -4,7 +4,7 @@
 |---|---|
 | Releases | USA, on this page; it has English and French. Europe and Japan are other ROMs with other addresses: not handled |
 | Dump | `448EEC19` "Donkey Kong Country 3 - Dixie Kong's Double Trouble! (USA) (En,Fr)" (4 MB, 2 KB battery RAM) |
-| Status | Rules written Dec 26, 2026 (#233), for the owner to agree; not built yet |
+| Status | Rules agreed with the owner Dec 26, 2026 (#233); being built |
 
 What RetroDS does with this game. Each rule is a promise; change the rule here first, then the code, then the tests. Rule numbers are never reused: a dropped rule stays, marked *retired*.
 
