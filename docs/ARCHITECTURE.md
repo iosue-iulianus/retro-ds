@@ -285,10 +285,20 @@ This game rows; where its `draw` says false, the default's VMU is drawn.
    Its files go on two lists of sources: the `Makefile`'s, and
    Android's (`android/app/src/main/cpp/CMakeLists.txt`), which only an
    APK build shows.
-3. Nothing in `game.c`. If the game needs something no hook gives, that is
+3. **Its page says how many lines it has**, for Look > Shader: at the end
+   of the module's `draw`, `if (SHADER_ON) ui_shader_over(s, r, lines)`:
+   `r` is where the page is on the screen, `lines` how many rows of the
+   console's pixels it stands for (`SNES_H` for a page put together from
+   pieces of several sizes: `k2_draw`; the page's own rows where all of it
+   is at one scale: `mw_draw`). A picture drawn whole with
+   `ui_image_pixels(..., SHADER_ON)` says it by itself. Basic scanlines and
+   the CRT shaders both go by it. Without it the page stays plain
+   under either, and `tools/suite_check.py` fails until a case shows the
+   page under a CRT shader.
+4. Nothing in `game.c`. If the game needs something no hook gives, that is
    a new hook (declared in `modules.h`, inherited in `module_session`,
    called from one place), never a test for the game.
-4. The suite: `docs/TESTING.md`, Adding a game to the suite.
+5. The suite: `docs/TESTING.md`, Adding a game to the suite.
 
 **Facts of a console stay in `system.c`** (its files, its core and BIOS,
 its RAM, its stick): they are about the core, not about a second screen.
@@ -429,11 +439,13 @@ its RAM, its stick): they are about the core, not about a second screen.
   30 s or a minute kept encoded in memory, Save Clip muxes them to
   Pictures/RetroDS (screenshots go there too) and tells the media store.
   The log's `clips:` line every 300 frames gives its cost.
-- `crt.c`: the CRT shaders (#229, `docs/MENUS.md`): one pass over the
-  game screen's finished picture, in SDL's own OpenGL ES context between
+- `crt.c`: the CRT shaders (#229, #238, `docs/MENUS.md`): one pass over the
+  game screen's finished picture, and one over the second screen's page, in
+  SDL's own OpenGL ES context between
   its draws, with the state SDL remembers put back. The shaders are in
   `crt_data.c`, made from `third_party/crt-shaders/` by
-  `tools/embed_shaders.py`.
+  `tools/embed_shaders.py`, which gives each its way to read a page (`PAGE`).
+  A new game's page needs only to say its lines (`ui_shader_over`).
 - `gamepage.c`, `gamesettings.c` (#170): a game's page in the game list
   (Continue, its save states, achievements, gallery; `library.c` opens it
   in the list's place, draws the art beside it and starts the game from

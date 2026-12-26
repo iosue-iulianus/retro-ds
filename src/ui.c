@@ -87,9 +87,16 @@ typedef struct {
 static PipeEntry pipeTargets[2][PIPE_CACHE], pipeGrids[2][PIPE_CACHE];
 
 /* the picture being made for a CRT shader (ui_crt_begin, ui_crt_end) */
-static SDL_Texture* crtTex[2];
+#define CRT_PARTS 4
+static SDL_Texture* crtTex[2][2]; /* each view's: the game's picture, a page */
 static struct {
 	bool on;
+	bool page;      /* the second screen's page (ui_crt_page_begin) */
+	int nParts;     /* what the page said of its lines (ui_shader_over): where, how many */
+	struct {
+		SDL_Rect r;
+		int lines;
+	} parts[CRT_PARTS];
 	int screen, w, h;
 	SDL_Rect dst;
 	Screen was;     /* the screen as it is */
@@ -97,9 +104,10 @@ static struct {
 	SDL_Rect clip;
 } crt;
 static void crt_free(void) {
-	for (int v = 0; v < 2; ++v) {
-		if (crtTex[v]) SDL_DestroyTexture(crtTex[v]);
-		crtTex[v] = NULL;
+	for (int i = 0; i < 4; ++i) {
+		SDL_Texture** t = &crtTex[i / 2][i % 2];
+		if (*t) SDL_DestroyTexture(*t);
+		*t = NULL;
 	}
 	crt_drop();
 }
@@ -1996,6 +2004,8 @@ static int syncApplied, syncEveryApplied;
 static void present_time(int view, int every);
 #endif
 
+static bool crt_begin(int screen, bool page, int w, int h, SDL_Rect dst);
+
 static bool sw_render(int v) {
 	Retained* rv = &ret[v];
 	if (rv->state) return rv->state == 1;
@@ -2050,7 +2060,7 @@ static bool sw_render(int v) {
 		case OP_NOCLIP: ui_clip(o->screen, NULL); break;
 		case OP_PART: ui_image_part(o->screen, o->tex, (SDL_Rect) { o->a, o->b, o->c, o->d }, o->r); break;
 		case OP_SHADER: ui_shader_over(o->screen, o->r, o->a); break;
-		case OP_CRT: ui_crt_begin(o->screen, o->a, o->b, o->r); break;
+		case OP_CRT: crt_begin(o->screen, o->c, o->a, o->b, o->r); break;
 		case OP_CRT_END: ui_crt_end(o->screen); break;
 		case OP_QUAD: ui_fill_quad(o->screen, (const SDL_FPoint*) o->q, o->col); break;
 		}
@@ -2761,10 +2771,16 @@ void ui_image_pixels_to(int screen, SDL_Texture* const* texPerView, int w, int h
 	SDL_RenderSetClipRect(ren, hadClip ? &prev : NULL);
 }
 
+static void crt_page_lines(SDL_Rect r, int lines);
+
 void ui_shader_over(int screen, SDL_Rect r, int lines) {
-	if (!SHADER_IS_PATTERN(cfg->shader) || lines <= 0 || r.w <= 0 || r.h <= 0) return;
+	if (!(SHADER_IS_PATTERN(cfg->shader) || ui_crt_page_on()) || lines <= 0 || r.w <= 0 || r.h <= 0) return;
 	RECORD(screen, OP_SHADER) {
 		o->r = r, o->a = lines;
+		return;
+	}
+	if (ui_crt_page_on()) {
+		crt_page_lines(r, lines);
 		return;
 	}
 	Screen* s = &screens[screen];
@@ -2785,27 +2801,29 @@ void ui_shader_over(int screen, SDL_Rect r, int lines) {
  * picture: the screen's own rectangle is put away and given back at the end,
  * so everything drawn in between, recorded (Android) or drawn, works out its
  * place in the game's pixels by itself. */
-static SDL_Texture* crt_picture(int v, int w, int h) {
+static SDL_Texture* crt_picture(int v, bool page, int w, int h) {
+	SDL_Texture** t = &crtTex[v][page];
 	int tw = 0, th = 0;
-	if (crtTex[v] && SDL_QueryTexture(crtTex[v], NULL, NULL, &tw, &th) == 0 && tw == w && th == h) return crtTex[v];
-	if (crtTex[v]) SDL_DestroyTexture(crtTex[v]);
+	if (*t && SDL_QueryTexture(*t, NULL, NULL, &tw, &th) == 0 && tw == w && th == h) return *t;
+	if (*t) SDL_DestroyTexture(*t);
 	SDL_Renderer* ren = views[v].ren;
 	/* (RGBA in memory whatever the renderer: the shader reads it as it is) */
-	crtTex[v] = SDL_RenderTargetSupported(ren) ? SDL_CreateTexture(ren, SDL_PIXELFORMAT_ABGR8888, SDL_TEXTUREACCESS_TARGET, w, h) : NULL;
-	if (crtTex[v]) SDL_SetTextureBlendMode(crtTex[v], SDL_BLENDMODE_NONE);
-	return crtTex[v];
+	*t = SDL_RenderTargetSupported(ren) ? SDL_CreateTexture(ren, SDL_PIXELFORMAT_ABGR8888, SDL_TEXTUREACCESS_TARGET, w, h) : NULL;
+	if (*t) SDL_SetTextureBlendMode(*t, SDL_BLENDMODE_NONE);
+	return *t;
 }
 
-bool ui_crt_begin(int screen, int w, int h, SDL_Rect dst) {
+static bool crt_begin(int screen, bool page, int w, int h, SDL_Rect dst) {
 	Screen* s = &screens[screen];
-	SDL_Texture* pic = crt.on || w <= 0 || h <= 0 || dst.w <= 0 || dst.h <= 0 ? NULL : crt_picture(s->view, w, h);
+	SDL_Texture* pic = crt.on || w <= 0 || h <= 0 || dst.w <= 0 || dst.h <= 0 ? NULL : crt_picture(s->view, page, w, h);
 	if (!pic) return false;
-	crt.on = true, crt.screen = screen, crt.w = w, crt.h = h, crt.dst = dst;
+	crt.on = true, crt.page = page, crt.nParts = 0;
+	crt.screen = screen, crt.w = w, crt.h = h, crt.dst = dst;
 	crt.was = *s;
-	s->rect = s->pic = (SDL_Rect) { 0, 0, w, h };
-	s->align = 0;
+	s->rect = (SDL_Rect) { 0, 0, w, h };
+	if (!page) s->pic = s->rect, s->align = 0; /* (a page is laid out as without) */
 	RECORD(screen, OP_CRT) {
-		o->a = w, o->b = h, o->r = dst;
+		o->a = w, o->b = h, o->c = page, o->r = dst;
 		return true;
 	}
 	SDL_Renderer* ren = views[s->view].ren;
@@ -2816,6 +2834,67 @@ bool ui_crt_begin(int screen, int w, int h, SDL_Rect dst) {
 	SDL_SetRenderDrawColor(ren, 0, 0, 0, 255);
 	SDL_RenderClear(ren);
 	return true;
+}
+
+bool ui_crt_begin(int screen, int w, int h, SDL_Rect dst) {
+	return crt_begin(screen, false, w, h, dst);
+}
+
+bool ui_crt_page_begin(int screen) {
+	if (!SHADER_IS_CRT(cfg->shader)) return false;
+	/* (RETRODS_CRT_GAME_ONLY: a measurement's, the shader on the game's screen alone beside both) */
+	static int gameOnly = -1;
+	if (gameOnly < 0 && (gameOnly = getenv("RETRODS_CRT_GAME_ONLY") != NULL)) fprintf(stderr, "shader: on the game's screen alone (RETRODS_CRT_GAME_ONLY)\n");
+	if (gameOnly) return false;
+	SDL_Rect r = screens[screen].rect;
+	bool ok = crt_begin(screen, true, r.w, r.h, (SDL_Rect) { 0, 0, r.w, r.h });
+	static bool said;
+	if (!ok && !said) said = true, fprintf(stderr, "shader: not drawn on the second screen: no picture to draw its page in (%s)\n", SDL_GetError());
+	return ok;
+}
+
+bool ui_crt_page_on(void) {
+	return crt.on && crt.page;
+}
+
+/* The lines of what the page shows in r. Two pictures of a page over or under
+ * each other (a list sliding up as a map goes) are on one television: the
+ * first one's lines. Two beside each other, one sliding in as the other goes (Symphony
+ * of the Night's pages), have their own. */
+static void crt_page_lines(SDL_Rect r, int lines) {
+	if (lines <= 0 || r.w <= 0 || r.h <= 0 || crt.nParts == CRT_PARTS) return;
+	SDL_Rect all = { 0, 0, crt.w, crt.h }, seen;
+	if (!SDL_IntersectRect(&r, &all, &seen)) return;
+	for (int i = 0; i < crt.nParts; ++i) {
+		/* (rounded to pixels, two side by side may share a column or two) */
+		SDL_Rect p = crt.parts[i].r;
+		if (SDL_min(p.x + p.w, seen.x + seen.w) - SDL_max(p.x, seen.x) > 4) return;
+	}
+	crt.parts[crt.nParts].r = r, crt.parts[crt.nParts++].lines = lines;
+}
+
+static void crt_page_draw(int screen) {
+	Screen* s = &screens[screen];
+	SDL_Renderer* ren = views[s->view].ren;
+	SDL_Texture* pic = crtTex[s->view][1];
+	/* the page as it is first: what no shader covers, or can't, stays plain */
+	SDL_RenderCopy(ren, pic, NULL, &s->rect);
+	static int said = -1;
+	if (said != crt.nParts) {
+		said = crt.nParts;
+		if (!said) fprintf(stderr, "shader: the second screen's page is plain: it doesn't say how many lines it has\n");
+		for (int i = 0; i < crt.nParts; ++i) {
+			SDL_Rect p = crt.parts[i].r;
+			fprintf(stderr, "shader: the second screen's page: %d lines in %d,%d %dx%d of %dx%d\n", crt.parts[i].lines, p.x, p.y, p.w, p.h, crt.w, crt.h);
+		}
+	}
+	for (int i = 0; i < crt.nParts; ++i) {
+		SDL_Rect p = crt.parts[i].r, over = { 0, 0, crt.w, crt.h };
+		if (crt.nParts > 1) over.x = p.x, over.w = p.w; /* (alone, a page's lines go on to the screen's edges) */
+		SDL_Rect all = { 0, 0, crt.w, crt.h };
+		if (SDL_IntersectRect(&over, &all, &over))
+			crt_draw_page(ren, pic, crt.w, crt.h, (SDL_Point) { s->rect.x, s->rect.y }, over, p, crt.parts[i].lines, cfg->shader - SH_CRT_GDV_MINI);
+	}
 }
 
 void ui_crt_end(int screen) {
@@ -2832,14 +2911,18 @@ void ui_crt_end(int screen) {
 	SDL_Rect dst = { crt.dst.x + s->rect.x, crt.dst.y + s->rect.y, crt.dst.w, crt.dst.h }, clip = s->rect;
 	if (crt.clipped) SDL_IntersectRect(&clip, &crt.clip, &clip);
 	SDL_RenderSetClipRect(ren, &clip); /* (kept off the other screen) */
-	if (!crt_draw(ren, crtTex[v], crt.w, crt.h, dst, clip, cfg->shader - SH_CRT_GDV_MINI)) draw_pixels(ren, v, crtTex[v], crt.w, crt.h, &dst, 0);
+	if (crt.page) crt_page_draw(screen);
+	else if (!crt_draw(ren, crtTex[v][0], crt.w, crt.h, dst, clip, cfg->shader - SH_CRT_GDV_MINI)) draw_pixels(ren, v, crtTex[v][0], crt.w, crt.h, &dst, 0);
 	SDL_RenderSetClipRect(ren, crt.clipped ? &crt.clip : NULL);
 }
 
 /* ui_image_pixels' drawing, into dst on the current (screen) target. */
 static void draw_pixels(SDL_Renderer* ren, int v, SDL_Texture* src, int w, int h, const SDL_Rect* dstp, int lcd) {
 	SDL_Rect dst = *dstp;
-	if (crt.on) { /* (into the picture a CRT shader reads: pixel for pixel, the shader does the scaling) */
+	if (crt.on && crt.page) { /* (a page keeps its look: the picture drawn as without a shader, and its lines noted) */
+		if (lcd) crt_page_lines(dst, h);
+		lcd = 0;
+	} else if (crt.on) { /* (into the picture a CRT shader reads: pixel for pixel, the shader does the scaling) */
 		SDL_SetTextureScaleMode(src, SDL_ScaleModeNearest);
 		SDL_RenderCopy(ren, src, NULL, &dst);
 		return;
@@ -2886,6 +2969,7 @@ static void draw_pixels(SDL_Renderer* ren, int v, SDL_Texture* src, int w, int h
 	SDL_RenderGetClipRect(ren, &clipRect);
 	bool clipped = SDL_RenderIsClipEnabled(ren);
 	SDL_RenderSetClipRect(ren, NULL); /* the clip belongs to the screen, not the pipe target */
+	SDL_Texture* into = SDL_GetRenderTarget(ren); /* (the screen, or a page's picture) */
 	SDL_SetRenderTarget(ren, target);
 	SDL_SetTextureScaleMode(src, SDL_ScaleModeNearest);
 	/* a picture with clear parts (A Link to the Past's items over its map):
@@ -2907,7 +2991,7 @@ static void draw_pixels(SDL_Renderer* ren, int v, SDL_Texture* src, int w, int h
 		SDL_Texture* grid = shader_mask(v, w * k, h * k, gw, gh, k * c);
 		if (grid) SDL_RenderCopy(ren, grid, NULL, NULL);
 	}
-	SDL_SetRenderTarget(ren, NULL);
+	SDL_SetRenderTarget(ren, into);
 	if (clipped) SDL_RenderSetClipRect(ren, &clipRect);
 	SDL_SetTextureScaleMode(target, exact ? SDL_ScaleModeNearest : SDL_ScaleModeLinear);
 	SDL_SetTextureBlendMode(target, alpha ? SDL_BLENDMODE_BLEND : SDL_BLENDMODE_NONE);
@@ -2931,13 +3015,13 @@ static double pixels_spread(SDL_Renderer* ren, int w, int h, const SDL_Rect* dst
 }
 
 double ui_image_pixels_spread(int screen, int w, int h, const char* mode, int lcd) {
-	if (crt.on && crt.screen == screen) return 0;
+	if (crt.on && !crt.page && crt.screen == screen) return 0;
 	SDL_Rect dst = ui_image_rect(screen, w, h, mode);
 	return w > 0 && h > 0 && dst.w > 0 && dst.h > 0 ? pixels_spread(views[screens[screen].view].ren, w, h, &dst, lcd) : 0;
 }
 
 SDL_Rect ui_image_rect(int screen, int w, int h, const char* mode) {
-	if (crt.on && crt.screen == screen) return (SDL_Rect) { 0, 0, crt.w, crt.h };
+	if (crt.on && !crt.page && crt.screen == screen) return (SDL_Rect) { 0, 0, crt.w, crt.h };
 	SDL_Rect area = screens[screen].pic, dst;
 	fit_rect_at(&area, w, h, mode, screens[screen].align, &dst);
 	return dst;

@@ -77,7 +77,8 @@ typedef struct GameModule {
 	bool (*frozen)(void);                 /* the game stopped: no frames, no sound (SOTN-6) */
 	void (*tick)(void);                   /* after the frames: the game's memory read again */
 	void (*before_draw)(void);            /* once a drawing: the view's glide */
-	bool (*draw)(int s);                  /* the second screen; false: nothing of its own now */
+	bool (*draw)(int s);                  /* the second screen; false: nothing of its own now. It says how many lines its page has
+	                                       * (ui_shader_over, or a picture drawn with SHADER_ON), for Look > Shader: ui.h */
 	bool (*draw_game)(int s);             /* the game's screen, when it isn't the game's picture (the logo there) */
 	void (*draw_over_game)(int s, SDL_Rect img, bool covers); /* over the game's picture; covers: the player hasn't turned them off */
 	int (*touch)(const Pointer* p);       /* 0 not its, 1 taken, 2 taken and the view changed */

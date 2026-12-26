@@ -134,6 +134,12 @@ are any.
   the scene's edge with a slide, a cut or the start's band. The player's
   Game screen isn't changed. Super Mario World's falling item stays as it
   is: it only runs with the game below (SMW-11).
+- **The CRT shaders are on the second screen too, on every kind of page**
+  (Dec 25, 2026, #238; picked from pictures of thirteen pages at the Duo's
+  and the Thor's sizes), under the one Shader setting. A page is read
+  *sharp*: it keeps its own detail, and only the lines and the glow are the
+  shader's. Read as the game's picture is, at the lines alone, it blurred
+  small numbers and A Link to the Past's map zoomed out.
 - **One renderer patch, the owner's exception** (Dec 2, 2026):
   `retrods_hide` in bsnes's patch, for Super Mario World's status bar when
   the player hides it (SMW-21); hidden by default since Dec 3, 2026. The

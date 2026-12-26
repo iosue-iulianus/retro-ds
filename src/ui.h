@@ -205,9 +205,11 @@ void ui_image_pixels_at(int screen, SDL_Texture* const* texPerView, int w, int h
  * the screen): for a picture that carries the game's on, to look as it does */
 void ui_image_pixels_to(int screen, SDL_Texture* const* texPerView, int w, int h, SDL_Rect dstLocal, int lcd);
 /* the player's shader over what's drawn in r (screen-local), as over a
- * picture `lines` high shown there: for a page put together from pieces of
- * several sizes. Nothing with the shader off, or a CRT one on: those read
- * the picture, below */
+ * picture `lines` high shown there: how a second screen's page says how many
+ * lines it has, if it's put together from pieces of several sizes (one drawn
+ * whole by ui_image_pixels has its own, by `lcd`: SHADER_ON). A pattern
+ * (Basic scanlines) is laid over it here; a CRT shader takes the lines from
+ * here once the page is finished (ui_crt_page_begin). Nothing with the shader off */
 void ui_shader_over(int screen, SDL_Rect r, int lines);
 /* The game's screen through a CRT shader (crt.h, #229): between the two
  * calls the screen is a picture w x h, in the game's own pixels, and all
@@ -217,6 +219,13 @@ void ui_shader_over(int screen, SDL_Rect r, int lines);
  * where the shader can't run. False: no such picture here, draw as without. */
 bool ui_crt_begin(int screen, int w, int h, SDL_Rect dst);
 void ui_crt_end(int screen);
+/* The same for a second screen's page (#238), at the screen's own size: what's
+ * drawn until ui_crt_end is laid out and drawn as without, and keeps its
+ * detail; the shader's lines are those the page says (ui_shader_over, or a
+ * picture drawn with SHADER_ON). One that says none stays plain. False: no CRT
+ * shader is on, or it can't be made: draw as without. */
+bool ui_crt_page_begin(int screen);
+bool ui_crt_page_on(void); /* between the two, for a page */
 /* Where ui_image_pixels puts a w x h image on a screen (screen-local coords). */
 SDL_Rect ui_image_rect(int screen, int w, int h, const char* mode);
 /* How far ui_image_pixels' smoothing carries a pixel's colour past its

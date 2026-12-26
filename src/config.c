@@ -127,7 +127,7 @@ const char* config_setting_note(const Config* c, const Setting* s) {
 	if (!strcmp(s->key, "shader") && SHADER_IS_CRT(c->shader)) {
 		static int said;
 		if (!said && (said = 1)) fprintf(stderr, "settings: Shader's note says what the CRT shaders need\n");
-		return N_("CRT shaders need medium performance mode or higher. Not tested on the Duo Lite or Pocket DS: use Basic scanlines there.");
+		return N_("CRT shaders work best in medium performance mode or higher. Not tested on the Duo Lite or Pocket DS: use Basic scanlines there.");
 	}
 	return s->note;
 }
@@ -655,7 +655,7 @@ static const Setting settingsTable[] = {
 
 	{ "scale", "Game screen scale", SF_STR, OFFB(scale), ARR(chScale), 0, 0, 0, NULL, "4:3: as on a TV. Pixel Perfect: square pixels at a whole size, the sharpest." },
 	{ "map_scale", "Second screen scale", SF_STR, OFFB(mapScale), ARR(chMapScale), 0, 0, 0, NULL, "How the map or logo fills its screen." },
-	{ "shader", "Shader", SF_INT, OFFB(shader), ARR(chShader), 0, 0, 0, NULL, "Basic scanlines: a pattern over both screens. CRT: the game's screen drawn as an old television's." },
+	{ "shader", "Shader", SF_INT, OFFB(shader), ARR(chShader), 0, 0, 0, NULL, "Basic scanlines: a pattern over both screens. CRT: both screens drawn as an old television's." },
 	{ "lcd_strength", "Pattern strength", SF_INT, OFFB(lcdStrength), NULL, 0, 0, 100, 5, "%", "How dark the scanlines are." },
 
 	{ "swap", "Game screen", SF_BOOL, OFFB(swap), ARR(chSwap), 0, 0, 0, NULL, "Which screen the game is on." },

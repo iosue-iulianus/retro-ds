@@ -513,23 +513,32 @@ failure on purpose and sees it found). Yoshi's Island as the example:
    that isn't retired named by a case's `rules`, or on the file's
    `by_hand` with why (`YI-10`, `YI-24`); a fresh boot (`yi-fresh-boot`:
    `"fresh_boot": true`, `"sanitize": true`).
-6. **Its soak**: `yi-soak`, `"soak": {"ticks": 2500, "seed": 7}`,
+6. **Its page under a CRT shader**, `yi-shader-page` (#238): `"settings":
+   {"shader": "crt-gdv-mini"}`, `"env": {"SDL_RENDER_DRIVER": "opengles2"}`,
+   the page open, and two checks of the log: a `log` for
+   `^shader: the second screen's page: 224 lines in ` (its own number) and a
+   `no_log` for `is plain`, which the log says of a page that gives no lines
+   (`docs/ARCHITECTURE.md`, Adding a game, step 3). No golden (each GPU
+   rounds its own way), and not `"heavy"`, or no pull request would run it.
+   A game no shader goes over is named in `suite_check.py`'s
+   `NO_PAGE_SHADER` with why: the Dreamcast's VMU is the only one.
+7. **Its soak**: `yi-soak`, `"soak": {"ticks": 2500, "seed": 7}`,
    `"heavy": true`. A branch's check runs its first 300 ticks (`short_ticks`
    to change that) when the branch changes the game's own files, the heavy run all of it, so `ticks` must be
    more than the short length. A soak written as a check
    (`tools/checks_ff6.py`'s `ff6soak`) reads `RETRODS_SOAKS` for its two
    lengths and is on `tools/regress.py`'s `SOAK_CHECKS`.
-7. **Its pages.** A page RetroDS draws for it (a Settings tile, a pause
+8. **Its pages.** A page RetroDS draws for it (a Settings tile, a pause
    menu page, a Help tab, an integration, a pause menu layout) is a run's
    page in `tools/theme_check.py`'s `RUNS`, described as the source names
    it ("Settings > NAME", "the NAME page", "Help: NAME", "Settings >
    Integrations, NAME chosen", "NAME:") with its `MARKS`. Its settings on
    the This game page are drawn by the same code as Super Mario World's
    (`pause-this-game`).
-8. **Run it.** `scripts/check-games.sh yi` twice: it must pass both. Its
+9. **Run it.** `scripts/check-games.sh yi` twice: it must pass both. Its
    cases' times are recorded (`build/regress-times.json`, read from every
    worktree) for the longest-first order; a case with none is a warning.
-9. **On every core.** A new script or runner takes `-j/--jobs` (the cores
+10. **On every core.** A new script or runner takes `-j/--jobs` (the cores
    less one by default) and builds with `make -j"$(nproc)"`; one that must
    run one thing at a time says why in a `serial:` comment
    (`tools/duo_run.py`: one Duo). The check warns about any other.

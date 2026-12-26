@@ -302,6 +302,7 @@
     "seed": 11
    }
   },
+  {"id": "sm-shader-pages", "rules": [], "golden": [], "settings": {"shader": "crt-gdv-mini"}, "env": {"SDL_RENDER_DRIVER": "opengles2"}, "expect": "#238, one picture in the game's own pixels, and a map. Shader on CRT gdv-mini: the map page and the SAMUS page through it, BRINSTAR, SAMUS and the plates' words as sharp as without, the lines on the pages' own rows; the frame and the map in it under one set of lines, with no seam between them.", "state": "crateria-ship", "script": ["60 SHOT:map", "61 TAP:top:0.78,0.93", "120 SHOT:samus"], "checks": [{"type": "no_log", "what": "the shader was drawn", "match": "^shader.*(not drawn|didn't|is plain)"}, {"type": "log", "what": "the page's 178 lines", "match": "^shader: the second screen's page: 178 lines in 183,0 1553x1080"}]},
   {
    "id": "sm-scanlines",
    "rules": [],
