@@ -154,7 +154,7 @@ are any.
   game has a status page of its own there, seen only when saving: it's kept,
   bigger, and comes up on the big map and inside every house and cave. A
   world's list has the flag the map hangs beside each level (the bosses too:
-  a listed exception) and a count of Bonus Coins. The game starts on the
+  a listed exception, kept after seeing the finished pages) and a count of Bonus Coins. The game starts on the
   bottom screen (DKC3-9).
 - **Mega Man X: the game's own weapons screen, bigger** (Dec 24, 2026, #243,
   from mockups): its arrangement kept, over X beside the weapons (easier to
