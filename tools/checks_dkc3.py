@@ -207,8 +207,18 @@ def dkc3_art(rom, data, out):
     ys, xs = np.nonzero(tray[..., 3])
     same = [(np.minimum(31, (tray[y, x, :3].astype(int) >> 3) + (glass[92 + y, x] >> 3)) == game[92 + y, x] >> 3).all() for y, x in zip(ys, xs)]
     report("dkc3art", np.mean(same) > TRAY_SAME, "the items' row and the cogs' tray where the game has them: %.0f%% of their pixels, the rest under a cog" % (100 * np.mean(same)))
+    # DKC3-16: the page's lettering over each picture: 3 to 1 over the middle of what's behind it
+    light = lambda c: np.where(c <= .03928, c / 12.92, ((c + .055) / 1.055) ** 2.4) @ [.2126, .7152, .0722]
+    green = np.concatenate([p[p[..., 3] > 0][:, :3] for (name, i), p in piece.items() if name == "numbers" and 15 <= i < 25])
+    green = np.median(light(green / 255)) + .05
+    over = [green / (np.median(light(piece[("behind", i)][30:165, :, :3] / 255)) + .05) for i in range(1, 11)]
+    report("dkc3art", min(over) >= 2.95, "the status page's green over the backdrops: %.1f to 1 at the least" % min(over))
     o = os.path.join(out, "title")
-    harness(rom, o, ["wait 1500", "shot game"], "title")
+    harness(rom, o, ["wait 1500", "shot game", "tap START", "wait 200", "shot select"], "title")
+    mine, game = piece[("behind", 2)][:184], rgb(o + "/select.png")[:184]
+    wood = mine[..., :3].any(2)
+    same = (mine[..., :3] == game.astype(int) * 42 // 100).all(2)[wood].mean()
+    report("dkc3art", same > .85, "the file select's shelves, darkened: %.0f%% of their pixels, the rest under its slots" % (100 * same))
     a, b = rgb(o + "/game.png")[:224], rgb(os.path.join(out, "title.png"))
     report("dkc3art", (a == b).all(), "the logo is the game's title screen, pixel for pixel (%d off)" % (a != b).any(2).sum())
 
@@ -218,6 +228,7 @@ LETTER_OBJECT = 0x0A9E      # (put where nothing is in front of it)
 BONUS_COIN_Y = 0x0954 + 0x16 # (the Bonus Coin's in level-bonus-coin, out of the way of the sign)
 LETTERS = (0x423A, 0x4254, 0x4280, 0x42AC)
 TRAY_SAME = .85
+SNOWY = 5                   # (K3, its map darker than the others)
 
 
 def boot(world, spot, bits, **k):
@@ -256,7 +267,7 @@ def named(piece, name, shot):
 
 def dkc3_maps(rom, data, out):
     k, n = check_part()
-    game, bad, flags, read = Rom(rom), [], 0, 0
+    game, bad, flags, read, like = Rom(rom), [], 0, 0, []
     FLAG = {"pink": 0, "pink flying": 1, "blue": 2, "blue flying": 3, "K": 4, "K flying": 4}
     todo = [(w, v) for w in range(1, WORLDS + 1) for v in range(3)]
     mine = [t for i, t in enumerate(todo) if i % n == k - 1]
@@ -280,6 +291,9 @@ def dkc3_maps(rom, data, out):
             text = harness(rom, o, lines + ["wait 60", "dkc3 art art", "dkc3 state"] + [x for i in range(8) for x in ("shot m%d" % i, "wait 8")] + ["dumpram r"], "map", env={"RETRODS_SAVE": o + "/s.srm"})
             piece = pieces(text, rgba(o + "/art.png"))
             shots = [rgb("%s/m%d.png" % (o, i))[:224] for i in range(8)]
+            # DKC3-16: the world's map, darkened (what's on it, and its water moving, isn't there)
+            mine_, much = piece[("behind", 2 + w)][:190, :, :3], 21 if w == SNOWY else 34
+            like.append(max((mine_ == s[:190].astype(int) * much // 100).all(2).mean() for s in shots))
             name = names_of(ram(o + "/r.ram"))[which - 1]
             rows = re.findall(r"^dkc3 row (\w+(?: flying)?)( pennant)? (.*?)(!?) (?:rooms|no rooms)", text, re.M)
             order = [x[2] for x in levels if x[2] >= 0x25] + [0x1C + w]
@@ -300,6 +314,7 @@ def dkc3_maps(rom, data, out):
                 if max(place_of(p[:16], s, 12, 3)[0] for p in kinds for s in shots[:2]) < .7 and not (other == 0x34 and r[0][0] == "K"):   # (that one hangs in a tree's shade, its colors darker)
                     bad.append("%s's flag isn't %s%s" % (r[2], r[0], r[1]))
     report("dkc3maps", read >= len(mine) and flags >= len(mine) * 3 and not bad, "%d maps: %d names written as their rows have them, %d flags%s" % (len(mine), read, flags, "; not: " + "; ".join(bad[:6]) if bad else ""))
+    report("dkc3maps", min(like) > .6, "the maps as backdrops: %.0f%% of the pixels the game's, darkened, at the least" % (100 * min(like)))
 
 
 def enter(level, parent=None):

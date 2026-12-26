@@ -1,4 +1,19 @@
 {
+ "dkc3-backdrop-file-select": {
+  "page": "c7b9b89a508cd38f2a4303a18c6fce8d5a94f69cd14c853a687c6ee60c535157"
+ },
+ "dkc3-backdrop-mountains": {
+  "page": "8aeb832be705f8affaf15549ce02eeaeb0377f404c3a6ced7166f259f1003bc8"
+ },
+ "dkc3-backdrop-world": {
+  "held": "253e087987ae9c5f381705a453905ed3b53dd54145bf9a1e0083131f41dc0fd9",
+  "lake": "f97eaf38526759523d806b0838151b62f19bc864ca8b56afeba60d6fec83c32a",
+  "page": "905b33aa1dc53be2879f222bc240efaa8cfe9503952882d821e14f874f18f3cb",
+  "status": "c5ee8ba1dd749dc632f698f0d1b917717f4b2414e683f6cea80b61bbc4336bd0"
+ },
+ "dkc3-backdrop-world-big-map": {
+  "page": "8cb36b784f2da298b508da5c5440b3d439391794ecf54cd86980d54e6d1d5803"
+ },
  "dkc3-bonus-coin": {
   "back": "949f7f138f62c167df7788ee366f53a2a80f0d70e849ce075d80ff3b3024e412",
   "taken": "db60b99422129d3680e8b91f9bb477c5922abae2381f6518c1ad56b5c9587ec1"
@@ -112,7 +127,8 @@
   "status": "8a841de5a2c826651d09c7c2092b90dfece2714174fed258cacbd7131a492cee"
  },
  "dkc3-this-game": {
-  "row": "c2f56a7610ca2324179b467b68613198ffdea1e16d85f12d1e8992cd0c9751a3"
+  "mountains": "991cf9bd4087bb912f3f56d9a2dca110932d94979908bac43f3d3cc94623289d",
+  "row": "989f3dd7b971ac2976543015dbefa2e8b8c0af64bcceef73970dfee710b77eaa"
  },
  "dkc3-three-rooms": {
   "page": "236467d46d2e73d872077ba53a6a71e1cebe5ea67dfd9728ffc3f7903ca27f82"

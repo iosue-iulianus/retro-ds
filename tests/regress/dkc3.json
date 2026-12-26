@@ -515,16 +515,20 @@
   {
    "id": "dkc3-this-game",
    "rules": [
-    "DKC3-8"
+    "DKC3-8",
+    "DKC3-16"
    ],
-   "expect": "The pause menu's This game page has Game screen counters, on Hide; the page stays on the second screen. The menu's time of day, top left, is left out of the comparison.",
+   "expect": "The pause menu's This game page has Second screen backdrop, on Television, and Game screen counters, on Hide; the page stays on the second screen. mountains: the backdrop turned to Mountains, and they're behind the page at once, the menu still open. The menu's time of day, top left, is left out of the comparison.",
    "state": "level-part-collected",
    "script": [
     "30 HOME",
     "34 -",
     "50 R",
     "54 -",
-    "70 SHOT:row"
+    "70 SHOT:row",
+    "80 RIGHT",
+    "84 -",
+    "110 SHOT:mountains"
    ],
    "golden_mask": [
     [
@@ -533,6 +537,69 @@
      160,
      90
     ]
+   ]
+  },
+  {
+   "id": "dkc3-backdrop-mountains",
+   "rules": [
+    "DKC3-16"
+   ],
+   "expect": "Second screen backdrop on Mountains. page: the level page as ever, behind it snowy mountains under a dark blue sky instead of the television, over the whole screen; every letter and number easy to read.",
+   "state": "level-part-collected",
+   "settings": {
+    "dkc3_backdrop": "mountains"
+   },
+   "script": [
+    "60 SHOT:page"
+   ]
+  },
+  {
+   "id": "dkc3-backdrop-file-select",
+   "rules": [
+    "DKC3-16"
+   ],
+   "expect": "Second screen backdrop on File select, the pages on the lower screen. page: a world's list on dark wooden shelves, the whole screen covered, and none of the file select's buttons (COPY, ERASE).",
+   "state": "map-world-2",
+   "settings": {
+    "dkc3_backdrop": "select",
+    "swap": 0
+   },
+   "script": [
+    "60 SHOT:page"
+   ]
+  },
+  {
+   "id": "dkc3-backdrop-world",
+   "rules": [
+    "DKC3-16",
+    "DKC3-10"
+   ],
+   "expect": "Second screen backdrop on World map. page: Kremwood Forest's list on its own map, darkened. held: a swipe on its way: the forest goes out to the right with its list, Lake Orangatanga's map comes in with its own. lake: the lake's. status: the status page on the forest's map again, where the Kongs are.",
+   "state": "map-world-2",
+   "settings": {
+    "dkc3_backdrop": "world"
+   },
+   "script": [
+    "60 SHOT:page",
+    "70 SWIPE:top:0.3,0.5,0.7,0.5",
+    "73 SHOT:held",
+    "130 SHOT:lake",
+    "140 SWIPE:top:0.3,0.5,0.7,0.5",
+    "200 SHOT:status"
+   ]
+  },
+  {
+   "id": "dkc3-backdrop-world-big-map",
+   "rules": [
+    "DKC3-16"
+   ],
+   "expect": "Second screen backdrop on World map, the Kongs on the big map. page: the status page on the map of the last world reached, Kremwood Forest.",
+   "state": "map-big",
+   "settings": {
+    "dkc3_backdrop": "world"
+   },
+   "script": [
+    "60 SHOT:page"
    ]
   },
   {
@@ -552,9 +619,10 @@
     "DKC3-2",
     "DKC3-4",
     "DKC3-7",
-    "DKC3-12"
+    "DKC3-12",
+    "DKC3-16"
    ],
-   "expect": "Each picture on the pages, the television and the logo pixel for pixel as the game draws them.",
+   "expect": "Each picture on the pages, the television and the logo pixel for pixel as the game draws them. The file select's shelves as a backdrop the game's own, darkened; the status page's green 3 to 1 over every backdrop.",
    "check": "dkc3art"
   },
   {
@@ -563,9 +631,10 @@
    "rules": [
     "DKC3-3",
     "DKC3-6",
-    "DKC3-14"
+    "DKC3-14",
+    "DKC3-16"
    ],
-   "expect": "Every world's map from saves that differ: each level's flag on the map the one its row has, each name written there with \"!\" or without as its row has it, in English and in French (part 1 of 3).",
+   "expect": "Every world's map from saves that differ: each level's flag on the map the one its row has, each name written there with \"!\" or without as its row has it, in English and in French (part 1 of 3). Each world's map as a backdrop the game's own, darkened.",
    "check": "dkc3maps",
    "part": [
     1,
@@ -578,9 +647,10 @@
    "rules": [
     "DKC3-3",
     "DKC3-6",
-    "DKC3-14"
+    "DKC3-14",
+    "DKC3-16"
    ],
-   "expect": "Every world's map from saves that differ: each level's flag on the map the one its row has, each name written there with \"!\" or without as its row has it, in English and in French (part 2 of 3).",
+   "expect": "Every world's map from saves that differ: each level's flag on the map the one its row has, each name written there with \"!\" or without as its row has it, in English and in French (part 2 of 3). Each world's map as a backdrop the game's own, darkened.",
    "check": "dkc3maps",
    "part": [
     2,
@@ -593,9 +663,10 @@
    "rules": [
     "DKC3-3",
     "DKC3-6",
-    "DKC3-14"
+    "DKC3-14",
+    "DKC3-16"
    ],
-   "expect": "Every world's map from saves that differ: each level's flag on the map the one its row has, each name written there with \"!\" or without as its row has it, in English and in French (part 3 of 3).",
+   "expect": "Every world's map from saves that differ: each level's flag on the map the one its row has, each name written there with \"!\" or without as its row has it, in English and in French (part 3 of 3). Each world's map as a backdrop the game's own, darkened.",
    "check": "dkc3maps",
    "part": [
     3,
