@@ -1,0 +1,104 @@
+# title: Donkey Kong Country 3: Dixie Kong's Double Trouble! (USA) (En,Fr)
+# for #233 (Dec 26, 2026). The first names came from public notes on the game, taken as
+# claims: each was written or played here, and says so. One only read says so too
+
+7E004A 2 frame_routine  what the console runs each frame
+    8348 in a level, 8362 on a map, 8370 the file select and a bonus room's announcement, 832B loading: 129 rooms entered, nine maps
+7E004E 2 mode_routine  with mode_bank, what kind of screen is up: B3:8076 a level, a boss or a bonus room, B2:98BA a bonus room's announcement, 80:8493 loading one, B4:B179 a map, B4:9930 a shop, B4:9ED0 a bird cave
+    the same rooms and maps; 80:8493 written with a level's number starts that level
+7E0050 2 mode_bank
+    the same
+7E005A 2 clock  a frame each, paused or not
+    read before, in and after a pause
+7E00C0 2 room  the level's or bonus room's number
+    written on a map: 40 levels, 8 bosses and 81 bonus rooms entered so
+7E00C2 4 play_time  frames, stopped while paused
+    a save made with 75 minutes: 01:15 in the file select; read through a pause
+7E04C4 2 players  2 a contest
+    a save made so
+7E04C6 2 contest_turn
+    from public notes, only read as 0
+7E04EA 2 bonus_room  which of the level's bonus rooms this is, 1 to 3, 0 none
+    ten rooms of four levels entered by the game's own way out
+7E04F9 2 front_kong  the leading Kong's object: 0878 Dixie, 08E6 Kiddy
+    the Kongs swapped with SELECT, both ways
+7E05AF 2 game_flags  40 paused, 4000 both Kongs here
+    paused and gone on; a save with 4000 has both
+7E05B5 2 kong  0 Dixie leads, 1 Kiddy
+    the Kongs swapped with SELECT, both ways
+7E05B7 2 start  where in the level the Kongs start
+    2, 3 or 4 after a bonus room, as the level's record says
+7E05B9 2 level  the level the room is part of
+    stays the level's in its bonus rooms: ten of them
+7E05C9 2 bear_coins
+    one picked up in three levels, each Kong; written: Wrinkly's television shows it
+7E05CB 2 bonus_coins
+    one won in four rooms; written: Wrinkly's television shows it
+7E05CD 2 banana_birds
+    written: Wrinkly's television shows it
+7E05CF 2 dk_coins
+    one picked up; written: Wrinkly's television shows it
+7E05D3 2 bananas  digits, as shown
+    written and shown; what is still to get in a bonus room that counts something
+7E05D5 2 lives
+    the four letters picked up in three levels, each Kong: one more
+7E05D7 2 kong_letters  K 1, O 2, N 4, G 8; 0 on entering a level
+    each picked up, in three levels, each Kong; all four stay F
+7E05E5 2 world  0 the overworld, 1 to 8 a world
+    saves made with each; the eight entered from the overworld
+7E05E7 2 spot  the map's spot the Kongs stand on
+    saves made with it
+7E05FB 2 map_events
+    from public notes; 21 set on the way back from a boss
+7E0603 1 cogs_held
+    written 1 and 5: so many in the television's tray
+7E0604 1 cogs_flying  flown from the tray, or on their way
+    written 2: they fly in
+7E0605 2 items_held  a bit each: 1 patch, 2 and 2000 a ski each, 4 shell, 8 mirror, 10 present, 20 bowling ball, 40 flower, 80 wrench
+    all eight written: the television shows each
+7E0607 2 items_given  the same bits
+    all eight written: the television shows each in grey
+7E0632 101 places  a byte a place, by its number: 1 reached, 2 beaten (a bird taken), 4 8 10 its first, second, third bonus room won, 20 its DK Coin taken, 40 beaten with Kiddy in front
+    levels 25 to 4C, bosses 1D to 24, bird caves 10 to 1C: three levels and seven bosses finished (2, and the next one's 1), four rooms won (4, 8, 10), a DK Coin taken in two (20), four caves entered with 2 and without. The map's flag follows it: K not beaten, pink beaten, blue with 40, flying once 4, 8 and 10 are all there (limp before), a yellow pennant with 20. A level with fewer than three rooms has the missing ones' bits from the start
+7E06D6 2 language  0 English, 1 French
+    a save with 1: the map says Péril du Lac
+7E18CB 2 bananas_shown
+    written: the counter shows it
+7E18CD 2 bananas_going
+    written with it
+7E18CF 2 bananas_timer  frames the counter stays
+    written: it comes out
+7E18D1 2 lives_shown
+    written: the counter shows it
+7E18D5 2 lives_timer  frames the counter stays
+    written: it comes out
+7E18F1 2 bananas_kept  in a bonus room that counts, 8000 and the player's own bananas
+    22 in hand, eight rooms entered: 8022 there, and 22 again after
+7EA7BA 2x85 map_names  each name's place from 7EA9DE on, unpacked for a map, ended by 0
+    the names of the nine maps, read there and seen
+
+sram+0062 650 file_1  the sum (16 bits) and the exclusive or of the words from +6 on, "R", the players; at +6 a player's record, 142 long, then the contest's other. In it the name, +A play_time, +E the percentage, +F game_flags, +13 the five counts, +1D the memory from 7E05E3 to 7E06A2, +DD kong, +DE language
+    saves made so are loaded: each world, spot, count and place
+sram+02EC 650 file_2
+    from public notes, not proven
+sram+0576 650 file_3
+    from public notes, not proven
+
+FD0000 2x163 levels  each one's record: its type (1 a level, 2 a bonus room, 3 a boss), its starts, its ways out: a bonus room and the start it comes back to
+    the rooms entered so are the level's own, and the start after one as it says
+FE0000 2x163 level_things  each one's list: a kind, x, y, a script (by the table at FF0040)
+    entries replaced as they were read: letters, Bear Coins and Bonus Coins put beside the start
+B4CFB9 2x9 maps  each map's record: +6 its spots, +8 its paths
+    read for the nine maps, all as they look
+BC8000 0 poses  5 bytes a sprite's picture, its number the offset: where its header, pieces and tiles are, then its box
+    a KONG letter and a Bonus Coin put together from it: every pixel the screen's. The second game's format, but for the box. Turning pictures, eight each, 5 apart: K 206C, O 2094, N 20BC, G 20E4, Bear Coin 2733, DK Coin 275B, Bonus Coin 2783
+FC0000 0 map_font  64 bytes a letter, 8 x 16; the television's numbers are it in green
+    the letters' tiles in video memory
+FFE380 0 counter_digits  0 to 9: the top halves, then the bottom ones, 8 x 8 each
+    the digits' tiles in video memory
+B79DF5 4x20 texts  how long and where, English; French from B79E45: 14 the names of levels and places. Packed letter by letter by the tree at B79EE5
+    the names unpacked: the same as in memory
+D2FF14 0 television  its tiles, packed as the second game's screens are
+    unpacked: the same as video memory
+D3FE2A 0 file_select  its tiles, packed so
+    unpacked: the same as video memory
