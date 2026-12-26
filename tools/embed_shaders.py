@@ -34,7 +34,50 @@ def source(file):
     missing = set(values) - used
     if missing:
         raise SystemExit("%s: no #define for %s" % (file, ", ".join(sorted(missing))))
-    return "\n".join(out).rstrip("\n") + "\n"
+    return page("\n".join(out).rstrip("\n") + "\n", file)
+
+
+# A second screen's page (#238), with PAGE defined (crt.c): the picture is the
+# whole screen at its own size, and each pixel is read where it is, not at the
+# lines' middles, so a page keeps its detail and only the lines and the glow
+# are the shader's. Without PAGE a shader is as its author wrote it.
+PAGE_TC = """#ifdef PAGE
+#if defined(GL_ES) && defined(FRAGMENT) && !defined(GL_FRAGMENT_PRECISION_HIGH)
+#define PAGE_PRECISION mediump
+#elif defined(GL_ES)
+#define PAGE_PRECISION highp
+#else
+#define PAGE_PRECISION
+#endif
+varying PAGE_PRECISION vec2 PageTC; /* (1920 across: more than mediump tells apart) */
+#endif
+"""
+
+
+def page(s, file):
+    def sub(a, b):
+        nonlocal s
+        if s.count(a) != 1:
+            raise SystemExit("%s: %r is in it %d times" % (file, a, s.count(a)))
+        s = s.replace(a, b)
+
+    def instead(a, b):
+        sub(a, "#ifdef PAGE\n%s\n#else\n%s\n#endif" % (b, a))
+    vertex, fragment = s.split("void main()")[0], s.rindex("void main()")
+    s = s[:fragment] + PAGE_TC + s[fragment:]
+    s = s.replace("void main()", PAGE_TC + "#ifdef PAGE\nuniform vec2 PageY; /* the picture's first row and height, in the screen's */\n#endif\nvoid main()", 1)
+    assert s.startswith(vertex)
+    at = s.index("{", s.index("void main()")) + 1
+    s = s[:at] + "\n#ifdef PAGE\n    PageTC = vec2(TexCoord.x, PageY.x + TexCoord.y*PageY.y);\n#endif" + s[at:]
+    if file == "crt-gdv-mini.glsl":
+        a = s.index("\tvec3 ul = ")
+        b = s.index("\n", s.index("\tvec3 dr = "))
+        instead(s[a:b], "\tvec3 ul = COMPAT_TEXTURE(Texture, PageTC).xyz, ur = ul, dl = ul, dr = ul;")
+    elif file == "crt-pi.glsl":
+        instead("\t\tvec3 colour = texture2D(Texture, tc).rgb;", "\t\tvec3 colour = texture2D(Texture, PageTC).rgb;")
+    else:
+        instead("\tCOMPAT_PRECISION vec3 colour = COMPAT_TEXTURE(Source, p).rgb;", "\tCOMPAT_PRECISION vec3 colour = COMPAT_TEXTURE(Source, PageTC).rgb;")
+    return s
 
 
 def main():

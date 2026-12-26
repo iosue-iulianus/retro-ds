@@ -151,6 +151,18 @@ Each game's rules, addresses and data formats are its page in
   with what's still to find. Its backgrounds and title are packed in the
   cartridge (`unpack`). Its counters are left out as the first game's
   (DKC2-7). Read only, nothing written.
+- **Mega Man X** (USA 1.0 and 1.1; `src/mmx.c`, `game_mmx.c`;
+  `docs/games/mega-man-x.md`). The game's weapons screen, live and bigger, in
+  a stage; at the stage select, a page of the eight stages (MMX-12). Its art
+  is packed in the cartridge
+  (`unpack`); the frame is drawn at the size the screen needs from its own
+  repeating tiles (`make_frame`), so the picture is sent to the GPU again
+  only when that changes. A tap on a weapon writes the one beside it to the
+  game's memory (one byte, `$7E0BDB`: MMX-10) and presses the game's Select L
+  or Select R once, as the player set them (MMX-5); a Sub Tank is used by
+  one of the game's own health capsules, written into a free place among its
+  items, so the game does the filling (MMX-13). The weaknesses found (MMX-14) are kept in RetroDS's
+  states (`MMXW`).
 - **Super Mario World 2: Yoshi's Island** (USA 1.0 and Rev 1; `src/yi.c`,
   `game_yi.c`; YI-1 to 24). A Super FX game. The second screen is put
   together from the game's own pictures taken on a hidden core copy (YI-7:
@@ -273,10 +285,20 @@ This game rows; where its `draw` says false, the default's VMU is drawn.
    Its files go on two lists of sources: the `Makefile`'s, and
    Android's (`android/app/src/main/cpp/CMakeLists.txt`), which only an
    APK build shows.
-3. Nothing in `game.c`. If the game needs something no hook gives, that is
+3. **Its page says how many lines it has**, for Look > Shader: at the end
+   of the module's `draw`, `if (SHADER_ON) ui_shader_over(s, r, lines)`:
+   `r` is where the page is on the screen, `lines` how many rows of the
+   console's pixels it stands for (`SNES_H` for a page put together from
+   pieces of several sizes: `k2_draw`; the page's own rows where all of it
+   is at one scale: `mw_draw`). A picture drawn whole with
+   `ui_image_pixels(..., SHADER_ON)` says it by itself. Basic scanlines and
+   the CRT shaders both go by it. Without it the page stays plain
+   under either, and `tools/suite_check.py` fails until a case shows the
+   page under a CRT shader.
+4. Nothing in `game.c`. If the game needs something no hook gives, that is
    a new hook (declared in `modules.h`, inherited in `module_session`,
    called from one place), never a test for the game.
-4. The suite: `docs/TESTING.md`, Adding a game to the suite.
+5. The suite: `docs/TESTING.md`, Adding a game to the suite.
 
 **Facts of a console stay in `system.c`** (its files, its core and BIOS,
 its RAM, its stick): they are about the core, not about a second screen.
@@ -345,6 +367,9 @@ its RAM, its stick): they are about the core, not about a second screen.
 - `dkc2.c` / `dkc2.h`, `game_dkc2.c`: the same for Donkey Kong Country 2,
   apart from the first game's: what the two have in common is how a page is
   made, not what it's made from.
+- `mmx.c` / `mmx.h`: Mega Man X's second screen from the ROM and the game's
+  memory: its weapons screen's art unpacked, the page laid out, what a tap
+  presses next; `game_mmx.c` shows it in a play session and makes the taps.
 - `yi.c` / `yi.h`: Yoshi's Island's second screen: the game's state and
   battery save read, the hidden copy's runs (the glyph sheet, the
   player's panels, the logo), the pages put together from the game's own
@@ -380,7 +405,7 @@ its RAM, its stick): they are about the core, not about a second screen.
   of each release's dumps.
 - `game.c`: a play session (the loop: emulation, pacing, input, states,
   bug reports, the quick bar; the drawn second screens in `game_sm.c`,
-  `game_alttp.c`, `game_smw.c`, `game_dkc.c`, `game_dkc2.c`, `game_yi.c`,
+  `game_alttp.c`, `game_smw.c`, `game_dkc.c`, `game_dkc2.c`, `game_mmx.c`, `game_yi.c`,
   `game_ff6.c` and `game_sotn.c`, each behind its module's row and called through `gm`,
   the session's module; what `game.c` gives them all in `game_screens.h`). The
   game's picture is `texW` x `texH` as the core draws it, shown as `picW` x
@@ -414,11 +439,13 @@ its RAM, its stick): they are about the core, not about a second screen.
   30 s or a minute kept encoded in memory, Save Clip muxes them to
   Pictures/RetroDS (screenshots go there too) and tells the media store.
   The log's `clips:` line every 300 frames gives its cost.
-- `crt.c`: the CRT shaders (#229, `docs/MENUS.md`): one pass over the
-  game screen's finished picture, in SDL's own OpenGL ES context between
+- `crt.c`: the CRT shaders (#229, #238, `docs/MENUS.md`): one pass over the
+  game screen's finished picture, and one over the second screen's page, in
+  SDL's own OpenGL ES context between
   its draws, with the state SDL remembers put back. The shaders are in
   `crt_data.c`, made from `third_party/crt-shaders/` by
-  `tools/embed_shaders.py`.
+  `tools/embed_shaders.py`, which gives each its way to read a page (`PAGE`).
+  A new game's page needs only to say its lines (`ui_shader_over`).
 - `gamepage.c`, `gamesettings.c` (#170): a game's page in the game list
   (Continue, its save states, achievements, gallery; `library.c` opens it
   in the list's place, draws the art beside it and starts the game from

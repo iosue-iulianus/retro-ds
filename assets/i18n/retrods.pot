@@ -814,7 +814,7 @@ msgid "Basic scanlines"
 msgstr ""
 
 #: src/config.c
-msgid "Basic scanlines: a pattern over both screens. CRT: the game's screen drawn as an old television's."
+msgid "Basic scanlines: a pattern over both screens. CRT: both screens drawn as an old television's."
 msgstr ""
 
 #: src/library.c
@@ -1416,7 +1416,7 @@ msgid "CRT pi"
 msgstr ""
 
 #: src/config.c
-msgid "CRT shaders need medium performance mode or higher. Not tested on the Duo Lite or Pocket DS: use Basic scanlines there."
+msgid "CRT shaders work best in medium performance mode or higher. Not tested on the Duo Lite or Pocket DS: use Basic scanlines there."
 msgstr ""
 
 #: src/config.c
@@ -4609,6 +4609,10 @@ msgstr ""
 
 #: src/library.c
 msgid "The VMU Pro will be found on the Wi-Fi."
+msgstr ""
+
+#: src/game_mmx.c
+msgid "The weapons screen, always in view: tap a weapon to switch to it, a Sub Tank twice to use it; at the stage select, what you've found in each stage."
 msgstr ""
 
 #: src/ra.c

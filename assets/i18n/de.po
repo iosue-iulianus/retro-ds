@@ -4365,5 +4365,9 @@ msgstr "Ausblenden: Bananen, KONG-Buchstaben, Münzen und Leben nur auf dem zwei
 msgid "In a level, your letters, coins, lives and the bonus rooms won; on the map, what's still to find in each level."
 msgstr "Im Level deine Buchstaben, Münzen, Leben und die gewonnenen Bonusräume; auf der Karte, was in jedem Level noch fehlt."
 
+#: src/game_mmx.c
+msgid "The weapons screen, always in view: tap a weapon to switch to it, a Sub Tank twice to use it; at the stage select, what you've found in each stage."
+msgstr "Der Waffenbildschirm, immer im Blick: Tippe auf eine Waffe, um zu ihr zu wechseln, und zweimal auf einen Sub Tank, um ihn zu benutzen; bei der Levelauswahl, was du in jedem Level gefunden hast."
+
 msgid "In a level, your bananas, KONG letters, animal tokens, lives and the bonus rooms found; on the map, the world's levels and the bonus rooms still to find."
 msgstr "Im Level deine Bananen, KONG-Buchstaben, Tiermarken, Leben und die gefundenen Bonusräume; auf der Karte die Level der Welt und die Bonusräume, die noch fehlen."

@@ -573,6 +573,7 @@
     }
    ]
   },
+  {"id": "yi-shader-page", "rules": [], "golden": [], "settings": {"shader": "crt-gdv-mini"}, "env": {"SDL_RENDER_DRIVER": "opengles2"}, "expect": "#238: Shader on CRT gdv-mini: the overworld page through it, the level numbers under the cards and the scores easy to read, under even lines from top to bottom; on the game's screen the logo that covers its level panel, through it too.", "state": "duo-2026-12-06-2330-auto", "save": "duo-2026-12-06-2330.srm", "script": ["90 SHOT:page"], "checks": [{"type": "no_log", "what": "the shader was drawn, the page not left plain", "match": "^shader.*(not drawn|didn't|is plain)"}, {"type": "log", "what": "the page's 224 lines", "match": "^shader: the second screen's page: 224 lines in 0,0 1920x1080"}]},
   {
    "id": "yi-scanlines",
    "rules": [],

@@ -25,6 +25,7 @@ GAMES = {
     "smw": ("Super Mario World", ["Super Mario World (USA).sfc"], "super-mario-world", "super-mario-world.md", "SMW", "snes", "--smw"),
     "dkc": ("Donkey Kong Country", ["Donkey Kong Country (USA).sfc"], "donkey-kong-country", "donkey-kong-country.md", "DKC", "snes", "--dkc"),
     "dkc2": ("Donkey Kong Country 2", ["Donkey Kong Country 2*(USA) (En,Fr).sfc"], "donkey-kong-country-2", "donkey-kong-country-2.md", "DKC2", "snes", "--dkc2"),
+    "mmx": ("Mega Man X", ["Mega Man X (USA).sfc", "Mega Man X (USA) (Rev 1).sfc"], "mega-man-x", "mega-man-x.md", "MMX", "snes", "--mmx"),
     "yi": ("Yoshi's Island", ["Super Mario World 2*Yoshi*(USA).sfc"], "yoshis-island", "yoshis-island.md", "YI", "snes", "--yi"),
     "ff6": ("Final Fantasy VI", ["Final Fantasy III (USA).sfc", "Final Fantasy III (USA) (Rev 1).sfc"], "final-fantasy-vi", "final-fantasy-vi.md", "FF6", "snes", "--ff6"),
     "sotn": ("Symphony of the Night", ["Castlevania - Symphony of the Night (USA)/*.cue", "Castlevania - Symphony of the Night (USA).cue"],

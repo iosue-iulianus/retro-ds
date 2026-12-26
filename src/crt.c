@@ -3,6 +3,7 @@
 
 #define SDL_USE_BUILTIN_OPENGL_DEFINITIONS /* (SDL's own copy: a PC may have no GLES headers) */
 #include <SDL_opengles2.h>
+#include <math.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -54,14 +55,18 @@ typedef struct {
 	GLuint id;
 	bool failed; /* (it didn't compile here: not tried again) */
 } Program;
-static Program programs[CRT_COUNT];
-static SDL_Renderer* madeFor; /* the renderer they were compiled in */
-static bool unusable;         /* that renderer can't run them */
+/* one for each renderer: the game's window's and, where the second screen has
+ * its own (Android's software one, when the GPU can't draw there), that one's */
+typedef struct {
+	SDL_Renderer* ren;
+	bool unusable;                  /* it can't run them */
+	Program programs[CRT_COUNT][2]; /* the game's picture's, a page's */
+} Maker;
+static Maker makers[2];
 
 void crt_drop(void) {
 	/* (not deleted: the context may be gone already, and its programs with it) */
-	memset(programs, 0, sizeof programs);
-	madeFor = NULL, unusable = false;
+	memset(makers, 0, sizeof makers);
 }
 
 static bool load_gl(void) {
@@ -72,10 +77,10 @@ static bool load_gl(void) {
 	return ok;
 }
 
-static GLuint compile(const CrtShader* s, GLenum type) {
-	const GLchar* src[2] = { type == GL_VERTEX_SHADER ? "#define VERTEX\n" : "#define FRAGMENT\n", s->source };
+static GLuint compile(const CrtShader* s, GLenum type, bool page) {
+	const GLchar* src[3] = { type == GL_VERTEX_SHADER ? "#define VERTEX\n" : "#define FRAGMENT\n", page ? "#define PAGE\n" : "", s->source };
 	GLuint sh = gl.glCreateShader(type);
-	gl.glShaderSource(sh, 2, src, NULL);
+	gl.glShaderSource(sh, 3, src, NULL);
 	gl.glCompileShader(sh);
 	GLint ok = 0;
 	gl.glGetShaderiv(sh, GL_COMPILE_STATUS, &ok);
@@ -88,13 +93,13 @@ static GLuint compile(const CrtShader* s, GLenum type) {
 }
 
 /* the shader's program, compiled the first time it's used; 0: it can't be */
-static GLuint program(int shader) {
-	Program* p = &programs[shader];
+static GLuint program(Maker* m, int shader, bool page) {
+	Program* p = &m->programs[shader][page];
 	if (p->id || p->failed) return p->id;
 	const CrtShader* s = &crtShaders[shader];
 	Uint64 t0 = SDL_GetPerformanceCounter();
 	p->failed = true;
-	GLuint vs = compile(s, GL_VERTEX_SHADER), fs = vs ? compile(s, GL_FRAGMENT_SHADER) : 0;
+	GLuint vs = compile(s, GL_VERTEX_SHADER, page), fs = vs ? compile(s, GL_FRAGMENT_SHADER, page) : 0;
 	if (!vs || !fs) {
 		if (vs) gl.glDeleteShader(vs);
 		return 0;
@@ -118,21 +123,35 @@ static GLuint program(int shader) {
 		return 0;
 	}
 	p->id = id, p->failed = false;
-	fprintf(stderr, "shader %s: compiled in %.0f ms (%s)\n", s->name,
-	        (double) (SDL_GetPerformanceCounter() - t0) * 1000 / (double) SDL_GetPerformanceFrequency(), (const char*) gl.glGetString(GL_VERSION));
+	fprintf(stderr, "shader %s: compiled in %.0f ms (%s)%s\n", s->name,
+	        (double) (SDL_GetPerformanceCounter() - t0) * 1000 / (double) SDL_GetPerformanceFrequency(), (const char*) gl.glGetString(GL_VERSION), page ? ", for the second screen's page" : "");
 	return id;
 }
 
-bool crt_draw(SDL_Renderer* ren, SDL_Texture* src, int w, int h, SDL_Rect dst, SDL_Rect clip, int shader) {
+static Maker* maker(SDL_Renderer* ren, int shader) {
+	Maker* m = makers[0].ren == ren || !makers[0].ren ? &makers[0] : &makers[1];
+	if (m->ren == ren) return m;
+	memset(m, 0, sizeof *m);
+	m->ren = ren;
+	SDL_RendererInfo ri;
+	m->unusable = SDL_GetRendererInfo(ren, &ri) != 0 || strcmp(ri.name, "opengles2") != 0;
+	if (m->unusable) fprintf(stderr, "shader %s: not drawn: it needs OpenGL ES 2 (this renderer is %s)\n", crtShaders[shader].name, ri.name);
+	return m;
+}
+
+/* What a shader is told: the picture's size and its lines (w, h), how large
+ * they're drawn (ow, oh), the part of that drawn (v0 to v1 of its height);
+ * a page: the picture's first row and height in the texture's */
+typedef struct {
+	float w, h, ow, oh, v0, v1;
+	bool page;
+	float pageY, pageH;
+} Lines;
+
+static bool draw(SDL_Renderer* ren, SDL_Texture* src, SDL_Rect dst, SDL_Rect clip, int shader, const Lines* l) {
 	if (shader < 0 || shader >= CRT_COUNT || !SDL_IntersectRect(&clip, &dst, &clip)) return false;
-	if (ren != madeFor) {
-		crt_drop();
-		madeFor = ren;
-		SDL_RendererInfo ri;
-		unusable = SDL_GetRendererInfo(ren, &ri) != 0 || strcmp(ri.name, "opengles2") != 0;
-		if (unusable) fprintf(stderr, "shader %s: not drawn: it needs OpenGL ES 2 (this renderer is %s)\n", crtShaders[shader].name, ri.name);
-	}
-	if (unusable) return false;
+	Maker* m = maker(ren, shader);
+	if (m->unusable) return false;
 	/* everything SDL still has queued goes first; then its texture bound the
 	 * way SDL keeps track of (and its context current) */
 	SDL_RenderFlush(ren);
@@ -140,10 +159,10 @@ bool crt_draw(SDL_Renderer* ren, SDL_Texture* src, int w, int h, SDL_Rect dst, S
 	if (SDL_GL_BindTexture(src, NULL, NULL) != 0) return false;
 	if (!gl.glDrawArrays && !load_gl()) {
 		memset(&gl, 0, sizeof gl);
-		unusable = true;
+		m->unusable = true;
 		fprintf(stderr, "shader %s: not drawn: OpenGL ES functions missing\n", crtShaders[shader].name);
 	}
-	GLuint prog = unusable ? 0 : program(shader);
+	GLuint prog = m->unusable ? 0 : program(m, shader, l->page);
 	if (!prog) {
 		SDL_GL_UnbindTexture(src);
 		return false;
@@ -171,13 +190,15 @@ bool crt_draw(SDL_Renderer* ren, SDL_Texture* src, int w, int h, SDL_Rect dst, S
 	gl.glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_FALSE); /* (crt-gdv-mini never writes its alpha: the screen's stays solid) */
 
 	static const GLfloat same[16] = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1 };
-	static const GLfloat pos[] = { -1, 1, 1, 1, -1, -1, 1, -1 }, uv[] = { 0, 0, 1, 0, 0, 1, 1, 1 };
+	static const GLfloat pos[] = { -1, 1, 1, 1, -1, -1, 1, -1 };
+	const GLfloat uv[] = { 0, l->v0, 1, l->v0, 0, l->v1, 1, l->v1 };
 	gl.glUseProgram(prog);
 	gl.glUniformMatrix4fv(gl.glGetUniformLocation(prog, "MVPMatrix"), 1, GL_FALSE, same);
 	gl.glUniform1i(gl.glGetUniformLocation(prog, "Texture"), 0);
-	gl.glUniform2f(gl.glGetUniformLocation(prog, "TextureSize"), (GLfloat) w, (GLfloat) h);
-	gl.glUniform2f(gl.glGetUniformLocation(prog, "InputSize"), (GLfloat) w, (GLfloat) h);
-	gl.glUniform2f(gl.glGetUniformLocation(prog, "OutputSize"), (GLfloat) dst.w, (GLfloat) dst.h);
+	gl.glUniform2f(gl.glGetUniformLocation(prog, "TextureSize"), l->w, l->h);
+	gl.glUniform2f(gl.glGetUniformLocation(prog, "InputSize"), l->w, l->h);
+	gl.glUniform2f(gl.glGetUniformLocation(prog, "OutputSize"), l->ow, l->oh);
+	if (l->page) gl.glUniform2f(gl.glGetUniformLocation(prog, "PageY"), l->pageY, l->pageH);
 	gl.glBindBuffer(GL_ARRAY_BUFFER, 0);
 	gl.glVertexAttribPointer(A_POS, 2, GL_FLOAT, GL_FALSE, 0, pos);
 	gl.glVertexAttribPointer(A_UV, 2, GL_FLOAT, GL_FALSE, 0, uv);
@@ -196,4 +217,22 @@ bool crt_draw(SDL_Renderer* ren, SDL_Texture* src, int w, int h, SDL_Rect dst, S
 	gl.glScissor(oldScissor[0], oldScissor[1], oldScissor[2], oldScissor[3]);
 	SDL_GL_UnbindTexture(src);
 	return true;
+}
+
+bool crt_draw(SDL_Renderer* ren, SDL_Texture* src, int w, int h, SDL_Rect dst, SDL_Rect clip, int shader) {
+	Lines l = { (float) w, (float) h, (float) dst.w, (float) dst.h, 0, 1, false, 0, 1 };
+	return draw(ren, src, dst, clip, shader, &l);
+}
+
+bool crt_draw_page(SDL_Renderer* ren, SDL_Texture* src, int w, int h, SDL_Point at, SDL_Rect over, SDL_Rect part, int lines, int shader) {
+	if (lines <= 0 || part.h <= 0 || w <= 0 || h <= 0) return false;
+	/* the page's lines, and as many whole ones above and below as take the
+	 * picture past the screen's edges (a shader leaves its picture's own edge black) */
+	float each = (float) part.h / (float) lines;
+	int above = SDL_max(0, (int) ceilf((float) part.y / each)) + 1, below = SDL_max(0, (int) ceilf((float) (h - part.y - part.h) / each)) + 1;
+	int n = above + lines + below;
+	float y0 = (float) part.y - (float) above * each, hh = (float) n * each;
+	Lines l = { (float) w, (float) n, (float) w, hh, -y0 / hh, ((float) h - y0) / hh, true, y0 / (float) h, hh / (float) h };
+	SDL_Rect dst = { at.x, at.y, w, h }, clip = { at.x + over.x, at.y + over.y, over.w, over.h };
+	return draw(ren, src, dst, clip, shader, &l);
 }

@@ -549,6 +549,7 @@
    ],
    "timeout": 900
   },
+  {"id": "sotn-shader-pages", "rules": [], "golden": [], "settings": {"shader": "crt-gdv-mini"}, "env": {"SDL_RENDER_DRIVER": "opengles2"}, "expect": "#238, two pages beside each other. Shader on CRT gdv-mini: the castle's map, ROOMS and the title's small print as sharp as without; slide: the menu's page coming in as the map's goes, each with its own lines, neither ever plain or black; then the menu.", "state": "duo-auto-2026-11-25-first-save", "script": ["60 SHOT:map", "120 START", "124 -", "126 SHEET:slide,150,3", "400 SHOT:menu"], "checks": [{"type": "no_log", "what": "the shader was drawn", "match": "^shader.*(not drawn|didn't|is plain)"}, {"type": "log", "what": "the map's 216 lines", "match": "^shader: the second screen's page: 216 lines in 0,0 1920x1080"}, {"type": "log", "what": "the two pages at once", "match": "^shader: the second screen's page: 216 lines in -\\d+,0 1920x1080.*\\n.*216 lines in \\d+,0 1920x1080"}, {"type": "log", "what": "the menu's 224", "match": "^shader: the second screen's page: 224 lines in 20,-63 1880x1165"}]},
   {
    "id": "sotn-scanlines",
    "rules": [],

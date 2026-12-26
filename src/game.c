@@ -3400,6 +3400,7 @@ void draw_logo_at(int s, int dy) {
 		SDL_Rect area = ui_image_rect(s, SNES_W, SNES_H, logo_mode());
 		area.y += dy;
 		ui_image(s, logoCanvasTex, SNES_W * logoSub, SNES_H * logoSub, "stretch", &area);
+		if (ui_crt_page_on()) ui_shader_over(s, area, SNES_H); /* (Basic scanlines have never been over this one) */
 	} else if (logoCanvasTex[0] || logoCanvasTex[1]) {
 		/* no map yet (title screen, intro...): the game's logo, as if the
 		 * game drew it on a second GBA screen */
@@ -3523,6 +3524,7 @@ static void draw_game(void) {
 		}
 		/* the map screen: the module's own; else the capture's picture, its
 		 * system's default's, the logo */
+		bool crtPage = !gmDef->draw && ui_crt_page_begin(s); /* (not a Dreamcast game's VMU: an LCD of its own) */
 		if (gm->draw && gm->draw != gmDef->draw && gm->draw(s)) {
 			/* (its own) */
 		} else if (mapShownIdx >= 0 && !logoForced) {
@@ -3534,6 +3536,7 @@ static void draw_game(void) {
 		} else {
 			draw_logo_at(s, 0);
 		}
+		if (crtPage) ui_crt_end(s);
 		/* whatever this screen shows: map, logo or nothing */
 		if (overlay_on(s)) draw_overlay(s, 1);
 		if (mapShownIdx >= 0 && mapInactive && !logoForced) {

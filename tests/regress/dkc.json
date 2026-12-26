@@ -73,6 +73,7 @@
     "60 SHOT:page"
    ]
   },
+  {"id": "dkc-shader-page", "rules": ["DKC-9"], "golden": [], "settings": {"shader": "crt-gdv-mini"}, "env": {"SDL_RENDER_DRIVER": "opengles2"}, "expect": "#238: Shader on CRT gdv-mini: the level page through it, the letters, the numbers under the tokens and the leaves as sharp as without, under even lines from top to bottom; the game's screen through it too.", "state": "level-part-collected", "script": ["60 SHOT:page"], "checks": [{"type": "no_log", "what": "the shader was drawn, the page not left plain", "match": "^shader.*(not drawn|didn't|is plain)"}, {"type": "log", "what": "the page's 224 lines", "match": "^shader: the second screen's page: 224 lines in 0,0 1920x1080"}]},
   {
    "id": "dkc-scanlines",
    "rules": [

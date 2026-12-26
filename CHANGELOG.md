@@ -22,16 +22,26 @@ on [GBA DS's GitHub](https://github.com/kyannon/gba-ds)).
   of the game is done; swipe for the other worlds you've reached. The names
   are in French when the game is. The game's own counters are off its screen,
   with the same setting to bring them back.
+- **Mega Man X (USA 1.0 and 1.1)** gets its second screen
+  ([rules](docs/games/mega-man-x.md)) (#243): the game's own weapons screen,
+  always in view, with each weapon's energy, your Sub Tanks, health and
+  lives. Tap a weapon and X has it, without going through the ones between.
+  Tap a Sub Tank and it asks USE?, with your health bar blinking up to where
+  it would be; tap it again and X's health fills on the spot (#247). Hit a boss with the weapon he's weak
+  to and a skull marks it from then on. At the stage select, the eight stages
+  with what you've found in each, and once its boss is beaten, the shape of
+  what you haven't. The game starts on the top screen, its second screen
+  below; Screens > Game screen changes it.
 - **Scanlines and the other shaders cover the second screen in every game**
   (#224): they were missing from Super Mario World's, Yoshi's Island's and
   Symphony of the Night's pages, Final Fantasy VI's battle and menu pages, A
   Link to the Past's world map and the inside of Super Metroid's map.
-- **CRT shaders, a trial** (#229): under Look > Shader, three that draw the
-  game's screen as an old television's: gdv-mini, pi and zfast. Off by
-  default; Scanlines stays as it was, named **Basic scanlines** now, last in
+- **CRT shaders, a trial** (#229): under Look > Shader, three that draw
+  both screens as an old television's (#238): gdv-mini, pi and zfast. The
+  second screen's pages keep their sharp text and maps. Off by default; Scanlines stays as it was, named **Basic scanlines** now, last in
   the list. The hotkey is **Shader on/off** now,
   and turns on the last shader you chose, Basic scanlines if you haven't.
-  They need your device's medium performance mode or higher, and haven't been
+  They work best in your device's medium performance mode or higher, and haven't been
   tested on the Retroid Pocket Duo Lite or the AYANEO Pocket DS: use Basic
   scanlines there.
 - **Run-ahead lowers itself whatever makes a game slow** (#239): it only
