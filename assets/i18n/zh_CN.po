@@ -4357,5 +4357,9 @@ msgstr "隐藏：香蕉、KONG 字母、硬币和生命数只在副屏显示。"
 msgid "In a level, your letters, coins, lives and the bonus rooms won; on the map, what's still to find in each level."
 msgstr "在关卡中显示字母、硬币、生命数和已赢得的奖励房间；在地图上显示每关尚未找到的内容。"
 
+#: src/game_mmx.c
+msgid "The weapons screen, always in view: tap a weapon to switch to it, a Sub Tank twice to use it; at the stage select, what you've found in each stage."
+msgstr "始终显示武器画面：点按武器即可切换，点按两次 Sub Tank 即可使用；在选关画面显示每关已找到的内容。"
+
 msgid "In a level, your bananas, KONG letters, animal tokens, lives and the bonus rooms found; on the map, the world's levels and the bonus rooms still to find."
 msgstr "在关卡中显示香蕉、KONG 字母、动物代币、生命数和已找到的奖励房间；在地图上显示该世界的关卡和尚未找到的奖励房间。"
