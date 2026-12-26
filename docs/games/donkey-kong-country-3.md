@@ -28,7 +28,7 @@ The page stays the same through the level's bonus rooms, their announcement, and
 
 **DKC3-3. A world's list.** The world's name, then its levels, a row each, in the order of the path, the ones reached so far, and its boss last. A row is:
 
-- **The flag the game's own map has there.** K: not beaten. Pink: beaten with Dixie in front. Blue: with Kiddy. It hangs until every bonus room is won, then it flies. A yellow pennant is the level's DK Coin.
+- **The flag the game's own map has there,** a boss's too, though on the map only Barbos has one. K: not beaten. Pink: beaten with Dixie in front. Blue: with Kiddy. It hangs until every bonus room is won, then it flies, as a K always does. A yellow pennant is the level's DK Coin.
 - **The level's name,** with the game's "!" once every bonus room is won.
 - **Its bonus rooms,** a small Bonus Coin and how many are won, `1/2`, at the right. Nothing there for a boss or Rocket Rush.
 
@@ -52,7 +52,7 @@ Along the bottom: the lives, the Bear Coins, the Bonus Coins, the DK Coins, and 
 
 **DKC3-10. A swipe looks at the other pages,** outside a level: the status page first, then each world reached, in the game's order, a dot for each at the bottom. It goes back to the page of DKC3-1 as soon as the Kongs move to another spot, or go in or out of somewhere. It only looks: the Kongs stay where they are.
 
-**DKC3-11. What moves in the game moves here,** with the game's own pictures, at its own pace, and still while it's paused: the coins turn, those collected only; the flags wave; on the status page the coins turn and the bird looks round. The banana turns as on the game's counter. The letters collected make one turn every four seconds or so, and in between face the player.
+**DKC3-11. What moves in the game moves here,** with the game's own pictures, at its own pace, and still while it's paused: the coins turn, those collected only; the flags wave; on the status page the coins turn and the bird looks round. The banana turns as on the game's counter. The letters collected make one turn every four seconds or so, and in between face the player. With all four, the row flashes, then each letter flies to the lives and the life is given, at the moment the game's own (hidden by DKC3-8) do. After it the four stay lit until the level is left.
 
 **DKC3-12. The look.** Everything is the game's own art and lettering at whole-pixel sizes, on Wrinkly's television, the same behind every page. Its frame keeps its corners and is made longer to fit the screen; what its glass mirrors stays in the middle. The pages are laid out for the screen they're on, the wide top ones and the lower ones of the Duo and the Thor. The player's Shader is over the page as it is over the game, Basic scanlines and the CRT ones.
 
@@ -68,6 +68,7 @@ Along the bottom: the lives, the Bear Coins, the Bonus Coins, the DK Coins, and 
 - **DKC3-2, DKC3-3 (Philosophy 3): the bonus rooms shown one by one, and counted.** The game only ever says when a level's are all won.
 - **DKC3-2, DKC3-10 (Philosophy 3): grey** for the letters, coins and rooms not collected, and for the other pages' dots. The dots are the full stop of the game's lettering.
 - **DKC3-4, DKC3-12 (Philosophy 3): the television** bigger than on the game's screen, and its frame made longer.
+- **DKC3-3 (Philosophy 3): the bosses' flags.** The game's own flags, by the byte it keeps for every place, but its maps have one at Barbos's only.
 - **DKC3-8 (Philosophy 1; `docs/DECISIONS.md`, one renderer patch): the counters left out of the game's picture,** by the call the first two games use, `retrods_hide_sprites`.
 - **DKC3-11 (Philosophy 3): the collected letters' turn.** The game turns those lying in a level, without a stop.
 
@@ -75,7 +76,7 @@ Along the bottom: the lives, the Bear Coins, the Bonus Coins, the DK Coins, and 
 
 The memory, and how each was proven, is in `tools/labels/448EEC19.txt`. What the pages use: `mode_routine` and `frame_routine` (what is up), `level`, `world`, `spot`, `places`, `kong_letters`, `bananas`, `bananas_kept`, `lives`, the five counts, `cogs_held`, `items_held`, `items_given`, `play_time`, `front_kong`, `language`, `players`, `contest_turn`.
 
-- **What is up** (every house and cave entered): a level, boss or bonus room `B3:8076`; a bonus room's announcement `B2:98BA`; a map `B4:B179`; Wrinkly `B4:9930`, Funky `B4:813A`, Swanky `B4:874E`, a bear `B4:8D82`, a bird cave `B4:9ED0`. `80:8493` and `B4:807B` load one: the page keeps the last one then.
+- **What is up** (every house and cave entered): a level, boss or bonus room `B3:8076`; a bonus room's announcement `B2:98BA`; a map `B4:B179`; Wrinkly `B4:9930` and her television `80:B1ED`, Funky `B4:813A`, Swanky `B4:874E`, a bear `B4:8D82`, a bird cave `B4:9ED0`. Swanky's game is a level to the game: room `4D`. What loads or makes a screen keeps the last page: `80:8493`, `80:8048`, `B4:807B`, `B4:8009`, `B4:B087`. Demonstrations, the album and the credits have bit 8000 of `game_flags`.
 - **A level's bonus rooms** are its record's ways out to rooms from `50` on: 81 in 39 levels, two each but Swoopy Salvo, Stampede Sprint and Tyrant Twin Tussle, which have three. The byte before a way out is the start one comes back to.
 - **The percentage,** by the code: one for each level, boss and bird cave beaten, one more each for Kastle KAOS and Knautilus, one for each level with every bonus room won (Rocket Rush has none), and one for a flag not seen set yet (`7E05B1`, bit 40): 103. The last two come by playing without the game's help. A save with every level and boss beaten, every room won and no bird read 89% on the television, as this gives.
 - **Every level has one DK Coin,** by its list of things; Bazza's Blockade, Fish Food Frenzy and Floodlit Fish have it in the room at their end (`1A`, `1B`, `1C`).
