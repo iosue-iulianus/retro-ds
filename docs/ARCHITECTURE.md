@@ -151,6 +151,18 @@ Each game's rules, addresses and data formats are its page in
   with what's still to find. Its backgrounds and title are packed in the
   cartridge (`unpack`). Its counters are left out as the first game's
   (DKC2-7). Read only, nothing written.
+- **Mega Man X** (USA 1.0 and 1.1; `src/mmx.c`, `game_mmx.c`;
+  `docs/games/mega-man-x.md`). The game's weapons screen, live and bigger, in
+  a stage; at the stage select, a page of the eight stages (MMX-12). Its art
+  is packed in the cartridge
+  (`unpack`); the frame is drawn at the size the screen needs from its own
+  repeating tiles (`make_frame`), so the picture is sent to the GPU again
+  only when that changes. A tap on a weapon writes the one beside it to the
+  game's memory (one byte, `$7E0BDB`: MMX-10) and presses the game's Select L
+  or Select R once, as the player set them (MMX-5); a Sub Tank is used by
+  one of the game's own health capsules, written into a free place among its
+  items, so the game does the filling (MMX-13). The weaknesses found (MMX-14) are kept in RetroDS's
+  states (`MMXW`).
 - **Super Mario World 2: Yoshi's Island** (USA 1.0 and Rev 1; `src/yi.c`,
   `game_yi.c`; YI-1 to 24). A Super FX game. The second screen is put
   together from the game's own pictures taken on a hidden core copy (YI-7:
@@ -355,6 +367,9 @@ its RAM, its stick): they are about the core, not about a second screen.
 - `dkc2.c` / `dkc2.h`, `game_dkc2.c`: the same for Donkey Kong Country 2,
   apart from the first game's: what the two have in common is how a page is
   made, not what it's made from.
+- `mmx.c` / `mmx.h`: Mega Man X's second screen from the ROM and the game's
+  memory: its weapons screen's art unpacked, the page laid out, what a tap
+  presses next; `game_mmx.c` shows it in a play session and makes the taps.
 - `yi.c` / `yi.h`: Yoshi's Island's second screen: the game's state and
   battery save read, the hidden copy's runs (the glyph sheet, the
   player's panels, the logo), the pages put together from the game's own
@@ -390,7 +405,7 @@ its RAM, its stick): they are about the core, not about a second screen.
   of each release's dumps.
 - `game.c`: a play session (the loop: emulation, pacing, input, states,
   bug reports, the quick bar; the drawn second screens in `game_sm.c`,
-  `game_alttp.c`, `game_smw.c`, `game_dkc.c`, `game_dkc2.c`, `game_yi.c`,
+  `game_alttp.c`, `game_smw.c`, `game_dkc.c`, `game_dkc2.c`, `game_mmx.c`, `game_yi.c`,
   `game_ff6.c` and `game_sotn.c`, each behind its module's row and called through `gm`,
   the session's module; what `game.c` gives them all in `game_screens.h`). The
   game's picture is `texW` x `texH` as the core draws it, shown as `picW` x

@@ -451,8 +451,8 @@ def self_test():
     expect("a rules page with no game", lambda d: d["docs"].__setitem__("new-game.md", "**NG-1. A rule.** x\n"), "new-game.md has rules")
     expect("a rule no case names", lambda d: d["docs"].__setitem__("super-metroid.md", d["docs"]["super-metroid.md"] + "\n**SM-99. A new rule.** x\n"), "SM-99")
     expect("a case naming a rule no page has", lambda d: d["cases"]["sm.json"]["cases"][0].setdefault("rules", []).append("SM-98"), "SM-98")
-    expect("a game on Help's list the table hasn't", lambda d: d["supported"].append("Mega Man X"), "Mega Man X")
-    expect("... one another app plays is let through, any other isn't", lambda d: d["supported"].extend(["NFL 2K5 (Beta)", "Mega Man X"]), "Mega Man X")
+    expect("a game on Help's list the table hasn't", lambda d: d["supported"].append("Not A Game Of Ours"), "Not A Game Of Ours")
+    expect("... one another app plays is let through, any other isn't", lambda d: d["supported"].extend(["NFL 2K5 (Beta)", "Not A Game Of Ours"]), "Not A Game Of Ours")
 
     def heavy_boot(d):
         for c in d["cases"]["sm.json"]["cases"]:
