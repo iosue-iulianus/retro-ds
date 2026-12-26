@@ -87,6 +87,12 @@ def folder(K, code):
     return os.path.join(ROOT or os.path.join(K.REPO, "build", "ramkit", "ghidra"), code)
 
 
+def trouble(log):
+    """the lines of Ghidra's that say it failed: a report that isn't a success, or a script of ours that broke.
+    Not every ERROR: reading memory through, it tries data as code and says so of each ("Pcode error at ..."), and goes on"""
+    return [l for l in log.splitlines() if re.match(r".*(REPORT: (?!.*succeeded).*(failed|Abort|rror)|Script .* not found|SCRIPT ERROR|REPORT SCRIPT ERROR)", l)]
+
+
 def headless(K, where, args, timeout=7200):
     """Ghidra without its window on the game's folder: what it printed. One at a time for a game (its folder has a lock)"""
     if not installed():
@@ -99,7 +105,7 @@ def headless(K, where, args, timeout=7200):
                            ["-scriptPath", SCRIPTS, "-log", os.path.join(where, "ghidra.log"), "-scriptlog", os.path.join(where, "script.log")],
                            env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace", timeout=timeout)
     open(os.path.join(where, "last.txt"), "w").write(r.stdout)
-    bad = [l for l in r.stdout.splitlines() if re.match(r"(ERROR|.*REPORT: (?!.*succeeded).*(failed|Abort|rror)|.*Script .* not found|.*SCRIPT ERROR)", l)]
+    bad = trouble(r.stdout)
     if r.returncode or bad:
         raise K.KitError("Ghidra: %s (%s)" % ("; ".join(b.strip()[:300] for b in bad[:3]) or "exit %d" % r.returncode, os.path.join(where, "last.txt")))
     return r.stdout
@@ -552,6 +558,10 @@ def checks(K, check, tmp):
     check("a Dreamcast disc's code, and what it boots", (g.code(), b.name, b.addr, b.data), ("MK-99999", "1ST_READ.BIN", 0x8C010000, SH4))
     check("a file past the first sector", g.read("DATA/OTHER.BIN")[2040:2060], other[2040:2060])
 
+    check("what counts as Ghidra failing", trouble("ERROR Pcode error at 80059cb0: Program does not contain referenced instruction: 80059cb4 (SleighInstructionPrototype)\n"
+                                                   "INFO  REPORT: Import succeeded (HeadlessAnalyzer)\nERROR REPORT: Import failed for file: /x (HeadlessAnalyzer)\n"
+                                                   "ERROR REPORT SCRIPT ERROR:  RamkitAsk.java : boom (HeadlessAnalyzer)\n"),
+          ["ERROR REPORT: Import failed for file: /x (HeadlessAnalyzer)", "ERROR REPORT SCRIPT ERROR:  RamkitAsk.java : boom (HeadlessAnalyzer)"])
     check("lists of names as people publish them", read_public("start = 0x8C010000; // type:func\n# a note\n8C010020 add_one\ncounter 0x8c020100\nnot a line\n"),
           [(0x8C010000, "f", "start"), (0x8C010020, "?", "add_one"), (0x8C020100, "?", "counter")])
     labels = K.Labels("", tmp).read("80020100 4 counter  goes up\n    written, and the screen followed\n80010020 0 add_one\n    from a map, not proven yet\n"
