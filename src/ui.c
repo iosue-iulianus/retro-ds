@@ -2163,6 +2163,8 @@ static double viewMs[2]; /* each view's redraw, ms (a running average) */
 static Uint64 budgetStart;
 static double budgetMs;
 static int deferCount; /* for the log */
+static bool heldUp; /* the last frame waited for a display: the screen without the game rests a frame */
+static int restCount;
 #endif
 void ui_present_budget(int first, Uint64 frameStart, double ms) {
 #ifdef __ANDROID__
@@ -2360,6 +2362,12 @@ void ui_present(void) {
 			++deferCount;
 			continue;
 		}
+		/* (the display held the last frame up over this view: it rests one) */
+		if (k > 0 && heldUp && views[i].retained && !pendingShot[0] && !clip_wants_view(i) && ops_sig(&ret[i]) != ret[i].lastSig) {
+			heldUp = false;
+			++restCount;
+			continue;
+		}
 		if (k > 0) deferred = 0;
 		if (!views[i].retained) {
 			if (presentTimed && i == syncApplied) present_time(i, syncEveryApplied);
@@ -2372,6 +2380,18 @@ void ui_present(void) {
 		}
 		lastPresentMs[i] = (double) (SDL_GetPerformanceCounter() - vt0) * 1000.0 / (double) SDL_GetPerformanceFrequency();
 		if (lastRedraws & (1 << i)) viewMs[i] += (lastPresentMs[i] - viewMs[i]) * 0.1;
+	}
+	{
+		/* On the Duo a display can come to hold up every redraw that follows
+		 * another, some 22 ms, on one screen or the other: the game then ran at
+		 * half its speed for as long as the second screen changed on every frame
+		 * (Donkey Kong Country 3's letters flying, #233). A frame's rest between
+		 * two redraws of the screen without the game brings it back to full
+		 * speed. In step with its display a frame takes its whole time and no
+		 * more, however long it waits: that's left alone. */
+		double frame = budgetMs / 0.7, took = (double) (SDL_GetPerformanceCounter() - budgetStart) * 1000.0 / (double) SDL_GetPerformanceFrequency();
+		int other = nViews == 2 ? 1 - budgetFirst : -1;
+		heldUp = other >= 0 && budgetFirst >= 0 && lastRedraws >> other & 1 && took > frame * 1.1 && lastPresentMs[0] + lastPresentMs[1] > frame * 0.3;
 	}
 	if (clipMode == 2) clip_compose(nScreens);
 	clipMode = 0;
@@ -2390,6 +2410,8 @@ void ui_present(void) {
 		}
 		if (handover) fprintf(stderr, "software second screen: handing over %.2f ms per frame\n", handover * ms / frames);
 		if (deferCount) fprintf(stderr, "%d redraw(s) of the other screen put off a frame (frame over budget)\n", deferCount);
+		if (restCount) fprintf(stderr, "%d redraw(s) of the other screen rested a frame (the display held the last one up)\n", restCount);
+		restCount = 0;
 		if (presentTimed) fprintf(stderr, "frames given their time to be shown: started again %d time(s)\n", presentRestarts);
 		presentRestarts = 0;
 		deferCount = 0;
