@@ -776,6 +776,7 @@ typedef struct {
 } AuditItem;
 static AuditItem* audit;
 static int nAudit, auditOn = -1, auditInactive;
+static SDL_Rect auditClip; /* (ui_clip's, the window's coordinates; w 0: none) */
 static bool audit_on(void) {
 	if (auditOn < 0) {
 		auditOn = getenv("RETRODS_THEME_AUDIT") != NULL;
@@ -786,6 +787,12 @@ static bool audit_on(void) {
 }
 static void audit_add(char kind, int screen, SDL_Rect r, SDL_Color c, int state, int size, const char* text) {
 	if (!audit_on() || nAudit >= AUDIT_MAX || screen < 0 || screen >= nScreens) return;
+	if (auditClip.w && (kind == 't' || kind == 'l')) {
+		/* (a scrolled list's line cut by the list's edge: what's under the rest of it isn't its background, and it's read whole a scroll later) */
+		SDL_Rect w = { screens[screen].rect.x + r.x, screens[screen].rect.y + r.y, r.w, r.h }, in;
+		if (!SDL_IntersectRect(&w, &auditClip, &in) || in.h < r.h) return;
+		r.x += in.x - w.x, r.w = in.w;
+	}
 	AuditItem* a = &audit[nAudit++];
 	a->kind = kind, a->screen = screen, a->r = r, a->c = c, a->state = state, a->size = size, a->inactive = auditInactive;
 	a->text[0] = 0;
@@ -2123,6 +2130,9 @@ void ui_clip(int screen, const SDL_Rect* clip) {
 		return;
 	}
 	SDL_RenderSetClipRect(views[screens[screen].view].ren, clip);
+#ifndef __ANDROID__
+	auditClip = clip ? *clip : (SDL_Rect) { 0 };
+#endif
 }
 
 static int keyCount[2];
