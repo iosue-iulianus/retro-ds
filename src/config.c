@@ -113,7 +113,7 @@ bool config_runs_ahead_here(void) {
 		char maker[96] = "", model[96] = "", soc[64] = "";
 		retrodx_this_device_names(maker, model, soc);
 		fprintf(stderr, "device: maker \"%s\", model \"%s\", chip \"%s\"\n", maker, model, soc);
-		fprintf(stderr, "device: run-ahead on by default: %s\n", d ? d->name : "no (not the Retroid Pocket Duo or the AYN Thor)");
+		fprintf(stderr, "device: run-ahead on by default: %s\n", d ? d->name : "no (not the Retroid Pocket Duo, or an AYN Thor known to have the Snapdragon 8 Gen 2)");
 	}
 	return d != NULL;
 }

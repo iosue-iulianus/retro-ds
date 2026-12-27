@@ -777,12 +777,14 @@ desktop the row is there only in a scripted run; `RETRODS_HAPTICS=0` or
 
 **Run-ahead** (#135; Off, 1 frame or 2; a game can have its own): a press
 shows on the game's screen that many frames sooner. **2 frames by
-default on the Retroid Pocket Duo and the AYN Thor, Off on every other
-device** (the owner, Dec 17, 2026, amended Dec 20, #188: too heavy for
-the Duo Lite's chip, #187). The Duo is known by its chip (`CQ7790S`,
+default on the Retroid Pocket Duo and the AYN Thor with the Snapdragon 8
+Gen 2, Off on every other device** (the owner, Dec 17, 2026, amended Dec
+20, #188: too heavy for the Duo Lite's chip, #187; and Dec 27, #257: the
+Thor Lite has the older Snapdragon 865). The Duo is known by its chip (`CQ7790S`,
 `ro.soc.model`), not its model name, which the Duo Lite's starts with;
-the Thor by its model, "Thor", and maker, "AYN" (`retrodx.c`'s
-`retrodx_runs_ahead`). A value the player set is kept. On any other
+the Thor by its model, "Thor", its maker, "AYN", and its chip (`SM8550` or
+`QCS8550`, the 8 Gen 2's names: a Thor that gives any other, or none,
+starts Off) (`retrodx.c`'s `retrodx_runs_ahead`). A value the player set is kept. On any other
 device the row's note says why it's off: "Less input delay, more work
 for the device. Off by default on this device: it can be too heavy for
 its chip. Try 1 frame first." Each

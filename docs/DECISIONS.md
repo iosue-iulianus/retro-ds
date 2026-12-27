@@ -238,7 +238,11 @@ are any.
   device by name, the Duo by its chip (CQ7790S: the Duo Lite's model name
   starts with the Duo's) and the Thor by its model and maker
   (`retrodx.c`'s table, `retrodx_runs_ahead`); a player can turn it on on
-  any device, and a value they set themselves is kept. The row's note
+  any device, and a value they set themselves is kept. **Of the Thors, only
+  where the chip is known to be the faster one** (Dec 27, 2026, #257): the
+  Thor Lite has the older Snapdragon 865, and nobody knows yet what it
+  calls itself, so a Thor that doesn't name the Snapdragon 8 Gen 2 starts
+  Off, and RetroDX recommends nothing for it. The row's note
   says why it's off on such a device. **Off, 1 or 2 frames, no more:** *"2 is the
   max run ahead we should strive for"* (the games here answer a press in
   3 or 4 frames of their own, and the Duo doesn't hold 3 on bsnes). **Not
