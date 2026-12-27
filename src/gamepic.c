@@ -22,7 +22,7 @@ int stbi_write_jpg(char const* filename, int w, int h, int comp, const void* dat
 #define BETWEEN_MS 400 /* one at a time, no faster than this */
 
 #ifndef LAUNCHBOX_FILE
-#define LAUNCHBOX_FILE "assets/launchbox.bin"
+#define LAUNCHBOX_FILE "assets/launchbox.table"
 #endif
 extern const unsigned char launchboxTable[], launchboxTableEnd[];
 __asm__(".section .rodata\n.balign 16\n.global launchboxTable\n.global launchboxTableEnd\nlaunchboxTable:\n.incbin \"" LAUNCHBOX_FILE

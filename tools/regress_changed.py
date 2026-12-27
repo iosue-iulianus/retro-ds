@@ -104,7 +104,8 @@ TOOLS = {
     "tools/update_mock.py": ["app-update-*"],                    # checks_app.py's updver
     "tools/dc_disc.py": ["app-list-discs-*", "app-sgdb-no-answer"],   # look.py's fill_discs
     "tools/gamepic_check.c": ["app-disc-pictures"], "tools/con3d_check.c": ["app-console-start"],
-    "tools/make_launchbox.py": ["app-disc-pictures"], "tools/make_consoles.py": ["app-console-*"], "assets/launchbox.bin": ["app-disc-pictures"], "assets/consoles/*": ["app-console-*"],
+    "tools/make_launchbox.py": ["app-disc-pictures"], "tools/make_consoles.py": ["app-console-*"], "assets/launchbox.table": ["app-disc-pictures"], 
+    **{"assets/consoles/" + f: ["app-console-*"] for f in ("CREDITS.md", "dreamcast.con", "light.con", "playstation.con", "super-nintendo-us.con")},
     "tools/xbox_disc.py": ["app-setup-xbox", "app-retrodx-*"],   # look.py's {xbox} folder
     "tools/test_rom.py": ["app-unknown-snes-*", "alttp-patched-no-logo"],   # look.py's made-up ROM, logo and patch
     "tools/ra_mock.py": ["ff6-ra-version"],                      # checks_ff6.py's raversion (the theme check too: UI)

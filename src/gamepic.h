@@ -1,6 +1,6 @@
 /* A game's own disc or cartridge label (#267), for the console it's put in as
  * it starts: the printed one, from the LaunchBox Games Database's pictures.
- * Which picture is whose comes with RetroDS (assets/launchbox.bin, made by
+ * Which picture is whose comes with RetroDS (assets/launchbox.table, made by
  * tools/make_launchbox.py; no pictures in it). Each of the player's games'
  * is fetched once, on a worker thread, made ready and kept
  * (<state_dir>/discs/<CODE>.jpg), and never asked for again; a game there's

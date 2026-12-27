@@ -110,7 +110,7 @@ APP_LINK   = $(CC) $(CFLAGS) $(APP_EXTRA) -o $(OUT)/retrods $(APP_OBJ) $(RC_OBJ)
 # (the 3D consoles' files are in it: con3d_data.c)
 $(OUT)/app/src/con3d_data.o: $(wildcard assets/consoles/*.con)
 # (and which disc or cartridge picture is whose)
-$(OUT)/app/src/gamepic.o: assets/launchbox.bin
+$(OUT)/app/src/gamepic.o: assets/launchbox.table
 $(OUT)/app/.link: FORCE
 	@:$(call cmd-file,$@,$(APP_LINK))
 
@@ -155,7 +155,7 @@ build/host/retrods-harness: $(HARNESS_OBJ) $(RC_OBJ) build/host/libchdr.o
 # The disc and cartridge pictures made ready, and the 3D consoles drawn, without
 # the app (tools/gamepic_check.c, con3d_check.c; #267)
 CHECK_CC = $(CC) $(CFLAGS) $(APP_EXTRA) -I$(WEBP_DIR) -Wl,--gc-sections -ffunction-sections
-build/host/gamepic-check: tools/gamepic_check.c src/gamepic.c src/gamepic.h src/image.c src/system.c src/disc.c assets/launchbox.bin $(WEBP_OBJ) $(CHDR_OBJ)
+build/host/gamepic-check: tools/gamepic_check.c src/gamepic.c src/gamepic.h src/image.c src/system.c src/disc.c assets/launchbox.table $(WEBP_OBJ) $(CHDR_OBJ)
 	$(CHECK_CC) -I$(CHDR_DIR)/include -o $@ $(filter %.c %.o,$^) $(LDFLAGS) $(LIBS)
 build/host/con3d-check: tools/con3d_check.c src/con3d.c src/con3d_data.c src/console_pose.c src/image.c src/con3d.h src/console_pose.h $(wildcard assets/consoles/*.con) $(WEBP_OBJ)
 	$(CHECK_CC) -o $@ $(filter %.c %.o,$^) $(LDFLAGS) $(LIBS)

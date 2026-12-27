@@ -490,7 +490,7 @@ stays on the GPU while its game is played.
 **The disc's or cartridge's picture** (`gamepic.c`): `<state_dir>/discs/`,
 `<CODE>.png` (the player's own) or `<CODE>.jpg` (fetched), else the game's
 logo on a dark label. Which of LaunchBox's pictures is whose comes with
-RetroDS (`assets/launchbox.bin`, `tools/make_launchbox.py`), by the file's
+RetroDS (`assets/launchbox.table`, `tools/make_launchbox.py`), by the file's
 name: the release's own (USA, Europe, Japan) for a disc, the American one for
 a cartridge, as the console is. Each is asked for once, one at a time, the
 selected game's first, not while a game is played; made ready on the device

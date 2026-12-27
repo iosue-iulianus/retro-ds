@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Which picture of a printed disc or cartridge belongs to which game (#267): the table
-RetroDS asks the LaunchBox Games Database's picture server with, assets/launchbox.bin.
+RetroDS asks the LaunchBox Games Database's picture server with, assets/launchbox.table.
 No pictures: a device fetches each of its games' once and keeps it (src/gamepic.c).
 
     tools/make_launchbox.py --metadata Metadata.zip   LaunchBox's public list
@@ -25,7 +25,7 @@ import xml.etree.ElementTree as ET
 import zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUT = os.path.join(ROOT, "assets", "launchbox.bin")
+OUT = os.path.join(ROOT, "assets", "launchbox.table")
 MAGIC = b"RDSLBX1\0"
 SYSTEMS = {"Super Nintendo Entertainment System": "snes", "Sony Playstation": "psx", "Sega Dreamcast": "dreamcast"}
 REGION = {"North America": 0, "United States": 0, "Canada": 0, "World": 0, None: 0,
