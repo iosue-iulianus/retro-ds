@@ -2952,7 +2952,7 @@ msgid "Only patches that are on have an order, and this is the only one"
 msgstr ""
 
 #: src/pause_menu.c
-msgid "Only when the game asks for a disc: at any other time it restarts"
+msgid "Only when the game asks: at any other time it restarts"
 msgstr ""
 
 #: src/folderpick.c src/library.c

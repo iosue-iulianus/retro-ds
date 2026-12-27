@@ -3218,7 +3218,7 @@ static bool activate(int item, enum GameExit* exitTo) {
 	if (confirm_item(item) && item_enabled(item) && armedItem != item) {
 		armedItem = item;
 		if (item == M_DISC) discPick = disc_step(discIn, 1);
-		if (item == M_DISC) snprintf(menuNote, sizeof(menuNote), "%s", tr("Only when the game asks for a disc: at any other time it restarts"));
+		if (item == M_DISC) snprintf(menuNote, sizeof(menuNote), "%s", tr("Only when the game asks: at any other time it restarts"));
 		else if (item == M_RESTART) snprintf(menuNote, sizeof(menuNote), tr("Choose it again to restart: unsaved progress is lost"));
 		else if (item == M_SAVE) snprintf(menuNote, sizeof(menuNote), "%s", tr("Choose it again to replace it: Undo brings it back"));
 		else if (item == M_LOAD) snprintf(menuNote, sizeof(menuNote), "%s", tr("Choose it again to load it: Undo comes back here"));
