@@ -3963,6 +3963,77 @@
    "never_log": []
   },
   {
+   "id": "app-blank-made-logo",
+   "rules": [],
+   "expect": "#208: the same game with a blank logo an older version of RetroDS made and kept (all black, states/logos/75994C49.png): taken as missing and deleted, so the top screen shows the game's name, Starlight Courier, not black.",
+   "state": "fresh",
+   "test_rom": "Starlight Courier (USA).sfc",
+   "test_logo": "blank",
+   "golden": [],
+   "script": [
+    "200 SHOT:name"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "RetroDS's own blank logo deleted",
+     "match": "^logo: .*/states/logos/75994C49\\.png is blank, an older version's: deleted$"
+    },
+    {
+     "type": "not_uniform",
+     "what": "the name in the middle of the top screen: not black there",
+     "shot": "name",
+     "screen": "top",
+     "rect": [
+      460,
+      430,
+      1460,
+      650
+     ],
+     "color": "000000",
+     "tol": 8,
+     "frac": 0.97
+    }
+   ],
+   "never_log": []
+  },
+  {
+   "id": "app-blank-own-logo",
+   "rules": [],
+   "expect": "#208: the same game with a blank logo of the player's own (all black, logos/75994C49.png in RetroDS's folder): used as it is, the top screen black, and never deleted.",
+   "state": "fresh",
+   "test_rom": "Starlight Courier (USA).sfc",
+   "test_logo": "own-blank",
+   "golden": [],
+   "script": [
+    "200 SHOT:logo"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the player's own logo found",
+     "match": "^logo: own .*/logos/75994C49\\.png"
+    },
+    {
+     "type": "uniform",
+     "what": "the player's black logo in the middle of the top screen, not the name",
+     "shot": "logo",
+     "screen": "top",
+     "rect": [
+      460,
+      430,
+      1460,
+      650
+     ],
+     "color": "000000",
+     "tol": 8
+    }
+   ],
+   "never_log": [
+    "is blank, an older version's"
+   ]
+  },
+  {
    "id": "app-unknown-snes-scraped-logo",
    "rules": [],
    "expect": "#208: the same game with a scraped logo (the same made-up picture as Starlight Courier.png in a folder Logo folder names, as a scraper leaves one): the logo on the top screen in the middle, not the name; the game on the bottom screen.",

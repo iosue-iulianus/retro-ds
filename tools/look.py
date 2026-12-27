@@ -188,7 +188,9 @@ def run(game, state="fresh", script="", out=None, settings=None, save=None, scal
     run's own folder: the game started, or with state "list" one more in the
     list. test_logo: a made-up logo for it too, the player's "own" (logos/
     in RetroDS's folder, named by its code) or a "scraped" one (named after
-    the ROM in a folder of the run's, which logo_folder is set to).
+    the ROM in a folder of the run's, which logo_folder is set to), or one
+    with nothing to see: "blank" where RetroDS keeps those it makes, as an
+    older version left them, "own-blank" as the player's own.
     test_patch: a made-up patch beside the run's link to the ROM, the game
     as a changed copy (the ROM itself isn't touched): "title" (one harmless
     byte) or "stops" (no title screen, so no logo): test_rom.patch."""
@@ -244,6 +246,10 @@ def run(game, state="fresh", script="", out=None, settings=None, save=None, scal
         if test_logo == "own":
             os.makedirs(os.path.join(home, "logos"), exist_ok=True)
             made_up.logo(os.path.join(home, "logos", made_up.code() + ".png"))
+        elif test_logo in ("blank", "own-blank"):
+            into = os.path.join(home, "logos") if test_logo == "own-blank" else os.path.join(home, "states", "logos")
+            os.makedirs(into, exist_ok=True)
+            made_up.blank_logo(os.path.join(into, made_up.code() + ".png"))
         elif test_logo == "scraped":
             os.makedirs(os.path.join(work, "scraped-logos"))
             made_up.logo(os.path.join(work, "scraped-logos", os.path.splitext(test_rom)[0].split(" (")[0] + ".png"))

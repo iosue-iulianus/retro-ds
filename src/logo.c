@@ -198,9 +198,7 @@ void logo_drop_path(const char* logoPng, char* out, size_t n) {
 	if (dot && (size_t) (dot - out) + 10 < n) strcpy(dot, "-drop.png");
 }
 
-/* Nothing to see in the picture: all of it clear, or what's left one
- * colour (the title didn't come up) */
-static bool blank(const uint8_t* rgba, int w, int h) {
+bool logo_blank(const uint8_t* rgba, int w, int h) {
 	const uint8_t* first = NULL;
 	for (int i = 0; i < w * h; ++i) {
 		const uint8_t* p = &rgba[i * 4];
@@ -270,7 +268,7 @@ bool logo_extract(const char* romPath, const char* gameCode, const char* outPng)
 		if (rgba && lg->cutOut && lg->trimBlack) drop_edge_specks(rgba, w, h);
 		/* (a changed copy whose title isn't where the game's is, #208: no
 		 * logo, so its name shows; a blank one kept would show as black) */
-		bool none = rgba && blank(rgba, w, h);
+		bool none = rgba && logo_blank(rgba, w, h);
 		if (none) free(rgba), rgba = NULL;
 		char tmp[1100];
 		snprintf(tmp, sizeof(tmp), "%s.tmp", outPng);

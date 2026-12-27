@@ -403,7 +403,9 @@ picture is judged against before it's approved). Then one of three kinds:
   `formats/`; a `before` start stays on the disc itself, #195);
   `"test_rom": "NAME.sfc"` plays a made-up Super Nintendo ROM of that name,
   a game RetroDS doesn't know (`tools/test_rom.py`, #208), `"test_logo"`
-  (`"own"` or `"scraped"`) with a made-up logo for it; `"test_patch"`
+  (`"own"` or `"scraped"`) with a made-up logo for it, `"blank"` with a
+  blank one an older RetroDS made, `"own-blank"` with a blank one of the
+  player's; `"test_patch"`
   (`"title"` or `"stops"`) puts a made-up patch beside the run's link to a
   real game's ROM; `"no_logo_cache": true` makes the logos in the run itself.
   `"fill_games": N` adds N placeholder games ("Test game 01"..., small
