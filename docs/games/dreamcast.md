@@ -42,7 +42,7 @@ Every Dreamcast game gets the same second screen: the console really had one, th
 
 **DC-10. Leaving the app and coming back.** On Android, leaving RetroDS mid-game (the home screen, another app) and coming back carries the game on where it was, with its picture and its VMU.
 
-**DC-14. A `.gdi` made into a `.chd` is the same game.** The `.chd` of a disc has the `.gdi`'s product number, so the game keeps its VMU card and its saves (DC-8), whatever the file is called. With the `.gdi`'s file name, it keeps its states, its automatic state and its own settings too (they go by the file's name, as every game's): a game closed on the `.gdi` picks up where it was from the `.chd`, and a state saved with either loads with the other (#195).
+**DC-14. A `.gdi` made into a `.chd` is the same game.** The `.chd` of a disc has the `.gdi`'s product number, so the game keeps its VMU card and its saves (DC-8), whatever the file is called: the card is looked for where saves are kept, beside the disc unless a Saves folder is chosen, so a `.chd` put in another folder than its `.gdi` was in needs the card (`<product>.A1.bin`) moved with it. With the `.gdi`'s file name, it keeps its states, its automatic state and its own settings too (they go by the file's name, as every game's): a game closed on the `.gdi` picks up where it was from the `.chd`, and a state saved with either loads with the other (#195).
 
 ## VMU cards and the VMU Pro (#175)
 

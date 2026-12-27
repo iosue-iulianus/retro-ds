@@ -38,6 +38,7 @@ What a run does:
                the PC's (NAME.vs-host.png: the Duo's left, the PC's right)
 --save FILE    a battery save for the run (pushed into the run's folder)
 --device-save  the owner's own save for the game, copied into the run's folder
+--form chd     the game's disc as a .chd on the Duo (its own name, that ending), not the disc itself
 --set k=v      a setting for the run (run_ahead is 0 unless given: the pictures and
                frame times are the real frame's; run_ahead=default leaves the app's: 2 on the Duo)
 --env RETRODS_NAME=value   a variable for the run (a .testrun line), as a
@@ -190,8 +191,16 @@ def wsl_path(p):
     return p
 
 
-def device_rom(duo, tag):
+def device_rom(duo, tag, form=None):
     listing = duo.sh("find %s -maxdepth 3 -type f 2>/dev/null" % ROMS).splitlines()
+    if form:
+        # (the game's disc in another form on the Duo, --form chd: the disc's own name with that ending, #195)
+        for pat in games.GAMES[tag][1]:
+            base = os.path.splitext(os.path.basename(pat))[0] + "." + form
+            for f in listing:
+                if fnmatch.fnmatch(os.path.basename(f), base):
+                    return f
+        return None
     for pat in games.GAMES[tag][1]:
         base = os.path.basename(pat)
         for f in listing:
@@ -338,6 +347,7 @@ def main():
     ap.add_argument("--env", action="append", default=[], metavar="RETRODS_NAME=value")
     ap.add_argument("--save")
     ap.add_argument("--device-save", action="store_true")
+    ap.add_argument("--form", metavar="chd")
     ap.add_argument("--host", action="store_true")
     ap.add_argument("--timeout", type=int)
     ap.add_argument("--soak", type=float, metavar="MIN")
@@ -382,9 +392,9 @@ def main():
         die("RetroDS is open on the Duo (the owner may be playing): not running", 2)
     if duo.running():
         duo.sh("am force-stop " + PKG)   # (a cached one in the background: it saved as it left)
-    rom = device_rom(duo, tag)
+    rom = device_rom(duo, tag, a.form)
     if not rom:
-        die("no %s ROM under %s on the Duo" % (games.GAMES[tag][0], ROMS))
+        die("no %s ROM%s under %s on the Duo" % (games.GAMES[tag][0], " as a .%s" % a.form if a.form else "", ROMS))
     base = os.path.splitext(os.path.basename(rom))[0]
 
     if duo.battery() < 15:
@@ -548,7 +558,7 @@ def main():
             report.append("FAILED: RetroDS went to the background during the run%s (the screen off?)" % (" after frame %s" % at[-1] if at else ""))
         report += memory_report(samples, out, "%s, %s, %s" % (games.GAMES[tag][0], a.state if not a.soak else "soak %g min from %s" % (a.soak, a.state), time.strftime("%b %d, %Y")))
         if a.host and windows:
-            h = look.run(tag, a.state if not a.state.startswith("device:") else "fresh", script, out=os.path.join(out, "host"), settings=dict(s.split("=", 1) for s in a.set), save=a.save,
+            h = look.run(tag, a.state if not a.state.startswith("device:") else "fresh", script, out=os.path.join(out, "host"), settings=dict(s.split("=", 1) for s in a.set), save=a.save, disc=games.form(tag, a.form) if a.form else None,
                          env_extra=dict(kv.split("=", 1) for kv in a.env))  # (the PC's run with the run's variables too)
             for name in shots:
                 if name in windows and name in h["windows"]:
