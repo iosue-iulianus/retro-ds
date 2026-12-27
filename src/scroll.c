@@ -308,6 +308,14 @@ void scroll_row_show(Scroll* s, const ScrollRows* r, int i) {
 	if (i >= 0 && i < r->n) scroll_show(s, (float) (i * r->pitch), (float) (i * r->pitch + r->first.h));
 }
 
+void scroll_row_follow(Scroll* s, const ScrollRows* r, int i, int* seen) {
+	if (i == *seen) return;
+	bool first = *seen < 0;
+	*seen = i;
+	scroll_row_show(s, r, i);
+	if (first) scroll_set(s, scroll_target(s));
+}
+
 void scroll_rows_clip(Scroll* s, const ScrollRows* r, bool on) {
 	/* (at rest nothing is cut, and the chosen row's glow is whole) */
 	if (scroll_at(s) % r->pitch == 0 && scroll_at(s) == (int) end_near(s, s->at)) return;

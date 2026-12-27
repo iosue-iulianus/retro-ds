@@ -77,6 +77,9 @@ SDL_Rect scroll_row(Scroll* s, const ScrollRows* r, int i);
 bool scroll_row_seen(Scroll* s, const ScrollRows* r, int i); /* any of it */
 int scroll_row_hit(Scroll* s, const ScrollRows* r, int x, int y); /* -1: none there */
 void scroll_row_show(Scroll* s, const ScrollRows* r, int i); /* (the D-pad's) */
+/* the row chosen, told each frame: brought into view when it's another than `seen` (kept here; -1:
+ * the list just opened, which shows it at once). Past the rows (a button): nothing to do. */
+void scroll_row_follow(Scroll* s, const ScrollRows* r, int i, int* seen);
 void scroll_rows_clip(Scroll* s, const ScrollRows* r, bool on);
 /* its bar at x, w wide, when there are more than show */
 void scroll_rows_bar(Scroll* s, const ScrollRows* r, int x, int w);
