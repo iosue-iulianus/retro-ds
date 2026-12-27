@@ -113,7 +113,7 @@ typedef struct {
 	double from, rate, open, spin;
 } Back;
 static const Back backs[2] = { { 1.75, 1.25, 1.41, 0.9 }, { 2.1, 1.4, 1.84, 0.86 } }; /* a cartridge, a disc */
-static const float openPress[CON_COUNT][3] = { { 0, -0.022f, 0 }, { 0, -0.028f, 0 }, { 0, -0.035f, 0 } };
+static const float openDown[CON_COUNT] = { 0.022f, 0.028f, 0 }, openTilt[CON_COUNT] = { 0, 0, 0.09f }; /* (a lever, the Super Nintendo's) */
 static const Back* back_of(int kind) {
 	return &backs[consoles[kind].disc > 0];
 }
@@ -138,7 +138,7 @@ Con3DPose console_pose_close(int kind, double t) {
 	if (t < opens + OPEN_LEAD && was < b->open) was = b->open;
 	Con3DPose p = console_pose(kind, was);
 	float press = ease((t - opens) / 0.08) * (1 - ease((t - opens - 0.2) / 0.16));
-	for (int i = 0; i < 3; ++i) p.open[i] = openPress[kind][i] * press;
+	p.open = openDown[kind] * press, p.openTilt = openTilt[kind] * press;
 	p.sink = kind == CON_SNES_US ? 0.012f * press : 0;
 	/* the disc slows the way it turned; it and the cartridge leave by the top */
 	p.discSpin = -p.discSpin;

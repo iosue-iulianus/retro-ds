@@ -607,7 +607,11 @@ static Mat part_in(const Model* m, int part, const Con3DPose* p) {
 	if (part == m->disc)
 		return mul(mul(move(x + p->discMove[0], y + p->discMove[1], z + p->discMove[2]), mul(turn(0, p->discTilt), turn(2, p->discTurn))), mul(scale(p->discScale), turn(1, p->discSpin)));
 	if (part == m->power) return move(x + p->power[0], y + p->power[1], z + p->power[2]);
-	if (part == m->open) return move(x + p->open[0], y + p->open[1], z + p->open[2]);
+	if (part == m->open) {
+		/* (the eject lever's bar runs across the top end of it, in front of the cartridge: the front goes down) */
+		static const float bar[2] = { 0.1f, 0.12f };
+		return mul(mul(move(0, bar[0] - p->sink - p->open, bar[1]), turn(0, p->openTilt)), move(x, v[1] - bar[0], z - bar[1]));
+	}
 	if (part == m->cart) return move(x, y + p->cartUp, z);
 	return move(x, y, z);
 }

@@ -769,8 +769,20 @@ void wipe_close(Config* c) {
  * start did is undone, and the console spins away to the list, which can be
  * used all the while */
 static void close_console(void) {
-	/* (its first frames, the game's picture still standing: the GPU is given what it needs) */
-	if (++drawnSince <= 2) t0 = ui_clock();
+	/* (its first frames, the game's picture still standing: the GPU is given what it needs,
+	 * and the list's art is made; it moves once two in a row came on time, 0.4 s at most) */
+	static Uint64 last;
+	static int steady; /* frames on time in a row */
+	static bool moving;
+	if (!drawnSince) steady = 0, moving = false;
+	++drawnSince;
+	Uint64 n = SDL_GetPerformanceCounter();
+	steady = (double) (n - last) / SDL_GetPerformanceFrequency() < frame_period() * 1.25 ? steady + 1 : 0;
+	last = n;
+	if (!moving) {
+		t0 = ui_clock();
+		moving = drawnSince > 2 && (steady >= 2 || drawnSince > 24 || test_clock());
+	}
 	double t = now_s();
 	static char at[48];
 	snprintf(at, sizeof at, "closing, %.2f s", t);
