@@ -755,7 +755,7 @@ static void animate(const uint8_t* w, Dkc3State* st) {
 	if (st->page == DKC3_LEVEL) {
 		/* (every second frame only: the banana steps every 4 and the coins every
 		 * 3, so the page was drawn two frames running now and then, and on the
-		 * Duo the second waited 20 ms for its display) */
+		 * Duo the second could wait 20 ms: ui_present) */
 		int f = art_u16(w + RAM_PLAYED) & ~1;
 		st->bananaPic = ((f - 2) & 0xFFFF) >> 2 & 7;
 		st->coinPic = f / 3 & 7;

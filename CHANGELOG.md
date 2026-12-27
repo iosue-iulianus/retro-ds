@@ -47,7 +47,7 @@ on [GBA DS's GitHub](https://github.com/kyannon/gba-ds)).
   (#224): they were missing from Super Mario World's, Yoshi's Island's and
   Symphony of the Night's pages, Final Fantasy VI's battle and menu pages, A
   Link to the Past's world map and the inside of Super Metroid's map.
-- **Fixed: games slowing down on the Retroid Pocket Duo while the second
+- **Fixed: games slowing down, seen on a Retroid Pocket Duo, while the second
   screen moved** (#233), now and then with crackling sound: seen in A Link to
   the Past and the Donkey Kong Country games.
 - **CRT shaders, a trial** (#229): under Look > Shader, three that draw

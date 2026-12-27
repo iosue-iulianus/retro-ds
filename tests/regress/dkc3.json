@@ -733,7 +733,7 @@
    "rules": [
     "DKC3-11"
    ],
-   "expect": "The banana has the picture the game's own has at that moment; the collected letters turn once and rest; with all four the row flashes as the game's does, each flies to the lives, and the life comes. Standing still, the page never changes two frames running: on the Duo the second waited for its display.",
+   "expect": "The banana has the picture the game's own has at that moment; the collected letters turn once and rest; with all four the row flashes as the game's does, each flies to the lives, and the life comes. Standing still, the page never changes two frames running: on the Duo the second could hold the game up.",
    "check": "dkc3moves"
   },
   {

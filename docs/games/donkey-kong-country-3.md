@@ -7,7 +7,7 @@
 | Module | `dkc3Module`, the row at the end of `src/game_dkc3.c` (its setting on This game, its hooks) |
 | Code | `src/dkc3.c` (the tables, the art, the pages laid out, the counters' sprites), `src/game_dkc3.c` (a play session); `src/dkcart.c` unpacks the pictures, with the second game. `tools/dkc3_save.py` makes test saves |
 | Tests | `scripts/check-games.sh dkc3` (`tests/regress/dkc3.json`, each case naming the rules it checks; the states in `test-data/donkey-kong-country-3/`); the harness's `dkc3` commands (`tools/harness_dkc3.c`) |
-| Status | Rules agreed with the owner Dec 26, 2026; built the same day (#233), run on the Duo by the session; the owner has yet to play it |
+| Status | Rules agreed with the owner Dec 26, 2026; built the same day (#233), played on the Duo by the owner, Dec 26 and 27 |
 
 What RetroDS does with this game. Each rule is a promise; change the rule here first, then the code, then the tests. Rule numbers are never reused: a dropped rule stays, marked *retired*.
 
@@ -55,7 +55,7 @@ Along the bottom: the lives, the Bear Coins, the Bonus Coins, the DK Coins, and 
 
 **DKC3-10. A swipe looks at the other pages,** outside a level: the status page first, then each world reached, in the game's order, a dot for each at the bottom. It goes back to the page of DKC3-1 as soon as the Kongs move to another spot, or go in or out of somewhere. It only looks: the Kongs stay where they are.
 
-**DKC3-11. What moves in the game moves here,** with the game's own pictures, at its own pace, and still while it's paused: the coins turn, those collected only; the flags wave; on the status page the coins turn and the bird looks round. The banana turns as on the game's counter. In a level the coins and the banana change on every second frame only, a frame late at most: the page drawn two frames running made the Duo wait for its display (**device**, Dec 26, 2026). The letters collected make one turn every four seconds or so, and in between face the player. With all four, the row flashes, then each letter flies to the lives and the life is given, at the moment the game's own (hidden by DKC3-8) do. After it the four stay lit until the level is left.
+**DKC3-11. What moves in the game moves here,** with the game's own pictures, at its own pace, and still while it's paused: the coins turn, those collected only; the flags wave; on the status page the coins turn and the bird looks round. The banana turns as on the game's counter. In a level the coins and the banana change on every second frame only, a frame late at most: the page drawn two frames running could hold the game up (**device**, Dec 26, 2026; `docs/DEVICE.md`). The letters collected make one turn every four seconds or so, and in between face the player. With all four, the row flashes, then each letter flies to the lives and the life is given, at the moment the game's own (hidden by DKC3-8) do. After it the four stay lit until the level is left.
 
 **DKC3-12. The look.** Everything is the game's own art and lettering at whole-pixel sizes, on Wrinkly's television, the same behind every page, or the backdrop the player chose (DKC3-16). The television's frame keeps its corners and is made longer to fit the screen; what its glass mirrors stays in the middle. The pages are laid out for the screen they're on, the wide top ones and the lower ones of the Duo and the Thor. The player's Shader is over the page as it is over the game, Basic scanlines and the CRT ones.
 
