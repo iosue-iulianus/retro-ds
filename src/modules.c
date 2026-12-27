@@ -4,9 +4,13 @@
 
 #include <string.h>
 
-/* ---- A Super Nintendo game with no module of its own: nothing on the
- * other screen (no logo is made for it). Its picture: 256 across, a
- * hi-res or interlaced one's lines halved. */
+/* ---- A Super Nintendo game with no module of its own (a game RetroDS
+ * doesn't know, another region's or a changed copy of one it does: a game
+ * is its ROM's CRC32): its logo on the other screen (the player's own or a
+ * scraped one; none is made from its title screen), else its name, as a
+ * PlayStation game's (#208: the other screen was black, and read as RetroDS
+ * broken). Only beside the game: with one screen it's as it was, the game
+ * alone. Its picture: 256 across, a hi-res or interlaced one's lines halved. */
 static void snes_picture(int w, int h, int* picW, int* picH) {
 	(void) w;
 	*picW = SNES_W;
@@ -15,6 +19,8 @@ static void snes_picture(int w, int h, int* picW, int* picH) {
 static const GameModule snesModule = {
 	.sys = SYS_SNES,
 	.name = "Super Nintendo",
+	.logoScreen = true,
+	.logoBeside = true,
 	.picture = snes_picture,
 };
 
@@ -92,6 +98,11 @@ void module_session(GameModule* out, const GameModule* m, bool ownHooks) {
 		out->fitsScreen = false;
 		out->settings = NULL; /* (its pages' own rows) */
 		out->close = m->close; /* (still its to close: what open() began) */
+		if (d && !out->logoScreen) {
+			/* (a changed copy its module can't draw, a patched A Link to the
+			 * Past: with no logo made, its name, not a black screen, #208) */
+			out->logoScreen = d->logoScreen, out->logoBeside = d->logoBeside;
+		}
 	}
 	if (!d || d == m) return;
 	if (!out->screenKey) out->screenKey = d->screenKey;

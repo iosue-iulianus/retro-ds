@@ -525,6 +525,12 @@ static bool ahead_hold(void) {
 	return gm->ahead_hold && gm->ahead_hold();
 }
 static char subCode[GAME_CODE_N];          /* the game's code, which its module goes by */
+/* The second screen is the module's from the start, the logo (or the game's
+ * name) standing in: for a module that has it only beside the game
+ * (logoBeside), not with one screen (#208). */
+static bool logo_screen(void) {
+	return gm->logoScreen && (nScreens > 1 || !gm->logoBeside);
+}
 /* what the ROM is, by its CRC32 (the log, bug reports) */
 static const char* dump_text(char* buf, size_t n) {
 	const char* name;
@@ -1902,7 +1908,7 @@ static void bug_info(Text* t, const char* date, uint64_t back) {
 	         (unsigned long long) frameCount, fps, speedPct);
 	/* (whose it is: the capture's picture, the module's own, its system's
 	 * default's, else the logo standing in, or nothing: one screen) */
-	text_add(t, "Second screen: %s%s\n", mapShownIdx >= 0 ? "map / status picture" : gmOwn ? "its module's own: " : gm->draw ? "its system's default's: " : gm->logoScreen ? "logo (logo-only game)" : "none",
+	text_add(t, "Second screen: %s%s\n", mapShownIdx >= 0 ? "map / status picture" : gmOwn ? "its module's own: " : gm->draw ? "its system's default's: " : logo_screen() ? "logo (logo-only game)" : "none",
 	         mapShownIdx < 0 && (gmOwn || gm->draw) ? gm->name : "");
 	if (mc) {
 		const char* why = NULL;
@@ -3485,9 +3491,9 @@ void game_picture_part(int s, SDL_Rect src, SDL_Rect dst) {
 static void draw_game(void) {
 	/* the second screen is in use: the capture's, the module's own, or its from the start (the logo stands in) */
 	/* (logoScreen: its module's from the start, the logo until it shows
-	 * something: a PlayStation or Dreamcast game without a module of its own
-	 * too; owner, Nov 25, 2026) */
-	bool mapOn = mc || gmOwn || gm->logoScreen;
+	 * something: a game without a module of its own too; the owner, Nov 25,
+	 * 2026, for the PlayStation's; the Super Nintendo's too since #208) */
+	bool mapOn = mc || gmOwn || logo_screen();
 	if (gm->before_draw) gm->before_draw();
 	for (int s = 0; s < nScreens; ++s) {
 		bool showGame = nScreens == 1 ? !(singleShowsMap && mapOn) : (s == game_screen() || !mapOn);
@@ -3871,11 +3877,11 @@ static void ss_setup(const char* rom, const char* code) {
 			fprintf(stderr, "screens: a %s game, on the %s screen (its own Game screen setting)\n", emu.sys->name, *ownScreen ? "bottom" : "top");
 		}
 		if (mc) mapcap_set_still(mc, !map_anim());
-		if (gm->logoScreen) fprintf(stderr, "logo only: %s\n", lp->title ? lp->title : gp.base);
+		if (logo_screen()) fprintf(stderr, "logo only: %s\n", lp->title ? lp->title : gp.base);
 		if (mc) {
 			fprintf(stderr, "map profile: %s\n", lp->title);
 			mapcap_size(mc, &mapW, &mapH);
-		} else if (!gm->logoScreen && !gmOwn) {
+		} else if (!logo_screen() && !gmOwn) {
 			fprintf(stderr, "no map profile for %s\n", code);
 		}
 	}

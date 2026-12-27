@@ -198,6 +198,19 @@ void logo_drop_path(const char* logoPng, char* out, size_t n) {
 	if (dot && (size_t) (dot - out) + 10 < n) strcpy(dot, "-drop.png");
 }
 
+/* Nothing to see in the picture: all of it clear, or what's left one
+ * colour (the title didn't come up) */
+static bool blank(const uint8_t* rgba, int w, int h) {
+	const uint8_t* first = NULL;
+	for (int i = 0; i < w * h; ++i) {
+		const uint8_t* p = &rgba[i * 4];
+		if (!p[3]) continue;
+		if (!first) first = p;
+		else if (memcmp(p, first, 3)) return false;
+	}
+	return true;
+}
+
 /* The logo from the game's own title screen: the ROM booted on a silent
  * core and run to its title (its module's logo: wait, pressStart and wait2,
  * or its steps); the picture inside the logo's box is kept as a PNG. */
@@ -255,11 +268,15 @@ bool logo_extract(const char* romPath, const char* gameCode, const char* outPng)
 		if (rgba && lg->cutOut) cut_out(rgba, w, h);
 		if (rgba && lg->trimBlack) trim_black(rgba, w, h, lg->trimRgb);
 		if (rgba && lg->cutOut && lg->trimBlack) drop_edge_specks(rgba, w, h);
+		/* (a changed copy whose title isn't where the game's is, #208: no
+		 * logo, so its name shows; a blank one kept would show as black) */
+		bool none = rgba && blank(rgba, w, h);
+		if (none) free(rgba), rgba = NULL;
 		char tmp[1100];
 		snprintf(tmp, sizeof(tmp), "%s.tmp", outPng);
 		ok = rgba && stbi_write_png(tmp, w, h, 4, rgba, w * 4) && rename(tmp, outPng) == 0;
 		free(rgba);
-		fprintf(stderr, "logo: %s %dx%d -> %s\n", gameCode, w, h, ok ? outPng : "write failed");
+		fprintf(stderr, "logo: %s %dx%d -> %s\n", gameCode, w, h, ok ? outPng : none ? "blank, not kept" : "write failed");
 		if (ok && lg->dropRects[0][2] > 0) logo_drop(&e, lg, gameCode, outPng);
 	}
 	emu_close(&e);
