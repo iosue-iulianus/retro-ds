@@ -676,11 +676,12 @@ def run_app(case, args, workdir, res):
         settings.update(more)
     if case.get("mock") == "no-answer":
         # (nothing on the network answers: a curl of this run's own, first in
-        # its PATH, that fails as the real one does with no connection, #192)
+        # its PATH, that reads what it's sent, then fails as the real one does
+        # with no connection, #192)
         curl = os.path.join(workdir, "bin", "curl")
         os.makedirs(os.path.dirname(curl), exist_ok=True)
         with open(curl, "w") as f:
-            f.write("#!/bin/sh\necho 'curl: (6) Could not resolve host' >&2\nprintf 000\nexit 6\n")
+            f.write("#!/bin/sh\ncat >/dev/null\necho 'curl: (6) Could not resolve host' >&2\nprintf 000\nexit 6\n")
         os.chmod(curl, 0o755)
         env = dict(env, PATH=os.path.dirname(curl) + os.pathsep + os.environ["PATH"])
     try:
