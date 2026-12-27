@@ -634,10 +634,11 @@ static Job jobs[MAX_JOBS];
 static int nJobs;
 static bool workerUp;
 
-/* the games already asked for this session (sgdb_want asks once) */
-#define MAX_ASKED 512
-static char asked[MAX_ASKED][16];
-static int nAsked;
+/* the games already asked for this session (sgdb_want asks once): as many
+ * as there are (once 512 at most: past them a game with no answer was
+ * asked for again without end, #192) */
+static char (*asked)[16];
+static int nAsked, capAsked;
 
 static void forget_asked(void) { /* (L held) */
 	nAsked = 0;
@@ -1121,7 +1122,16 @@ void sgdb_want(const char* code, const char* query) {
 		pthread_mutex_unlock(&L);
 		return;
 	}
-	if (nAsked < MAX_ASKED) snprintf(asked[nAsked++], sizeof(asked[0]), "%s", code);
+	if (nAsked == capAsked) {
+		int cap = capAsked ? capAsked * 2 : 256;
+		void* more = realloc(asked, sizeof(*asked) * (size_t) cap);
+		if (!more) { /* (not asked: it couldn't be remembered) */
+			pthread_mutex_unlock(&L);
+			return;
+		}
+		asked = more, capAsked = cap;
+	}
+	snprintf(asked[nAsked++], sizeof(asked[0]), "%s", code);
 	Job j = { .kind = J_AUTO };
 	snprintf(j.code, sizeof(j.code), "%s", code);
 	snprintf(j.text, sizeof(j.text), "%s", query);
