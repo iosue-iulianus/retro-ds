@@ -2377,7 +2377,10 @@ void ui_present(void) {
 		/* (the frame's time so far less the first present's: that one waits for its
 		 * display's refresh when in step with it, which is no work, and counted it
 		 * put the second screen off on nearly every frame: issue #21) */
-		if (k > 0 && budgetFirst >= 0 && views[i].retained && !pendingShot[0] && !clip_wants_view(i) && deferred < 3 && viewMs[i] > 2.0 &&
+		/* (only a frame with a budget of its own: a closed game's left the list and
+		 * the start animation measured against it, always over, and the screen
+		 * without the game drawn on one frame in four from then on: issue #267) */
+		if (k > 0 && budgetNew && budgetFirst >= 0 && views[i].retained && !pendingShot[0] && !clip_wants_view(i) && deferred < 3 && viewMs[i] > 2.0 &&
 		    (double) (vt0 - budgetStart) * 1000.0 / (double) SDL_GetPerformanceFrequency() - lastPresentMs[order[0]] > budgetMs &&
 		    ops_sig(&ret[i]) != ret[i].lastSig) {
 			/* over budget: this view's change waits a frame (lastSig unchanged, so it's redrawn next time) */
