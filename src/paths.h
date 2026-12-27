@@ -65,6 +65,8 @@ void patch_title(const char* file, char* out, size_t size);
 void game_paths_patched(const Config* cfg, GamePaths* o, const PatchChoice* c);
 bool file_exists(const char* path);
 void mkdirs(const char* path);
+/* how many times it's been asked (it tries each folder of the path; the game list's scan logs its own, #192) */
+int mkdirs_count(void);
 bool copy_file(const char* from, const char* to);
 
 /* key = value files (retrods.cfg's form): one key's value (the last line

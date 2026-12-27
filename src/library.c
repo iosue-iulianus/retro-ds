@@ -107,11 +107,17 @@ static int cmp_games(const void* a, const void* b) {
 /* Game codes of the ROMs, remembered by path, size and date: reading one
  * means opening the file (unpacking the whole ROM for a .7z), which adds up
  * in a big library, above all on Android's shared storage (issue #49).
- * Saved as <state_dir>/codes.cache, lines "size mtime code path" (before
- * v1.5.3: archives.cache, archives only, read when codes.cache isn't there). */
+ * Saved as <state_dir>/codes.cache: "codes 2 VERSION", then lines "size mtime
+ * code system path". The system is a .chd's, "dc" or "psx" ("-" for any other
+ * file): without it each is opened at every start to ask (#192). A code "-" is
+ * a file with no game in it, believed by the version that said so only.
+ * Before #192 there was no first line and no system; before v1.5.3 it was
+ * archives.cache, archives only, read when codes.cache isn't there. */
+enum { CC_NOT_ASKED, CC_DREAMCAST, CC_PLAYSTATION };
 typedef struct {
 	long long size, mtime;
-	char code[GAME_CODE_N];
+	char code[GAME_CODE_N]; /* "" for a file with no game in it */
+	int chd;                /* a .chd's system, CC_ */
 	char path[1024];
 	bool used;
 } CodeCache;
@@ -160,14 +166,31 @@ static CodeCache* code_cache_find(const char* path) {
 	return NULL;
 }
 
-static bool code_cache_read(const char* path) {
+/* minCode: the shortest code believed (a Dreamcast disc's can be 6 letters,
+ * "T1204N": at 8 those were read again at every start, #192) */
+static bool code_cache_read(const char* path, size_t minCode) {
 	FILE* f = fopen(path, "r");
 	if (!f) return false;
-	char line[1200];
+	char line[1200], version[40] = "";
+	bool v2 = false;
 	while (fgets(line, sizeof(line), f)) {
+		if (sscanf(line, "codes 2 %39s", version) == 1) {
+			v2 = true;
+			continue;
+		}
 		CodeCache c = { 0 };
 		int off = 0;
-		if (sscanf(line, "%lld %lld %15s %n", &c.size, &c.mtime, c.code, &off) < 3 || !off || strlen(c.code) < 8) continue;
+		char sys[8] = "-";
+		if (v2 ? sscanf(line, "%lld %lld %15s %7s %n", &c.size, &c.mtime, c.code, sys, &off) < 4
+		       : sscanf(line, "%lld %lld %15s %n", &c.size, &c.mtime, c.code, &off) < 3) continue;
+		if (!off) continue;
+		if (v2 && !strcmp(c.code, "-")) {
+			if (strcmp(version, RETRODS_VERSION)) continue; /* (this version may read it) */
+			c.code[0] = 0;
+		} else if (strlen(c.code) < minCode) {
+			continue;
+		}
+		c.chd = !strcmp(sys, "dc") ? CC_DREAMCAST : !strcmp(sys, "psx") ? CC_PLAYSTATION : CC_NOT_ASKED;
 		line[strcspn(line, "\n")] = 0;
 		snprintf(c.path, sizeof(c.path), "%s", line + off);
 		if (!code_cache_find(c.path)) code_cache_add(&c);
@@ -185,9 +208,9 @@ static void code_cache_load(const Config* cfg) {
 	codeCacheDirty = false;
 	char path[1100];
 	snprintf(path, sizeof(path), "%s/codes.cache", cfg->stateDir);
-	if (!code_cache_read(path)) {
+	if (!code_cache_read(path, 1)) {
 		snprintf(path, sizeof(path), "%s/archives.cache", cfg->stateDir);
-		codeCacheDirty = code_cache_read(path); /* (written again as codes.cache) */
+		codeCacheDirty = code_cache_read(path, 8); /* (written again as codes.cache) */
 	}
 }
 
@@ -199,51 +222,80 @@ static void code_cache_save(const Config* cfg) {
 	snprintf(path, sizeof(path), "%s/codes.cache", cfg->stateDir);
 	FILE* f = fopen(path, "w");
 	if (!f) return;
+	static const char* const sys[] = { "-", "dc", "psx" };
+	fprintf(f, "codes 2 %s\n", RETRODS_VERSION);
 	for (int i = 0; i < nCodeCache; ++i) {
-		if (codeCache[i].used) fprintf(f, "%lld %lld %s %s\n", codeCache[i].size, codeCache[i].mtime, codeCache[i].code, codeCache[i].path);
+		const CodeCache* c = &codeCache[i];
+		if (c->used) fprintf(f, "%lld %lld %s %s %s\n", c->size, c->mtime, c->code[0] ? c->code : "-", sys[c->chd], c->path);
 	}
 	fclose(f);
+}
+
+static int scanCodes, scanPatches; /* (this scan's: codes read from their files, games a patch beside was looked for) */
+
+static bool is_chd(const char* path) {
+	const char* dot = strrchr(path, '.');
+	return dot && !strcasecmp(dot, ".chd");
+}
+
+/* Is "no game in it" a file's own answer, to be remembered? Only for a file
+ * that's the whole game and can be read: a .gdi or a .cue goes by its
+ * tracks' files, which may still be on their way (and costs little to ask). */
+static bool no_code_sure(const char* path) {
+	const char* dot = strrchr(path, '.');
+	if (!emu_is_archive_name(path) && !is_chd(path) && !(dot && !strcasecmp(dot, ".pbp"))) return false;
+	FILE* f = fopen(path, "rb");
+	bool ok = f && fgetc(f) != EOF;
+	if (f) fclose(f);
+	return ok;
 }
 
 /* The game code (emu.h gameCode: the ROM's CRC32), read once per file. */
 static bool game_code(const char* path, const struct stat* st, char code[GAME_CODE_N]) {
 	CodeCache* c = code_cache_find(path);
-	if (c && c->size == (long long) st->st_size && c->mtime == (long long) st->st_mtime) {
+	bool chd = is_chd(path);
+	if (c && c->size == (long long) st->st_size && c->mtime == (long long) st->st_mtime && (!chd || c->chd != CC_NOT_ASKED)) {
 		c->used = true;
+		if (chd) system_chd_known(path, c->chd == CC_DREAMCAST);
 		memcpy(code, c->code, GAME_CODE_N);
-		return true;
+		return code[0] != 0;
 	}
-	if (!emu_rom_code(path, code)) {
+	++scanCodes;
+	bool ok = emu_rom_code(path, code);
+	if (!ok) {
 		if (emu_is_archive_name(path)) fprintf(stderr, "library: no SNES ROM in %s\n", path);
-		return false;
+		if (!no_code_sure(path)) return false;
+		memset(code, 0, GAME_CODE_N);
 	}
-	if (c) { /* (the file changed) */
-		c->size = st->st_size, c->mtime = st->st_mtime, c->used = true;
+	int sys = !chd ? CC_NOT_ASKED : system_for_path(path)->id == SYS_DC ? CC_DREAMCAST : CC_PLAYSTATION;
+	if (c) { /* (the file changed, or its system wasn't kept) */
+		c->size = st->st_size, c->mtime = st->st_mtime, c->used = true, c->chd = sys;
 		memcpy(c->code, code, GAME_CODE_N);
 	} else {
-		CodeCache n = { st->st_size, st->st_mtime, "", "", true };
+		CodeCache n = { .size = st->st_size, .mtime = st->st_mtime, .chd = sys, .used = true };
 		memcpy(n.code, code, GAME_CODE_N);
 		snprintf(n.path, sizeof(n.path), "%s", path);
 		code_cache_add(&n);
 	}
 	codeCacheDirty = true;
-	return true;
+	return ok;
 }
 
 /* Folders read in this scan, by identity: the same folder can be listed
  * twice under different names (Android's shared storage ignores case, so
  * ROMs/gba is ROMs/GBA; a symlink; a repeated rom_dir entry). With their
  * times, and the rom_dir folders that couldn't be read: back from a game,
- * the list is kept as it is when none of them changed (issue #49). */
-#define SCANNED_MAX 256
+ * the list is kept as it is when none of them changed (issue #49). As many
+ * as there are (once 256 at most: a folder for each .gdi, and every return
+ * from a game read the whole library again, #192) */
 static struct {
 	dev_t dev;
 	ino_t ino;
 	long long mtime, mtimeNs; /* (-1: wasn't there) */
 	char path[1024];
-} seenDirs[SCANNED_MAX];
-static int nSeenDirs;
-static bool seenOverflow; /* (more folders than that: always scanned again) */
+}* seenDirs;
+static int nSeenDirs, capSeenDirs;
+static bool seenLost; /* (no memory for one: always scanned again) */
 
 static void dir_time(const struct stat* st, long long* s, long long* ns) {
 	*s = (long long) st->st_mtime;
@@ -255,9 +307,14 @@ static void dir_time(const struct stat* st, long long* s, long long* ns) {
 }
 
 static void dir_note(const char* d, const struct stat* st) {
-	if (nSeenDirs >= SCANNED_MAX) {
-		seenOverflow = true;
-		return;
+	if (nSeenDirs == capSeenDirs) {
+		int cap = capSeenDirs ? capSeenDirs * 2 : 64;
+		void* more = realloc(seenDirs, sizeof(*seenDirs) * (size_t) cap);
+		if (!more) {
+			seenLost = true;
+			return;
+		}
+		seenDirs = more, capSeenDirs = cap;
 	}
 	seenDirs[nSeenDirs].dev = st ? st->st_dev : 0;
 	seenDirs[nSeenDirs].ino = st ? st->st_ino : 0;
@@ -282,7 +339,7 @@ static bool scannedShowAll, scannedNameTags;
 
 /* Has anything the list was made from changed since the last scan? */
 static bool library_changed(const Config* cfg) {
-	if (!scanned || seenOverflow || strcmp(scannedRomDir, cfg->romDir) || strcmp(scannedPsxDir, cfg->psxDir) || strcmp(scannedDcDir, cfg->dcDir) ||
+	if (!scanned || seenLost || strcmp(scannedRomDir, cfg->romDir) || strcmp(scannedPsxDir, cfg->psxDir) || strcmp(scannedDcDir, cfg->dcDir) ||
 	    strcmp(scannedXboxDir, cfg->xboxDir) || scannedShowAll != cfg->showAll || scannedNameTags != cfg->nameTags)
 		return true;
 	for (int i = 0; i < nSeenDirs; ++i) {
@@ -353,14 +410,16 @@ static void strip_tags(char* name) {
 
 /* Its patches (GEN-9): beside it, and the ones switched on in its folder;
  * their sizes and times (and the choice's) in its ROM checksum's key.
- * `file` is the ROM's file name. */
-static void entry_patches(const Config* cfg, GameEntry* g, const char* file, long long size, long long mtime) {
+ * `file` is the ROM's file name; beside: look for a patch beside it (the
+ * scan knows from the folder's listing that most games have none, #192). */
+static void entry_patches(const Config* cfg, GameEntry* g, const char* file, long long size, long long mtime, bool beside) {
 	g->size = size;
 	g->mtime = mtime;
 	g->patch[0] = 0;
 	char pp[1100];
 	struct stat ps;
-	if (patch_find(g->path, pp, sizeof(pp)) && stat(pp, &ps) == 0) {
+	scanPatches += beside;
+	if (beside && patch_find(g->path, pp, sizeof(pp)) && stat(pp, &ps) == 0) {
 		snprintf(g->patch, sizeof(g->patch), "%s", patch_name(pp));
 		g->size += (long long) ps.st_size;
 		if ((long long) ps.st_mtime > g->mtime) g->mtime = (long long) ps.st_mtime;
@@ -390,6 +449,12 @@ static void entry_patches(const Config* cfg, GameEntry* g, const char* file, lon
 	}
 }
 
+/* a folder's file or folder, as listed */
+typedef struct {
+	char name[256];
+	bool file, patch; /* (surely a file; a patch's name) */
+} Listed;
+
 static void scan_dir(Config* cfg, const char* d, int depth) {
 	struct stat ds;
 	if (stat(d, &ds) != 0 || !S_ISDIR(ds.st_mode)) {
@@ -410,28 +475,46 @@ static void scan_dir(Config* cfg, const char* d, int depth) {
 		return;
 	}
 	dir_note(d, &ds);
+	/* (the whole listing first: a game's patch may come after it) */
 	struct dirent* de;
+	Listed* l = NULL;
+	int nl = 0, cap = 0, np = 0;
 	while ((de = readdir(dir))) {
 		if (de->d_name[0] == '.') continue;
+		if (nl == cap) {
+			cap = cap ? cap * 2 : 64;
+			l = realloc(l, sizeof(*l) * (size_t) cap);
+		}
+		Listed* e = &l[nl++];
+		snprintf(e->name, sizeof(e->name), "%s", de->d_name);
+		e->patch = patch_is_name(e->name);
+		np += e->patch;
+#ifdef DT_REG
+		e->file = de->d_type == DT_REG;
+#else
+		e->file = false;
+#endif
+	}
+	closedir(dir);
+	for (int i = 0; i < nl; ++i) {
+		const char* name = l[i].name;
 		++scanFiles;
 		scan_progress();
 		char full[1024];
-		snprintf(full, sizeof(full), "%s/%s", d, de->d_name);
-#ifdef DT_REG
+		snprintf(full, sizeof(full), "%s/%s", d, name);
 		/* (a file that isn't a ROM, a save or a picture: no need to look at it) */
-		if (de->d_type == DT_REG && !emu_is_rom_name(de->d_name)) continue;
-#endif
+		if (l[i].file && !emu_is_rom_name(name)) continue;
 		struct stat st;
 		if (stat(full, &st) != 0) continue;
 		if (S_ISDIR(st.st_mode)) {
-			if (depth < 3 && strcasecmp(de->d_name, "images") && strcasecmp(de->d_name, "videos") &&
-			    strcasecmp(de->d_name, "manuals")) {
+			if (depth < 3 && strcasecmp(name, "images") && strcasecmp(name, "videos") &&
+			    strcasecmp(name, "manuals")) {
 				scan_dir(cfg, full, depth + 1);
 			}
 			continue;
 		}
-		if (!emu_is_rom_name(de->d_name)) continue;
-		const char* ext = strrchr(de->d_name, '.');
+		if (!emu_is_rom_name(name)) continue;
+		const char* ext = strrchr(name, '.');
 		GameEntry g;
 		memset(&g, 0, sizeof(g));
 		snprintf(g.path, sizeof(g.path), "%s", full);
@@ -452,10 +535,12 @@ static void scan_dir(Config* cfg, const char* d, int depth) {
 		 * tagged "Single screen only". (Before its patches are looked for:
 		 * issue #49) */
 		if (!g.supported && !cfg->showAll) continue;
-		entry_patches(cfg, &g, de->d_name, (long long) st.st_size, (long long) st.st_mtime);
-		int n = (int) (ext - de->d_name);
+		bool beside = false;
+		for (int k = 0; np && k < nl && !beside; ++k) beside = l[k].patch && patch_is_beside(l[k].name, name);
+		entry_patches(cfg, &g, name, (long long) st.st_size, (long long) st.st_mtime, beside);
+		int n = (int) (ext - name);
 		if (n >= (int) sizeof(g.name)) n = sizeof(g.name) - 1;
-		memcpy(g.name, de->d_name, n);
+		memcpy(g.name, name, n);
 		for (char* c = g.name; *c; ++c) {
 			if (*c == '_') *c = ' ';
 		}
@@ -467,7 +552,7 @@ static void scan_dir(Config* cfg, const char* d, int depth) {
 		}
 		games[nGames++] = g;
 	}
-	closedir(dir);
+	free(l);
 }
 
 
@@ -731,7 +816,9 @@ static void scan(Config* cfg) {
 	snprintf(dirs, sizeof(dirs), "%s", cfg->romDir);
 	char* save;
 	nSeenDirs = 0;
-	seenOverflow = false;
+	seenLost = false;
+	scanCodes = scanPatches = 0;
+	int chdOpens = disc_chd_opens(), foldersMade = mkdirs_count();
 	scanStart = ui_clock_ms();
 	scanDrawn = 0;
 	scanFiles = 0;
@@ -750,6 +837,7 @@ static void scan(Config* cfg) {
 	/* (no region flags yet: SNES game codes are checksums, with no region
 	 * letter to tell one release of a game from another's) */
 	for (int i = 0; i < nGames; ++i) games[i].flag = -1;
+	if (nGames) ui_logo_folder(cfg);
 	for (int i = 0; i < nGames; ++i) ui_logo_queue(cfg, games[i].path, games[i].code);
 	scanned = true;
 	snprintf(scannedRomDir, sizeof(scannedRomDir), "%s", cfg->romDir);
@@ -760,6 +848,8 @@ static void scan(Config* cfg) {
 	scannedNameTags = cfg->nameTags;
 	fprintf(stderr, "library: %d game(s), %d file(s) in %d folder(s), %llu ms\n", nGames, scanFiles, nSeenDirs,
 	        (unsigned long long) (ui_clock_ms() - scanStart));
+	fprintf(stderr, "library: read for it: %d code(s), %d .chd opened, %d patch(es) looked for, %d folder(s) made sure of\n", scanCodes, disc_chd_opens() - chdOpens, scanPatches,
+	        mkdirs_count() - foldersMade);
 }
 
 /* -------------------------------------------------------------- preview */
@@ -7339,7 +7429,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 			struct stat st;
 			if (strcmp(games[i].path, last) || stat(games[i].path, &st) != 0) continue;
 			const char* file = strrchr(games[i].path, '/');
-			entry_patches(cfg, &games[i], file ? file + 1 : games[i].path, (long long) st.st_size, (long long) st.st_mtime);
+			entry_patches(cfg, &games[i], file ? file + 1 : games[i].path, (long long) st.st_size, (long long) st.st_mtime, true);
 		}
 		fprintf(stderr, "library: %d game(s), folders unchanged\n", nGames);
 	}

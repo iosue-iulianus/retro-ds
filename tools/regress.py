@@ -657,7 +657,7 @@ def run_app(case, args, workdir, res):
         b = case["before"]
         home = os.path.join(workdir, "home")
         look.run(tag, b.get("state", "fresh"), "\n".join(b.get("script", ["200 SHOT:before"])), out=os.path.join(workdir, "before"),
-                 save=b.get("save"), settings=b.get("settings"), timeout=case.get("timeout", args.timeout), env_extra=env, logos=cache, home=home)
+                 save=b.get("save"), settings=b.get("settings"), timeout=case.get("timeout", args.timeout), env_extra=env, logos=cache, home=home, fill_discs=case.get("fill_discs"))
         before_files(case, b, home, os.path.join(workdir, "before"))
     # ("test_rom": the game is a made-up Super Nintendo ROM of that file name, a game RetroDS doesn't know,
     # and "test_logo" a made-up logo for it, the player's "own" or a "scraped" one; "test_patch": a made-up
@@ -678,11 +678,22 @@ def run_app(case, args, workdir, res):
         import theme_check
         srv, more = theme_check.start_mock("update", workdir, subst(case["mock_notes"], case, workdir) if case.get("mock_notes") else None)
         settings.update(more)
+    if case.get("mock") == "no-answer":
+        # (nothing on the network answers: a curl of this run's own, first in
+        # its PATH, that reads what it's sent, then fails as the real one does
+        # with no connection, #192)
+        curl = os.path.join(workdir, "bin", "curl")
+        os.makedirs(os.path.dirname(curl), exist_ok=True)
+        with open(curl, "w") as f:
+            f.write("#!/bin/sh\ncat >/dev/null\necho 'curl: (6) Could not resolve host' >&2\nprintf 000\nexit 6\n")
+        os.chmod(curl, 0o755)
+        env = dict(env, PATH=os.path.dirname(curl) + os.pathsep + os.environ["PATH"])
     try:
         r = look.run(tag, state, "\n".join(script), out=workdir, settings=settings, save=case.get("save"), raw=False,
                      timeout=case.get("timeout", args.timeout), env_extra=env, app=app, logos=cache,
                      every_frame=case.get("every_frame", False), home=home, extra_roms=extra,
                      fill_games=case.get("fill_games", 0), paced=case.get("paced", False), folders=case.get("folders"), disc=disc,
+                     fill_discs=case.get("fill_discs"),
                      test_rom=case.get("test_rom"), test_logo=case.get("test_logo"), test_patch=case.get("test_patch"))
     finally:
         if srv:
@@ -1009,7 +1020,7 @@ def self_test():
         (["src/pause_menu.c"], ["menu"], ""), (["src/smmap.c", "src/pause_menu.c"], ["sm", "menu"], ""), (["src/pause_menu.c", "README.md"], ["menu"], ""),
         (["src/pause_menu.c", "src/game.c"], ["menu"], "short"), (["src/pause_menu.h"], [], "short"),
         # a test tool runs the cases that use it (#147), a new one nothing
-        (["tools/update_mock.py", "docs/RELEASING.md"], ["app-update-*"], ""), (["tools/xbox_disc.py", "src/smmap.c"], ["app-setup-xbox", "app-retrodx-*", "sm"], ""),
+        (["tools/update_mock.py", "docs/RELEASING.md"], ["app-update-*"], ""), (["tools/dc_disc.py"], ["app-list-discs-*", "app-sgdb-no-answer"], ""), (["tools/xbox_disc.py", "src/smmap.c"], ["app-setup-xbox", "app-retrodx-*", "sm"], ""),
         (["tools/theme_check.py"], ["app-update-*"], ""), (["tools/new_tool.py"], [], ""),
         # what can't change what a case runs
         (["docs/TESTING.md", "CLAUDE.md", "CONTRIBUTING.md", "wiki/Home.md"], [], ""), (["assets/i18n/retrods.pot", "assets/i18n/de.po"], [], ""),

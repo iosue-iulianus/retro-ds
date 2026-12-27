@@ -356,6 +356,13 @@ uint8_t* emu_rom_read_all(const char* path, size_t* size) {
 }
 
 bool emu_rom_code(const char* path, char code[GAME_CODE_N]) {
+	static const char* const chd[] = { "chd", NULL };
+	if (has_ext(path, chd)) { /* (its code and its system in one opening, #192) */
+		bool dreamcast;
+		bool ok = disc_code_system(path, code, GAME_CODE_N, &dreamcast);
+		system_chd_known(path, dreamcast);
+		return ok;
+	}
 	const System* sys = system_for_path(path);
 	if (sys && sys->fullPath) return disc_code(path, code, GAME_CODE_N);
 	size_t n = 0;

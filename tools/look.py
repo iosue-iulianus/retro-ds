@@ -179,7 +179,8 @@ def parse_script(text, tag, out):
 
 def run(game, state="fresh", script="", out=None, settings=None, save=None, scale=0.5, screen="both", raw=False,
         every_frame=False, paced=False, timeout=600, keep_work=False, env_extra=None, app=None, logos=None, home=None,
-        extra_roms=None, fill_games=0, folders=None, disc=None, test_rom=None, test_logo=None, test_patch=None):
+        extra_roms=None, fill_games=0, folders=None, disc=None, fill_discs=None, test_rom=None, test_logo=None,
+        test_patch=None):
     """Runs the app; returns {"shots": {name: png}, "sheets": {name: png},
     "windows": {name: PIL window picture}, "log": text, "secs": s, "work": dir, "code": exit status}.
     test_rom: the run's game is a made-up Super Nintendo ROM of that file
@@ -282,6 +283,14 @@ def run(game, state="fresh", script="", out=None, settings=None, save=None, scal
             os.makedirs(into, exist_ok=True)
             for n in xs:
                 os.symlink(os.path.join(os.path.dirname(x), n), os.path.join(into, n))
+    # (fill_discs: {"form": "gdi" or "chd", "n": N}: made-up Dreamcast discs
+    # in the Dreamcast folder chosen, dc_disc.py's. With a home kept by the
+    # caller they stay beside it, so a second start finds the same files, #192)
+    if fill_discs:
+        import dc_disc
+        discs = os.path.join(work if own_home else os.path.dirname(home), "made-discs")
+        dc_disc.make(discs, fill_discs["form"], fill_discs["n"])
+        settings = dict(settings or {}, rom_dir_dc=discs)
     rom = os.path.join(romdir, os.path.basename(rom))
     if save:
         src = save if os.path.exists(save) else os.path.join(games.game_data(tag), save)

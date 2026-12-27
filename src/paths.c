@@ -22,7 +22,13 @@ bool file_exists(const char* path) {
 	return stat(path, &st) == 0;
 }
 
+static int mkdirsN;
+int mkdirs_count(void) {
+	return __atomic_load_n(&mkdirsN, __ATOMIC_RELAXED);
+}
+
 void mkdirs(const char* path) {
+	__atomic_add_fetch(&mkdirsN, 1, __ATOMIC_RELAXED);
 	char tmp[1024];
 	snprintf(tmp, sizeof(tmp), "%s", path);
 	for (char* p = tmp + 1; *p; ++p) {
