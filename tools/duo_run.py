@@ -206,13 +206,13 @@ def device_rom(duo, tag, form=None):
         for f in listing:
             if fnmatch.fnmatch(os.path.basename(f), base):
                 return f
-    # (a disc kept as one file, #40: the Duo's Symphony of the Night is a .chd; a state loads with any of them)
+    # (a disc kept as one file, #40, #195: the Duo's Symphony of the Night and its Dreamcast games are .chd; a state loads with any of them)
     for pat in games.GAMES[tag][1]:
         base, ext = os.path.splitext(os.path.basename(pat))
-        if ext != ".cue" or "*" in base:
+        if ext not in (".cue", ".gdi"):
             continue
         for f in listing:
-            if os.path.basename(f) in (base + ".chd", base + ".pbp"):
+            if any(fnmatch.fnmatch(os.path.basename(f), base + e) for e in (".chd", ".pbp")):
                 return f
     return None
 
