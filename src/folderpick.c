@@ -30,7 +30,12 @@ typedef struct {
 	int n;                    /* folders in it (or storages) */
 	char storage[MAX_STORAGES][256]; /* the storages' own folders, at the storages */
 	bool up;                  /* the first row goes up a folder */
-	int counted;              /* files counted in it */
+	/* the count of what it holds, a little each frame (count_some, #260) */
+	int counted;              /* the files of the kind asked, so far */
+	struct { char* path; int depth; }* todo; /* the folders to read: it, then the ones in it */
+	int nTodo, capTodo, at;   /* (at: the one being read) */
+	DIR* reading;
+	int looked, turns;        /* files and folders looked at, and the frames it took (the log) */
 	int sel;                  /* a list row, or -1: the buttons */
 	int btn;                  /* the button picked when sel is -1 */
 	int top;                  /* the first row shown */
@@ -53,6 +58,43 @@ static bool is_dir(const char* p) {
 static void clear(View_* v) {
 	for (int i = 0; i < v->n; ++i) free(v->names[i]);
 	v->n = 0;
+}
+
+/* a folder's entry that's a folder: as its listing says, asked only when that doesn't (a link; some drives) */
+static bool entry_is_dir(const struct dirent* e, const char* full) {
+#ifdef DT_DIR
+	if (e->d_type == DT_DIR) return true;
+	if (e->d_type != DT_UNKNOWN && e->d_type != DT_LNK) return false;
+#endif
+	return is_dir(full);
+}
+
+static void count_stop(View_* v) {
+	if (v->reading) closedir(v->reading);
+	v->reading = NULL;
+	for (int i = 0; i < v->nTodo; ++i) free(v->todo[i].path);
+	free(v->todo);
+	v->todo = NULL;
+	v->nTodo = v->capTodo = v->at = 0;
+}
+static void count_folder(View_* v, const char* path, int depth) {
+	if (v->nTodo == v->capTodo) {
+		int cap = v->capTodo ? v->capTodo * 2 : 32;
+		void* t = realloc(v->todo, sizeof(*v->todo) * (size_t) cap);
+		if (!t) return;
+		v->todo = t, v->capTodo = cap;
+	}
+	v->todo[v->nTodo].path = strdup(path);
+	v->todo[v->nTodo++].depth = depth;
+}
+/* the folder just opened: its count from nothing */
+static void count_start(View_* v) {
+	count_stop(v);
+	v->counted = v->looked = v->turns = 0;
+	if (v->ask->count != FC_NONE) count_folder(v, v->path, 0);
+}
+static bool counting(const View_* v) {
+	return v->at < v->nTodo;
 }
 
 /* where the rows go: under the folder's path, down to the note over the buttons */
@@ -94,6 +136,7 @@ static bool storage_top(const View_* v) {
 }
 static void load_storages(View_* v, const char* select) {
 	clear(v);
+	count_stop(v);
 	v->path[0] = 0, v->up = false, v->counted = 0, v->sel = 0, v->top = 0;
 	snprintf(v->storage[0], sizeof(v->storage[0]), "%s", INTERNAL);
 	v->names[v->n++] = strdup(tr("Internal storage"));
@@ -128,14 +171,56 @@ static bool counted(FolderCount c, const char* name, const char* full) {
 	return s->id == (c == FC_SNES ? SYS_SNES : c == FC_PSX ? SYS_PSX : SYS_DC);
 }
 
-/* the folders in path (and how many files of the kind asked); the row of the folder named
+/* how many folders deep the count goes, as deep as what reads that folder does: the game list's
+ * scan (library.c's scan_dir), RetroDX's games (retrodx.c's); RetroArch's states are read from
+ * the folder itself */
+static int count_depth(FolderCount c) {
+	return c == FC_STATES ? 0 : c == FC_XBOX ? 2 : 3;
+}
+
+/* A little more of the count: a few milliseconds of it a frame, so a folder of thousands of
+ * files, or one on a slow card, never holds the page up (#260) */
+#define COUNT_MS 4
+#define COUNT_ENTRIES 500
+static void count_some(View_* v) {
+	if (!counting(v)) return;
+	FolderCount c = v->ask->count;
+	const char* sync = getenv("RETRODS_SYNC"); /* (tests: the same frames every time, by entries alone) */
+	bool timed = !(sync && atoi(sync));
+	Uint32 t0 = SDL_GetTicks();
+	++v->turns;
+	for (int i = 0; i < COUNT_ENTRIES && counting(v) && !(timed && SDL_GetTicks() - t0 >= COUNT_MS); ++i) {
+		const char* path = v->todo[v->at].path;
+		int depth = v->todo[v->at].depth;
+		if (!v->reading) v->reading = opendir(path);
+		struct dirent* e = v->reading ? readdir(v->reading) : NULL;
+		if (!e) {
+			if (v->reading) closedir(v->reading);
+			v->reading = NULL;
+			++v->at;
+			continue;
+		}
+		if (e->d_name[0] == '.') continue;
+		++v->looked;
+		char full[2048];
+		snprintf(full, sizeof(full), "%s/%s", strcmp(path, "/") ? path : "", e->d_name);
+		if (!entry_is_dir(e, full)) {
+			v->counted += counted(c, e->d_name, full);
+		} else if (depth < count_depth(c) && (c == FC_XBOX || (strcasecmp(e->d_name, "images") && strcasecmp(e->d_name, "videos") && strcasecmp(e->d_name, "manuals")))) {
+			count_folder(v, full, depth + 1); /* (path isn't read after this: the list may have moved) */
+		}
+	}
+	if (!counting(v)) fprintf(stderr, "folder picker: %d counted in %s, %d files and folders looked at in %d frames\n", v->counted, v->path, v->looked, v->turns);
+}
+
+/* the folders in path; the row of the folder named
  * select picked, if given */
 static void load(View_* v, const char* path, const char* select) {
 	clear(v);
 	snprintf(v->path, sizeof(v->path), "%s", path);
 	v->up = strcmp(path, "/") != 0;
-	v->counted = 0;
 	v->sel = 0, v->top = 0;
+	count_start(v);
 	DIR* d = opendir(path);
 	if (!d) {
 		snprintf(v->note, sizeof(v->note), "%s", tr("This folder can't be opened"));
@@ -146,11 +231,7 @@ static void load(View_* v, const char* path, const char* select) {
 	while ((e = readdir(d)) != NULL) {
 		if (e->d_name[0] == '.') continue; /* (., .. and hidden folders) */
 		snprintf(full, sizeof(full), "%s/%s", strcmp(path, "/") ? path : "", e->d_name);
-		if (is_dir(full)) {
-			if (v->n < MAX_DIRS) v->names[v->n++] = strdup(e->d_name);
-		} else if (counted(v->ask->count, e->d_name, full)) {
-			++v->counted;
-		}
+		if (v->n < MAX_DIRS && entry_is_dir(e, full)) v->names[v->n++] = strdup(e->d_name);
 	}
 	closedir(d);
 	qsort(v->names, (size_t) v->n, sizeof(v->names[0]), cmp_names);
@@ -228,9 +309,19 @@ static void shown_path(const View_* v, char* out, size_t n) {
 	}
 }
 
-/* the line over the buttons: what was refused, or what the folder holds */
+/* the line over the buttons: what was refused, or what the folder and the ones in it hold. Until
+ * it's all counted, "12+ PlayStation games here", and nothing while none is found: never "No games"
+ * before that's known */
 static void foot_text(const View_* v, char* out, size_t n) {
 	int c = v->counted;
+	if (at_storages(v)) {
+		snprintf(out, n, "%s", tr("Choose where to look."));
+		return;
+	}
+	if (!c && counting(v)) {
+		out[0] = 0;
+		return;
+	}
 	switch (v->ask->count) {
 	case FC_STATES: snprintf(out, n, c ? trn("%d RetroArch state here", "%d RetroArch states here", c) : tr("No RetroArch states here"), c); break;
 	case FC_SNES: snprintf(out, n, c ? trn("%d Super Nintendo game here", "%d Super Nintendo games here", c) : tr("No Super Nintendo games here"), c); break;
@@ -239,7 +330,15 @@ static void foot_text(const View_* v, char* out, size_t n) {
 	case FC_XBOX: snprintf(out, n, c ? trn("%d Xbox game here", "%d Xbox games here", c) : tr("No Xbox games here"), c); break;
 	default: out[0] = 0;
 	}
-	if (at_storages(v)) snprintf(out, n, "%s", tr("Choose where to look."));
+	char num[16];
+	snprintf(num, sizeof(num), "%d", c);
+	char* at = counting(v) ? strstr(out, num) : NULL;
+	size_t l = strlen(out);
+	if (at && l + 2 <= n) {
+		at += strlen(num);
+		memmove(at + 1, at, strlen(at) + 1);
+		*at = '+';
+	}
 }
 
 static void draw(int scr, const View_* v) {
@@ -306,6 +405,11 @@ static bool all_released(void) {
 FolderPick folder_pick(const FolderAsk* ask, char* out, size_t n) {
 	View_* v = calloc(1, sizeof(View_));
 	if (!v) return FOLDER_CANCEL;
+	/* (RETRODS_TEST_FOLDER_COUNT, the tests: another system's folder; the desktop's picker is only for RetroArch's states) */
+	FolderAsk asked = *ask;
+	const char* kind = getenv("RETRODS_TEST_FOLDER_COUNT");
+	if (kind) asked.count = !strcmp(kind, "snes") ? FC_SNES : !strcmp(kind, "psx") ? FC_PSX : !strcmp(kind, "dc") ? FC_DC : !strcmp(kind, "xbox") ? FC_XBOX : ask->count;
+	ask = &asked;
 	v->ask = ask;
 	v->btn = BTN_USE;
 	/* the nearest folder of start that's there, else home (on Android, internal storage) */
@@ -415,6 +519,7 @@ FolderPick folder_pick(const FolderAsk* ask, char* out, size_t n) {
 			}
 		}
 
+		count_some(v);
 		haptics_menu(HP_FOLDER_PICKER, v->sel, v->sel < 0 ? v->btn : 0); /* (#109: a folder's row, or a button under them) */
 		ui_clear();
 		/* on the game list's screen; the other one keeps what it shows, the hint pill saying the controls */
@@ -426,6 +531,7 @@ FolderPick folder_pick(const FolderAsk* ask, char* out, size_t n) {
 		SDL_Delay(15);
 	}
 	clear(v);
+	count_stop(v);
 	free(v);
 	/* the press that closed it shouldn't do anything in the game list */
 	ui_read_buttons();

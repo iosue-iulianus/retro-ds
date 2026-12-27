@@ -180,7 +180,7 @@ def parse_script(text, tag, out):
 def run(game, state="fresh", script="", out=None, settings=None, save=None, scale=0.5, screen="both", raw=False,
         every_frame=False, paced=False, timeout=600, keep_work=False, env_extra=None, app=None, logos=None, home=None,
         extra_roms=None, fill_games=0, folders=None, disc=None, fill_discs=None, test_rom=None, test_logo=None,
-        test_patch=None):
+        test_patch=None, made_files=None):
     """Runs the app; returns {"shots": {name: png}, "sheets": {name: png},
     "windows": {name: PIL window picture}, "log": text, "secs": s, "work": dir, "code": exit status}.
     test_rom: the run's game is a made-up Super Nintendo ROM of that file
@@ -191,6 +191,8 @@ def run(game, state="fresh", script="", out=None, settings=None, save=None, scal
     the ROM in a folder of the run's, which logo_folder is set to), or one
     with nothing to see: "blank" where RetroDS keeps those it makes, as an
     older version left them, "own-blank" as the player's own.
+    made_files: {"PATH": N}: N empty files in the run's own folder, each %d of
+    PATH the file's number from 1; env_extra's "{work}" is that folder (#260).
     test_patch: a made-up patch beside the run's link to the ROM, the game
     as a changed copy (the ROM itself isn't touched): "title" (one harmless
     byte) or "stops" (no title screen, so no logo): test_rom.patch."""
@@ -351,7 +353,12 @@ def run(game, state="fresh", script="", out=None, settings=None, save=None, scal
         env["RETRODS_NOPACE"] = "1"
     if not every_frame:
         env["RETRODS_DRAW_SHOTS_ONLY"] = "1"
-    env.update(env_extra or {})
+    for pattern, count in (made_files or {}).items():
+        for i in range(1, count + 1):
+            f = os.path.join(work, pattern.replace("%d", str(i)))
+            os.makedirs(os.path.dirname(f), exist_ok=True)
+            open(f, "w").close()
+    env.update({k: v.replace("{work}", work) if isinstance(v, str) else v for k, v in (env_extra or {}).items()})
     t0 = time.time()
     try:
         # (RETRODS_TIMEOUT_SCALE: the heavy run's, scripts/heavy-run.sh: at low

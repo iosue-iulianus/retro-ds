@@ -3796,6 +3796,176 @@
    "never_log": []
   },
   {
+   "id": "app-folder-count-discs",
+   "rules": [],
+   "expect": "#260: the folder picker on a folder of Dreamcast games, each .gdi set in a folder of its own: 3 Dreamcast games here (it said No Dreamcast games here). In a folder with none of them (Zz empty): No Dreamcast games here.",
+   "state": "list",
+   "env": {
+    "HOME": "{work}/games",
+    "RETRODS_TEST_FOLDER_COUNT": "dc"
+   },
+   "made_files": {
+    "games/Disc %d (USA)/Disc %d (USA).gdi": 3,
+    "games/Disc %d (USA)/track0%d.bin": 3,
+    "games/Zz empty/readme.txt": 1
+   },
+   "golden": [],
+   "script": [
+    "60 -",
+    "+10 START",
+    "+4 -",
+    "+16 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 RIGHT",
+    "+4 -",
+    "+10 A",
+    "+4 -",
+    "+16 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 RIGHT",
+    "+4 -",
+    "+10 A",
+    "+4 -",
+    "+30 SHOT:three",
+    "+10 DOWN",
+    "+4 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 A",
+    "+4 -",
+    "+20 SHOT:none"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the three discs",
+     "match": "^folder picker: 3 counted in .*/games, "
+    },
+    {
+     "type": "log",
+     "what": "none in the empty one",
+     "match": "^folder picker: 0 counted in .*/Zz empty, "
+    }
+   ],
+   "never_log": []
+  },
+  {
+   "id": "app-folder-count-deep",
+   "rules": [],
+   "expect": "#260: the count for PlayStation games goes as deep as the game list's scan: a disc in a folder three down counts, one four down doesn't, nor what's in images, nor a .cue's .bin tracks: 3 PlayStation games here.",
+   "state": "list",
+   "env": {
+    "HOME": "{work}/games",
+    "RETRODS_TEST_FOLDER_COUNT": "psx"
+   },
+   "made_files": {
+    "games/One/One.cue": 1,
+    "games/One/One (Track %d).bin": 4,
+    "games/A/B/C/Three down.cue": 1,
+    "games/A/B/C/D/Four down.cue": 1,
+    "games/images/Not a game.cue": 1,
+    "games/Two.chd": 0,
+    "games/Two.pbp": 1
+   },
+   "golden": [],
+   "script": [
+    "60 -",
+    "+10 START",
+    "+4 -",
+    "+16 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 RIGHT",
+    "+4 -",
+    "+10 A",
+    "+4 -",
+    "+16 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 RIGHT",
+    "+4 -",
+    "+10 A",
+    "+4 -",
+    "+30 SHOT:three"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "three of them",
+     "match": "^folder picker: 3 counted in .*/games, "
+    }
+   ],
+   "never_log": []
+  },
+  {
+   "id": "app-folder-count-large",
+   "rules": [],
+   "expect": "#260: a folder of 6000 files and 60 Super Nintendo games two folders down: the page is up at once and counts a little each frame. first: the folders are listed and nothing is said of games yet, never No Super Nintendo games here. done: 60 Super Nintendo games here.",
+   "state": "list",
+   "env": {
+    "HOME": "{work}/games",
+    "RETRODS_TEST_FOLDER_COUNT": "snes"
+   },
+   "made_files": {
+    "games/All/note %d.txt": 6000,
+    "games/All/Mine/Game %d.sfc": 60
+   },
+   "golden": [],
+   "script": [
+    "60 -",
+    "+10 START",
+    "+4 -",
+    "+16 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 RIGHT",
+    "+4 -",
+    "+10 A",
+    "+4 -",
+    "+16 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 RIGHT",
+    "+4 -",
+    "+10 A",
+    "+4 SHOT:first",
+    "+1 -",
+    "+60 SHOT:done"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "all 60, over many frames",
+     "match": "^folder picker: 60 counted in .*/games, 606[0-9] files and folders looked at in 1[0-9] frames$"
+    }
+   ],
+   "never_log": []
+  },
+  {
    "id": "app-unknown-snes-name",
    "rules": [],
    "expect": "#208: a Super Nintendo game RetroDS doesn't know (a made-up ROM, tools/test_rom.py, named Starlight Courier (USA).sfc; no logo of the player's own or scraped), from power-on on two screens: the game (its plain blue picture) on the bottom screen, and on the top screen its name, Starlight Courier, in white on black, in the middle, as a PlayStation game without a logo shows its name. (The top screen was black.)",

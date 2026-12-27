@@ -418,6 +418,10 @@ picture is judged against before it's approved). Then one of three kinds:
   case sees what the second start reads again (`tools/dc_disc.py`; the scan
   logs it: `library: read for it: ...`, #192). `"mock": "no-answer"`:
   nothing on the network answers (a `curl` of the run's own).
+  `"made_files": {"games/Disc %d/Disc %d.gdi": 3}` makes empty files in the
+  run's own folder (each `%d` the file's number), which `env` names as
+  `{work}`, and `RETRODS_TEST_FOLDER_COUNT=snes|psx|dc|xbox` has the desktop's
+  folder picker count that system's games (#260).
   `"mock": "update"` starts `tools/update_mock.py` answering as GitHub with
   a newer release (`"mock_notes"`: its release notes, a file, `{repo}/...`),
   and `"paced": true` runs at the game's own speed, for what another thread

@@ -340,7 +340,10 @@ Home button, which goes to its home screen, never to RetroDS.
 own on Android too): Settings > System > Folders' folders and the setup's
 Your games on Android, RetroArch's state folder on Linux. The folder shown
 under the heading, its folders as rows (Up to the one above first), how
-many games of its kind (or RetroArch states) it holds over the buttons:
+many games of its kind (or RetroArch states) it holds over the buttons
+(#260: those in its subfolders too, as deep as the game list looks, since a
+disc is often kept in a folder of its own; counted a little each frame, "12+"
+until it's all counted, and "No PlayStation games here" only then):
 Back at the bottom left, Automatic in the middle (when a folder was chosen
 by hand), **Use this folder** lit at the right (Start too). A opens a
 folder, B goes up, L1 / R1 a screenful, a drag scrolls. On Android it reads
