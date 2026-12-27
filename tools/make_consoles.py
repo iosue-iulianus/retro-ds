@@ -1,0 +1,337 @@
+#!/usr/bin/env python3
+"""Bakes the 3D consoles (#267) into assets/consoles/<name>.con, small enough to
+ship and quick to load: from about 150 MB of models to a few MB for all three.
+
+    tools/make_consoles.py --kit FOLDER     the folder with dreamcast.glb, playstation.glb
+                                            and super-nintendo-us.glb (the workspace's
+                                            ui-mockups/disc-start-267/kit)
+    tools/make_consoles.py --check          the baked files read back: their parts and sizes
+
+The models are other people's (CC BY 4.0, CREDITS says whose), changed as the owner
+approved them on Dec 27, 2026: the kit's README. They aren't in the repository; what's
+baked from them is.
+
+A file, little-endian: "RDSCON1\\0", then the length packed and unpacked of a zlib
+block, the block, then the pictures as WebP. In the block:
+
+    u32 parts, materials, pictures, vertices, indices, draws
+    part      char name[16]; float pivot[3]        (turned and moved about its pivot)
+    material  float color[4], rough, metal, coat, coatRough, specular, shade;
+              i32 base, orm, normal, kind
+              (a picture's number or -1; color in linear light; coat: a clear coat's strength;
+              shade: how much of the orm's red, the corners' shade, counts; kind 1: the game's
+              own picture goes here, 2: the power light, 3: the label's fold)
+    draw      u32 part, material, first index, how many
+    vertex    i16 pos[3] (of 32767 = 2 units, from its part's pivot), i16 0;
+              i8 normal[4]; i8 tangent[4] (w: which way the bitangent goes); u16 uv[2]
+    index     u16
+
+Everything is in the world's axes at rest: a console 2 across, its middle at 0, x right,
+y up, z to the player.
+
+light.con is the room they're lit by (the kit's room.f32: three.js's RoomEnvironment, MIT):
+"RDSLIT1\0", u32 width, height, how many; that many pictures of the whole room, a row from
+up to down, a column round from -z by x, RGBM (the color x alpha x 16, linear), each as a
+surface of a roughness sees it: 0, 0.2, 0.4 ... 1.  Needs numpy and Pillow.
+"""
+import argparse
+import io
+import json
+import os
+import struct
+import sys
+import zlib
+
+import numpy as np
+from PIL import Image, ImageDraw, ImageFilter
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+OUT = os.path.join(ROOT, "assets", "consoles")
+MAGIC = b"RDSCON1\0"
+NAMES = ["dreamcast", "playstation", "super-nintendo-us"]
+PARTS = ["lid", "disc-spin", "power", "light", "cartridge"]   # (what moves; the rest is "body")
+SPAN = 2.0          # a coordinate's reach from its part's pivot
+SIZE = 2048         # the largest side of a picture
+QUALITY = {"base": 82, "orm": 72, "normal": 82}
+BLANK = {"base": None, "orm": (255, 200, 0), "normal": (128, 128, 255)}   # (None: the picture's own middle color)
+# other people's pictures painted on a model where nothing shows them (left, top, right, bottom of the picture):
+# a cartridge's old label under the game's, a sticker's shadow under the disc
+HIDDEN = {"playstation": [(0, .59, .085, .73)], "super-nintendo-us": [(.806, .513, .957, .593), (.02, .56, .062, .69)]}
+
+
+def read_glb(path):
+    b = open(path, "rb").read()
+    n = struct.unpack("<I", b[12:16])[0]
+    return json.loads(b[20:20 + n]), b[28 + n:]
+
+
+def accessor(j, blob, i):
+    a = j["accessors"][i]
+    v = j["bufferViews"][a["bufferView"]]
+    kind = {5120: "i1", 5121: "u1", 5122: "<i2", 5123: "<u2", 5125: "<u4", 5126: "<f4"}[a["componentType"]]
+    wide = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4}[a["type"]]
+    at = v.get("byteOffset", 0) + a.get("byteOffset", 0)
+    size = np.dtype(kind).itemsize * wide
+    step = v.get("byteStride", size)
+    rows = np.frombuffer(blob, np.uint8, count=(a["count"] - 1) * step + size, offset=at)
+    rows = np.lib.stride_tricks.as_strided(rows, (a["count"], size), (step, 1)).copy()
+    out = rows.view(kind).reshape(a["count"], wide).astype(np.float64)
+    if a.get("normalized"):
+        out /= {"i1": 127, "u1": 255, "<i2": 32767, "<u2": 65535}[kind]
+    return out
+
+
+def matrix(node):
+    if "matrix" in node:
+        return np.array(node["matrix"], float).reshape(4, 4).T
+    m = np.eye(4)
+    x, y, z, w = node.get("rotation", (0, 0, 0, 1))
+    m[:3, :3] = np.array([[1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w)],
+                          [2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w)],
+                          [2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)]]) * np.array(node.get("scale", (1, 1, 1)))
+    m[:3, 3] = node.get("translation", (0, 0, 0))
+    return m
+
+
+def tangents(pos, nrm, uv, idx):
+    """each vertex's tangent and which way its bitangent goes, for the normal map"""
+    t, bt = np.zeros_like(pos), np.zeros_like(pos)
+    a, b, c = idx[:, 0], idx[:, 1], idx[:, 2]
+    e1, e2, d1, d2 = pos[b] - pos[a], pos[c] - pos[a], uv[b] - uv[a], uv[c] - uv[a]
+    det = d1[:, 0] * d2[:, 1] - d2[:, 0] * d1[:, 1]
+    k = np.where(np.abs(det) > 1e-14, 1 / np.where(det == 0, 1, det), 0)[:, None]
+    ft, fb = (e1 * d2[:, 1:] - e2 * d1[:, 1:]) * k, (e2 * d1[:, :1] - e1 * d2[:, :1]) * k
+    for v in (a, b, c):
+        np.add.at(t, v, ft)
+        np.add.at(bt, v, fb)
+    t -= nrm * (t * nrm).sum(1, keepdims=True)
+    long = np.linalg.norm(t, axis=1, keepdims=True)
+    other = np.cross(nrm, np.where(np.abs(nrm[:, :1]) < .9, [[1., 0, 0]], [[0, 1., 0]]))
+    t = np.where(long > 1e-9, t / np.maximum(long, 1e-9), other / np.maximum(np.linalg.norm(other, axis=1, keepdims=True), 1e-9))
+    # (a picture's v runs down, the normal map's green up)
+    return t, np.where((np.cross(nrm, t) * -bt).sum(1) < 0, -1., 1.)
+
+
+def only_used(im, tris, use, hidden):
+    """the picture with every part no triangle has on it blank (what was taken off a model, a
+    controller, a sticker, is still on its pictures), and the hidden places painted over"""
+    small = 1024
+    mask = Image.new("L", (small, small), 0)
+    d = ImageDraw.Draw(mask)
+    for t in tris:
+        d.polygon([(float(u) * small, float(v) * small) for u, v in t], fill=255, outline=255)
+    mask = mask.filter(ImageFilter.MaxFilter(9)).resize(im.size, Image.NEAREST)
+    a = np.asarray(im)
+    plain = BLANK[use] or tuple(int(c) for c in np.median(a[np.asarray(mask) > 0], axis=0))
+    out = Image.new("RGB", im.size, plain)
+    out.paste(im, (0, 0), mask)
+    if use == "base":
+        for x0, y0, x1, y1 in hidden:
+            box = [round(x0 * im.width), round(y0 * im.height), round(x1 * im.width), round(y1 * im.height)]
+            part = np.asarray(out.crop(box)).reshape(-1, 3)
+            grey = part[(part.max(1).astype(int) - part.min(1)) < 24]
+            out.paste(tuple(int(c) for c in np.median(grey if len(grey) else part, axis=0)), box)
+    return out
+
+
+def bake(kit, name):
+    j, blob = read_glb(os.path.join(kit, name + ".glb"))
+    # which parts of each picture are on something
+    used = {}
+    for m in j["meshes"]:
+        for q in m["primitives"]:
+            if "TEXCOORD_0" not in q["attributes"]:
+                continue
+            a = j["materials"][q["material"]]
+            uv = accessor(j, blob, q["attributes"]["TEXCOORD_0"])
+            t = uv[accessor(j, blob, q["indices"]).astype(int).reshape(-1, 3)] if "indices" in q else uv.reshape(-1, 3, 2)
+            t = t - np.floor(t.min(axis=1, keepdims=True))
+            t = np.concatenate([t] + [t - np.array(s) for s in ((1, 0), (0, 1), (1, 1)) if t.max() > 1])
+            for x in (a["pbrMetallicRoughness"].get("baseColorTexture"), a["pbrMetallicRoughness"].get("metallicRoughnessTexture"), a.get("normalTexture")):
+                if x:
+                    used.setdefault(x["index"], []).extend(t)
+    parts, materials, pictures, groups = [("body", np.zeros(3))], [], [], {}
+    pics, mats = {}, {}
+
+    def picture(tex, use):
+        if not tex:
+            return -1
+        i = j["textures"][tex["index"]]["source"]
+        if (i, use) not in pics:
+            v = j["bufferViews"][j["images"][i]["bufferView"]]
+            at = v.get("byteOffset", 0)
+            im = Image.open(io.BytesIO(blob[at:at + v["byteLength"]])).convert("RGB")
+            if max(im.size) > SIZE:
+                im = im.resize([round(s * SIZE / max(im.size)) for s in im.size], Image.LANCZOS)
+            im = only_used(im, used[tex["index"]], use, HIDDEN.get(name, []))
+            o = io.BytesIO()
+            im.save(o, "WEBP", quality=QUALITY[use], method=6)
+            if o.getvalue() in pictures:
+                pics[(i, use)] = pictures.index(o.getvalue())
+            else:
+                pics[(i, use)] = len(pictures)
+                pictures.append(o.getvalue())
+        return pics[(i, use)]
+
+    def material(i, kind):
+        if (i, kind) not in mats:
+            m = j["materials"][i]
+            p = m["pbrMetallicRoughness"]
+            mats[(i, kind)] = len(materials)
+            if kind == 2 and name == "dreamcast":   # (its picture is see-through there: plain, as the case round it)
+                mats[(i, kind)] = len(materials)
+                materials.append((.72, .71, .69, 1, .6, 0, .05, .04, 1, 0, -1, -1, -1, kind))
+                return mats[(i, kind)]
+            own = kind in (1, 3)   # (the grid the kit has for the game's picture isn't baked)
+            more = m.get("extensions", {})
+            coat = more.get("KHR_materials_clearcoat", {})
+            materials.append((*p.get("baseColorFactor", (1, 1, 1, 1)), p.get("roughnessFactor", 1), p.get("metallicFactor", 1),
+                              coat.get("clearcoatFactor", 0), coat.get("clearcoatRoughnessFactor", 0),
+                              more.get("KHR_materials_specular", {}).get("specularFactor", 1),
+                              m["occlusionTexture"].get("strength", 1) if "occlusionTexture" in m else 0,
+                              -1 if own else picture(p.get("baseColorTexture"), "base"), picture(p.get("metallicRoughnessTexture"), "orm"),
+                              picture(m.get("normalTexture"), "normal"), kind))
+        return mats[(i, kind)]
+
+    def walk(i, up, part, kind):
+        node = j["nodes"][i]
+        m = up @ matrix(node)
+        called = node.get("name", "")
+        if called in PARTS:
+            parts.append((called, m[:3, 3].copy()))
+            part = len(parts) - 1
+        kind = {"disc-face": 1, "label": 1, "label-fold": 3, "light": 2}.get(called, kind)
+        if "mesh" in node:
+            for q in j["meshes"][node["mesh"]]["primitives"]:
+                pos = accessor(j, blob, q["attributes"]["POSITION"]) @ m[:3, :3].T + m[:3, 3]
+                turn = np.linalg.inv(m[:3, :3])
+                nrm = accessor(j, blob, q["attributes"]["NORMAL"]) @ turn
+                nrm /= np.maximum(np.linalg.norm(nrm, axis=1, keepdims=True), 1e-12)
+                uv = accessor(j, blob, q["attributes"]["TEXCOORD_0"]) if "TEXCOORD_0" in q["attributes"] else np.zeros((len(pos), 2))
+                idx = accessor(j, blob, q["indices"]).astype(int) if "indices" in q else np.arange(len(pos))[:, None]
+                idx = idx.reshape(-1, 3)
+                if np.linalg.det(m[:3, :3]) < 0:
+                    idx = idx[:, ::-1]
+                uv = uv - np.floor(uv[idx].min(axis=(0, 1)))   # (a picture repeats: the same place, from 0 up)
+                if kind in (1, 3):
+                    uv[:, 1] = 1 - uv[:, 1]                    # (a game's picture is given top row first)
+                groups.setdefault((part, material(q["material"], kind)), []).append((pos, nrm, uv, idx))
+        for k in node.get("children", []):
+            walk(k, m, part, kind)
+
+    for r in j["scenes"][j.get("scene", 0)]["nodes"]:
+        walk(r, np.eye(4), 0, 0)
+    verts, index, draws, first, tris = [], [], [], 0, 0
+    for (part, mat), pieces in sorted(groups.items()):
+        rows, tri = [], []
+        base = 0
+        for pos, nrm, uv, idx in pieces:
+            if uv[idx].max() > 2:
+                sys.exit("%s: a picture repeated past twice (%.2f)" % (name, uv.max()))
+            t, w = tangents(pos, nrm, uv, idx)
+            at = pos - parts[part][1]
+            if np.abs(at).max() > SPAN:
+                sys.exit("%s: a part reaches %.2f from its pivot, over %.1f" % (name, np.abs(at).max(), SPAN))
+            v = np.zeros(len(pos), dtype=[("p", "<i2", 4), ("n", "i1", 4), ("t", "i1", 4), ("uv", "<u2", 2)])
+            v["p"][:, :3] = np.round(at / SPAN * 32767)
+            v["n"][:, :3] = np.round(nrm * 127)
+            v["t"][:, :3] = np.round(t * 127)
+            v["t"][:, 3] = w * 127
+            v["uv"] = np.round(np.clip(uv / 2, 0, 1) * 65535)
+            rows.append(v)
+            tri.append(idx + base)
+            base += len(pos)
+        v, i = np.concatenate(rows), np.concatenate(tri)
+        v, back = np.unique(v, return_inverse=True)      # (the same corner once)
+        i = back.reshape(-1)[i]
+        i = i[(i[:, 0] != i[:, 1]) & (i[:, 1] != i[:, 2]) & (i[:, 0] != i[:, 2])]
+        draws.append((part, mat, tris * 3, len(i) * 3))
+        verts.append(v)
+        index.append(i + first)
+        first += len(v)
+        tris += len(i)
+    v, i = np.concatenate(verts), np.concatenate(index).astype("<u2")
+    if len(v) > 65535:
+        sys.exit("%s: too many corners (%d)" % (name, len(v)))
+    block = struct.pack("<6I", len(parts), len(materials), len(pictures), len(v), i.size, len(draws))
+    block += b"".join(struct.pack("<16s3f", n.encode(), *p) for n, p in parts)
+    block += b"".join(struct.pack("<10f4i", *m) for m in materials)
+    block += b"".join(struct.pack("<4I", *d) for d in draws)
+    block += v.tobytes() + i.tobytes()
+    packed = zlib.compress(block, 9)
+    with open(os.path.join(OUT, name + ".con"), "wb") as f:
+        f.write(MAGIC + struct.pack("<2I", len(packed), len(block)) + packed)
+        for p in pictures:
+            f.write(struct.pack("<I", len(p)) + p)
+    return {n: p for n, p in parts}
+
+
+def light(kit):
+    """the room as surfaces of each roughness see it (GGX, seen straight on)"""
+    r = np.fromfile(os.path.join(kit, "room.f32"), "<f4").reshape(-1, 7).astype(np.float64)
+    way, solid, col = r[:, :3], r[:, 3:4], r[:, 4:]
+    w, h, levels = 64, 32, 6
+    out = []
+    a = (np.arange(w) + .5) / w * 2 * np.pi - np.pi
+    b = (np.arange(h) + .5) / h * np.pi
+    n = np.stack([np.sin(b)[:, None] * np.sin(a), np.repeat(np.cos(b)[:, None], w, 1), -np.sin(b)[:, None] * np.cos(a)], -1).reshape(-1, 3)
+    for k in range(levels):
+        rough = max(k / (levels - 1), .06)
+        cos = np.clip(n @ way.T, 0, 1)
+        if k == levels - 1:
+            weight = cos                                       # (rough all over: as a matt surface)
+        else:
+            nh2 = (1 + cos) / 2                                # (the half way between: n is the eye's way too)
+            a2 = rough ** 4
+            weight = np.where(cos > 0, a2 / (nh2 * (a2 - 1) + 1) ** 2 * cos, 0)
+        weight = weight * solid.T
+        out.append(weight @ col / weight.sum(1, keepdims=True))
+    px = np.concatenate(out)
+    m = np.clip(np.ceil(np.maximum(px.max(1), 1e-4) / 16 * 255), 1, 255)
+    rgbm = np.concatenate([np.clip(np.round(px / (m[:, None] / 255 * 16) * 255), 0, 255), m[:, None]], 1).astype(np.uint8)
+    with open(os.path.join(OUT, "light.con"), "wb") as f:
+        f.write(b"RDSLIT1\0" + struct.pack("<3I", w, h, levels) + rgbm.tobytes())
+
+
+def check():
+    total = 0
+    for name in NAMES:
+        path = os.path.join(OUT, name + ".con")
+        b = open(path, "rb").read()
+        assert b[:8] == MAGIC, path
+        small, large = struct.unpack("<2I", b[8:16])
+        d = zlib.decompress(b[16:16 + small])
+        assert len(d) == large, path
+        parts, mats, pics, verts, idx, draws = struct.unpack("<6I", d[:24])
+        assert len(d) == 24 + parts * 28 + mats * 56 + draws * 16 + verts * 20 + idx * 2, path
+        names = [d[24 + k * 28:40 + k * 28].rstrip(b"\0").decode() for k in range(parts)]
+        i = np.frombuffer(d, "<u2", idx, len(d) - idx * 2)
+        assert i.max() < verts, path
+        at, sizes = 16 + small, []
+        for _ in range(pics):
+            n = struct.unpack("<I", b[at:at + 4])[0]
+            sizes.append("%dx%d %d KB" % (*Image.open(io.BytesIO(b[at + 4:at + 4 + n])).size, n // 1024))
+            at += 4 + n
+        assert at == len(b), path
+        total += len(b)
+        print("%s: %d KB, %d triangles, %d corners, %d draws; %s; pictures %s" % (name, len(b) // 1024, idx // 3, verts, draws, ", ".join(names), ", ".join(sizes)))
+    print("all: %.1f MB" % (total / 1e6))
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--kit", metavar="FOLDER")
+    ap.add_argument("--check", action="store_true")
+    a = ap.parse_args()
+    if not a.kit and not a.check:
+        ap.error("--kit FOLDER, or --check")
+    if a.kit:
+        os.makedirs(OUT, exist_ok=True)
+        for name in NAMES:
+            bake(a.kit, name)
+        light(a.kit)
+    check()
+
+
+if __name__ == "__main__":
+    main()
