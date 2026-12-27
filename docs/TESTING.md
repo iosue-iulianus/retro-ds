@@ -64,7 +64,9 @@ short; this is each in full, and the rest of the page the tools.
    can judge (feel, taste, anything the scripts can't see).
 8. **What the owner finds** comes back as a bug report (Submit a bug
    report, the last row of the pause menu's System page; in a local build
-   also HOME + SELECT, no note; the game list's Settings > System has one
+   only, also Back + Select on the handheld (HOME + SELECT on the desktop),
+   no note, while the hotkey button is the default: with another one set it
+   does nothing; the game list's Settings > System has one
    for the app itself, with no game to replay; `scripts/duo-reports.sh`
    pulls them, `--now` makes
    one from here): `tools/replay.py REPORT.zip` plays it back on the PC and
