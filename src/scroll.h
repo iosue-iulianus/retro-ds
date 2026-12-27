@@ -86,11 +86,4 @@ void scroll_rows_bar(Scroll* s, const ScrollRows* r, int x, int w);
 
 /* The scroll bar's part in track: where the list is, shorter past an end (nothing to scroll: h 0) */
 SDL_Rect scroll_thumb(Scroll* s, SDL_Rect track, int minH);
-
-#ifdef RETRODS_LOCAL_BUILD
-/* Three strengths to choose from on the Duo (#266), then two are taken out:
- * L3 on any list goes to the next, and its name shows for a moment. */
-void scroll_try_next(void);
-const char* scroll_try_note(void); /* (what to show now, or NULL) */
-#endif
 #endif

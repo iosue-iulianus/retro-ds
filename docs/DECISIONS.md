@@ -585,7 +585,8 @@ The menus as they are today are `docs/MENUS.md`; this is why.
   (Dec 27, 2026, #266): *"In general our scrolling feels like a device from
   2005. There is no spring or 'trackball' nature to it. Once you lift your
   finger scrolling stops."* One scroller for all of them (`docs/MENUS.md`,
-  Scrolling), no setting for it; the games' own pages and maps keep each
+  Scrolling), no setting for it, at the usual strength of three tried on
+  the Duo (0.998 of its speed each millisecond); the games' own pages and maps keep each
   game's design.
 - **Help's General tab asks players to report issues on GitHub** (Dec 7,
   2026).

@@ -6,22 +6,11 @@
 
 enum { AT_REST, FLING, SPRING, GLIDE };
 
-/* How it feels: how long it carries on (its speed falls to 1/e in this many
- * milliseconds: 500 is 0.998 of it each millisecond), how far past an end it
- * can go (of the list's height shown), how quick the spring is (1/s), and how
- * much of the finger's way a drag past an end keeps at first */
-typedef struct {
-	const char* name;
-	float slow, past, spring, keep;
-} Feel;
-static const Feel feels[] = {
-	{ "Scrolling 1 of 3: short", 285, 0.05f, 17, 0.40f },
-	{ "Scrolling 2 of 3: usual", 500, 0.08f, 13, 0.55f },
-	{ "Scrolling 3 of 3: long", 830, 0.12f, 10, 0.70f },
-};
-static int feelNow = 1;
-#define F (&feels[feelNow])
-
+/* How it feels (the owner's pick of three on the Duo, Dec 27, 2026) */
+#define SLOW_MS 500.0f   /* how long it carries on: its speed falls to 1/e in this, 0.998 of it each millisecond */
+#define PAST 0.08f       /* how far past an end a flick can take it, of the list's height shown */
+#define END_SPRING 13.0f /* how quick the spring at an end is (1/s) */
+#define KEEP 0.55f       /* how much of the finger's way a drag past an end keeps at first */
 #define SLOP_MM 1.3f     /* a finger this far from where it came down drags, less is a tap */
 #define FLICK_MM 8       /* slower than this (mm a second) when it lifts: it stays where it is */
 #define FASTEST_MM 1300  /* no flick is taken for faster */
@@ -47,7 +36,7 @@ static void spring(Scroll* s, Uint32 t, float x0, float v, float to) {
 	s->mode = SPRING, s->t0 = t, s->x0 = x0, s->v0 = v, s->to = to;
 }
 static float spring_quick(const Scroll* s) {
-	return s->x0 == end_near(s, s->x0) && s->to > 0 && s->to < s->max ? ROW_SPRING : F->spring;
+	return s->x0 == end_near(s, s->x0) && s->to > 0 && s->to < s->max ? ROW_SPRING : END_SPRING;
 }
 
 /* the place at time t, and the speed there */
@@ -55,8 +44,8 @@ static float place(const Scroll* s, Uint32 t, float* v) {
 	float dt = (float) (Sint32) (t - s->t0);
 	if (dt < 0) dt = 0;
 	if (s->mode == FLING) {
-		float d = s->to - s->x0, k = expf(-dt / F->slow);
-		*v = d * k * 1000 / F->slow;
+		float d = s->to - s->x0, k = expf(-dt / SLOW_MS);
+		*v = d * k * 1000 / SLOW_MS;
 		return s->x0 + d * (1 - k);
 	}
 	if (s->mode == SPRING) {
@@ -80,11 +69,11 @@ static float advance(Scroll* s) {
 	float v, x = place(s, now, &v);
 	if (s->mode == FLING && x != end_near(s, x)) {
 		/* it reached an end: past it on the spring, from the moment it did, and no further than
-		 * F->past (a spring let go at speed v goes v / (e w) out) */
+		 * PAST (a spring let go at speed v goes v / (e w) out) */
 		float end = end_near(s, x), all = s->to - s->x0, left = all ? 1 - (end - s->x0) / all : 0;
 		left = SDL_clamp(left, 0.0001f, 1.f);
-		float speed = all * left * 1000 / F->slow, most = F->past * s->view * F->spring * (float) M_E;
-		spring(s, s->t0 + (Uint32) (-F->slow * logf(left)), end, SDL_clamp(speed, -most, most), end);
+		float speed = all * left * 1000 / SLOW_MS, most = PAST * s->view * END_SPRING * (float) M_E;
+		spring(s, s->t0 + (Uint32) (-SLOW_MS * logf(left)), end, SDL_clamp(speed, -most, most), end);
 		x = place(s, now, &v);
 	}
 	s->at = x;
@@ -96,28 +85,11 @@ static float advance(Scroll* s) {
 	return v;
 }
 
-#ifdef RETRODS_LOCAL_BUILD
-static uint64_t usedTick, noteTick; /* (a list was on the screen; the note went up) */
-static bool noted;
-void scroll_try_next(void) {
-	if (ui_ticks() > usedTick + 3) return;
-	feelNow = (feelNow + 1) % (int) SDL_arraysize(feels);
-	noted = true, noteTick = ui_ticks();
-	fprintf(stderr, "scroll: %s\n", F->name);
-}
-const char* scroll_try_note(void) {
-	return noted && ui_ticks() < noteTick + 120 ? F->name : NULL;
-}
-#endif
-
 void scroll_bounds(Scroll* s, int scr, float all, float view, float row) {
 	float ppi = ui_screen_ppi(scr);
 	s->max = SDL_max(0.f, all - view), s->view = view, s->row = row;
 	s->mm = ppi > 0 ? ppi / 25.4f : ui_px(scr) * 2.8f; /* (not known: as if the Duo's bottom screen) */
 	if (s->mode == AT_REST && !s->down) s->at = end_near(s, s->at); /* (the list got shorter) */
-#ifdef RETRODS_LOCAL_BUILD
-	usedTick = ui_ticks();
-#endif
 }
 
 int scroll_at(Scroll* s) {
@@ -170,13 +142,13 @@ void scroll_show(Scroll* s, float top, float bottom) {
 static float held_back(const Scroll* s, float x) {
 	float end = end_near(s, x), over = fabsf(x - end);
 	if (over == 0 || s->view <= 0) return x;
-	float shown = (1 - 1 / (over * F->keep / s->view + 1)) * s->view;
+	float shown = (1 - 1 / (over * KEEP / s->view + 1)) * s->view;
 	return x < end ? end - shown : end + shown;
 }
 static float not_held_back(const Scroll* s, float x) {
 	float end = end_near(s, x), shown = SDL_min(fabsf(x - end), s->view * 0.95f);
 	if (shown == 0 || s->view <= 0) return x;
-	float over = s->view / F->keep * (1 / (1 - shown / s->view) - 1);
+	float over = s->view / KEEP * (1 / (1 - shown / s->view) - 1);
 	return x < end ? end - over : end + over;
 }
 
@@ -243,7 +215,7 @@ bool scroll_up(Scroll* s, int y) {
 	if (fabsf(v) < FLICK_MM * s->mm) v = 0;
 	if (v * s->carry > 0 && now - s->downT < AGAIN_MS) v += s->carry;
 	v = SDL_clamp(v, -most, most);
-	float end = end_near(s, s->at), to = s->at + v * F->slow / 1000;
+	float end = end_near(s, s->at), to = s->at + v * SLOW_MS / 1000;
 	if (s->max <= 0) rest(s, 0);
 	else if (s->at != end) spring(s, now, s->at, (s->at < end) == (v > 0) ? v : 0, end);
 	else {

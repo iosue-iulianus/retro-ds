@@ -21,7 +21,6 @@ void ui_stick_dpad(bool on) {
 #include "textfont.h"
 #include "fonts_data.h"
 #include "logo.h"
-#include "scroll.h"
 #include "modules.h"
 #include "paths.h"
 #include "profiles.h"
@@ -1747,9 +1746,6 @@ void ui_read_buttons(void) {
 	for (int i = 0; i < B_COUNT; ++i) {
 		if (scriptBtns & (1u << i)) btnNow[i] = true;
 	}
-#ifdef RETRODS_LOCAL_BUILD
-	if (btn_pressed(B_L3)) scroll_try_next(); /* (#266: until the owner picks one) */
-#endif
 }
 
 void ui_text_entry(bool on, const char* initial) {
@@ -2313,14 +2309,6 @@ double ui_display_hz(int view) {
 
 
 void ui_present(void) {
-#ifdef RETRODS_LOCAL_BUILD
-	if (scroll_try_note()) {
-		int s = ui_touch_screen(), px = (int) ui_px(s), w = ui_label_width(s, px * 5, scroll_try_note()) + px * 16;
-		SDL_Rect r = { (screens[s].rect.w - w) / 2, px * 4, w, px * 14 };
-		ui_fill_round(s, r, (SDL_Color) { 20, 20, 28, 255 }, px * 7);
-		ui_label(s, r.x + r.w / 2, r.y + r.h / 2, px * 5, scroll_try_note(), (SDL_Color) { 255, 255, 255, 255 });
-	}
-#endif
 	{
 		/* testing (issue #50): RETRODS_TEST_PRESENT_STALL=MS,EVERY holds every
 		 * EVERY-th present up for MS ms, as one player's system did */
