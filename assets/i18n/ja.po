@@ -3725,11 +3725,20 @@ msgstr "PlayStation の BIOS が見つかりました：scph5501.bin、正しい
 msgid "PlayStation games"
 msgstr "PlayStation のゲーム"
 
+msgid "Dreamcast games"
+msgstr "Dreamcast のゲーム"
+
 msgid "PlayStation games are read from %s (subfolders too)."
 msgstr "PlayStation のゲームは %s から読み込みます（サブフォルダも）。"
 
+msgid "Dreamcast games are read from %s (subfolders too)."
+msgstr "Dreamcast のゲームは %s から読み込みます（サブフォルダも）。"
+
 msgid "PlayStation games are read from a psx folder beside the Super Nintendo's."
 msgstr "PlayStation のゲームはスーパーファミコンの隣の psx フォルダから読み込みます。"
+
+msgid "Dreamcast games are read from a dreamcast folder beside the Super Nintendo's."
+msgstr "Dreamcast のゲームはスーパーファミコンの隣の dreamcast フォルダから読み込みます。"
 
 msgid "PlayStation games need their BIOS: put scph5501.bin in RetroDS/bios."
 msgstr "PlayStation のゲームには BIOS が必要です：scph5501.bin を RetroDS/bios に入れてください。"
@@ -4099,6 +4108,10 @@ msgid "%d PlayStation game here"
 msgid_plural "%d PlayStation games here"
 msgstr[0] "ここに PlayStation のゲームが %d 本"
 
+msgid "%d Dreamcast game here"
+msgid_plural "%d Dreamcast games here"
+msgstr[0] "ここに Dreamcast のゲームが %d 本"
+
 msgid "%d screenshot"
 msgid_plural "%d screenshots"
 msgstr[0] "%d 枚のスクリーンショット"
@@ -4230,6 +4243,9 @@ msgstr "すべてのボタンを割り当て"
 
 msgid "No PlayStation games here"
 msgstr "ここに PlayStation のゲームはありません"
+
+msgid "No Dreamcast games here"
+msgstr "ここに Dreamcast のゲームはありません"
 
 msgid "No Super Nintendo games here"
 msgstr "ここにスーパーファミコンのゲームはありません"

@@ -3725,11 +3725,20 @@ msgstr "已找到 PlayStation BIOS：scph5501.bin，正确的那一个。"
 msgid "PlayStation games"
 msgstr "PlayStation 游戏"
 
+msgid "Dreamcast games"
+msgstr "Dreamcast 游戏"
+
 msgid "PlayStation games are read from %s (subfolders too)."
 msgstr "PlayStation 游戏从 %s 读取（包括子文件夹）。"
 
+msgid "Dreamcast games are read from %s (subfolders too)."
+msgstr "Dreamcast 游戏从 %s 读取（包括子文件夹）。"
+
 msgid "PlayStation games are read from a psx folder beside the Super Nintendo's."
 msgstr "PlayStation 游戏从超级任天堂文件夹旁边的 psx 文件夹读取。"
+
+msgid "Dreamcast games are read from a dreamcast folder beside the Super Nintendo's."
+msgstr "Dreamcast 游戏从超级任天堂文件夹旁边的 dreamcast 文件夹读取。"
 
 msgid "PlayStation games need their BIOS: put scph5501.bin in RetroDS/bios."
 msgstr "PlayStation 游戏需要 BIOS：把 scph5501.bin 放进 RetroDS/bios。"
@@ -4099,6 +4108,10 @@ msgid "%d PlayStation game here"
 msgid_plural "%d PlayStation games here"
 msgstr[0] "这里有 %d 个 PlayStation 游戏"
 
+msgid "%d Dreamcast game here"
+msgid_plural "%d Dreamcast games here"
+msgstr[0] "这里有 %d 个 Dreamcast 游戏"
+
 msgid "%d screenshot"
 msgid_plural "%d screenshots"
 msgstr[0] "%d 张截图"
@@ -4230,6 +4243,9 @@ msgstr "映射所有按键"
 
 msgid "No PlayStation games here"
 msgstr "这里没有 PlayStation 游戏"
+
+msgid "No Dreamcast games here"
+msgstr "这里没有 Dreamcast 游戏"
 
 msgid "No Super Nintendo games here"
 msgstr "这里没有超级任天堂游戏"

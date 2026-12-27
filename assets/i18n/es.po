@@ -3728,11 +3728,20 @@ msgstr "BIOS de PlayStation encontrada: scph5501.bin, la correcta."
 msgid "PlayStation games"
 msgstr "Juegos de PlayStation"
 
+msgid "Dreamcast games"
+msgstr "Juegos de Dreamcast"
+
 msgid "PlayStation games are read from %s (subfolders too)."
 msgstr "Los juegos de PlayStation se leen de %s (también subcarpetas)."
 
+msgid "Dreamcast games are read from %s (subfolders too)."
+msgstr "Los juegos de Dreamcast se leen de %s (también subcarpetas)."
+
 msgid "PlayStation games are read from a psx folder beside the Super Nintendo's."
 msgstr "Los juegos de PlayStation se leen de una carpeta psx junto a la de Super Nintendo."
+
+msgid "Dreamcast games are read from a dreamcast folder beside the Super Nintendo's."
+msgstr "Los juegos de Dreamcast se leen de una carpeta dreamcast junto a la de Super Nintendo."
 
 msgid "PlayStation games need their BIOS: put scph5501.bin in RetroDS/bios."
 msgstr "Los juegos de PlayStation necesitan su BIOS: pon scph5501.bin en RetroDS/bios."
@@ -4104,6 +4113,11 @@ msgid_plural "%d PlayStation games here"
 msgstr[0] "%d juego de PlayStation aquí"
 msgstr[1] "%d juegos de PlayStation aquí"
 
+msgid "%d Dreamcast game here"
+msgid_plural "%d Dreamcast games here"
+msgstr[0] "%d juego de Dreamcast aquí"
+msgstr[1] "%d juegos de Dreamcast aquí"
+
 msgid "%d screenshot"
 msgid_plural "%d screenshots"
 msgstr[0] "%d captura"
@@ -4238,6 +4252,9 @@ msgstr "Asignar todos los botones"
 
 msgid "No PlayStation games here"
 msgstr "No hay juegos de PlayStation aquí"
+
+msgid "No Dreamcast games here"
+msgstr "No hay juegos de Dreamcast aquí"
 
 msgid "No Super Nintendo games here"
 msgstr "No hay juegos de Super Nintendo aquí"

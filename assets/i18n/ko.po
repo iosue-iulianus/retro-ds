@@ -3725,11 +3725,20 @@ msgstr "PlayStation BIOS 찾음: scph5501.bin, 올바른 것입니다."
 msgid "PlayStation games"
 msgstr "PlayStation 게임"
 
+msgid "Dreamcast games"
+msgstr "Dreamcast 게임"
+
 msgid "PlayStation games are read from %s (subfolders too)."
 msgstr "PlayStation 게임은 %s에서 읽습니다(하위 폴더도)."
 
+msgid "Dreamcast games are read from %s (subfolders too)."
+msgstr "Dreamcast 게임은 %s에서 읽습니다(하위 폴더도)."
+
 msgid "PlayStation games are read from a psx folder beside the Super Nintendo's."
 msgstr "PlayStation 게임은 슈퍼 패미컴 폴더 옆의 psx 폴더에서 읽습니다."
+
+msgid "Dreamcast games are read from a dreamcast folder beside the Super Nintendo's."
+msgstr "Dreamcast 게임은 슈퍼 패미컴 폴더 옆의 dreamcast 폴더에서 읽습니다."
 
 msgid "PlayStation games need their BIOS: put scph5501.bin in RetroDS/bios."
 msgstr "PlayStation 게임에는 BIOS가 필요합니다: scph5501.bin을 RetroDS/bios에 넣으세요."
@@ -4099,6 +4108,10 @@ msgid "%d PlayStation game here"
 msgid_plural "%d PlayStation games here"
 msgstr[0] "여기에 PlayStation 게임 %d개"
 
+msgid "%d Dreamcast game here"
+msgid_plural "%d Dreamcast games here"
+msgstr[0] "여기에 Dreamcast 게임 %d개"
+
 msgid "%d screenshot"
 msgid_plural "%d screenshots"
 msgstr[0] "스크린샷 %d개"
@@ -4230,6 +4243,9 @@ msgstr "모든 버튼 매핑"
 
 msgid "No PlayStation games here"
 msgstr "여기에 PlayStation 게임이 없습니다"
+
+msgid "No Dreamcast games here"
+msgstr "여기에 Dreamcast 게임이 없습니다"
 
 msgid "No Super Nintendo games here"
 msgstr "여기에 슈퍼 패미컴 게임이 없습니다"
