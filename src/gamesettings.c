@@ -196,10 +196,9 @@ void gamesettings_run(Config* cfg, const char* rom, const char* code, const char
 	reload_own(&v);
 	/* which game it is, for its own rows (This game) and what can't be set */
 	const GameModule* mod = module_for_path(rom, code);
-	const char* ext = strrchr(rom, '.');
-	v.psx = ext && (!strcasecmp(ext, ".cue") || !strcasecmp(ext, ".chd") || !strcasecmp(ext, ".pbp"));
-	const bool dc = ext && !strcasecmp(ext, ".gdi"); /* (a Dreamcast game: its own rows, #171) */
-	if (dc) v.psx = true; /* (no rewind or fast-forward hotkeys either: L2 and R2 are its triggers, as in the pause menu) */
+	const System* sys = system_for_path(rom);
+	/* (a Dreamcast game, its own rows, #171, has no rewind or fast-forward hotkeys either: L2 and R2 are its triggers, as in the pause menu) */
+	v.psx = sys && (sys->id == SYS_PSX || sys->id == SYS_DC);
 	v.fits = mod && mod->fitsScreen;
 	game_setting_rows(mod, nScreens >= 2, v.keys, v.n);
 	static const int order[] = { PG_THISGAME, PG_SCREENS, PG_LOOK, PG_CONTROLS, PG_FF, PG_SYSTEM };

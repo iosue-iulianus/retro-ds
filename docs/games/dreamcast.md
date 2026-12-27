@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| Releases | Every Dreamcast game on a `.gdi` disc image; tested with Resident Evil Code: Veronica (USA, disc 1, `T1204N`), Sonic Adventure 2, Skies of Arcadia and NFL 2K1 (USA) |
-| Game code | The product number in the disc's IP.BIN (the first sector of its data track: `src/disc.c`), `-2` and on for a disc after the first |
+| Releases | Every Dreamcast game on a `.gdi` or `.chd` disc image; tested with Resident Evil Code: Veronica (USA, disc 1, `T1204N`), Sonic Adventure 2, Skies of Arcadia and NFL 2K1 (USA) |
+| Game code | The product number in the disc's IP.BIN (the first sector of its data track, from the `.gdi`'s track file or the `.chd`: `src/disc.c`), `-2` and on for a disc after the first |
 | Core | Flycast, at `scripts/build-cores.sh`'s pinned commit, with `scripts/cores/flycast-vmu.patch` (`retrods_vmu_screen`: the VMU's screen as the game writes it, read only) and `flycast-close.patch` (#209: it frees the memory it kept after a game closed). It draws with the graphics chip, in a context of its own (`src/emu_gl.c`) |
 | Module | `dcModule`, the row at the end of `src/game_dc.c`, in `src/modules.c`'s table: the Dreamcast's default, every Dreamcast game's (a game with a second screen of its own would be a row beside it, inheriting the rest) |
 | Code | `src/game_dc.c` (the second screen), `src/retrodc_launch.c` (the start animation), `src/emu.c` and `src/emu_gl.c` (the core and its context) |
@@ -16,7 +16,7 @@ Every Dreamcast game gets the same second screen: the console really had one, th
 
 ## The games
 
-**DC-1. In the list, on the top screen.** Every Dreamcast game in the Dreamcast games folder is listed by its title without the version (`Resident Evil - Code Veronica`). Started, it plays with Flycast inside RetroDS, on the top screen with the VMU below, as the console had the television above and the pad below, whatever screen the other games are on: a Dreamcast game's screen is a setting of its own (Game screen, `dc_game_screen`, on its pause menu's Screens page and the swap hotkey), the top until the player changes it. The Dreamcast games folder is the one chosen in Settings > System > Folders or the setup's Your games (`rom_dir_dc`, subfolders too); with none chosen, a `dreamcast` folder beside the Super Nintendo games' folder. It goes by its own setting, whatever the other systems' folders are (#196).
+**DC-1. In the list, on the top screen.** Every Dreamcast game in the Dreamcast games folder, a `.gdi` with its tracks or a `.chd` (a GD-ROM's, as chdman makes one from a `.gdi`; a PlayStation disc's `.chd` stays a PlayStation game: they're told apart by what's in the file, not its name or folder), is listed by its title without the version (`Resident Evil - Code Veronica`). Started, it plays with Flycast inside RetroDS, on the top screen with the VMU below, as the console had the television above and the pad below, whatever screen the other games are on: a Dreamcast game's screen is a setting of its own (Game screen, `dc_game_screen`, on its pause menu's Screens page and the swap hotkey), the top until the player changes it. The Dreamcast games folder is the one chosen in Settings > System > Folders or the setup's Your games (`rom_dir_dc`, subfolders too); with none chosen, a `dreamcast` folder beside the Super Nintendo games' folder. It goes by its own setting, whatever the other systems' folders are (#196).
 
 **DC-2. The second screen is the game's VMU.** The VMU's 48 x 32 pixels, each drawn whole, exactly as the game writes them, in the VMU's own colours (dark pixels on its grey-green glass), and nothing else on the glass (the VMU's own icons, which no game uses, left out). Its glass is unlit until the game first draws on it: no name, no logo. At 1x it is the real VMU's size on the screen (37 mm across, by the screen's pixels per inch, each VMU pixel a whole number of screen pixels: 11 on the Duo's bottom screen); VMU size (`dc_vmu_size`) offers 1x, 2x and Largest.
 
@@ -41,6 +41,8 @@ Every Dreamcast game gets the same second screen: the console really had one, th
 **DC-9. States, but no run-ahead or rewind.** Save states work (about 36 MB each). Run-ahead stays off for Dreamcast games whatever the setting (a state costs more than a frame), and so do rewind and fast-forward's hotkeys (L2 and R2 are the pad's triggers): their rows are greyed on the pause menu and the game page.
 
 **DC-10. Leaving the app and coming back.** On Android, leaving RetroDS mid-game (the home screen, another app) and coming back carries the game on where it was, with its picture and its VMU.
+
+**DC-14. A `.gdi` made into a `.chd` is the same game.** The `.chd` of a disc has the `.gdi`'s product number, so the game keeps its VMU card and its saves (DC-8), whatever the file is called. With the `.gdi`'s file name, it keeps its states, its automatic state and its own settings too (they go by the file's name, as every game's): a game closed on the `.gdi` picks up where it was from the `.chd`, and a state saved with either loads with the other (#195).
 
 ## VMU cards and the VMU Pro (#175)
 

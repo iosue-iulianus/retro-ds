@@ -396,6 +396,9 @@ picture is judged against before it's approved). Then one of three kinds:
   `"folders": {"dreamcast": ["dc"]}` makes more folders beside the run's ROM
   folder, each with those games linked in (a setting names one as
   `"{work}/dreamcast"`: a system's own games folder, #196);
+  `"form": "chd"` runs the game's disc as a `.chd` (`games.form`: made by
+  chdman from the disc the first time, into the game's test data,
+  `formats/`; a `before` start stays on the disc itself, #195);
   `"fill_games": N` adds N placeholder games ("Test game 01"..., small
   files no game knows: listed with `show_all=1`), a list longer than the
   screen (#140: the dock over the games). A picture of the list logs where

@@ -1,7 +1,8 @@
 /* PlayStation discs, as .cue sheets with their .bin tracks, .chd (MAME's
- * compressed discs) or .pbp (the PSP's eboots, the first disc of one):
- * what RetroDS reads itself (the core reads the rest). Each function
- * takes the disc's path and goes by its extension. */
+ * compressed discs) or .pbp (the PSP's eboots, the first disc of one),
+ * and Dreamcast discs as .gdi or .chd: what RetroDS reads itself (the core
+ * reads the rest). Each function takes the disc's path and goes by its
+ * extension, and a .chd by what's in it. */
 #ifndef RETRODS_DISC_H
 #define RETRODS_DISC_H
 
@@ -12,12 +13,20 @@
 /* The game's code: the serial in the boot line of the disc's SYSTEM.CNF
  * (BOOT = cdrom:\SLUS_000.67;1 gives "SLUS-00067"); a disc without one
  * (a PSX.EXE boots) gets the CRC32 of its volume descriptor as 8 hex
- * digits. False if the disc or its data track can't be read. */
+ * digits. A Dreamcast disc's (.gdi, or a .chd of a GD-ROM): the product
+ * number in its header ("T1204N"; "MK-51052-2" for a set's second disc).
+ * False if the disc or its data track can't be read. */
 bool disc_code(const char* discPath, char* out, size_t n);
+
+/* Is this .chd a Dreamcast disc (a GD-ROM, by the kind of its track list),
+ * not a PlayStation one (#195)? Opens the file: system_for_path keeps the
+ * answer. False for any other file. */
+bool disc_is_gdrom(const char* path);
 
 /* A Dreamcast disc's release date from its header (IP.BIN 0x50,
  * "20010529"): what openMenu's corrections of a few discs' numbers go by
- * (vmucard_pro_id, #175). False if it isn't a .gdi or can't be read. */
+ * (vmucard_pro_id, #175). False if it isn't a Dreamcast disc (.gdi or
+ * .chd) or can't be read. */
 bool disc_dc_date(const char* discPath, char date[9]);
 
 /* A file on the disc's data track by its path ("BIN/F_TITLE0.BIN", any

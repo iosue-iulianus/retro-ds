@@ -179,11 +179,13 @@ def parse_script(text, tag, out):
 
 def run(game, state="fresh", script="", out=None, settings=None, save=None, scale=0.5, screen="both", raw=False,
         every_frame=False, paced=False, timeout=600, keep_work=False, env_extra=None, app=None, logos=None, home=None,
-        extra_roms=None, fill_games=0, folders=None):
+        extra_roms=None, fill_games=0, folders=None, disc=None):
     """Runs the app; returns {"shots": {name: png}, "sheets": {name: png},
     "windows": {name: PIL window picture}, "log": text, "secs": s, "work": dir, "code": exit status}."""
     tag = games.tag_of(game)
     rom = games.rom(tag) if tag in games.GAMES and not os.path.exists(game) else os.path.abspath(game)
+    if disc:
+        rom = disc   # (the game's disc in another form, its .chd: games.form, #195; states and data stay the tag's)
     if not rom or not os.path.exists(rom):
         raise SystemExit("no ROM for %s (tools/games.py lists where they're looked for)" % game)
     out = os.path.abspath(out or os.path.join(REPO, "build", "look", "%s-%s" % (tag or "game", os.path.splitext(os.path.basename(state))[0])))
