@@ -33,6 +33,8 @@ double console_launch_close_len(void);
 /* A moment of it on the top screen, over the list, which is black under it and
  * comes up as the console goes; rush, 0 to 1: how far it's cut short */
 void console_launch_close_draw(double t, float rush);
+/* how much of the list is back (0 to 1) */
+float console_launch_close_list(double t);
 /* Over: the console stays on the GPU for the next time */
 void console_launch_end(void);
 

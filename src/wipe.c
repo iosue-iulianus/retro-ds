@@ -300,7 +300,7 @@ bool wipe_brand_where(int* screen, SDL_Rect* logo) {
 	return brandScr >= 0;
 }
 bool wipe_brand_bare(void) {
-	if (kind == W_START) return snapDue && keyScr < 0;
+	if (kind == W_START) return snapDue && keyScr < 0 && !console; /* (a console's start leaves the logo whole) */
 	return kind == W_CLOSE && animate && !console;
 }
 
@@ -381,10 +381,29 @@ static void free_snaps(void) {
 	for (int s = 0; s < 2; ++s) ui_free_image(snap[s]);
 }
 static void anim_sync(bool on);
+
+/* The logo as from a frontend, or where the list hasn't drawn one: the top
+ * left (always: the owner, Dec 11, 2026) at Settings' size (Off: no height) */
+static SDL_Rect logo_place(const Config* c, int scr) {
+	float px = ui_px(scr);
+	int m = (int) (px * 6), full = (int) (px * 18 * 3 / 2);
+	int h = config_brand_on(c) ? (int) (full * 4 / 5 * SDL_clamp(c->sgdbBrandSize, 0, 100) / 100) : 0;
+	return (SDL_Rect) { m, c->sgdbBrandSize < 100 ? m : m + SDL_max(0, (full - h) / 2), (int) (h * LOGO_W / LOGO_H), h };
+}
+/* RetroDS's logo stays over a game's console, where the list has it (the
+ * owner, Dec 28, 2026: "we need that around still") */
+static SDL_Texture* logoTex[2];
+static int logoW, logoH;
+static void logo_over_console(Uint8 alpha) {
+	SDL_Rect at = brandScr == 0 ? brandRect : logo_place(wcfg, 0);
+	if (!config_brand_on(wcfg) || at.h <= 0 || !alpha) return;
+	if (!logoTex[0] && !logoTex[1]) ui_load_brand(BRAND_LOGO, logoTex, &logoW, &logoH);
+	if (logoTex[0] || logoTex[1]) ui_image_alpha(0, logoTex, logoW, logoH, "stretch", &at, alpha);
+}
 static void finish(void) {
 	anim_sync(false);
 	kind = W_IDLE;
-	if (console) console_launch_end();
+	if (console) console_launch_end(), ui_free_image(logoTex);
 	console = false;
 	keyScr = -1;
 	free_snaps();
@@ -455,9 +474,8 @@ void wipe_start_code(Config* c, const char* rom, const char* code, bool list) {
 		/* from a frontend: black, the logo at the top left (always: the owner,
 		 * Dec 11, 2026) at Settings' size (Off: none) */
 		int scr = 0;
-		float px = ui_px(scr);
-		int m = (int) (px * 6), full = (int) (px * 18 * 3 / 2);
-		int h = config_brand_on(c) ? (int) (full * 4 / 5 * SDL_clamp(c->sgdbBrandSize, 0, 100) / 100) : 0;
+		SDL_Rect logo = logo_place(c, scr);
+		int h = logo.h;
 		SDL_Rect r = screens[scr].rect;
 		SDL_Surface* pic = SDL_CreateRGBSurfaceWithFormat(0, r.w, r.h, 32, SDL_PIXELFORMAT_RGBA32);
 		SDL_Surface* s = h > 0 ? wipe_bare_logo(false) : NULL;
@@ -465,9 +483,7 @@ void wipe_start_code(Config* c, const char* rom, const char* code, bool list) {
 			/* (kept as the list's picture is: black, the logo without its underline) */
 			SDL_FillRect(pic, NULL, SDL_MapRGBA(pic->format, 0, 0, 0, 255));
 			if (s) {
-				int w = s->w * h / s->h, y = m + SDL_max(0, (full - h) / 2);
-				if (c->sgdbBrandSize < 100) y = m;
-				barScr = scr, barLogo = (SDL_Rect) { m, y, w, h };
+				barScr = scr, barLogo = (SDL_Rect) { logo.x, logo.y, s->w * h / s->h, h };
 				SDL_SetSurfaceBlendMode(s, SDL_BLENDMODE_BLEND);
 				SDL_BlitScaled(s, NULL, pic, &barLogo);
 			}
@@ -522,6 +538,7 @@ void wipe_draw_full(void) {
 		snprintf(at, sizeof at, "the console at %.2f s", t);
 		fsWhere = at;
 		console_launch_draw(t);
+		logo_over_console(255);
 		return;
 	}
 	double k = (t - fade) / pre;
@@ -797,6 +814,8 @@ static void close_console(void) {
 		return;
 	}
 	console_launch_close_draw(t, rush);
+	/* (the light theme's list has a logo of its own to come back to) */
+	logo_over_console(ui_theme_light() ? (Uint8) (255 * (1 - console_launch_close_list(t)) * (1 - ease(rush))) : 255);
 	if (t >= wipeLen) return;
 	SDL_FPoint b[4];
 	float k = 1 - (float) (t / wipeLen), out = band_w() + (over() + planeH) * LEAN * 1.5f;

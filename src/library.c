@@ -10,6 +10,7 @@
 #include "logo.h"
 #include "brand.h"
 #include "console_launch.h"
+#include "gamepic.h"
 #include "retrodc_launch.h"
 #include "retrodx_launch.h"
 #include "wipe.h"
@@ -3603,7 +3604,7 @@ static const char* const rdxSteps[] = {
 	N_("RetroDX is a separate app that plays NFL 2K5 (Beta). RetroDS sets these for it, and RetroDX uses them from its next game start. The rest is in RetroDX's own settings."),
 	N_("Resolution, Graphics driver and Show FPS: Left and Right to choose; it's sent to RetroDX a moment later."),
 };
-#define RDX_GROUP 4 /* (integrations[]'s RetroDX) */
+#define RDX_GROUP 5 /* (integrations[]'s RetroDX) */
 static void vmusync_open(const Config* cfg, const char* first); /* (the VMU cards page, #175: below) */
 /* the VMU Pro (#175): the Dreamcast games' VMU cards, synced with 8BitMods'
  * VMU Pro over Wi-Fi through RetroDS Sync, an app on it (vmusync_page.c) */
@@ -3614,6 +3615,7 @@ static const char* const vmuSteps[] = {
 static const PaneGroup integrations[] = {
 	{ "RetroAchievements", { "@ra", "@ra_look" } }, /* (its look is Look and Feel's: a row that goes there, #84) */
 	{ "SteamGridDB", { "steamgriddb", "@sgdb_key" } },
+	{ "LaunchBox", { "launchbox" } },
 	{ "Cocoon FE", { "@cocoon" }, cocoonSteps, NSTEPS(cocoonSteps) },
 	{ "ES-DE", { "@esde" }, esdeSteps, NSTEPS(esdeSteps) },
 	{ "RetroDX (Beta)", { "@rdx_app", "@rdx_scale", "@rdx_driver", "@rdx_fps", "@rdx_folder", "@rdx_settings", "@rdx_again" }, rdxSteps, NSTEPS(rdxSteps) },
@@ -7409,6 +7411,9 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 	storage_check(cfg);
 	haptics_none(); /* (the list as it opens, or back from a game: no tick) */
 	sgdb_init(cfg);
+	gamepic_init(cfg), gamepic_pause(false);
+	bool picOn = cfg->launchbox;
+	int picSel = -1; /* the game whose disc or label was asked for first */
 	ui_touch_follow(false); /* (the list stays on its screen, whichever is tapped) */
 
 	/* the last game played (reselected) */
@@ -7483,8 +7488,15 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 	gamepage_close();
 	if (vmusync_page_test() && !vmusync_page_is_open()) vmusync_open(cfg, NULL); /* (#175: a test's page, its cards staged) */
 
+	for (int i = 0; i < nGames; ++i) gamepic_want(games[i].code, games[i].path, false);
 	while (!quit && chosen < 0) {
 		page_tick();
+		if (cfg->launchbox != picOn) { /* (switched in Settings) */
+			picOn = cfg->launchbox, picSel = -1;
+			gamepic_init(cfg);
+			for (int i = 0; i < nGames; ++i) gamepic_want(games[i].code, games[i].path, false);
+		}
+		if (sel != picSel && sel >= 0 && sel < nGames) picSel = sel, gamepic_want(games[sel].code, games[sel].path, true);
 		{
 			static unsigned crcSeen;
 			unsigned cg = rom_crc_generation();
@@ -7584,7 +7596,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 			Pointer p;
 			while (ui_next_pointer(&p)) {
 			}
-			if (btn_pressed(B_B) || btn_released(B_HOME)) waiting = -1, logo_pause(false), wipe_cancel(), cfg->loadState[0] = 0;
+			if (btn_pressed(B_B) || btn_released(B_HOME)) waiting = -1, logo_pause(false), gamepic_pause(false), wipe_cancel(), cfg->loadState[0] = 0;
 			if (waiting >= 0 && wipe_active()) {
 				/* (#95: the start's band, waiting at the left edge for the game's logo) */
 				ui_clear();
@@ -8146,7 +8158,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 			wipe_from_key(ls, pageShown ? gamepage_item_rect(pageStartItem) : tile_rect(&g, chosen, scroll));
 			wipe_start_code(cfg, games[chosen].path, games[chosen].code, true); /* (#95: the band; #267: the game's console) */
 			/* (its own jobs first, and nothing else started meanwhile) */
-			logo_pause(true);
+			logo_pause(true), gamepic_pause(true);
 			logo_front(games[chosen].code, true);
 			if (logo_busy(games[chosen].code) || logo_busy(NULL)) waiting = chosen, chosen = -1;
 		}

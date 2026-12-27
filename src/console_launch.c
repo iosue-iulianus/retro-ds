@@ -2,6 +2,8 @@
 #include "console_launch.h"
 #include "con3d.h"
 #include "console_pose.h"
+#include "gamepic.h"
+#include "sgdb.h"
 #include "system.h"
 #include "ui.h"
 
@@ -9,7 +11,6 @@
 #include <pthread.h>
 #include <stdio.h>
 #include <string.h>
-#include <sys/stat.h>
 
 SDL_Surface* image_load(const char* path); /* image.c */
 
@@ -34,20 +35,19 @@ bool console_launch_wanted(const Config* c, const char* rom) {
 	return kind_of(rom) >= 0 && ui_con3d_can(0);
 }
 
-/* the game's own disc or label: <state_dir>/discs/<its code>.png */
-static char picturePath[1200];
+/* the game's own disc or label, or one made of its logo */
+static char gameCode[64], logoFile[1100];
 static void load_picture(void) {
-	const char* path = picturePath;
-	struct stat st;
-	SDL_Surface* face = stat(path, &st) == 0 ? image_load(path) : NULL;
+	bool cart = kind == CON_SNES_US, own = false;
+	SDL_Surface* face = gamepic_load(gameCode, logoFile, cart, &own);
 	SDL_Surface* fold = NULL;
-	if (face && kind == CON_SNES_US) {
+	if (face && cart) {
 		/* (the label's own top edge, on over the top of the cartridge) */
 		fold = SDL_CreateRGBSurfaceWithFormat(0, face->w, 1, 32, SDL_PIXELFORMAT_RGBA32);
 		if (fold) memcpy(fold->pixels, (Uint8*) face->pixels + face->pitch, (size_t) face->w * 4);
 	}
 	con3d_picture(face, fold);
-	fprintf(stderr, "console: the game's picture: %s\n", face ? path : "none");
+	fprintf(stderr, "console: the game's picture: %s\n", own ? "its own" : logoFile[0] ? "made of its logo" : "none");
 	SDL_FreeSurface(face), SDL_FreeSurface(fold);
 }
 
@@ -62,7 +62,10 @@ static bool begin(const Config* c, const char* rom, const char* code) {
 	console_launch_end();
 	if (!console_launch_wanted(c, rom)) return false;
 	kind = kind_of(rom);
-	snprintf(picturePath, sizeof picturePath, "%s/discs/%s.png", c->stateDir, code ? code : "");
+	snprintf(gameCode, sizeof gameCode, "%s", code ? code : "");
+	gamepic_init(c); /* (from a frontend: the list, which does, wasn't there) */
+	/* (its logo, for one with no picture: the list's art, else the ROM's own) */
+	if (!c->sgdbOn || !sgdb_logo_file(gameCode, logoFile, sizeof logoFile)) ui_logo_source(c, rom, gameCode, logoFile, sizeof logoFile);
 	reading = pthread_create(&reader, NULL, read_thread, NULL) == 0;
 	if (!reading) load_picture(); /* (con3d_draw reads the console itself) */
 	return true;
@@ -125,11 +128,15 @@ double console_launch_close_len(void) {
 	return console_close_len(kind) + 0.2;
 }
 
+float console_launch_close_list(double t) {
+	return ease((t - console_close_len(kind) + 0.1) / 0.3);
+}
+
 void console_launch_close_draw(double t, float rush) {
 	if (kind < 0) return;
 	SDL_Rect r = screens[0].rect;
 	if (reading) pthread_join(reader, NULL), reading = false;
-	float list = ease((t - console_close_len(kind) + 0.1) / 0.3), left = 1 - ease(rush);
+	float list = console_launch_close_list(t), left = 1 - ease(rush);
 	ui_fill(0, (SDL_Rect) { 0, 0, r.w, r.h }, (SDL_Color) { 0, 0, 0, (Uint8) (255 * (1 - list) * left) });
 	Con3DPose p = console_pose_close(kind, t);
 	p.exposure *= left, p.floor *= left;
