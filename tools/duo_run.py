@@ -39,6 +39,9 @@ What a run does:
 --save FILE    a battery save for the run (pushed into the run's folder)
 --device-save  the owner's own save for the game, copied into the run's folder
 --form chd     the game's disc as a .chd on the Duo (its own name, that ending), not the disc itself
+--test-rom NAME.sfc   the game is the made-up ROM RetroDS doesn't know (tools/test_rom.py, #208),
+               pushed under that name into the run's folder; GAME is then only the run's tag
+--test-logo    a made-up logo for it, as the player's own (in the run's folder too)
 --set k=v      a setting for the run (run_ahead is 0 unless given: the pictures and
                frame times are the real frame's; run_ahead=default leaves the app's: 2 on the Duo)
 --env RETRODS_NAME=value   a variable for the run (a .testrun line), as a
@@ -73,6 +76,7 @@ from PIL import Image
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import games  # noqa: E402
+import test_rom  # noqa: E402
 import look   # noqa: E402
 
 ADB = os.environ.get("ADB", "/mnt/c/ProgramData/chocolatey/bin/adb.exe")
@@ -348,6 +352,8 @@ def main():
     ap.add_argument("--save")
     ap.add_argument("--device-save", action="store_true")
     ap.add_argument("--form", metavar="chd")
+    ap.add_argument("--test-rom", metavar="NAME.sfc")
+    ap.add_argument("--test-logo", action="store_true")
     ap.add_argument("--host", action="store_true")
     ap.add_argument("--timeout", type=int)
     ap.add_argument("--soak", type=float, metavar="MIN")
@@ -392,7 +398,7 @@ def main():
         die("RetroDS is open on the Duo (the owner may be playing): not running", 2)
     if duo.running():
         duo.sh("am force-stop " + PKG)   # (a cached one in the background: it saved as it left)
-    rom = device_rom(duo, tag, a.form)
+    rom = "%s/in/%s" % (RUN, a.test_rom) if a.test_rom else device_rom(duo, tag, a.form)
     if not rom:
         die("no %s ROM%s under %s on the Duo" % (games.GAMES[tag][0], " as a .%s" % a.form if a.form else "", ROMS))
     base = os.path.splitext(os.path.basename(rom))[0]
@@ -415,6 +421,11 @@ def main():
         with open(spath, "w") as f:
             f.write("".join("%d %s\n" % (t, w) for t, w in dev_lines))
         duo.push(spath, RUN + "/script.txt")
+        if a.test_rom:
+            duo.push(test_rom.write(os.path.join(out, "test-rom.sfc")), rom)
+            if a.test_logo:
+                duo.sh("mkdir -p '%s/logos'" % RUN, check=True)
+                duo.push(test_rom.logo(os.path.join(out, "test-logo.png")), "%s/logos/%s.png" % (RUN, test_rom.code()))
         args = ["--state-dir=%s/states" % RUN, "--save_dir=%s/saves" % RUN, "--asset_dir=" + RUN, "--input-script=%s/script.txt" % RUN,
                 "--quick_bar_hint=0", "--auto_load=0", "--audio_auto=0",   # (a picture's stall dries the sound queue: its notice kept out of the next pictures)
                 "--update_check=0"]   # (the game list's update notice would take the script's presses: a test build was offered its own release, and a script started the download)
@@ -558,7 +569,7 @@ def main():
             report.append("FAILED: RetroDS went to the background during the run%s (the screen off?)" % (" after frame %s" % at[-1] if at else ""))
         report += memory_report(samples, out, "%s, %s, %s" % (games.GAMES[tag][0], a.state if not a.soak else "soak %g min from %s" % (a.soak, a.state), time.strftime("%b %d, %Y")))
         if a.host and windows:
-            h = look.run(tag, a.state if not a.state.startswith("device:") else "fresh", script, out=os.path.join(out, "host"), settings=dict(s.split("=", 1) for s in a.set), save=a.save, disc=games.form(tag, a.form) if a.form else None,
+            h = look.run(tag, a.state if not a.state.startswith("device:") else "fresh", script, out=os.path.join(out, "host"), settings=dict(s.split("=", 1) for s in a.set), save=a.save, disc=games.form(tag, a.form) if a.form else None, test_rom=a.test_rom, test_logo="own" if a.test_logo else None,
                          env_extra=dict(kv.split("=", 1) for kv in a.env))  # (the PC's run with the run's variables too)
             for name in shots:
                 if name in windows and name in h["windows"]:
