@@ -20,6 +20,13 @@ typedef enum {
  * (either case), the first found. */
 bool patch_find(const char* romPath, char* out, size_t outSize);
 
+/* By their names alone, for a folder already listed (the game list, #192:
+ * patch_find asks the storage for ten names, 3 ms a game on the Duo): is
+ * this a patch's file name, and is it one romFile would be played with?
+ * Any mix of capitals, as shared storage ignores them: patch_find decides. */
+bool patch_is_name(const char* name);
+bool patch_is_beside(const char* name, const char* romFile);
+
 /* Applies a patch (its file's bytes) to a ROM; *out is malloc'd. */
 PatchResult patch_apply(const uint8_t* patch, size_t patchSize, const uint8_t* rom, size_t romSize, uint8_t** out,
                         size_t* outSize);

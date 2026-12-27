@@ -93,8 +93,7 @@ static bool cue_open(Disc* d, const char* cuePath) {
 /* the .chd's first track, from its track list (chdman's CHT2 lines, or
  * the older CHTR); its sectors sit in frames of 2448 bytes (the sector
  * and its subcode), packed into hunks */
-static bool chd_open_disc(Disc* d, const char* path) {
-	if (chd_open(path, CHD_OPEN_READ, NULL, &d->chd) != CHDERR_NONE) return false;
+static bool chd_disc(Disc* d) {
 	const chd_header* h = chd_get_header(d->chd);
 	if (!h->hunkbytes || h->hunkbytes % CD_FRAME_SIZE) return false;
 	d->framesPerHunk = h->hunkbytes / CD_FRAME_SIZE;
@@ -124,6 +123,19 @@ static bool chd_open_disc(Disc* d, const char* path) {
 	d->hunk = malloc(h->hunkbytes);
 	d->hunkNum = NONE;
 	return d->hunk != NULL;
+}
+
+/* every .chd opened goes through here, counted (disc_chd_opens): a real
+ * disc's takes the Duo about 6 ms, its table of blocks unpacked (#192) */
+static int chdOpens;
+static chd_file* chd_opened(const char* path) {
+	chd_file* chd = NULL;
+	__atomic_add_fetch(&chdOpens, 1, __ATOMIC_RELAXED);
+	return chd_open(path, CHD_OPEN_READ, NULL, &chd) == CHDERR_NONE ? chd : NULL;
+}
+
+int disc_chd_opens(void) {
+	return __atomic_load_n(&chdOpens, __ATOMIC_RELAXED);
 }
 
 static uint32_t le32(const uint8_t* p);
@@ -189,7 +201,7 @@ static Disc* disc_open(const char* path) {
 		return NULL;
 	}
 	bool ok = false;
-	if (!strcasecmp(dot, ".chd")) d->kind = DISC_CHD, ok = chd_open_disc(d, path);
+	if (!strcasecmp(dot, ".chd")) d->kind = DISC_CHD, ok = (d->chd = chd_opened(path)) && chd_disc(d);
 	else if (!strcasecmp(dot, ".pbp")) d->kind = DISC_PBP, ok = pbp_open(d, path);
 	else d->kind = DISC_CUE, ok = cue_open(d, path);
 	if (!ok) {
@@ -360,8 +372,8 @@ static bool chd_gd_track(chd_file* chd, int index, char type[32], int* frames, i
 
 bool disc_is_gdrom(const char* path) {
 	const char* dot = strrchr(path, '.');
-	chd_file* chd = NULL;
-	if (!dot || strcasecmp(dot, ".chd") || chd_open(path, CHD_OPEN_READ, NULL, &chd) != CHDERR_NONE) return false;
+	chd_file* chd = dot && !strcasecmp(dot, ".chd") ? chd_opened(path) : NULL;
+	if (!chd) return false;
 	char type[32];
 	int frames, pregap;
 	bool gd = chd_gd_track(chd, 0, type, &frames, &pregap);
@@ -373,9 +385,7 @@ bool disc_is_gdrom(const char* path) {
  * A track's frames follow the one before's, each track rounded up to 4
  * frames (as chdman stores them, and Flycast reads them); FRAMES counts
  * the padding up to the next track, which is in the file too. */
-static bool chd_gd_header(const char* path, uint8_t head[256]) {
-	chd_file* chd = NULL;
-	if (chd_open(path, CHD_OPEN_READ, NULL, &chd) != CHDERR_NONE) return false;
+static bool chd_gd_header(chd_file* chd, uint8_t head[256]) {
 	const chd_header* h = chd_get_header(chd);
 	char type[32] = "";
 	uint32_t at = 0;
@@ -397,7 +407,6 @@ static bool chd_gd_header(const char* path, uint8_t head[256]) {
 		}
 		free(hunk);
 	}
-	chd_close(chd);
 	return ok;
 }
 
@@ -408,15 +417,18 @@ static bool is_gdi(const char* path) {
 
 /* a Dreamcast disc's header, from its .gdi or its .chd (false for any other disc) */
 static bool dc_header(const char* discPath, uint8_t head[256]) {
-	return is_gdi(discPath) ? gdi_header(discPath, head) : chd_gd_header(discPath, head);
+	if (is_gdi(discPath)) return gdi_header(discPath, head);
+	chd_file* chd = chd_opened(discPath);
+	if (!chd) return false;
+	bool ok = chd_gd_header(chd, head);
+	chd_close(chd);
+	return ok;
 }
 
 /* "MK-51117"; a later disc of a set gets its number after it ("MK-51052-2"),
  * the first is the product number alone (the name Flycast gives the game's
  * VMU file) */
-static bool dc_code(const char* discPath, char* out, size_t n) {
-	uint8_t head[256];
-	if (!dc_header(discPath, head)) return false;
+static void dc_code(const uint8_t head[256], char* out, size_t n) {
 	char code[16];
 	size_t k = 0;
 	for (int i = 0; i < 10; ++i) {
@@ -424,12 +436,11 @@ static bool dc_code(const char* discPath, char* out, size_t n) {
 		if ((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '-') code[k++] = c;
 	}
 	code[k] = 0;
-	if (!k) snprintf(code, sizeof code, "%08X", emu_crc32(0, head, sizeof head));
+	if (!k) snprintf(code, sizeof code, "%08X", emu_crc32(0, head, 256));
 	/* "GD-ROM2/2" at 0x25 */
 	int disc = head[0x2B] >= '1' && head[0x2B] <= '9' && head[0x2C] == '/' ? head[0x2B] - '0' : 1;
 	if (disc > 1) snprintf(out, n, "%.10s-%d", code, disc);
 	else snprintf(out, n, "%s", code);
-	return true;
 }
 
 bool disc_dc_date(const char* discPath, char date[9]) {
@@ -445,11 +456,47 @@ bool disc_dc_date(const char* discPath, char date[9]) {
 }
 
 bool disc_code(const char* discPath, char* out, size_t n) {
-	if (is_gdi(discPath)) return dc_code(discPath, out, n);
-	/* (a .chd of a GD-ROM: a Dreamcast disc; any other is read as a PlayStation's) */
+	bool dreamcast;
+	return disc_code_system(discPath, out, n, &dreamcast);
+}
+
+bool disc_code_system(const char* discPath, char* out, size_t n, bool* dreamcast) {
+	uint8_t head[256];
+	*dreamcast = is_gdi(discPath);
+	if (*dreamcast) {
+		if (!gdi_header(discPath, head)) return false;
+		dc_code(head, out, n);
+		return true;
+	}
 	const char* dot = strrchr(discPath, '.');
-	if (dot && !strcasecmp(dot, ".chd") && dc_code(discPath, out, n)) return true;
-	Disc* d = disc_open(discPath);
+	Disc* d;
+	if (dot && !strcasecmp(dot, ".chd")) {
+		/* (a GD-ROM's: a Dreamcast disc; any other is read as a PlayStation's.
+		 * The file is opened once for both, #192) */
+		chd_file* chd = chd_opened(discPath);
+		if (!chd) return false;
+		char type[32];
+		int frames, pregap;
+		if (chd_gd_track(chd, 0, type, &frames, &pregap)) {
+			*dreamcast = true;
+			bool ok = chd_gd_header(chd, head);
+			chd_close(chd);
+			if (ok) dc_code(head, out, n);
+			return ok;
+		}
+		d = calloc(1, sizeof *d);
+		if (!d) {
+			chd_close(chd);
+			return false;
+		}
+		d->kind = DISC_CHD, d->chd = chd;
+		if (!chd_disc(d)) {
+			disc_close(d);
+			return false;
+		}
+	} else {
+		d = disc_open(discPath);
+	}
 	if (!d) return false;
 	uint8_t pvd[2048];
 	bool ok = read_sector(d, 16, pvd) && pvd[0] == 1 && !memcmp(pvd + 1, "CD001", 5);

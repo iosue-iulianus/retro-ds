@@ -3437,10 +3437,14 @@ static SDL_Surface* sized_surface(const Config* c, const char* src, const char* 
 	return SDL_DuplicateSurface(o);
 }
 
-void ui_logo_queue(const Config* c, const char* rom, const char* code) {
+void ui_logo_folder(const Config* c) {
 	char path[1200];
 	snprintf(path, sizeof(path), "%s/logos", c->stateDir);
 	mkdirs(path);
+}
+
+void ui_logo_queue(const Config* c, const char* rom, const char* code) {
+	char path[1200];
 	extracted_path(c, code, path, sizeof(path));
 	if (!file_there(path)) logo_request(rom, code, path);
 }
