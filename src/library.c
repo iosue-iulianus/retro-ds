@@ -3386,9 +3386,9 @@ static int supported_games(void) {
 	while (supported_game(n, &t, &w)) ++n;
 	return n;
 }
-/* ---- Help (SELECT, or the dock's pill): two tabs, General (how RetroDS is
- * used) and Supported Games (the games with a second screen, and whether
- * the list shows the others too); Back. The owner, Dec 7, 2026. */
+/* ---- Help (SELECT, or the dock's pill): two tabs, Supported Games (the games
+ * with a second screen, and whether the list shows the others too) and
+ * General (how RetroDS is used); Back. The owner, Dec 7, 2026. */
 static const struct { const char* title; const char* what; } helpTopics[] = {
 	{ N_("Playing"), N_("X starts the game you've selected. A opens its page: where you left off, your save states, achievements and clips. Closing a game saves where you are, and starting it again picks up there (Settings > In-Game).") },
 #ifdef __ANDROID__
@@ -3401,13 +3401,18 @@ static const struct { const char* title; const char* what; } helpTopics[] = {
 	{ N_("The game list"), N_("A: a game's page. X: play it straight away. Y: its art (with SteamGridDB on). R2: the buttons at the bottom, list or grid among them, L2 back. START: Settings. SELECT: this help.") },
 	{ N_("Your games and saves"), N_("Super Nintendo games go in ROMs/snes, PlayStation discs (.cue and .bin, .chd or .pbp) in ROMs/psx, with the BIOS (scph5501.bin) in RetroDS/bios, Dreamcast discs (.gdi or .chd) in ROMs/dreamcast. Saves are the standard kind: copy them to a cartridge or memory card and back.") },
 };
-static int helpTab; /* 0 General, 1 Supported Games */
-/* the shown tab's i-th entry: its title as drawn, its text to translate */
-static void help_line(int i, const char** title, const char** what) {
-	if (helpTab) supported_game(i, title, what);
-	else *title = tr(helpTopics[i].title), *what = helpTopics[i].what;
+/* (the owner, Dec 27, 2026: Supported Games first, and the one Help opens on) */
+enum { HELP_GAMES, HELP_GENERAL };
+static int helpTab = HELP_GAMES;
+/* Supported Games scrolls (the owner, Dec 24, 2026, #133): one size of text however many games there are */
+static int helpScroll, helpScrollMax;           /* pixels */
+static int helpDragY = -1, helpDragFrom;        /* a finger dragging the list (-1: none) */
+static int helpHeld[2];                         /* the D-pad's Up and Down held, in turns */
+/* a tab shown, from its top */
+static void help_show(int tab) {
+	helpTab = tab;
+	helpScroll = 0, helpDragY = -1;
 }
-
 static SDL_Rect help_tab(int scr, int i) {
 	float px = ui_px(scr);
 	SDL_Rect p = set_panel(scr);
@@ -3427,10 +3432,66 @@ static SDL_Rect help_button(int scr, int i) {
 	return i == 0 ? (SDL_Rect) { x + w - w0, y, w0, h } : (SDL_Rect) { x, y, w - w0 - gap, h };
 }
 
+/* where the shown tab's text goes, between the tabs and the buttons */
+static SDL_Rect help_area(int scr) {
+	float px = ui_px(scr);
+	SDL_Rect p = set_panel(scr), t = help_tab(scr, 0);
+	int y = t.y + t.h + (int) (px * 5);
+	return (SDL_Rect) { p.x + (int) (px * 10), y, p.w - (int) (px * 20), help_button(scr, 0).y - (int) (px * 4) - y };
+}
+
+/* the supported games in area, scrolled, a bar at the panel's right edge as Settings' pages have */
+static void draw_help_games(int scr, SDL_Rect panel, SDL_Rect area) {
+	int px = (int) ui_px(scr), y = area.y - helpScroll;
+	SDL_Rect clip = { screens[scr].rect.x + area.x, screens[scr].rect.y + area.y, area.w, area.h };
+	ui_clip(scr, &clip);
+	const char *title, *what;
+	for (int i = 0; supported_game(i, &title, &what); ++i) {
+		if (i) y += px * 7;
+		int h = px * 10 + ui_font_wrap_height(TF_BODY, area.w, px * 4, tr(what));
+		if (y + h > area.y && y < area.y + area.h) {
+			ui_font_text(scr, TF_BOLD, area.x, y + px * 4, fit_cap(TF_BOLD, px * 6, area.w, title), title, C_TEXT, -1);
+			draw_wrapped(scr, area.x, y + px * 10, area.w, px, tr(what), C_DIM);
+		}
+		y += h;
+	}
+	ui_clip(scr, NULL);
+	int all = y + helpScroll - area.y;
+	helpScrollMax = SDL_max(0, all - area.h);
+	helpScroll = SDL_min(helpScroll, helpScrollMax);
+	if (!helpScrollMax) return;
+	int bw = px * 2, bx = panel.x + panel.w - px * 4, bh = SDL_max(bw * 3, area.h * area.h / all);
+	ui_fill_round(scr, (SDL_Rect) { bx, area.y, bw, area.h }, (SDL_Color) { 60, 56, 84, 255 }, px);
+	ui_fill_round(scr, (SDL_Rect) { bx, area.y + (area.h - bh) * helpScroll / helpScrollMax, bw, bh }, ui_value_color(false), px);
+}
+
 /* "Also list single-screen games" / "List only second-screen games": the
  * games list's games without a second screen too, or not (show_all) */
 static const char* help_switch_label(const Config* cfg) {
 	return cfg->showAll ? N_("List only second-screen games") : N_("Also list single-screen games");
+}
+
+/* General: its five entries set smaller, a little at a time, until they fit above the buttons
+ * (translated they're longer); at the smallest that's read, closer together instead, and only
+ * then smaller still */
+static void draw_help_general(int scr, SDL_Rect p) {
+	float px = ui_px(scr);
+	int x = p.x + px * 10, w = p.w - px * 20, y = help_tab(scr, 0).y + help_tab(scr, 0).h + px * 8;
+	size_t n = sizeof(helpTopics) / sizeof(*helpTopics);
+	int room = help_button(scr, 0).y - (int) (px * 4) - y;
+	float s = px, gap = 7;
+	for (;;) {
+		int h = 0;
+		for (size_t i = 0; i < n; ++i) h += (int) (s * 9) + ui_font_wrap_height(TF_BODY, w, s * 4, tr(helpTopics[i].what)) + (int) (s * gap);
+		if (h <= room || s < px * 0.4f) break;
+		if (s < px * 0.6f && gap > 3) gap -= 0.5f;
+		else s *= 0.97f;
+	}
+	for (size_t i = 0; i < n; ++i) {
+		const char* title = tr(helpTopics[i].title);
+		ui_font_text(scr, TF_BOLD, x, y + s * 3, fit_cap(TF_BOLD, s * 6, w, title), title, C_TEXT, -1);
+		y = draw_wrapped(scr, x, y + s * 9, w, s, tr(helpTopics[i].what), C_DIM) + s * gap;
+	}
 }
 
 static void draw_help(const Config* cfg, int scr, int sel) {
@@ -3438,7 +3499,7 @@ static void draw_help(const Config* cfg, int scr, int sel) {
 	SDL_Rect p = set_panel(scr);
 	ui_dim(scr, 150);
 	ui_panel(scr, p, px * 4);
-	static const char* const tabName[2] = { N_("General"), N_("Supported Games") };
+	static const char* const tabName[2] = { [HELP_GAMES] = N_("Supported Games"), [HELP_GENERAL] = N_("General") };
 	/* (both names at one size, the longer one's when it must be set smaller: the Thor's narrower screen) */
 	int tabCap = px * 5;
 	for (int t = 0; t < 2; ++t) tabCap = SDL_min(tabCap, fit_cap(TF_BOLD, px * 5, help_tab(scr, t).w - (int) (px * 6), tr(tabName[t])));
@@ -3448,38 +3509,15 @@ static void draw_help(const Config* cfg, int scr, int sel) {
 		ui_label(scr, r.x + r.w / 2, r.y + r.h / 2, tabCap, tabName[t], t == helpTab ? ui_ink_on(ui_key_mid(KEY_SEL)) : C_TEXT);
 	}
 	draw_shoulders(scr, help_tab(scr, 0), help_tab(scr, 1));
-	int x = p.x + px * 10, w = p.w - px * 20, y = help_tab(scr, 0).y + help_tab(scr, 0).h + px * 8;
-	size_t n = helpTab ? (size_t) supported_games() : sizeof(helpTopics) / sizeof(*helpTopics);
-	/* (set smaller, a little at a time, until it fits above the buttons: the
-	 * card doesn't scroll, and the text grows, translated too; at the
-	 * smallest that's read, the entries closer together instead, and only
-	 * then smaller still) */
-	int room = help_button(scr, 0).y - (int) (px * 4) - y;
-	float s = px, gap = 7;
-	for (;;) {
-		int h = 0;
-		for (size_t i = 0; i < n; ++i) {
-			const char *title, *what;
-			help_line((int) i, &title, &what);
-			h += (int) (s * 9) + ui_font_wrap_height(TF_BODY, w, s * 4, tr(what)) + (int) (s * gap);
-		}
-		if (h <= room || s < px * 0.4f) break;
-		if (s < px * 0.6f && gap > 3) gap -= 0.5f;
-		else s *= 0.97f;
-	}
-	for (size_t i = 0; i < n; ++i) {
-		const char *title, *what;
-		help_line((int) i, &title, &what);
-		ui_font_text(scr, TF_BOLD, x, y + s * 3, fit_cap(TF_BOLD, s * 6, w, title), title, C_TEXT, -1);
-		y = draw_wrapped(scr, x, y + s * 9, w, s, tr(what), C_DIM) + s * gap;
-	}
-	for (int i = helpTab ? 0 : 1; i < 2; ++i) {
+	if (helpTab == HELP_GAMES) draw_help_games(scr, p, help_area(scr));
+	else draw_help_general(scr, p);
+	for (int i = helpTab == HELP_GAMES ? 0 : 1; i < 2; ++i) {
 		SDL_Rect b = help_button(scr, i);
 		ui_key(scr, b, px * 3, sel == i ? KEY_SEL : KEY_PLAIN);
 		label_fit(scr, b.x + b.w / 2, b.y + b.h / 2, px * 5, b.w - px * 4, b.h, i ? tr("Back") : tr(help_switch_label(cfg)));
 	}
 	/* (General: where to report a problem, beside Back as the settings pages' notes; the owner, Dec 7, 2026) */
-	if (!helpTab) set_notes(scr, p, help_button(scr, 1), tr(N_("Found a problem? Submit a bug report (Settings > System, or a game's menu) saves one to send: github.com/iosue-iulianus/retro-ds/issues")), C_DIM, TF_BODY, NULL, C_DIM, TF_BODY);
+	if (helpTab == HELP_GENERAL) set_notes(scr, p, help_button(scr, 1), tr(N_("Found a problem? Submit a bug report (Settings > System, or a game's menu) saves one to send: github.com/iosue-iulianus/retro-ds/issues")), C_DIM, TF_BODY, NULL, C_DIM, TF_BODY);
 }
 
 /* The panel, its buttons (labels[i] on row i; sel == nRows is Back). */
@@ -7736,8 +7774,9 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 		}
 		if (supportedOpen) {
 			/* Help: L1 / R1 (or a tap) between its tabs; on Supported Games,
-			 * Left / Right between the list's switch (show_all, kept for all
-			 * games, the list made again) and Back; A presses, B, SELECT or a
+			 * Up / Down or a finger scroll the list, Left / Right between the
+			 * list's switch (show_all, kept for all games, the list made
+			 * again) and Back; A presses, B, SELECT or a
 			 * tap outside closes it */
 			bool flip = false, wasOpen = dockWas == 1;
 			if (!wasOpen) {
@@ -7751,9 +7790,16 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 			dock_anim_tick();
 			if (wasOpen) dock_anim_hurry();
 			bool growing = dockAnim.dir != 0; /* (on its way in: a tap waits for it) */
-			if (!growing && (btn_pressed(B_L) || btn_pressed(B_R))) helpTab = !helpTab, supportedSel = 1;
-			if (!growing && helpTab == 1 && (btn_pressed(B_LEFT) || btn_pressed(B_RIGHT))) supportedSel = !supportedSel;
-			if (!helpTab) supportedSel = 1;
+			if (!growing && (btn_pressed(B_L) || btn_pressed(B_R))) help_show(!helpTab), supportedSel = 1;
+			if (!growing && helpTab == HELP_GAMES && (btn_pressed(B_LEFT) || btn_pressed(B_RIGHT))) supportedSel = !supportedSel;
+			if (helpTab == HELP_GENERAL) supportedSel = 1;
+			for (int k = 0; k < 2; ++k) {
+				helpHeld[k] = !growing && helpTab == HELP_GAMES && btnNow[k ? B_DOWN : B_UP] ? helpHeld[k] + 1 : 0;
+				if (helpHeld[k] != 1 && !(helpHeld[k] > 15 && helpHeld[k] % 3 == 0)) continue;
+				int was = helpScroll;
+				helpScroll = SDL_clamp(helpScroll + (k ? 1 : -1) * (int) ui_px(ls) * 14, 0, helpScrollMax);
+				if (helpScroll != was) fprintf(stderr, "help: Supported Games scrolled to %d of %d (D-pad)\n", helpScroll, helpScrollMax);
+			}
 			if (!growing && btn_pressed(B_A)) {
 				if (supportedSel == 0) flip = true;
 				else supportedOpen = false;
@@ -7761,16 +7807,24 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 			if (!growing && (btn_pressed(B_B) || btn_pressed(B_SELECT) || btn_released(B_HOME))) supportedOpen = false;
 			Pointer sp;
 			while (ui_next_pointer(&sp)) {
+				/* (a drag on the list scrolls it, wherever it ends: only a touch's start presses anything) */
+				if (sp.kind == 3 && helpDragY >= 0) helpScroll = SDL_clamp(helpDragFrom + helpDragY - sp.y, 0, helpScrollMax);
+				if (sp.kind == 2 && helpDragY >= 0) {
+					if (helpScroll != helpDragFrom) fprintf(stderr, "help: Supported Games dragged to %d of %d\n", helpScroll, helpScrollMax);
+					helpDragY = -1;
+				}
 				if (growing || sp.screen != ls || sp.kind != 1) continue;
 				SDL_Point pt = { sp.x, sp.y };
+				SDL_Rect area = help_area(ls);
+				if (helpTab == HELP_GAMES && SDL_PointInRect(&pt, &area)) helpDragY = sp.y, helpDragFrom = helpScroll;
 				SDL_Rect fb = help_button(ls, 0), bb = help_button(ls, 1), panel = set_panel(ls);
 				bool tab = false;
 				for (int t = 0; t < 2; ++t) {
 					SDL_Rect tr_ = help_tab(ls, t);
-					if (SDL_PointInRect(&pt, &tr_)) helpTab = t, supportedSel = 1, tab = true;
+					if (SDL_PointInRect(&pt, &tr_)) help_show(t), supportedSel = 1, tab = true;
 				}
 				if (tab) continue;
-				if (helpTab == 1 && SDL_PointInRect(&pt, &fb)) flip = true;
+				if (helpTab == HELP_GAMES && SDL_PointInRect(&pt, &fb)) flip = true;
 				else if (SDL_PointInRect(&pt, &bb) || !SDL_PointInRect(&pt, &panel)) supportedOpen = false;
 			}
 			if (flip) {
@@ -7803,7 +7857,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 			else if (supportedOpen) draw_help(cfg, ls, supportedSel);
 			if (supportedOpen) {
 				hints_begin();
-				if (helpTab) hint(HK_A, N_("Choose")); /* (the list's switch, or Back; General has only Back) */
+				if (helpTab == HELP_GAMES) hint(HK_A, N_("Choose")); /* (the list's switch, or Back; General has only Back) */
 				hint(HK_B, N_("Back")), hint(HK_LR, N_("Tabs"));
 			}
 			if (nScreens > 1) draw_preview(cfg, ui_other_screen(), sel);
@@ -7978,13 +8032,13 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 			if (btn_pressed(B_A)) {
 				if (dockSel == DOCK_THEME) toggle_theme(cfg);
 				else if (dockSel == DOCK_VIEW) toggle_view(cfg), scroll = sel >= 0 ? keep_visible(ls, sel, 0) : 0;
-				else if (dockSel == DOCK_HELP) supportedOpen = true, supportedSel = 1, helpTab = 0;
+				else if (dockSel == DOCK_HELP) supportedOpen = true, supportedSel = 1, help_show(HELP_GAMES);
 				else settingsOpen = true, setPage = SP_HOME, setSel = 0, settingsSel = 0, settingsMsg[0] = 0, integMsg[0] = 0;
 				continue;
 			}
 		}
 		if (btn_pressed(B_SELECT)) {
-			supportedOpen = true, supportedSel = 1, helpTab = 0;
+			supportedOpen = true, supportedSel = 1, help_show(HELP_GAMES);
 			continue;
 		}
 		if (btn_pressed(B_START)) {
@@ -8048,11 +8102,11 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 				SDL_Rect sb = settings_button(ls), vb = view_button(ls), tb = theme_button(ls), gb = games_button(ls);
 				SDL_Point pt = { p.x, p.y };
 				if (SDL_PointInRect(&pt, &gb)) {
-					/* Help: General, Supported Games */
+					/* Help: Supported Games, General */
 					fprintf(stderr, "library: the dock's Help (a tap)\n");
 					supportedOpen = true;
 					supportedSel = 1;
-					helpTab = 0;
+					help_show(HELP_GAMES);
 					pressed = false;
 					break;
 				}

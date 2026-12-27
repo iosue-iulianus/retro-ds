@@ -406,7 +406,7 @@ open on the list's screen (`hint()`, `draw_hint_pill` in `library.c`):
 | Settings' first page, System, Updates, Folders | A Choose, B Back |
 | a page of rows, a two-pane page | A Change on a setting (A Choose on a group, an action or Back), B Back |
 | Look and Feel's Unlock sound rows | A Change, B Back, X Preview |
-| Help | B Back, L1 R1 Tabs (A Choose first on Supported Games) |
+| Help | A Choose, B Back, L1 R1 Tabs (no A Choose on General) |
 | the art picker | A Choose (A Change on Layout), B Back, L1 R1 Tabs |
 | the update screen, a new version | D-pad Scroll (while What's new has more), A Update now, B Later, X Skip |
 | Hotkeys, Map Buttons' list | A Change, B Back (none while a button is awaited) |
@@ -426,6 +426,14 @@ menu's tab bar does; L1 / R1 switch tabs, going round from the last to
 the first (#123), and a tap on a tab still does. The keys' letters, there
 and in the pill, are in the player's Color, as A and B (the owner, Dec 13,
 2026).
+**Help opens on Supported Games,** its left tab, General on the right (the
+owner, Dec 27, 2026). The games are set at one size, Settings' notes', however
+many there are, and scroll (the owner, Dec 24, 2026, #133: *"we should just
+make this scrollable"*): a finger dragged, or up and down on the D-pad,
+which repeats held; a bar at the right as on Settings' pages. Left and
+right choose Back or the list's switch. Another tab, or Help opened again,
+starts at the top. General's five entries don't scroll: they're set
+smaller until they fit.
 The two-pane pages show none, by their groups or in the pill (the owner,
 Dec 12, 2026: their groups aren't a bar of tabs).
 

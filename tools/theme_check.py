@@ -255,8 +255,8 @@ RUNS = [
             ("settings-integrations-cocoon", "Settings > Integrations, Cocoon FE chosen (#53)"),
             ("settings-integrations-esde", "Settings > Integrations, ES-DE chosen (not installed here: its row greyed)"),
             ("settings-system", "Settings > System"),
-            ("help", "Help (SELECT): General"),
-            ("help-games", "Help: Supported Games"),
+            ("help-games", "Help (SELECT): Supported Games, scrolled at one size of text (#133)"),
+            ("help", "Help: General"),
         ],
         "script": ["60 SHOT:list-grid"] + VIEW + ["+10 SHOT:list-list"] + press("START") +
                   ["+16 SHOT:settings"] + press("A") + ["+16 SHOT:settings-in-game"] + press("B") +
@@ -270,7 +270,7 @@ RUNS = [
                   press("RIGHT") + press("A") + ["+16 SHOT:settings-integrations"] + press("DOWN") + ["+10 SHOT:settings-integrations-sgdb"] +
                   press("DOWN") + ["+10 SHOT:settings-integrations-cocoon"] + press("DOWN") + ["+10 SHOT:settings-integrations-esde"] + press("B") +
                   press("DOWN") + press("A") + ["+16 SHOT:settings-system"] + press("B") + press("B") +
-                  press("SELECT") + ["+20 SHOT:help"] + press("R") + ["+16 SHOT:help-games"],
+                  press("SELECT") + ["+20 SHOT:help-games"] + press("R") + ["+16 SHOT:help"],
     },
     {
         # a game's page (#170): Super Metroid as a first run left it (a quick state, the save made on
