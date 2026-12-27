@@ -412,7 +412,13 @@ picture is judged against before it's approved). Then one of three kinds:
   Dreamcast discs (or `"chd"`, by chdman: a few) in the Dreamcast folder
   chosen, the same files for a `before` start and the case's own, so a
   case sees what the second start reads again (`tools/dc_disc.py`; the scan
-  logs it: `library: read for it: ...`, #192). `"mock": "no-answer"`:
+  logs it: `library: read for it: ...`, #192).
+  `"fill_discs": {"sets": [...]}` makes games on more than one disc
+  instead, with VMU cards and states beside or under each disc's name
+  (`dc_disc.make_sets` says how one is written), whose program keeps
+  asking the drive what's in it (`PEEK:8C020124,8` is the header it read);
+  after the run the log says which cards are as they were and where each
+  made-up state is (`made card:`, `made state:`, #259). `"mock": "no-answer"`:
   nothing on the network answers (a `curl` of the run's own).
   `"mock": "update"` starts `tools/update_mock.py` answering as GitHub with
   a newer release (`"mock_notes"`: its release notes, a file, `{repo}/...`),

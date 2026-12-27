@@ -72,8 +72,9 @@ SELECTED_DE = 25.0
 UI_WARN = (245, 166, 35)   # ui.h
 # the theme's own fixed colours, which mean the same in every colour: the
 # amber of a button asking first and its ink (ui.h's UI_WARN, UI_WARN_INK),
-# and the red of Close game / Close RetroDS (pause_menu.c)
-OWN = {UI_WARN, (150, 10, 10), (255, 112, 112), (200, 44, 44)}
+# and the red of Close game / Close RetroDS (pause_menu.c); the same amber
+# as text on the light theme's pale panels (ui.c's, darker to be read)
+OWN = {UI_WARN, (122, 82, 0), (150, 10, 10), (255, 112, 112), (200, 44, 44)}
 
 # What each page must have drawn (its text, as the audit notes it): a page
 # that didn't open, or a notice already gone, fails instead of passing empty
@@ -127,6 +128,9 @@ MARKS = {
     "vmu-cards": "VMU cards",
     "vmu-cards-menu": "Move to the VMU Pro",
     "vmu-cards-delete": "It's kept in the backups.",
+    "disc-cards": "Not now",
+    "disc-change": "Put in Disc 2?",
+    "vmu-cards-two": "Use this card",
     "retrodx-style": "Controller style",
     "help": "Playing",
     "help-games": "Super Metroid",
@@ -391,6 +395,26 @@ RUNS = [
                   ("vmu-cards-delete", "the VMU cards page, Delete asking first")],
         "script": ["60 SHOT:vmu-cards"] + press("A") + ["+16 SHOT:vmu-cards-menu"] + press("DOWN") + press("DOWN") + press("A") +
                   ["+16 SHOT:vmu-cards-delete"] + press("B"),
+    },
+    {
+        # a game on two discs (#259, tools/dc_disc.py's), a VMU card with saves in each disc's folder: what's
+        # asked before it starts, and its pause menu's Change disc asking
+        "name": "discs", "game": "dc", "state": "list", "env": {"RETRODS_NOW": "1798400000"}, "settings": {"save_dir": "", "game_start_animation": "off"},
+        "fill_discs": {"sets": [{"name": "A Two Disc Test", "i": 7, "of": 2, "discs": [1, 2], "cards": {"1": 3, "2": 2}}]},
+        "pages": [("disc-cards", "which VMU card a game on two discs uses, asked over the game list (#259)"),
+                  ("disc-change", "the pause menu's Change disc, asking (#259)")],
+        "script": ["30 X", "+4 -", "+20 SHOT:disc-cards"] + press("A") + ["+60 -"] + press("HOME") + press("DOWN") + press("DOWN") + press("A") +
+                  ["+16 SHOT:disc-change"],
+    },
+    {
+        # the VMU cards page for the same game: a tab for each disc's card, a save's menu on the one not used
+        "name": "discs-vmu-cards", "game": "dc", "state": "list", "settings": {"save_dir": ""},
+        "env": {"RETRODS_NOW": "1798400000", "RETRODS_VMUSYNC_GAME": "T0007N",
+                "RETRODS_VMUSYNC": "pro={d}/vmupro-sd-empty;records={d}/vmusync-none.txt;data={d}/vmupro-sd-empty;address=192.168.0.53".format(
+                    d=games.game_data("dc"))},
+        "fill_discs": {"sets": [{"name": "A Two Disc Test", "i": 7, "of": 2, "discs": [1, 2], "cards": {"1": 3, "2": 2}}]},
+        "pages": [("vmu-cards-two", "the VMU cards page for a game with two cards on the Duo (#259): the other disc's card, a save's menu")],
+        "script": ["60 -"] + press("R2") + press("A") + ["+16 SHOT:vmu-cards-two"],
     },
     {
         "name": "update", "game": "smw", "state": "list", "mock": "update", "paced": True,
@@ -930,7 +954,7 @@ def run_page(run, page, combos, out, work, logos=None):
             regress.before_files(run, b, home, os.path.join(work, "before-" + page))
         r = look.run(run["game"], run["state"], script, out=os.path.join(out, "pages", page), settings=settings,
                      paced=run.get("paced", False), env_extra=env, extra_roms=extra, timeout=300,
-                     logos=logos, fill_games=run.get("fill_games", 0), home=home)
+                     logos=logos, fill_games=run.get("fill_games", 0), home=home, fill_discs=run.get("fill_discs"))
     finally:
         if srv:
             srv.terminate()

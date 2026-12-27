@@ -65,7 +65,7 @@ OWN = {
     "yi": ["src/yi.[ch]", "src/game_yi.c", "docs/games/yoshis-island.md", "tests/regress/yi.json", "tools/yi_*.py", "tools/checks_yi.py", "tools/harness_yi.c"],
     "ff6": ["src/ff6.[ch]", "src/game_ff6.c", "docs/games/final-fantasy-vi.md", "docs/games/ff6-*.md", "tests/regress/ff6.json", "tools/ff6_*.py", "tools/checks_ff6.py", "tools/harness_ff6.c"],
     "sotn": ["src/sotn.[ch]", "src/game_sotn.c", "src/disc.[ch]", "docs/games/symphony-of-the-night.md", "tests/regress/sotn.json", "tools/checks_sotn.py", "tools/harness_sotn.c"],
-    "dc": ["src/game_dc.c", "src/emu_gl.[ch]", "src/disc.[ch]", "src/retrodc_launch*.[ch]", "docs/games/dreamcast.md", "tests/regress/dc.json"],
+    "dc": ["src/game_dc.c", "src/emu_gl.[ch]", "src/disc.[ch]", "src/discset.[ch]", "src/retrodc_launch*.[ch]", "docs/games/dreamcast.md", "tests/regress/dc.json"],
 }
 # (each game's approved pictures' hashes, #147: re-approving one runs that game)
 for _tag in list(OWN):
@@ -102,7 +102,7 @@ SHORT_CASES = ["ff6-touch-outside-battle",    # touches reach a game's second sc
 # matches no case.
 TOOLS = {
     "tools/update_mock.py": ["app-update-*"],                    # checks_app.py's updver
-    "tools/dc_disc.py": ["app-list-discs-*", "app-sgdb-no-answer"],   # look.py's fill_discs
+    "tools/dc_disc.py": ["app-list-discs-*", "app-sgdb-no-answer", "dc-set-*", "dc-re2"],   # look.py's fill_discs
     "tools/xbox_disc.py": ["app-setup-xbox", "app-retrodx-*"],   # look.py's {xbox} folder
     "tools/test_rom.py": ["app-unknown-snes-*", "alttp-patched-no-logo"],   # look.py's made-up ROM, logo and patch
     "tools/ra_mock.py": ["ff6-ra-version"],                      # checks_ff6.py's raversion (the theme check too: UI)

@@ -7,6 +7,9 @@
   "changed": "64e404a1a70b2bb542d7240072c79a8c5b11ebbeed2df0daea0aaa458763a165",
   "this-game": "243fb31ed0259f00cdd0ea6f08ba645dbdd41595504ccd7d6c9d1a743c4989ce"
  },
+ "dc-re2": {
+  "menu": "d326ceffdf14a56bfac7097148fab855971d56f42f6fddfeb0138a724902e261"
+ },
  "dc-run-ahead": {
   "x": "406717f21ec0e322825500cafe00616292f03b8b9214a8a1e8f38e5c1b8ccf3f"
  },
@@ -15,6 +18,37 @@
  },
  "dc-screen-own": {
   "x": "d7e149521ca7e7c17f67c70052362409c9b26ebc41084a1113c3553cd510b69c"
+ },
+ "dc-set-change": {
+  "asks": "b99c9445e5c7687ae93c1d331ad7531c12262abf6ca1f09e037316198efe64da",
+  "row": "6a354b0b3282fbee637d717b51b3d73844a6c29bde8cd38b1ce3a82bb33d50f3"
+ },
+ "dc-set-disc-missing": {
+  "menu": "c21b0f60c5892bd3615fbec2596f1268b4173aca1659b13498a48122a3c2d355"
+ },
+ "dc-set-four": {
+  "asks": "e67bb53595484804ca8e261b39f549f4dd5963b9f51dcdcb029bcd2c14505cb9",
+  "four": "6c91e4c5df205a8c9b371ef78e10c1d9bfab88cae0665cc1a19d9a70865dd683"
+ },
+ "dc-set-gallery": {
+  "gallery": "05981cf6a6cd7727d638b523e33008c17dafb01969b669696fa1405926a44d5a"
+ },
+ "dc-set-list": {
+  "list": "d9f940e31e7a7f51f55985e54a5a4414be2f44f00000c3520962fb871cc812ec"
+ },
+ "dc-set-states-full": {
+  "list": "f992c7f90056203c69a356cbc4ca1f85b2401a7cb611e0790688042fa3e8fccd"
+ },
+ "dc-set-two-cards": {
+  "asked": "9f3964861c615a15b34d5e803051b98a133587dc70f508ca19609a8a60611d81"
+ },
+ "dc-set-undo": {
+  "undo": "01e6e6397dd65dbe46b4dec75a8e8115fb6022b1fcebf8bac32aabbe0fed56f5"
+ },
+ "dc-set-vmu-page": {
+  "menu": "b00ab15096b23c28b6ca7cc9573c12a778f9703d6e5c46edf744326134e68c79",
+  "two": "3de9e73ead1ecbf896648f6d4f63097a0d1b7fd85d738e5626700b7d2011d6e3",
+  "used": "c6b03c04332e222706e48c0e89b339cb821edc8967ad642f9c8dc5c99f735d6a"
  },
  "dc-start": {
   "animation": "87d9f32d5f8b8b229becde70e722833dd5d8de886f0f3eb088b846982fea4fb1",

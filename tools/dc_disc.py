@@ -25,8 +25,8 @@ def sector(data):
 
 def header(i, disc=1, of=1):
     h = bytearray(b" " * 256)
-    for at, text in ((0, "SEGA SEGAKATANA"), (0x20, "0000 GD-ROM%d/%d" % (disc, of)), (0x40, "T%04dN" % i), (0x4A, "V1.000"), (0x50, "20261227"),
-                     (0x60, "1ST_READ.BIN"), (0x80, "TEST DISC %d" % i)):
+    for at, text in ((0, "SEGA SEGAKATANA"), (0x20, "0000 GD-ROM%d/%d" % (disc, of)), (0x40, i if isinstance(i, str) else "T%04dN" % i), (0x4A, "V1.000"), (0x50, "20261227"),
+                     (0x60, "1ST_READ.BIN"), (0x80, "TEST DISC %s" % i)):
         h[at:at + len(text)] = text.encode()
     return bytes(h)
 
@@ -199,7 +199,7 @@ def data_track(i, disc, of):
 
 
 def set_disc(folder, name, i, disc, of, form="gdi"):
-    """disc `disc` of `of` of made-up game i, as folder/name.gdi (its tracks named after it, so a set's can share a folder) or .chd"""
+    """disc `disc` of `of` of made-up game i (a number, or a product number of its own, "T1205N"), as folder/name.gdi (its tracks named after it, so a set's can share a folder) or .chd"""
     os.makedirs(folder, exist_ok=True)
     if form == "chd":
         with tempfile.TemporaryDirectory() as tmp:
@@ -215,3 +215,84 @@ def set_disc(folder, name, i, disc, of, form="gdi"):
     with open(sheet, "w") as out:
         out.write('3\n1 0 4 2352 "%s track01.bin" 0\n2 450 0 2352 "%s track02.raw" 0\n3 45000 4 2352 "%s track03.bin" 0\n' % (name, name, name))
     return sheet
+
+
+def card(saves):
+    """a VMU card with this many made-up saves of two blocks, an icon of our own on each (a square in a square), dated Dec 1, 2026 on"""
+    c = bytearray(131072)
+    root, fat, first = 255 * 512, 254 * 512, 253 * 512
+    c[root:root + 16] = b"\x55" * 16
+    for at, v in ((0x44, 255), (0x46, 254), (0x48, 1), (0x4A, 253), (0x4C, 13), (0x50, 200)):
+        struct.pack_into("<H", c, root + at, v)
+    for b in range(256):
+        v = 0xFFFC if b < 241 else 0xFFFA if b in (241, 254, 255) else b - 1
+        struct.pack_into("<H", c, fat + 2 * b, v)
+    for k in range(saves):
+        b, e = 199 - 2 * k, first + 32 * k
+        struct.pack_into("<HH", c, fat + 2 * (b - 1), 0xFFFA, b - 1)
+        c[e] = 0x33
+        struct.pack_into("<H", c, e + 2, b)
+        c[e + 4:e + 16] = b"TESTSAVE__%02d" % (k + 1)
+        c[e + 16:e + 24] = bytes([0x20, 0x26, 0x12, k + 1, 0x12, 0, 0, 0])
+        struct.pack_into("<HH", c, e + 24, 2, 0)
+        head = bytearray(b"Test save".ljust(16) + (b"A made-up save %d" % (k + 1)).ljust(32) + b"RETRODS TEST".ljust(16))
+        head += struct.pack("<HHHHI", 1, 0, 0, 0, 0).ljust(0x20, b"\0") + struct.pack("<16H", 0xFC30, 0xFFFF, *[0xF000] * 14)
+        head += b"".join((b"\0" * 4 + b"\x11" * 8 + b"\0" * 4 if 8 <= y < 24 else b"\0" * 16) for y in range(32))
+        c[b * 512:b * 512 + 512], c[b * 512 - 512:b * 512 - 512 + len(head) - 512] = head[:512], head[512:]
+    return bytes(c)
+
+
+def set_name(s, disc):
+    return "%s (USA) (Disc %d of %d)" % (s["name"], disc, s["of"]) if s["of"] > 1 else s["name"] + " (USA)"
+
+
+def set_folder(folder, s, disc):
+    return os.path.join(folder, set_name(s, disc)) if s.get("where", "each") == "each" else os.path.join(folder, s["name"])
+
+
+def product(s):
+    return s["i"] if isinstance(s["i"], str) else "T%04dN" % s["i"]
+
+
+def make_sets(folder, sets, states):
+    """a case's games on discs, in folder: each {"name", "i": the product number, "of", "discs": the ones that are there,
+    "form", "where": "each" a folder of its own or "one" for all, "cards": {"1": how many saves disc 1's folder has on its
+    card}, "states": {"2": ["slot3", "auto"]}: made-up files under that disc's own name in states, the later the newer}.
+    Left as they are when they're there (a case's second start)."""
+    if os.path.isdir(folder):
+        return
+    os.makedirs(folder)
+    os.makedirs(states, exist_ok=True)
+    when = 1798300000
+    for s in sets:
+        for d in s["discs"]:
+            into = set_folder(folder, s, d)
+            set_disc(into, set_name(s, d), s["i"], d, s["of"], s.get("form", "gdi"))
+            if str(d) in s.get("cards", {}):
+                with open(os.path.join(into, product(s) + ".A1.bin"), "wb") as f:
+                    f.write(card(s["cards"][str(d)]))
+            for k in s.get("states", {}).get(str(d), []):
+                when += 60
+                path = os.path.join(states, "%s.%s.state" % (set_name(s, d), k))
+                with open(path, "wb") as f:
+                    f.write(("made up: disc %d, %s" % (d, k)).encode())
+                os.utime(path, (when, when))
+
+
+def report(folder, sets, states):
+    """after a run, for its log: each made-up card as it was or not, and where each made-up state is now"""
+    lines = []
+    for s in sets:
+        for d in s["discs"]:
+            path = os.path.join(set_folder(folder, s, d), product(s) + ".A1.bin")
+            was = s.get("cards", {}).get(str(d))
+            if os.path.exists(path) or was is not None:
+                now = open(path, "rb").read() if os.path.exists(path) else b""
+                lines.append("made card: %s, disc %d: %s" % (s["name"], d, "new" if was is None else "as it was" if now == card(was) else "CHANGED"))
+    for f in sorted(os.listdir(states)) if os.path.isdir(states) else []:
+        if f.endswith(".state"):
+            with open(os.path.join(states, f), "rb") as h:
+                b = h.read(64)
+            if b.startswith(b"made up: "):
+                lines.append("made state: %s is %s" % (b[9:].decode(), f))
+    return "\n".join(lines) + "\n"
