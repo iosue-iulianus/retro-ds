@@ -4367,11 +4367,29 @@ msgstr "게임 화면의 카운터"
 msgid "Hide: bananas, KONG letters, tokens and lives only on the second screen."
 msgstr "숨기기: 바나나, KONG 글자, 토큰, 목숨은 두 번째 화면에만 표시합니다."
 
+msgid "Behind the second screen's pages: Wrinkly's television, snowy mountains, the file select's shelves, or the map of the world you're in."
+msgstr "두 번째 화면 페이지의 배경: 링클리의 텔레비전, 눈 덮인 산, 파일 선택 화면의 선반, 또는 지금 있는 월드의 지도."
+
+msgid "Television"
+msgstr "텔레비전"
+
+msgid "Mountains"
+msgstr "산"
+
+msgid "File select"
+msgstr "파일 선택"
+
+msgid "World map"
+msgstr "월드 맵"
+
 msgid "Hide: bananas, KONG letters, coins and lives only on the second screen."
 msgstr "숨기기: 바나나, KONG 글자, 코인, 목숨은 두 번째 화면에만 표시합니다."
 
 msgid "In a level, your letters, coins, lives and the bonus rooms won; on the map, what's still to find in each level."
 msgstr "스테이지에서는 글자, 코인, 목숨, 이긴 보너스 방을, 지도에서는 각 스테이지에서 아직 찾지 못한 것을 보여 줍니다."
+
+msgid "In a level, your letters, coins, lives and the bonus rooms won; on the maps, what's still to find, your items and your birds."
+msgstr "스테이지에서는 글자, 코인, 목숨, 이긴 보너스 방을, 지도에서는 아직 찾지 못한 것과 아이템, 새를 보여 줍니다."
 
 #: src/game_mmx.c
 msgid "The weapons screen, always in view: tap a weapon to switch to it, a Sub Tank twice to use it; at the stage select, what you've found in each stage."

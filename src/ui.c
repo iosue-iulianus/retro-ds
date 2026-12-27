@@ -2163,12 +2163,18 @@ static double viewMs[2]; /* each view's redraw, ms (a running average) */
 static Uint64 budgetStart;
 static double budgetMs;
 static int deferCount; /* for the log */
+static int easy; /* a frame waited long in a present: for so many more, the screen without the game isn't redrawn two running */
+#define EASY_FRAMES 60
+static int restLeft; /* frames it still rests */
+static bool budgetNew; /* this frame is the game's: a menu's has no budget of its own */
+static int restCount;
 #endif
 void ui_present_budget(int first, Uint64 frameStart, double ms) {
 #ifdef __ANDROID__
 	budgetFirst = first;
 	budgetStart = frameStart;
 	budgetMs = ms;
+	budgetNew = true;
 #else
 	(void) first, (void) frameStart, (void) ms;
 #endif
@@ -2360,6 +2366,12 @@ void ui_present(void) {
 			++deferCount;
 			continue;
 		}
+		/* (a present held the game up: this view rests a frame after each redraw) */
+		if (k > 0 && budgetNew && easy > 0 && restLeft > 0 && views[i].retained && !pendingShot[0] && !clip_wants_view(i)) {
+			--restLeft;
+			if (ops_sig(&ret[i]) != ret[i].lastSig) ++restCount;
+			continue;
+		}
 		if (k > 0) deferred = 0;
 		if (!views[i].retained) {
 			if (presentTimed && i == syncApplied) present_time(i, syncEveryApplied);
@@ -2372,6 +2384,26 @@ void ui_present(void) {
 		}
 		lastPresentMs[i] = (double) (SDL_GetPerformanceCounter() - vt0) * 1000.0 / (double) SDL_GetPerformanceFrequency();
 		if (lastRedraws & (1 << i)) viewMs[i] += (lastPresentMs[i] - viewMs[i]) * 0.1;
+	}
+	{
+		/* Both screens are sent from this thread, the game's, so a wait on either
+		 * is the game's. On the one Duo it was measured on, a redraw right after
+		 * another came to wait some 22 ms for a while, on one screen or the
+		 * other, then not; why isn't known. The game ran at half its speed for
+		 * as long as the second screen changed on every frame (Donkey Kong
+		 * Country 3's letters flying, #233). What keeps it at full speed: for a
+		 * second after such a frame, the screen without the game rests a frame
+		 * after each redraw, and two after one that waited. In step with its
+		 * display a frame takes its whole time and no more, however long it
+		 * waits: that's left alone. */
+		double frame = budgetMs / 0.7, took = (double) (SDL_GetPerformanceCounter() - budgetStart) * 1000.0 / (double) SDL_GetPerformanceFrequency();
+		if (budgetNew && budgetFirst >= 0 && nViews == 2 && lastRedraws >> (1 - budgetFirst) & 1) {
+			bool waited = lastPresentMs[0] + lastPresentMs[1] > frame * 0.3;
+			if (waited && took > frame * 1.1) easy = EASY_FRAMES;
+			restLeft = waited ? 2 : 1;
+		}
+		if (easy > 0) --easy;
+		budgetNew = false;
 	}
 	if (clipMode == 2) clip_compose(nScreens);
 	clipMode = 0;
@@ -2390,6 +2422,8 @@ void ui_present(void) {
 		}
 		if (handover) fprintf(stderr, "software second screen: handing over %.2f ms per frame\n", handover * ms / frames);
 		if (deferCount) fprintf(stderr, "%d redraw(s) of the other screen put off a frame (frame over budget)\n", deferCount);
+		if (restCount) fprintf(stderr, "%d redraw(s) of the other screen rested a frame (the last one had held the game up)\n", restCount);
+		restCount = 0;
 		if (presentTimed) fprintf(stderr, "frames given their time to be shown: started again %d time(s)\n", presentRestarts);
 		presentRestarts = 0;
 		deferCount = 0;

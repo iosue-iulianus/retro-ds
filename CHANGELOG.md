@@ -22,6 +22,17 @@ on [GBA DS's GitHub](https://github.com/kyannon/gba-ds)).
   of the game is done; swipe for the other worlds you've reached. The names
   are in French when the game is. The game's own counters are off its screen,
   with the same setting to bring them back.
+- **Donkey Kong Country 3 (USA)** gets its second screen, on Wrinkly's
+  television ([rules](docs/games/donkey-kong-country-3.md)) (#233): in a
+  level, the KONG letters, its DK Coin, a Bonus Coin for each bonus room, lit
+  once you've won it, and your bananas, Bear Coins and lives. On a world's
+  map, its levels with the flags you've earned and the bonus rooms still to
+  find. On the big map and in every house, the status page the game shows
+  only when you save: your time, coins, birds, cogs and the items you carry.
+  Swipe for the other pages. **Second screen backdrop** on the This game page
+  puts snowy mountains, the file select or the world's map behind them
+  instead. In French when the game is. The game's own
+  counters are off its screen, with the same setting to bring them back.
 - **Mega Man X (USA 1.0 and 1.1)** gets its second screen
   ([rules](docs/games/mega-man-x.md)) (#243): the game's own weapons screen,
   always in view, with each weapon's energy, your Sub Tanks, health and
@@ -36,6 +47,9 @@ on [GBA DS's GitHub](https://github.com/kyannon/gba-ds)).
   (#224): they were missing from Super Mario World's, Yoshi's Island's and
   Symphony of the Night's pages, Final Fantasy VI's battle and menu pages, A
   Link to the Past's world map and the inside of Super Metroid's map.
+- **Fixed: games slowing down, seen on a Retroid Pocket Duo, while the second
+  screen moved** (#233), now and then with crackling sound: seen in A Link to
+  the Past and the Donkey Kong Country games.
 - **CRT shaders, a trial** (#229): under Look > Shader, three that draw
   both screens as an old television's (#238): gdv-mini, pi and zfast. The
   second screen's pages keep their sharp text and maps. Off by default; Scanlines stays as it was, named **Basic scanlines** now, last in

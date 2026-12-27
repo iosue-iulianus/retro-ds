@@ -845,6 +845,10 @@ msgstr ""
 msgid "Behind the second screen's pages: the game's chalkboard in its wooden frame, or black."
 msgstr ""
 
+#: src/config.c
+msgid "Behind the second screen's pages: Wrinkly's television, snowy mountains, the file select's shelves, or the map of the world you're in."
+msgstr ""
+
 #: src/library.c
 msgid "Beside the Super Nintendo's"
 msgstr ""
@@ -1684,6 +1688,10 @@ msgid "Feb"
 msgstr ""
 
 #: src/config.c
+msgid "File select"
+msgstr ""
+
+#: src/config.c
 msgid "Fill"
 msgstr ""
 
@@ -1986,6 +1994,10 @@ msgstr ""
 
 #: src/game_dkc2.c
 msgid "In a level, your letters, coins, lives and the bonus rooms won; on the map, what's still to find in each level."
+msgstr ""
+
+#: src/game_dkc3.c
+msgid "In a level, your letters, coins, lives and the bonus rooms won; on the maps, what's still to find, your items and your birds."
 msgstr ""
 
 #: src/library.c
@@ -2447,6 +2459,10 @@ msgstr ""
 
 #: src/ra.c
 msgid "Most points"
+msgstr ""
+
+#: src/config.c
+msgid "Mountains"
 msgstr ""
 
 #: src/pause_menu.c
@@ -5107,6 +5123,10 @@ msgstr ""
 
 #: src/vmusync_page.c
 msgid "Working..."
+msgstr ""
+
+#: src/config.c
+msgid "World map"
 msgstr ""
 
 #: src/vmusync_page.c

@@ -147,7 +147,17 @@ are any.
   2026 (#224):* `retrods_hide_sprites` leaves out the sprites Donkey Kong
   Country's own counters are made of (DKC-7), hidden by default too; the
   same exception for a second game, not a new one. Donkey Kong Country 2's
-  counters go by the same call, as it is (DKC2-7, #232, Dec 24, 2026).
+  counters go by the same call, as it is (DKC2-7, #232, Dec 24, 2026), and
+  Donkey Kong Country 3's (DKC3-8, #233, Dec 26, 2026).
+- **Donkey Kong Country 3: Wrinkly's television behind every page** (Dec 26,
+  2026, #233, from mockups), over a sketch on the file select's planks. The
+  game has a status page of its own there, seen only when saving: it's kept,
+  bigger, and comes up on the big map and inside every house and cave. A
+  world's list has the flag the map hangs beside each level (the bosses too:
+  a listed exception, kept after seeing the finished pages) and a count of Bonus Coins. The game starts on the
+  bottom screen (DKC3-9). The other three backgrounds of the mockups are the
+  player's to choose on This game (DKC3-16, the same day: *"Some may not like
+  the TV look"*): the snowy mountains, the file select, the world's map.
 - **Mega Man X: the game's own weapons screen, bigger** (Dec 24, 2026, #243,
   from mockups): its arrangement kept, over X beside the weapons (easier to
   hit, but not the screen players know) and the game's own size (5 mm to

@@ -1,0 +1,791 @@
+{
+ "game": "dkc3",
+ "cases": [
+  {
+   "id": "dkc3-fresh-boot",
+   "rules": [
+    "DKC3-1",
+    "DKC3-3",
+    "DKC3-5",
+    "DKC3-7",
+    "DKC3-9"
+   ],
+   "expect": "From power-on with no save: at the title the second screen shows the logo, the title screen's own picture, 4:3 and as tall as the screen; the same at the file select; a new game starts on the big map, and the page is the status page: the name the game gives a file nobody named, DIXIE, 00:00, 000%, no coins, birds or cogs, eight question marks, no dots under it. The game is on the bottom screen, the pages on the top one.",
+   "fresh_boot": true,
+   "script": [
+    "1490 SHOT:title",
+    "1500 START",
+    "1504 -",
+    "1700 SHOT:files",
+    "1710 START",
+    "1714 -",
+    "1920 B",
+    "1924 -",
+    "2130 START",
+    "2134 -",
+    "2380 SHOT:map",
+    "2381 PEEK:7E05E5,1",
+    "2382 PEEK:7E004E,3"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "on the big map",
+     "match": "script: peek 7E05E5: 00"
+    },
+    {
+     "type": "log",
+     "what": "and still walking it",
+     "match": "script: peek 7E004E: 79 B1 B4"
+    },
+    {
+     "type": "log",
+     "what": "the game on the bottom screen",
+     "match": "^screens: the game on the second screen, the one closer to 4:3"
+    }
+   ]
+  },
+  {
+   "id": "dkc3-level-page",
+   "rules": [
+    "DKC3-2",
+    "DKC3-12"
+   ],
+   "expect": "In Doorstop Dash with K, O and G: the name in the map's yellow lettering; K, O and G in color, N grey, and beside them the DK Coin, grey; two Bonus Coins, the second grey; the banana with 47, a Bear Coin with 5, Dixie's head with 12; all on Wrinkly's television, its frame stretched to the wide screen, its corners round.",
+   "state": "level-part-collected",
+   "script": [
+    "60 SHOT:page"
+   ]
+  },
+  {
+   "id": "dkc3-level-page-lower-screen",
+   "rules": [
+    "DKC3-2",
+    "DKC3-12"
+   ],
+   "expect": "The same with the game on the top screen: the page on the 4:3 screen below.",
+   "state": "level-part-collected",
+   "settings": {
+    "swap": 0
+   },
+   "script": [
+    "60 SHOT:page"
+   ]
+  },
+  {
+   "id": "dkc3-three-rooms",
+   "rules": [
+    "DKC3-2"
+   ],
+   "expect": "Swoopy Salvo: K and G, the DK Coin in color, three Bonus Coins, the third grey; 8 bananas, 31 Bear Coins, 7 lives.",
+   "state": "level-three-rooms",
+   "script": [
+    "60 SHOT:page"
+   ]
+  },
+  {
+   "id": "dkc3-rocket-rush",
+   "rules": [
+    "DKC3-2"
+   ],
+   "expect": "Rocket Rush, which has no bonus rooms: the letters and the DK Coin a little lower, no hole where the Bonus Coins would be.",
+   "state": "level-rocket-rush",
+   "script": [
+    "60 SHOT:page"
+   ]
+  },
+  {
+   "id": "dkc3-kiddy",
+   "rules": [
+    "DKC3-2"
+   ],
+   "expect": "Kiddy leads in Lakeside Limbo, K collected: the lives still have Dixie's head, in its usual colors.",
+   "state": "level-kiddy",
+   "script": [
+    "60 SHOT:page"
+   ]
+  },
+  {
+   "id": "dkc3-boss",
+   "rules": [
+    "DKC3-2"
+   ],
+   "expect": "Belcha's Barn: the name, the bananas, the lives and the Bear Coins, bigger and spread out; no letters, no Bonus Coins, no DK Coin, no hole where they'd be.",
+   "state": "level-boss",
+   "script": [
+    "30 SHOT:page"
+   ]
+  },
+  {
+   "id": "dkc3-star-bonus",
+   "rules": [
+    "DKC3-2",
+    "DKC3-8"
+   ],
+   "expect": "Lakeside Limbo's bonus room of stars, entered with 22 bananas: the page is still Lakeside Limbo's, with the 22; on the game's screen the count of stars and the time stay, with Game screen counters on Hide.",
+   "state": "level-star-bonus",
+   "script": [
+    "30 SHOT:page"
+   ]
+  },
+  {
+   "id": "dkc3-bonus-coin",
+   "rules": [
+    "DKC3-2",
+    "DKC3-6",
+    "DKC3-8"
+   ],
+   "expect": "Stampede Sprint's first bonus room: its Bonus Coin taken. taken: the coin rising on the game's screen, on the page the first of three lit. back: in the level again, the first still lit, the player's 22 bananas.",
+   "state": "level-bonus-coin",
+   "script": [
+    "10 RIGHT",
+    "70 -",
+    "72 SHOT:taken",
+    "700 SHOT:back"
+   ]
+  },
+  {
+   "id": "dkc3-list",
+   "rules": [
+    "DKC3-3",
+    "DKC3-5",
+    "DKC3-6"
+   ],
+   "expect": "Kremwood Forest partly played: Barrel Shield Bust-Up! 2/2, its flag pink and flying with the yellow pennant; Riverside Race 1/2, a blue flag hanging; Squeals on Wheels! 2/2, pink and flying; Springin' Spiders 0/2, pink, hanging, with the pennant; Bobbing Barrel Brawl 0/2, a K; nothing about Arich's Ambush, not reached yet; below, 5 lives, 7 Bear Coins, 11 Bonus Coins, 6 DK Coins, 12%; three dots, the third lit.",
+   "state": "map-world-2",
+   "script": [
+    "60 SHOT:page"
+   ]
+  },
+  {
+   "id": "dkc3-list-lower-screen",
+   "rules": [
+    "DKC3-3",
+    "DKC3-12"
+   ],
+   "expect": "The same on the 4:3 screen.",
+   "state": "map-world-2",
+   "settings": {
+    "swap": 0
+   },
+   "script": [
+    "60 SHOT:page"
+   ]
+  },
+  {
+   "id": "dkc3-list-six-rows",
+   "rules": [
+    "DKC3-3"
+   ],
+   "expect": "All six rows of Kremwood Forest, Arich's Ambush the last with a K and no count; none touches the title or the line along the bottom.",
+   "state": "map-boss-reached",
+   "script": [
+    "60 SHOT:page"
+   ]
+  },
+  {
+   "id": "dkc3-list-krematoa",
+   "rules": [
+    "DKC3-3",
+    "DKC3-5"
+   ],
+   "expect": "Krematoa: Stampede Sprint! 3/3, Criss Kross Cliffs 1/2, Tyrant Twin Tussle 2/3, Rocket Rush! with a K and no count; nothing about Swoopy Salvo or Knautilus, not reached; nine dots, the last lit.",
+   "state": "map-krematoa",
+   "script": [
+    "60 SHOT:page"
+   ]
+  },
+  {
+   "id": "dkc3-list-french",
+   "rules": [
+    "DKC3-3",
+    "DKC3-14"
+   ],
+   "expect": "The game set to French, in BORD BARBELÉ: its five levels and BARRIÈRE DE BARBOS, every accent there.",
+   "state": "map-french",
+   "script": [
+    "60 SHOT:page"
+   ]
+  },
+  {
+   "id": "dkc3-list-french-lower-screen",
+   "rules": [
+    "DKC3-12",
+    "DKC3-14"
+   ],
+   "expect": "The same on the 4:3 screen, none of the names touching its count.",
+   "state": "map-french",
+   "settings": {
+    "swap": 0
+   },
+   "script": [
+    "60 SHOT:page"
+   ]
+  },
+  {
+   "id": "dkc3-new-game",
+   "rules": [
+    "DKC3-3",
+    "DKC3-5"
+   ],
+   "expect": "The first map of a new game: Lake Orangatanga with Lakeside Limbo alone, a K, 0/2; two dots, the second lit.",
+   "state": "map-new-game",
+   "script": [
+    "60 SHOT:page"
+   ]
+  },
+  {
+   "id": "dkc3-status-big-map",
+   "rules": [
+    "DKC3-1",
+    "DKC3-4"
+   ],
+   "expect": "On the big map: the television with the name DIXIE, 02:31, 012%, 06 DK Coins, 07 Bear Coins, 11 Bonus Coins, 02 birds, an empty tray, and the items: the patch and the flower held, the shell grey, the others question marks; three dots, the first lit.",
+   "state": "map-big",
+   "script": [
+    "60 SHOT:page"
+   ]
+  },
+  {
+   "id": "dkc3-status-television",
+   "rules": [
+    "DKC3-4",
+    "DKC3-11"
+   ],
+   "expect": "Wrinkly's television on the game's screen, the page above it the same: KIDDY, 02:31, 012%, 21, 12, 34, 02, three cogs at the right of the tray, the two skis held, the shell, the ball and the wrench grey.",
+   "state": "house-television",
+   "script": [
+    "60 SHOT:page"
+   ]
+  },
+  {
+   "id": "dkc3-status-lower-screen",
+   "rules": [
+    "DKC3-4",
+    "DKC3-12"
+   ],
+   "expect": "The same on the 4:3 screen.",
+   "state": "house-television",
+   "settings": {
+    "swap": 0
+   },
+   "script": [
+    "60 SHOT:page"
+   ]
+  },
+  {
+   "id": "dkc3-status-bear",
+   "rules": [
+    "DKC3-1"
+   ],
+   "expect": "In Bazaar's store: the status page.",
+   "state": "house-bear",
+   "script": [
+    "60 SHOT:page"
+   ]
+  },
+  {
+   "id": "dkc3-status-cave",
+   "rules": [
+    "DKC3-1",
+    "DKC3-5"
+   ],
+   "expect": "In a Banana Bird's cave: the status page.",
+   "state": "house-cave",
+   "script": [
+    "60 SHOT:page"
+   ]
+  },
+  {
+   "id": "dkc3-status-swanky",
+   "rules": [
+    "DKC3-1"
+   ],
+   "expect": "In Swanky's game, which the game runs as a level: the status page, not the last level's.",
+   "state": "house-swanky-game",
+   "script": [
+    "60 SHOT:page"
+   ]
+  },
+  {
+   "id": "dkc3-swipe",
+   "rules": [
+    "DKC3-10"
+   ],
+   "expect": "Kremwood Forest, a swipe to the right. held: its list has followed the finger part of the way, Lake Orangatanga's coming in from the left, the television still. one: Lake Orangatanga, the second dot lit. status: another, the status page, the first dot. end: another, and it's still that. back: the Kongs walked on: Kremwood Forest again.",
+   "state": "map-world-2",
+   "script": [
+    "60 SWIPE:top:0.3,0.5,0.7,0.5",
+    "63 SHOT:held",
+    "120 SHOT:one",
+    "130 SWIPE:top:0.3,0.5,0.7,0.5",
+    "190 SHOT:status",
+    "200 SWIPE:top:0.3,0.5,0.7,0.5",
+    "260 SHOT:end",
+    "270 RIGHT",
+    "280 -",
+    "330 SHOT:back"
+   ]
+  },
+  {
+   "id": "dkc3-map-to-level",
+   "rules": [
+    "DKC3-1"
+   ],
+   "expect": "B on Barrel Shield Bust-Up: the list stays while the map fades and the level loads, then the level page. The logo is never between the two.",
+   "state": "map-world-2",
+   "script": [
+    "30 B",
+    "33 -",
+    "34 SHEET:into,170,10",
+    "300 SHOT:level"
+   ]
+  },
+  {
+   "id": "dkc3-map-to-house",
+   "rules": [
+    "DKC3-1"
+   ],
+   "expect": "B on Wrinkly's Save Cave: the list stays till she's there, then the status page. The logo is never between the two.",
+   "state": "map-before-wrinkly",
+   "script": [
+    "30 B",
+    "33 -",
+    "34 SHEET:into,130,10",
+    "260 SHOT:house"
+   ]
+  },
+  {
+   "id": "dkc3-contest",
+   "rules": [
+    "DKC3-13"
+   ],
+   "expect": "A contest, on the map: the page as one player has it.",
+   "state": "map-contest",
+   "script": [
+    "60 SHOT:page"
+   ]
+  },
+  {
+   "id": "dkc3-ending-album",
+   "rules": [
+    "DKC3-7"
+   ],
+   "expect": "Kastle KAOS beaten: the photo album and what follows. first, level, later: the logo all along, though the album runs rooms as levels.",
+   "state": "ending-kastle",
+   "script": [
+    "200 SHOT:first",
+    "1100 SHOT:level",
+    "4000 SHOT:later"
+   ]
+  },
+  {
+   "id": "dkc3-scanlines",
+   "rules": [
+    "DKC3-12"
+   ],
+   "expect": "With Shader on Basic scanlines at 60%: dark lines across the whole page, even from top to bottom over the letters, the coins and the television alike.",
+   "state": "level-part-collected",
+   "settings": {
+    "shader": "scanlines",
+    "lcd_strength": 60
+   },
+   "script": [
+    "60 SHOT:page"
+   ]
+  },
+  {
+   "id": "dkc3-letters-turn",
+   "rules": [
+    "DKC3-11"
+   ],
+   "expect": "Doorstop Dash with K, O and G: the three turn once, together, all the way round, never touching; N stays grey and still. Then they face us till the next turn some four seconds on.",
+   "state": "level-part-collected",
+   "script": [
+    "2 SHEET:turn,260,18"
+   ]
+  },
+  {
+   "id": "dkc3-letters-counters-hidden",
+   "rules": [
+    "DKC3-2",
+    "DKC3-8",
+    "DKC3-11"
+   ],
+   "expect": "The G taken with K, O and N in hand, the counters hidden. The game's screen: the G seen rising, no row, no lives. The page's sheet: the four lit, the row grey and lit by turns, then K, O, N and G each fly to the lives, one behind the other, and the lives go from 5 to 6. after: the four still lit, nothing in the air.",
+   "state": "level-before-g",
+   "script": [
+    "10 RIGHT",
+    "24 SHOT:rising",
+    "50 -",
+    "60 SHEET:row,300,16",
+    "330 SHOT:after"
+   ]
+  },
+  {
+   "id": "dkc3-letters-counters-shown",
+   "rules": [
+    "DKC3-8"
+   ],
+   "expect": "The same with Game screen counters on Show: the row, the flight and the lives stay on the game's screen as the game draws them; the page is the same.",
+   "state": "level-before-g",
+   "settings": {
+    "dkc3_hide_counters": 0
+   },
+   "script": [
+    "10 RIGHT",
+    "50 -",
+    "120 SHOT:flash",
+    "170 SHOT:flight"
+   ]
+  },
+  {
+   "id": "dkc3-coins",
+   "rules": [
+    "DKC3-2",
+    "DKC3-8"
+   ],
+   "expect": "A Bear Coin, then the DK Coin: each seen rising, then gone from the game's screen; on the page the Bear Coins go to 1, then the DK Coin is in color and turns.",
+   "state": "level-before-coins",
+   "script": [
+    "10 RIGHT",
+    "50 -",
+    "56 SHOT:rising",
+    "120 SHOT:one",
+    "130 RIGHT",
+    "190 -",
+    "260 SHOT:dk"
+   ]
+  },
+  {
+   "id": "dkc3-coins-run-ahead",
+   "rules": [
+    "DKC3-8"
+   ],
+   "expect": "The Bear Coin with Run-ahead at 2 frames, the Duo's default: rising, then gone; no counter flashes up in between.",
+   "state": "level-before-coins",
+   "settings": {
+    "run_ahead": 2
+   },
+   "script": [
+    "10 RIGHT",
+    "50 -",
+    "52 SHEET:coin,74,4"
+   ]
+  },
+  {
+   "id": "dkc3-crt-shader",
+   "rules": [
+    "DKC3-8",
+    "DKC3-12"
+   ],
+   "expect": "The G taken with K, O and N in hand, the counters hidden and Shader on CRT gdv-mini, drawn by the PC's OpenGL ES 2. The game's screen has the shader's lines: the G seen rising, no row of letters and no lives. The page has them too, 224 of them: its letters, numbers and coins as sharp as without.",
+   "state": "level-before-g",
+   "settings": {
+    "shader": "crt-gdv-mini"
+   },
+   "env": {
+    "SDL_RENDER_DRIVER": "opengles2"
+   },
+   "golden": [],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the shader compiled",
+     "match": "^shader crt-gdv-mini: compiled in "
+    },
+    {
+     "type": "log",
+     "what": "the page through it too",
+     "match": "^shader: the second screen's page: 224 lines in 0,0 1920x1080"
+    },
+    {
+     "type": "no_log",
+     "what": "and was drawn",
+     "match": "^shader.*(not drawn|didn't|is plain)"
+    }
+   ],
+   "script": [
+    "10 RIGHT",
+    "24 SHOT:rising",
+    "50 -",
+    "330 SHOT:after"
+   ]
+  },
+  {
+   "id": "dkc3-this-game",
+   "rules": [
+    "DKC3-8",
+    "DKC3-16"
+   ],
+   "expect": "The pause menu's This game page has Second screen backdrop, on Television, and Game screen counters, on Hide; the page stays on the second screen. mountains: the backdrop turned to Mountains, and they're behind the page at once, the menu still open. The menu's time of day, top left, is left out of the comparison.",
+   "state": "level-part-collected",
+   "script": [
+    "30 HOME",
+    "34 -",
+    "50 R",
+    "54 -",
+    "70 SHOT:row",
+    "80 RIGHT",
+    "84 -",
+    "110 SHOT:mountains"
+   ],
+   "golden_mask": [
+    [
+     0,
+     0,
+     160,
+     90
+    ]
+   ]
+  },
+  {
+   "id": "dkc3-backdrop-mountains",
+   "rules": [
+    "DKC3-16"
+   ],
+   "expect": "Second screen backdrop on Mountains. page: the level page as ever, behind it snowy mountains under a dark blue sky instead of the television, over the whole screen; every letter and number easy to read.",
+   "state": "level-part-collected",
+   "settings": {
+    "dkc3_backdrop": "mountains"
+   },
+   "script": [
+    "60 SHOT:page"
+   ]
+  },
+  {
+   "id": "dkc3-backdrop-file-select",
+   "rules": [
+    "DKC3-16"
+   ],
+   "expect": "Second screen backdrop on File select, the pages on the lower screen. page: a world's list on dark wooden shelves, the whole screen covered, and none of the file select's buttons (COPY, ERASE).",
+   "state": "map-world-2",
+   "settings": {
+    "dkc3_backdrop": "select",
+    "swap": 0
+   },
+   "script": [
+    "60 SHOT:page"
+   ]
+  },
+  {
+   "id": "dkc3-backdrop-world",
+   "rules": [
+    "DKC3-16",
+    "DKC3-10"
+   ],
+   "expect": "Second screen backdrop on World map. page: Kremwood Forest's list on its own map, darkened. held: a swipe on its way: the forest goes out to the right with its list, Lake Orangatanga's map comes in with its own. lake: the lake's. status: the status page on the forest's map again, where the Kongs are.",
+   "state": "map-world-2",
+   "settings": {
+    "dkc3_backdrop": "world"
+   },
+   "script": [
+    "60 SHOT:page",
+    "70 SWIPE:top:0.3,0.5,0.7,0.5",
+    "73 SHOT:held",
+    "130 SHOT:lake",
+    "140 SWIPE:top:0.3,0.5,0.7,0.5",
+    "200 SHOT:status"
+   ]
+  },
+  {
+   "id": "dkc3-backdrop-world-big-map",
+   "rules": [
+    "DKC3-16"
+   ],
+   "expect": "Second screen backdrop on World map, the Kongs on the big map. page: the status page on the map of the last world reached, Kremwood Forest.",
+   "state": "map-big",
+   "settings": {
+    "dkc3_backdrop": "world"
+   },
+   "script": [
+    "60 SHOT:page"
+   ]
+  },
+  {
+   "id": "dkc3-check-tables",
+   "rules": [
+    "DKC3-3",
+    "DKC3-6",
+    "DKC3-14"
+   ],
+   "expect": "The worlds, their levels in order, their bonus rooms and their names, English and French, as the cartridge's own records and the game's memory have them.",
+   "check": "dkc3tables"
+  },
+  {
+   "id": "dkc3-check-art",
+   "heavy": true,
+   "rules": [
+    "DKC3-2",
+    "DKC3-4",
+    "DKC3-7",
+    "DKC3-12",
+    "DKC3-16"
+   ],
+   "expect": "Each picture on the pages, the television and the logo pixel for pixel as the game draws them. The file select's shelves as a backdrop the game's own, darkened; the status page's green 3 to 1 over every backdrop.",
+   "check": "dkc3art"
+  },
+  {
+   "id": "dkc3-check-maps-1",
+   "heavy": true,
+   "rules": [
+    "DKC3-3",
+    "DKC3-6",
+    "DKC3-14",
+    "DKC3-16"
+   ],
+   "expect": "Every world's map from saves that differ: each level's flag on the map the one its row has, each name written there with \"!\" or without as its row has it, in English and in French (part 1 of 3). Each world's map as a backdrop the game's own, darkened.",
+   "check": "dkc3maps",
+   "part": [
+    1,
+    3
+   ]
+  },
+  {
+   "id": "dkc3-check-maps-2",
+   "heavy": true,
+   "rules": [
+    "DKC3-3",
+    "DKC3-6",
+    "DKC3-14",
+    "DKC3-16"
+   ],
+   "expect": "Every world's map from saves that differ: each level's flag on the map the one its row has, each name written there with \"!\" or without as its row has it, in English and in French (part 2 of 3). Each world's map as a backdrop the game's own, darkened.",
+   "check": "dkc3maps",
+   "part": [
+    2,
+    3
+   ]
+  },
+  {
+   "id": "dkc3-check-maps-3",
+   "heavy": true,
+   "rules": [
+    "DKC3-3",
+    "DKC3-6",
+    "DKC3-14",
+    "DKC3-16"
+   ],
+   "expect": "Every world's map from saves that differ: each level's flag on the map the one its row has, each name written there with \"!\" or without as its row has it, in English and in French (part 3 of 3). Each world's map as a backdrop the game's own, darkened.",
+   "check": "dkc3maps",
+   "part": [
+    3,
+    3
+   ]
+  },
+  {
+   "id": "dkc3-check-enter-1",
+   "heavy": true,
+   "rules": [
+    "DKC3-1",
+    "DKC3-2",
+    "DKC3-4"
+   ],
+   "expect": "Every level and boss entered, each its own page; every house and cave entered from its map, the status page inside and never the logo on the way (part 1 of 3).",
+   "check": "dkc3enter",
+   "part": [
+    1,
+    3
+   ]
+  },
+  {
+   "id": "dkc3-check-enter-2",
+   "heavy": true,
+   "rules": [
+    "DKC3-1",
+    "DKC3-2",
+    "DKC3-4"
+   ],
+   "expect": "Every level and boss entered, each its own page; every house and cave entered from its map, the status page inside and never the logo on the way (part 2 of 3).",
+   "check": "dkc3enter",
+   "part": [
+    2,
+    3
+   ]
+  },
+  {
+   "id": "dkc3-check-enter-3",
+   "heavy": true,
+   "rules": [
+    "DKC3-1",
+    "DKC3-2",
+    "DKC3-4"
+   ],
+   "expect": "Every level and boss entered, each its own page; every house and cave entered from its map, the status page inside and never the logo on the way (part 3 of 3).",
+   "check": "dkc3enter",
+   "part": [
+    3,
+    3
+   ]
+  },
+  {
+   "id": "dkc3-check-rooms",
+   "rules": [
+    "DKC3-2",
+    "DKC3-6"
+   ],
+   "expect": "Each of the 81 bonus rooms, won alone, lights its own Bonus Coin; one won for real; a room of stars leaves the player's own bananas on the page.",
+   "check": "dkc3rooms"
+  },
+  {
+   "id": "dkc3-check-moves",
+   "heavy": true,
+   "rules": [
+    "DKC3-11"
+   ],
+   "expect": "The banana has the picture the game's own has at that moment; the collected letters turn once and rest; with all four the row flashes as the game's does, each flies to the lives, and the life comes. Standing still, the page never changes two frames running: on the Duo the second could hold the game up.",
+   "check": "dkc3moves"
+  },
+  {
+   "id": "dkc3-check-hide",
+   "heavy": true,
+   "rules": [
+    "DKC3-8",
+    "DKC3-15"
+   ],
+   "expect": "What's left out of the game's picture as letters and coins are collected is its counters and nothing else, frame by frame; the game's memory the same as without.",
+   "check": "dkc3hide"
+  },
+  {
+   "id": "dkc3-soak",
+   "heavy": true,
+   "rules": [
+    "DKC3-15"
+   ],
+   "expect": "2500 ticks of seeded random taps, swipes and pad presses in a level, under the sanitizers: no crash, no sanitizer report, nothing written to the game.",
+   "state": "level-part-collected",
+   "soak": {
+    "ticks": 2500,
+    "seed": 7
+   },
+   "checks": [
+    {
+     "type": "no_log",
+     "what": "nothing written to the game (DKC3-15)",
+     "match": "^write "
+    }
+   ]
+  },
+  {
+   "id": "dkc3-soak-map",
+   "heavy": true,
+   "rules": [
+    "DKC3-10",
+    "DKC3-15"
+   ],
+   "expect": "The same from a world's map: swipes across its list, the status page and the other worlds.",
+   "state": "map-krematoa",
+   "soak": {
+    "ticks": 2500,
+    "seed": 11
+   },
+   "checks": [
+    {
+     "type": "no_log",
+     "what": "nothing written to the game (DKC3-15)",
+     "match": "^write "
+    }
+   ]
+  }
+ ]
+}

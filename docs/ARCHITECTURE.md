@@ -151,6 +151,13 @@ Each game's rules, addresses and data formats are its page in
   with what's still to find. Its backgrounds and title are packed in the
   cartridge (`unpack`). Its counters are left out as the first game's
   (DKC2-7). Read only, nothing written.
+- **Donkey Kong Country 3** (USA; `src/dkc3.c`, `game_dkc3.c`;
+  `docs/games/donkey-kong-country-3.md`). In a level what the second
+  game's page has; on a world's map its levels, each with the map's own
+  flag; on the big map and in the houses the status page Wrinkly's
+  television shows, live. The television is behind them all, its frame made
+  longer to fit (DKC3-12), or one of three other backdrops (DKC3-16). Its counters are left out as the first game's
+  (DKC3-8). Read only, nothing written.
 - **Mega Man X** (USA 1.0 and 1.1; `src/mmx.c`, `game_mmx.c`;
   `docs/games/mega-man-x.md`). The game's weapons screen, live and bigger, in
   a stage; at the stage select, a page of the eight stages (MMX-12). Its art
@@ -370,6 +377,10 @@ its RAM, its stick): they are about the core, not about a second screen.
 - `dkc2.c` / `dkc2.h`, `game_dkc2.c`: the same for Donkey Kong Country 2,
   apart from the first game's: what the two have in common is how a page is
   made, not what it's made from.
+- `dkc3.c` / `dkc3.h`, `game_dkc3.c`: the same for Donkey Kong Country 3.
+- `dkcart.c` / `dkcart.h`: pictures out of the second and third games'
+  cartridges, which pack them the same way: the unpacking, a screen's
+  tiles, a sprite's pieces.
 - `mmx.c` / `mmx.h`: Mega Man X's second screen from the ROM and the game's
   memory: its weapons screen's art unpacked, the page laid out, what a tap
   presses next; `game_mmx.c` shows it in a play session and makes the taps.
@@ -408,7 +419,7 @@ its RAM, its stick): they are about the core, not about a second screen.
   of each release's dumps.
 - `game.c`: a play session (the loop: emulation, pacing, input, states,
   bug reports, the quick bar; the drawn second screens in `game_sm.c`,
-  `game_alttp.c`, `game_smw.c`, `game_dkc.c`, `game_dkc2.c`, `game_mmx.c`, `game_yi.c`,
+  `game_alttp.c`, `game_smw.c`, `game_dkc.c`, `game_dkc2.c`, `game_dkc3.c`, `game_mmx.c`, `game_yi.c`,
   `game_ff6.c` and `game_sotn.c`, each behind its module's row and called through `gm`,
   the session's module; what `game.c` gives them all in `game_screens.h`). The
   game's picture is `texW` x `texH` as the core draws it, shown as `picW` x

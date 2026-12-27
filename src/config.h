@@ -156,6 +156,8 @@ typedef struct Config {
 	bool smwHideStatus;   /* SMW-21: the game screen's status bar left out (the bsnes patch) */
 	bool dkcHideCounters; /* DKC-7: Donkey Kong Country's own counters left out of its screen (the bsnes patch) */
 	bool dkc2HideCounters; /* DKC2-7: the same for Donkey Kong Country 2 */
+	char dkc3Backdrop[12]; /* DKC3-16: tv, mountains, select, world */
+	bool dkc3HideCounters; /* DKC3-8: and for Donkey Kong Country 3 */
 	/* Yoshi's Island's second screen (YI-9) */
 	char yiBackground[8]; /* chalk, black */
 	bool ff6PartyList;    /* FF6-2: the party's list over the game screen's battle windows (off: the game screen is never covered) */
