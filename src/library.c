@@ -3397,7 +3397,7 @@ static const struct { const char* title; const char* what; } helpTopics[] = {
 #else
 	{ N_("The menu"), N_("In a game, tap the game screen or press Home: save and load states (with undo), settings for this game or every game, cheats, screenshots and clips.") },
 #endif
-	{ N_("The second screen"), N_("The games on the Supported Games tab show a second screen of their own, drawn from the game; any other game plays on one screen, its logo on the other.") },
+	{ N_("The second screen"), N_("The games on the Supported Games tab show a second screen of their own, drawn from the game; any other game plays on one screen, its logo, or its name, on the other.") },
 	{ N_("The game list"), N_("A: a game's page. X: play it straight away. Y: its art (with SteamGridDB on). R2: the buttons at the bottom, list or grid among them, L2 back. START: Settings. SELECT: this help.") },
 	{ N_("Your games and saves"), N_("Super Nintendo games go in ROMs/snes, PlayStation discs (.cue and .bin, .chd or .pbp) in ROMs/psx, with the BIOS (scph5501.bin) in RetroDS/bios, Dreamcast discs (.gdi or .chd) in ROMs/dreamcast. Saves are the standard kind: copy them to a cartridge or memory card and back.") },
 };

@@ -546,6 +546,47 @@
     "95 -",
     "200 SHOT:map"
    ]
+  },
+  {
+   "id": "alttp-patched-no-logo",
+   "rules": [
+    "ALTTP-9"
+   ],
+   "expect": "#208: a copy changed by a patch beside the ROM (made up: tools/test_rom.py), which RetroDS can't draw the second screen for, and whose title screen never comes up, so there's no logo to take from it: the game's name, The Legend of Zelda: A Link to the Past, in white in the middle of the top screen, never a black one. The bottom screen, the game's, is black here (the patch stops it at power-on).",
+   "state": "fresh",
+   "test_patch": "stops",
+   "script": [
+    "200 SHOT:name"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the changed copy refused by its module",
+     "match": "^second screen: can't draw A Link to the Past's screens"
+    },
+    {
+     "type": "log",
+     "what": "no logo kept from a title that never came up",
+     "match": "^logo: 777AAC2F .* -> blank, not kept"
+    },
+    {
+     "type": "not_uniform",
+     "what": "the name in the middle of the top screen: not black there",
+     "shot": "name",
+     "screen": "top",
+     "rect": [
+      460,
+      430,
+      1460,
+      650
+     ],
+     "color": "000000",
+     "tol": 8,
+     "frac": 0.97
+    }
+   ],
+   "no_logo_cache": true,
+   "never_log": []
   }
  ]
 }

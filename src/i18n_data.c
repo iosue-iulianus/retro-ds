@@ -932,7 +932,7 @@ static const char* const lang_de_f927[] = { "Das Spiellogo wippt sanft \303\274b
 static const char* const lang_de_f928[] = { "Der Name des Spiels, wie SteamGridDB ihn kennt." };
 static const char* const lang_de_f929[] = { "Das eigene Logo des Spiels" };
 static const char* const lang_de_f930[] = { "Der Spielbildschirm" };
-static const char* const lang_de_f931[] = { "Die Spiele im Tab Unterst\303\274tzte Spiele haben einen eigenen zweiten Bildschirm, aus dem Spiel gezeichnet; jedes andere Spiel l\303\244uft auf einem Bildschirm, mit seinem Logo auf dem anderen." };
+static const char* const lang_de_f931[] = { "Die Spiele im Tab Unterst\303\274tzte Spiele haben einen eigenen zweiten Bildschirm, aus dem Spiel gezeichnet; jedes andere Spiel l\303\244uft auf einem Bildschirm, mit seinem Logo oder seinem Namen auf dem anderen." };
 static const char* const lang_de_f932[] = { "Der Grafiktreiber, mit dem RetroDX das Spiel zeichnet. Du kannst ihn sp\303\244ter in den Einstellungen von RetroDX \303\244ndern." };
 static const char* const lang_de_f933[] = { "Die Hotkey-Taste kann %s, Select, Start oder L3 sein" };
 static const char* const lang_de_f934[] = { "Der Gegenstandsbildschirm (zum W\303\244hlen antippen), die Weltkarte, so weit du sie erkundet hast, deine eigenen Markierungen darauf und die Dungeonkarten." };
@@ -2048,7 +2048,7 @@ static const I18nEntry lang_de_entries[] = {
 	{ "The game's name, as SteamGridDB knows it.", lang_de_f928, 1 },
 	{ "The game's own logo", lang_de_f929, 1 },
 	{ "The game's screen", lang_de_f930, 1 },
-	{ "The games on the Supported Games tab show a second screen of their own, drawn from the game; any other game plays on one screen, its logo on the other.", lang_de_f931, 1 },
+	{ "The games on the Supported Games tab show a second screen of their own, drawn from the game; any other game plays on one screen, its logo, or its name, on the other.", lang_de_f931, 1 },
 	{ "The graphics driver RetroDX draws the game with. You can change it later in RetroDX's settings.", lang_de_f932, 1 },
 	{ "The hotkey button can be %s, Select, Start or L3", lang_de_f933, 1 },
 	{ "The items screen (tap to choose), the world map as far as you've explored it, your own markers on it, and the dungeon maps.", lang_de_f934, 1 },
@@ -3165,7 +3165,7 @@ static const char* const lang_es_f927[] = { "El logo del juego se mece suavement
 static const char* const lang_es_f928[] = { "El nombre del juego, tal como lo conoce SteamGridDB." };
 static const char* const lang_es_f929[] = { "El logo propio del juego" };
 static const char* const lang_es_f930[] = { "La pantalla del juego" };
-static const char* const lang_es_f931[] = { "Los juegos de la pesta\303\261a Juegos compatibles tienen su propia segunda pantalla, dibujada a partir del juego; cualquier otro juego se juega en una pantalla, con su logo en la otra." };
+static const char* const lang_es_f931[] = { "Los juegos de la pesta\303\261a Juegos compatibles tienen su propia segunda pantalla, dibujada a partir del juego; cualquier otro juego se juega en una pantalla, con su logo, o su nombre, en la otra." };
 static const char* const lang_es_f932[] = { "El controlador gr\303\241fico con el que RetroDX dibuja el juego. Puedes cambiarlo luego en los ajustes de RetroDX." };
 static const char* const lang_es_f933[] = { "El bot\303\263n de atajos puede ser %s, Select, Start o L3" };
 static const char* const lang_es_f934[] = { "La pantalla de objetos (toca para elegir), el mapa del mundo hasta donde lo has explorado, tus propias marcas en \303\251l y los mapas de las mazmorras." };
@@ -4281,7 +4281,7 @@ static const I18nEntry lang_es_entries[] = {
 	{ "The game's name, as SteamGridDB knows it.", lang_es_f928, 1 },
 	{ "The game's own logo", lang_es_f929, 1 },
 	{ "The game's screen", lang_es_f930, 1 },
-	{ "The games on the Supported Games tab show a second screen of their own, drawn from the game; any other game plays on one screen, its logo on the other.", lang_es_f931, 1 },
+	{ "The games on the Supported Games tab show a second screen of their own, drawn from the game; any other game plays on one screen, its logo, or its name, on the other.", lang_es_f931, 1 },
 	{ "The graphics driver RetroDX draws the game with. You can change it later in RetroDX's settings.", lang_es_f932, 1 },
 	{ "The hotkey button can be %s, Select, Start or L3", lang_es_f933, 1 },
 	{ "The items screen (tap to choose), the world map as far as you've explored it, your own markers on it, and the dungeon maps.", lang_es_f934, 1 },
@@ -5398,7 +5398,7 @@ static const char* const lang_fr_f927[] = { "Le logo du jeu flotte doucement sur
 static const char* const lang_fr_f928[] = { "Le nom du jeu, tel que SteamGridDB le conna\303\256t." };
 static const char* const lang_fr_f929[] = { "Le logo du jeu" };
 static const char* const lang_fr_f930[] = { "L'\303\251cran du jeu" };
-static const char* const lang_fr_f931[] = { "Les jeux de l'onglet Jeux pris en charge ont leur propre deuxi\303\250me \303\251cran, dessin\303\251 \303\240 partir du jeu ; tout autre jeu se joue sur un \303\251cran, avec son logo sur l'autre." };
+static const char* const lang_fr_f931[] = { "Les jeux de l'onglet Jeux pris en charge ont leur propre deuxi\303\250me \303\251cran, dessin\303\251 \303\240 partir du jeu ; tout autre jeu se joue sur un \303\251cran, avec son logo, ou son nom, sur l'autre." };
 static const char* const lang_fr_f932[] = { "Le pilote graphique avec lequel RetroDX dessine le jeu. Vous pourrez le changer plus tard dans les r\303\251glages de RetroDX." };
 static const char* const lang_fr_f933[] = { "La touche de raccourci peut \303\252tre %s, Select, Start ou L3" };
 static const char* const lang_fr_f934[] = { "L'\303\251cran des objets (touchez pour choisir), la carte du monde aussi loin que vous l'avez explor\303\251e, vos propres rep\303\250res dessus, et les cartes des donjons." };
@@ -6514,7 +6514,7 @@ static const I18nEntry lang_fr_entries[] = {
 	{ "The game's name, as SteamGridDB knows it.", lang_fr_f928, 1 },
 	{ "The game's own logo", lang_fr_f929, 1 },
 	{ "The game's screen", lang_fr_f930, 1 },
-	{ "The games on the Supported Games tab show a second screen of their own, drawn from the game; any other game plays on one screen, its logo on the other.", lang_fr_f931, 1 },
+	{ "The games on the Supported Games tab show a second screen of their own, drawn from the game; any other game plays on one screen, its logo, or its name, on the other.", lang_fr_f931, 1 },
 	{ "The graphics driver RetroDX draws the game with. You can change it later in RetroDX's settings.", lang_fr_f932, 1 },
 	{ "The hotkey button can be %s, Select, Start or L3", lang_fr_f933, 1 },
 	{ "The items screen (tap to choose), the world map as far as you've explored it, your own markers on it, and the dungeon maps.", lang_fr_f934, 1 },
@@ -7631,7 +7631,7 @@ static const char* const lang_it_f927[] = { "Il logo del gioco ondeggia sull'imm
 static const char* const lang_it_f928[] = { "Il nome del gioco, come lo conosce SteamGridDB." };
 static const char* const lang_it_f929[] = { "Il logo del gioco" };
 static const char* const lang_it_f930[] = { "Lo schermo del gioco" };
-static const char* const lang_it_f931[] = { "I giochi della scheda Giochi supportati hanno un secondo schermo tutto loro, disegnato dal gioco; ogni altro gioco si gioca su uno schermo, con il suo logo sull'altro." };
+static const char* const lang_it_f931[] = { "I giochi della scheda Giochi supportati hanno un secondo schermo tutto loro, disegnato dal gioco; ogni altro gioco si gioca su uno schermo, con il suo logo, o il suo nome, sull'altro." };
 static const char* const lang_it_f932[] = { "Il driver grafico con cui RetroDX disegna il gioco. Puoi cambiarlo in seguito nelle impostazioni di RetroDX." };
 static const char* const lang_it_f933[] = { "Il tasto scorciatoia pu\303\262 essere %s, Select, Start o L3" };
 static const char* const lang_it_f934[] = { "La schermata degli oggetti (tocca per scegliere), la mappa del mondo fin dove l'hai esplorata, i tuoi segnaposto e le mappe dei dungeon." };
@@ -8747,7 +8747,7 @@ static const I18nEntry lang_it_entries[] = {
 	{ "The game's name, as SteamGridDB knows it.", lang_it_f928, 1 },
 	{ "The game's own logo", lang_it_f929, 1 },
 	{ "The game's screen", lang_it_f930, 1 },
-	{ "The games on the Supported Games tab show a second screen of their own, drawn from the game; any other game plays on one screen, its logo on the other.", lang_it_f931, 1 },
+	{ "The games on the Supported Games tab show a second screen of their own, drawn from the game; any other game plays on one screen, its logo, or its name, on the other.", lang_it_f931, 1 },
 	{ "The graphics driver RetroDX draws the game with. You can change it later in RetroDX's settings.", lang_it_f932, 1 },
 	{ "The hotkey button can be %s, Select, Start or L3", lang_it_f933, 1 },
 	{ "The items screen (tap to choose), the world map as far as you've explored it, your own markers on it, and the dungeon maps.", lang_it_f934, 1 },
@@ -9864,7 +9864,7 @@ static const char* const lang_ja_f927[] = { "\344\270\212\347\224\273\351\235\24
 static const char* const lang_ja_f928[] = { "SteamGridDB \343\201\247\343\201\256 \343\202\262\343\203\274\343\203\240\343\201\256\345\220\215\345\211\215\343\200\202" };
 static const char* const lang_ja_f929[] = { "\343\202\262\343\203\274\343\203\240\350\207\252\350\272\253\343\201\256\343\203\255\343\202\264" };
 static const char* const lang_ja_f930[] = { "\343\202\262\343\203\274\343\203\240\343\201\256\347\224\273\351\235\242" };
-static const char* const lang_ja_f931[] = { "\345\257\276\345\277\234\343\202\262\343\203\274\343\203\240 \343\202\277\343\203\226\343\201\256\343\202\262\343\203\274\343\203\240\343\201\253\343\201\257\343\200\201\343\202\262\343\203\274\343\203\240\343\201\213\343\202\211\346\217\217\343\201\204\343\201\237\345\260\202\347\224\250\343\201\256 2 \347\224\273\351\235\242\347\233\256\343\201\214\343\201\202\343\202\212\343\201\276\343\201\231\343\200\202\343\201\273\343\201\213\343\201\256\343\202\262\343\203\274\343\203\240\343\201\257 1 \347\224\273\351\235\242\343\201\247\351\201\212\343\201\263\343\200\201\343\202\202\343\201\206\344\270\200\346\226\271\343\201\253\343\203\255\343\202\264\343\202\222\350\241\250\347\244\272\343\201\227\343\201\276\343\201\231\343\200\202" };
+static const char* const lang_ja_f931[] = { "\345\257\276\345\277\234\343\202\262\343\203\274\343\203\240 \343\202\277\343\203\226\343\201\256\343\202\262\343\203\274\343\203\240\343\201\253\343\201\257\343\200\201\343\202\262\343\203\274\343\203\240\343\201\213\343\202\211\346\217\217\343\201\204\343\201\237\345\260\202\347\224\250\343\201\256 2 \347\224\273\351\235\242\347\233\256\343\201\214\343\201\202\343\202\212\343\201\276\343\201\231\343\200\202\343\201\273\343\201\213\343\201\256\343\202\262\343\203\274\343\203\240\343\201\257 1 \347\224\273\351\235\242\343\201\247\351\201\212\343\201\263\343\200\201\343\202\202\343\201\206\344\270\200\346\226\271\343\201\253\343\203\255\343\202\264\343\200\201\343\201\252\343\201\221\343\202\214\343\201\260\343\202\262\343\203\274\343\203\240\345\220\215\343\202\222\350\241\250\347\244\272\343\201\227\343\201\276\343\201\231\343\200\202" };
 static const char* const lang_ja_f932[] = { "RetroDX \343\201\214\343\202\262\343\203\274\343\203\240\343\202\222\346\217\217\343\201\217\343\202\260\343\203\251\343\203\225\343\202\243\343\203\203\343\202\257\343\203\211\343\203\251\343\202\244\343\203\220\343\203\274\343\200\202\343\201\202\343\201\250\343\201\247 RetroDX \343\201\256\350\250\255\345\256\232\343\201\247\345\244\211\346\233\264\343\201\247\343\201\215\343\201\276\343\201\231\343\200\202" };
 static const char* const lang_ja_f933[] = { "\343\203\233\343\203\203\343\203\210\343\202\255\343\203\274\343\203\234\343\202\277\343\203\263\343\201\257 %s\343\200\201Select\343\200\201Start\343\200\201L3 \343\201\253\343\201\247\343\201\215\343\201\276\343\201\231" };
 static const char* const lang_ja_f934[] = { "\343\202\242\343\202\244\343\203\206\343\203\240\347\224\273\351\235\242 (\343\202\277\343\203\203\343\203\227\343\201\247\351\201\270\346\212\236)\343\200\201\346\216\242\347\264\242\343\201\227\343\201\237\347\257\204\345\233\262\343\201\256\343\203\257\343\203\274\343\203\253\343\203\211\343\203\236\343\203\203\343\203\227\343\201\250\343\201\235\343\201\256\344\270\212\343\201\256\350\207\252\345\210\206\343\201\256\343\203\236\343\203\274\343\202\253\343\203\274\343\200\201\343\203\200\343\203\263\343\202\270\343\203\247\343\203\263\343\201\256\345\234\260\345\233\263\343\200\202" };
@@ -10980,7 +10980,7 @@ static const I18nEntry lang_ja_entries[] = {
 	{ "The game's name, as SteamGridDB knows it.", lang_ja_f928, 1 },
 	{ "The game's own logo", lang_ja_f929, 1 },
 	{ "The game's screen", lang_ja_f930, 1 },
-	{ "The games on the Supported Games tab show a second screen of their own, drawn from the game; any other game plays on one screen, its logo on the other.", lang_ja_f931, 1 },
+	{ "The games on the Supported Games tab show a second screen of their own, drawn from the game; any other game plays on one screen, its logo, or its name, on the other.", lang_ja_f931, 1 },
 	{ "The graphics driver RetroDX draws the game with. You can change it later in RetroDX's settings.", lang_ja_f932, 1 },
 	{ "The hotkey button can be %s, Select, Start or L3", lang_ja_f933, 1 },
 	{ "The items screen (tap to choose), the world map as far as you've explored it, your own markers on it, and the dungeon maps.", lang_ja_f934, 1 },
@@ -12097,7 +12097,7 @@ static const char* const lang_ko_f927[] = { "\354\234\204 \355\231\224\353\251\2
 static const char* const lang_ko_f928[] = { "SteamGridDB\354\227\220\354\204\234 \354\225\214\353\240\244\354\247\204 \352\262\214\354\236\204 \354\235\264\353\246\204." };
 static const char* const lang_ko_f929[] = { "\352\262\214\354\236\204 \354\236\220\354\262\264\354\235\230 \353\241\234\352\263\240" };
 static const char* const lang_ko_f930[] = { "\352\262\214\354\236\204 \355\231\224\353\251\264" };
-static const char* const lang_ko_f931[] = { "\354\247\200\354\233\220 \352\262\214\354\236\204 \355\203\255\354\235\230 \352\262\214\354\236\204\354\235\200 \352\262\214\354\236\204\354\227\220\354\204\234 \352\267\270\353\240\244\353\202\270 \354\236\220\352\270\260\353\247\214\354\235\230 \353\221\220 \353\262\210\354\247\270 \355\231\224\353\251\264\354\235\264 \354\236\210\354\212\265\353\213\210\353\213\244. \353\213\244\353\245\270 \352\262\214\354\236\204\354\235\200 \355\225\234 \355\231\224\353\251\264\354\227\220\354\204\234 \355\225\230\352\263\240 \353\213\244\353\245\270 \355\231\224\353\251\264\354\227\220\353\212\224 \353\241\234\352\263\240\352\260\200 \353\202\230\354\230\265\353\213\210\353\213\244." };
+static const char* const lang_ko_f931[] = { "\354\247\200\354\233\220 \352\262\214\354\236\204 \355\203\255\354\235\230 \352\262\214\354\236\204\354\235\200 \352\262\214\354\236\204\354\227\220\354\204\234 \352\267\270\353\240\244\353\202\270 \354\236\220\352\270\260\353\247\214\354\235\230 \353\221\220 \353\262\210\354\247\270 \355\231\224\353\251\264\354\235\264 \354\236\210\354\212\265\353\213\210\353\213\244. \353\213\244\353\245\270 \352\262\214\354\236\204\354\235\200 \355\225\234 \355\231\224\353\251\264\354\227\220\354\204\234 \355\225\230\352\263\240 \353\213\244\353\245\270 \355\231\224\353\251\264\354\227\220\353\212\224 \353\241\234\352\263\240\353\202\230 \352\262\214\354\236\204 \354\235\264\353\246\204\354\235\264 \353\202\230\354\230\265\353\213\210\353\213\244." };
 static const char* const lang_ko_f932[] = { "RetroDX\352\260\200 \352\262\214\354\236\204\354\235\204 \352\267\270\353\246\254\353\212\224 \352\267\270\353\236\230\355\224\275 \353\223\234\353\235\274\354\235\264\353\262\204. \353\202\230\354\244\221\354\227\220 RetroDX \354\204\244\354\240\225\354\227\220\354\204\234 \353\260\224\352\277\200 \354\210\230 \354\236\210\354\212\265\353\213\210\353\213\244." };
 static const char* const lang_ko_f933[] = { "\355\225\253\355\202\244 \353\262\204\355\212\274\354\235\200 %s, Select, Start \353\230\220\353\212\224 L3\354\235\274 \354\210\230 \354\236\210\354\212\265\353\213\210\353\213\244" };
 static const char* const lang_ko_f934[] = { "\354\225\204\354\235\264\355\205\234 \355\231\224\353\251\264(\353\210\214\353\237\254\354\204\234 \354\204\240\355\203\235), \355\203\220\355\227\230\355\225\234 \353\247\214\355\201\274\354\235\230 \354\233\224\353\223\234\353\247\265\352\263\274 \352\267\270 \354\234\204\354\235\230 \353\202\264 \355\221\234\354\213\234, \352\267\270\353\246\254\352\263\240 \353\215\230\354\240\204 \354\247\200\353\217\204." };
@@ -13213,7 +13213,7 @@ static const I18nEntry lang_ko_entries[] = {
 	{ "The game's name, as SteamGridDB knows it.", lang_ko_f928, 1 },
 	{ "The game's own logo", lang_ko_f929, 1 },
 	{ "The game's screen", lang_ko_f930, 1 },
-	{ "The games on the Supported Games tab show a second screen of their own, drawn from the game; any other game plays on one screen, its logo on the other.", lang_ko_f931, 1 },
+	{ "The games on the Supported Games tab show a second screen of their own, drawn from the game; any other game plays on one screen, its logo, or its name, on the other.", lang_ko_f931, 1 },
 	{ "The graphics driver RetroDX draws the game with. You can change it later in RetroDX's settings.", lang_ko_f932, 1 },
 	{ "The hotkey button can be %s, Select, Start or L3", lang_ko_f933, 1 },
 	{ "The items screen (tap to choose), the world map as far as you've explored it, your own markers on it, and the dungeon maps.", lang_ko_f934, 1 },
@@ -14330,7 +14330,7 @@ static const char* const lang_pt_f927[] = { "O logo do jogo balan\303\247a de le
 static const char* const lang_pt_f928[] = { "O nome do jogo, como o SteamGridDB o conhece." };
 static const char* const lang_pt_f929[] = { "O logo do pr\303\263prio jogo" };
 static const char* const lang_pt_f930[] = { "A tela do jogo" };
-static const char* const lang_pt_f931[] = { "Os jogos da aba Jogos compat\303\255veis t\303\252m uma segunda tela pr\303\263pria, desenhada a partir do jogo; qualquer outro jogo roda numa tela, com o logo na outra." };
+static const char* const lang_pt_f931[] = { "Os jogos da aba Jogos compat\303\255veis t\303\252m uma segunda tela pr\303\263pria, desenhada a partir do jogo; qualquer outro jogo roda numa tela, com o logo, ou o nome, na outra." };
 static const char* const lang_pt_f932[] = { "O driver gr\303\241fico com que o RetroDX desenha o jogo. Voc\303\252 pode mudar depois nas configura\303\247\303\265es do RetroDX." };
 static const char* const lang_pt_f933[] = { "O bot\303\243o de atalho pode ser %s, Select, Start ou L3" };
 static const char* const lang_pt_f934[] = { "A tela de itens (toque para escolher), o mapa do mundo at\303\251 onde voc\303\252 explorou, suas pr\303\263prias marca\303\247\303\265es nele e os mapas das masmorras." };
@@ -15446,7 +15446,7 @@ static const I18nEntry lang_pt_entries[] = {
 	{ "The game's name, as SteamGridDB knows it.", lang_pt_f928, 1 },
 	{ "The game's own logo", lang_pt_f929, 1 },
 	{ "The game's screen", lang_pt_f930, 1 },
-	{ "The games on the Supported Games tab show a second screen of their own, drawn from the game; any other game plays on one screen, its logo on the other.", lang_pt_f931, 1 },
+	{ "The games on the Supported Games tab show a second screen of their own, drawn from the game; any other game plays on one screen, its logo, or its name, on the other.", lang_pt_f931, 1 },
 	{ "The graphics driver RetroDX draws the game with. You can change it later in RetroDX's settings.", lang_pt_f932, 1 },
 	{ "The hotkey button can be %s, Select, Start or L3", lang_pt_f933, 1 },
 	{ "The items screen (tap to choose), the world map as far as you've explored it, your own markers on it, and the dungeon maps.", lang_pt_f934, 1 },
@@ -16563,7 +16563,7 @@ static const char* const lang_zh_CN_f927[] = { "\346\270\270\346\210\217\345\276
 static const char* const lang_zh_CN_f928[] = { "SteamGridDB \346\211\200\347\237\245\347\232\204\346\270\270\346\210\217\345\220\215\347\247\260\343\200\202" };
 static const char* const lang_zh_CN_f929[] = { "\346\270\270\346\210\217\350\207\252\345\267\261\347\232\204\345\276\275\346\240\207" };
 static const char* const lang_zh_CN_f930[] = { "\346\270\270\346\210\217\347\232\204\345\261\217\345\271\225" };
-static const char* const lang_zh_CN_f931[] = { "\342\200\234\346\224\257\346\214\201\347\232\204\346\270\270\346\210\217\342\200\235\346\240\207\347\255\276\344\270\255\347\232\204\346\270\270\346\210\217\346\234\211\344\273\216\346\270\270\346\210\217\344\270\255\347\273\230\345\210\266\347\232\204\344\270\223\345\261\236\345\211\257\345\261\217\357\274\233\345\205\266\344\273\226\346\270\270\346\210\217\345\234\250\344\270\200\344\270\252\345\261\217\345\271\225\344\270\212\347\216\251\357\274\214\345\217\246\344\270\200\344\270\252\345\261\217\345\271\225\346\230\276\347\244\272\345\276\275\346\240\207\343\200\202" };
+static const char* const lang_zh_CN_f931[] = { "\342\200\234\346\224\257\346\214\201\347\232\204\346\270\270\346\210\217\342\200\235\346\240\207\347\255\276\344\270\255\347\232\204\346\270\270\346\210\217\346\234\211\344\273\216\346\270\270\346\210\217\344\270\255\347\273\230\345\210\266\347\232\204\344\270\223\345\261\236\345\211\257\345\261\217\357\274\233\345\205\266\344\273\226\346\270\270\346\210\217\345\234\250\344\270\200\344\270\252\345\261\217\345\271\225\344\270\212\347\216\251\357\274\214\345\217\246\344\270\200\344\270\252\345\261\217\345\271\225\346\230\276\347\244\272\345\276\275\346\240\207\346\210\226\346\270\270\346\210\217\345\220\215\347\247\260\343\200\202" };
 static const char* const lang_zh_CN_f932[] = { "RetroDX \347\224\250\346\235\245\347\273\230\345\210\266\346\270\270\346\210\217\347\232\204\345\233\276\345\275\242\351\251\261\345\212\250\343\200\202\344\271\213\345\220\216\345\217\257\345\234\250 RetroDX \347\232\204\350\256\276\347\275\256\344\270\255\346\233\264\346\224\271\343\200\202" };
 static const char* const lang_zh_CN_f933[] = { "\347\203\255\351\224\256\351\224\256\345\217\257\344\273\245\346\230\257 %s\343\200\201Select\343\200\201Start \346\210\226 L3" };
 static const char* const lang_zh_CN_f934[] = { "\351\201\223\345\205\267\347\224\273\351\235\242\357\274\210\347\202\271\346\214\211\351\200\211\346\213\251\357\274\211\343\200\201\345\267\262\346\216\242\347\264\242\351\203\250\345\210\206\347\232\204\344\270\226\347\225\214\345\234\260\345\233\276\345\222\214\344\275\240\345\234\250\344\270\212\351\235\242\345\201\232\347\232\204\346\240\207\350\256\260\357\274\214\344\273\245\345\217\212\350\277\267\345\256\253\345\234\260\345\233\276\343\200\202" };
@@ -17679,7 +17679,7 @@ static const I18nEntry lang_zh_CN_entries[] = {
 	{ "The game's name, as SteamGridDB knows it.", lang_zh_CN_f928, 1 },
 	{ "The game's own logo", lang_zh_CN_f929, 1 },
 	{ "The game's screen", lang_zh_CN_f930, 1 },
-	{ "The games on the Supported Games tab show a second screen of their own, drawn from the game; any other game plays on one screen, its logo on the other.", lang_zh_CN_f931, 1 },
+	{ "The games on the Supported Games tab show a second screen of their own, drawn from the game; any other game plays on one screen, its logo, or its name, on the other.", lang_zh_CN_f931, 1 },
 	{ "The graphics driver RetroDX draws the game with. You can change it later in RetroDX's settings.", lang_zh_CN_f932, 1 },
 	{ "The hotkey button can be %s, Select, Start or L3", lang_zh_CN_f933, 1 },
 	{ "The items screen (tap to choose), the world map as far as you've explored it, your own markers on it, and the dungeon maps.", lang_zh_CN_f934, 1 },
@@ -18796,7 +18796,7 @@ static const char* const lang_zh_TW_f927[] = { "\351\201\212\346\210\262\346\250
 static const char* const lang_zh_TW_f928[] = { "SteamGridDB \346\211\200\347\237\245\347\232\204\351\201\212\346\210\262\345\220\215\347\250\261\343\200\202" };
 static const char* const lang_zh_TW_f929[] = { "\351\201\212\346\210\262\350\207\252\345\267\261\347\232\204\346\250\231\350\252\214" };
 static const char* const lang_zh_TW_f930[] = { "\351\201\212\346\210\262\347\232\204\350\236\242\345\271\225" };
-static const char* const lang_zh_TW_f931[] = { "\343\200\214\346\224\257\346\217\264\347\232\204\351\201\212\346\210\262\343\200\215\345\210\206\351\240\201\344\270\255\347\232\204\351\201\212\346\210\262\346\234\211\345\276\236\351\201\212\346\210\262\344\270\255\347\271\252\350\243\275\347\232\204\345\260\210\345\261\254\345\211\257\345\261\217\357\274\233\345\205\266\344\273\226\351\201\212\346\210\262\345\234\250\344\270\200\345\200\213\350\236\242\345\271\225\344\270\212\347\216\251\357\274\214\345\217\246\344\270\200\345\200\213\350\236\242\345\271\225\351\241\257\347\244\272\346\250\231\350\252\214\343\200\202" };
+static const char* const lang_zh_TW_f931[] = { "\343\200\214\346\224\257\346\217\264\347\232\204\351\201\212\346\210\262\343\200\215\345\210\206\351\240\201\344\270\255\347\232\204\351\201\212\346\210\262\346\234\211\345\276\236\351\201\212\346\210\262\344\270\255\347\271\252\350\243\275\347\232\204\345\260\210\345\261\254\345\211\257\345\261\217\357\274\233\345\205\266\344\273\226\351\201\212\346\210\262\345\234\250\344\270\200\345\200\213\350\236\242\345\271\225\344\270\212\347\216\251\357\274\214\345\217\246\344\270\200\345\200\213\350\236\242\345\271\225\351\241\257\347\244\272\346\250\231\350\252\214\346\210\226\351\201\212\346\210\262\345\220\215\347\250\261\343\200\202" };
 static const char* const lang_zh_TW_f932[] = { "RetroDX \347\224\250\344\276\206\347\271\252\350\243\275\351\201\212\346\210\262\347\232\204\345\234\226\345\275\242\351\251\205\345\213\225\347\250\213\345\274\217\343\200\202\344\271\213\345\276\214\345\217\257\345\234\250 RetroDX \347\232\204\350\250\255\345\256\232\344\270\255\350\256\212\346\233\264\343\200\202" };
 static const char* const lang_zh_TW_f933[] = { "\347\206\261\351\215\265\351\215\265\345\217\257\344\273\245\346\230\257 %s\343\200\201Select\343\200\201Start \346\210\226 L3" };
 static const char* const lang_zh_TW_f934[] = { "\351\201\223\345\205\267\347\225\253\351\235\242\357\274\210\351\273\236\346\214\211\351\201\270\346\223\207\357\274\211\343\200\201\345\267\262\346\216\242\347\264\242\351\203\250\345\210\206\347\232\204\344\270\226\347\225\214\345\234\260\345\234\226\345\222\214\344\275\240\345\234\250\344\270\212\351\235\242\345\201\232\347\232\204\346\250\231\350\250\230\357\274\214\344\273\245\345\217\212\350\277\267\345\256\256\345\234\260\345\234\226\343\200\202" };
@@ -19912,7 +19912,7 @@ static const I18nEntry lang_zh_TW_entries[] = {
 	{ "The game's name, as SteamGridDB knows it.", lang_zh_TW_f928, 1 },
 	{ "The game's own logo", lang_zh_TW_f929, 1 },
 	{ "The game's screen", lang_zh_TW_f930, 1 },
-	{ "The games on the Supported Games tab show a second screen of their own, drawn from the game; any other game plays on one screen, its logo on the other.", lang_zh_TW_f931, 1 },
+	{ "The games on the Supported Games tab show a second screen of their own, drawn from the game; any other game plays on one screen, its logo, or its name, on the other.", lang_zh_TW_f931, 1 },
 	{ "The graphics driver RetroDX draws the game with. You can change it later in RetroDX's settings.", lang_zh_TW_f932, 1 },
 	{ "The hotkey button can be %s, Select, Start or L3", lang_zh_TW_f933, 1 },
 	{ "The items screen (tap to choose), the world map as far as you've explored it, your own markers on it, and the dungeon maps.", lang_zh_TW_f934, 1 },

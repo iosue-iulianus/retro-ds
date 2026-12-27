@@ -44,6 +44,8 @@ typedef struct GameModule {
 	/* ---- how its second screen is set up */
 	bool logoScreen;       /* the second screen is its from the start: its pages, else the
 	                        * logo (without: only once open() or the capture has something) */
+	bool logoBeside;       /* ... but only beside the game, on two screens: with one, the
+	                        * logo never takes the game's place (the Super Nintendo's default, #208) */
 	bool gameFirst;        /* the game on the first screen unless the player chose (FF6-6) */
 	bool noticesOnGame;    /* RetroAchievements' notices on the game's screen (FF6-6) */
 	bool fitsScreen;       /* drawn to fit: Second screen scale doesn't apply */
@@ -116,8 +118,8 @@ const GameModule* module_for(const System* sys, const char* code);
 const GameModule* module_for_path(const char* path, const char* code);
 /* A session's module, into out: m's names and set-up fields; its hooks,
  * each one it leaves NULL its system's default's (ownHooks), or the
- * default's hooks alone (its open() said no: nothing drawn to fit then, and
- * none of its own rows on This game). */
+ * default's hooks alone (its open() said no: nothing drawn to fit then, none
+ * of its own rows on This game, and the default's logo screen). */
 void module_session(GameModule* out, const GameModule* m, bool ownHooks);
 
 /* The rows (each in its game's file; the two plain defaults in modules.c) */

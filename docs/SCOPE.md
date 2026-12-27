@@ -94,8 +94,9 @@ PlayStation game that passes.
 it still works for anyone who wants the real game. It may just get no new
 features.
 
-Every game RetroDS doesn't know still plays, on one screen, with its logo or
-name on the other.
+Every game RetroDS doesn't know still plays, on one screen, with its logo, or
+its name, on the other: another region's release of a game below too, and a
+changed copy of one (a game is known by its ROM's checksum).
 
 ## 4. The games
 

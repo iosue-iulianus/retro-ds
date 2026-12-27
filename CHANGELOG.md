@@ -65,6 +65,10 @@ on [GBA DS's GitHub](https://github.com/kyannon/gba-ds)).
   On the Retroid Pocket Duo in Standard mode, Super Metroid now drops from 2
   frames to 1: it was running a little slow. Yoshi's Island's note now asks
   for High performance mode for 2 frames, with video clips on or off.
+- **Fixed: a Super Nintendo game without a second screen of its own left the
+  other screen black** (#208). It shows its logo now (your own or a scraped
+  one), or its name, as a PlayStation game does. So does another region's
+  release or a patched copy of a supported game.
 
 ## v2.0.2 (December 23, 2026)
 

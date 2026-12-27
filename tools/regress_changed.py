@@ -104,6 +104,7 @@ TOOLS = {
     "tools/update_mock.py": ["app-update-*"],                    # checks_app.py's updver
     "tools/dc_disc.py": ["app-list-discs-*", "app-sgdb-no-answer"],   # look.py's fill_discs
     "tools/xbox_disc.py": ["app-setup-xbox", "app-retrodx-*"],   # look.py's {xbox} folder
+    "tools/test_rom.py": ["app-unknown-snes-*", "alttp-patched-no-logo"],   # look.py's made-up ROM, logo and patch
     "tools/ra_mock.py": ["ff6-ra-version"],                      # checks_ff6.py's raversion (the theme check too: UI)
     "tools/theme_check.py": ["app-update-*"],                    # its stand-in update server (regress.py's "mock"; the theme check itself: UI)
     "tools/replay.py": ["app-bug-report-pause-menu"],            # regress.py's "replay": the report made a case

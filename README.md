@@ -34,7 +34,7 @@ RetroDS doesn't rebuild, rewrite or recompile your games for Android. It runs th
 - **The original game, unmodified.** Your own SNES cartridge or PS1 disc runs in bsnes or SwanStation, the same as it would anywhere else. No source port, no recompilation, no patched ROM. Save states, cheats and RetroAchievements (casual mode) work as they always have.
 - **Drawn live every frame.** RetroDS reads the running game and draws the second screen after every frame, so maps and menus keep up with you at your screen's refresh rate.
 - **Uses the game's own art.** Every second screen is built from the game's own tiles, sprites, and menus, only laid out for touch. Nothing gets redrawn from scratch or tacked on.
-- **One app for your library.** All your SNES and PS1 games sit in one list. Supported games get their custom second screen; everything else plays with its logo on the other screen.
+- **One app for your library.** All your SNES and PS1 games sit in one list. Supported games get their custom second screen; everything else plays with its logo, or its name, on the other screen.
 
 # Six games so far
 
@@ -147,7 +147,7 @@ Xbox · USA · plays in RetroDX
   <img src="docs/media/pause-menu.webp" width="45%" alt="RetroDS's menu on the game screen: the save slot's picture with Save, Load and Undo load, then Resume, Restart game, Cheats, Take screenshot, Save clip, Achievements, Close game and Close RetroDS; Yoshi's Island paused on the other screen">
 </p>
 
-Any other SNES or PlayStation game plays on one screen with its logo on the other, and so do other regional releases of the games above. The launcher keeps your last-played game up top so you can jump right back in.
+Any other SNES or PlayStation game plays on one screen with its logo, or its name, on the other, and so do other regional releases of the games above. The launcher keeps your last-played game up top so you can jump right back in.
 
 **Art from SteamGridDB (optional, online):** switch on SteamGridDB art in Settings > Integrations and enter your own free API key from [steamgriddb.com](https://www.steamgriddb.com) (your profile > Preferences > API), and the launcher's top screen shows each game's hero art and logo, with where you left off in the corner. It's off unless you turn it on, it needs the internet to fetch the art (once per game; after that it's kept on the device), and Y on the game list picks other art or finds the right game when the match is wrong. Your key stays on your device (encrypted on Android) and is only sent to SteamGridDB, over https.
 

@@ -3710,6 +3710,426 @@
     }
    ],
    "never_log": []
+  },
+  {
+   "id": "app-unknown-snes-name",
+   "rules": [],
+   "expect": "#208: a Super Nintendo game RetroDS doesn't know (a made-up ROM, tools/test_rom.py, named Starlight Courier (USA).sfc; no logo of the player's own or scraped), from power-on on two screens: the game (its plain blue picture) on the bottom screen, and on the top screen its name, Starlight Courier, in white on black, in the middle, as a PlayStation game without a logo shows its name. (The top screen was black.)",
+   "state": "fresh",
+   "test_rom": "Starlight Courier (USA).sfc",
+   "script": [
+    "200 SHOT:name"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the second screen is the logo's (or the name's)",
+     "match": "^logo only: Starlight Courier \\(USA\\)"
+    },
+    {
+     "type": "not_uniform",
+     "what": "the name in the middle of the top screen: not black there",
+     "shot": "name",
+     "screen": "top",
+     "rect": [
+      460,
+      430,
+      1460,
+      650
+     ],
+     "color": "000000",
+     "tol": 8,
+     "frac": 0.97
+    },
+    {
+     "type": "pixels",
+     "what": "the game on the bottom screen",
+     "shot": "name",
+     "screen": "bottom",
+     "probes": [
+      [
+       640,
+       480,
+       "2163C6"
+      ],
+      [
+       400,
+       300,
+       "2163C6"
+      ],
+      [
+       880,
+       660,
+       "2163C6"
+      ]
+     ]
+    }
+   ],
+   "never_log": []
+  },
+  {
+   "id": "app-unknown-snes-name-game-above",
+   "rules": [],
+   "expect": "#208: the same game with the game on the top screen (swap = 0): its picture on the top screen, its name, Starlight Courier, on the bottom screen, in the middle of where a game's picture goes.",
+   "state": "fresh",
+   "test_rom": "Starlight Courier (USA).sfc",
+   "settings": {
+    "swap": "0"
+   },
+   "script": [
+    "200 SHOT:name"
+   ],
+   "checks": [
+    {
+     "type": "not_uniform",
+     "what": "the name in the middle of the bottom screen: not black there",
+     "shot": "name",
+     "screen": "bottom",
+     "rect": [
+      240,
+      380,
+      1040,
+      580
+     ],
+     "color": "000000",
+     "tol": 8,
+     "frac": 0.97
+    },
+    {
+     "type": "pixels",
+     "what": "the game on the top screen",
+     "shot": "name",
+     "screen": "top",
+     "probes": [
+      [
+       960,
+       540,
+       "2163C6"
+      ],
+      [
+       700,
+       200,
+       "2163C6"
+      ],
+      [
+       1200,
+       900,
+       "2163C6"
+      ]
+     ]
+    }
+   ],
+   "never_log": []
+  },
+  {
+   "id": "app-unknown-snes-own-logo",
+   "rules": [],
+   "expect": "#208: the same game with a logo of the player's own (a made-up picture, logos/75994C49.png in RetroDS's folder: a star and STARLIGHT COURIER in white and orange): the logo on the top screen in the middle, at half strength as a game's logo is while nothing is live, not the name; the game on the bottom screen.",
+   "state": "fresh",
+   "test_rom": "Starlight Courier (USA).sfc",
+   "test_logo": "own",
+   "script": [
+    "200 SHOT:logo"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the player's own logo found",
+     "match": "^logo: own .*/logos/75994C49\\.png"
+    },
+    {
+     "type": "not_uniform",
+     "what": "the logo in the middle of the top screen: not black there",
+     "shot": "logo",
+     "screen": "top",
+     "rect": [
+      460,
+      430,
+      1460,
+      650
+     ],
+     "color": "000000",
+     "tol": 8,
+     "frac": 0.97
+    },
+    {
+     "type": "pixels",
+     "what": "the game on the bottom screen",
+     "shot": "logo",
+     "screen": "bottom",
+     "probes": [
+      [
+       640,
+       480,
+       "2163C6"
+      ],
+      [
+       400,
+       300,
+       "2163C6"
+      ],
+      [
+       880,
+       660,
+       "2163C6"
+      ]
+     ]
+    }
+   ],
+   "never_log": []
+  },
+  {
+   "id": "app-unknown-snes-scraped-logo",
+   "rules": [],
+   "expect": "#208: the same game with a scraped logo (the same made-up picture as Starlight Courier.png in a folder Logo folder names, as a scraper leaves one): the logo on the top screen in the middle, not the name; the game on the bottom screen.",
+   "state": "fresh",
+   "test_rom": "Starlight Courier (USA).sfc",
+   "test_logo": "scraped",
+   "script": [
+    "200 SHOT:logo"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the scraped logo found",
+     "match": "^logo: scraped .*/scraped-logos/Starlight Courier\\.png"
+    },
+    {
+     "type": "not_uniform",
+     "what": "the logo in the middle of the top screen: not black there",
+     "shot": "logo",
+     "screen": "top",
+     "rect": [
+      460,
+      430,
+      1460,
+      650
+     ],
+     "color": "000000",
+     "tol": 8,
+     "frac": 0.97
+    },
+    {
+     "type": "pixels",
+     "what": "the game on the bottom screen",
+     "shot": "logo",
+     "screen": "bottom",
+     "probes": [
+      [
+       640,
+       480,
+       "2163C6"
+      ],
+      [
+       400,
+       300,
+       "2163C6"
+      ],
+      [
+       880,
+       660,
+       "2163C6"
+      ]
+     ]
+    }
+   ],
+   "never_log": []
+  },
+  {
+   "id": "app-unknown-snes-other-region",
+   "rules": [],
+   "expect": "#208: a file named as another region's release of a supported game, Super Metroid (Europe) (En,Fr,De).sfc, whose CRC32 isn't one RetroDS has a second screen for (the made-up ROM: RetroDS knows a game by its CRC32 alone, so another region's ROM or a changed copy of a supported game goes this way too): the game on the bottom screen, and on the top screen its name, Super Metroid, never black. The log says it has no module of its own.",
+   "state": "fresh",
+   "test_rom": "Super Metroid (Europe) (En,Fr,De).sfc",
+   "script": [
+    "200 SHOT:name"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the second screen is the logo's (or the name's)",
+     "match": "^logo only: Super Metroid \\(Europe\\) \\(En,Fr,De\\)"
+    },
+    {
+     "type": "not_uniform",
+     "what": "the name in the middle of the top screen: not black there",
+     "shot": "name",
+     "screen": "top",
+     "rect": [
+      460,
+      430,
+      1460,
+      650
+     ],
+     "color": "000000",
+     "tol": 8,
+     "frac": 0.97
+    },
+    {
+     "type": "pixels",
+     "what": "the game on the bottom screen",
+     "shot": "name",
+     "screen": "bottom",
+     "probes": [
+      [
+       640,
+       480,
+       "2163C6"
+      ],
+      [
+       400,
+       300,
+       "2163C6"
+      ],
+      [
+       880,
+       660,
+       "2163C6"
+      ]
+     ]
+    }
+   ],
+   "never_log": [
+    "^second screen: drawn by RetroDS"
+   ]
+  },
+  {
+   "id": "app-unknown-snes-name-thor",
+   "rules": [],
+   "expect": "#208: the same game at the AYN Thor's sizes (top 1920x1080, bottom 1080x1240), the game on the top screen as it starts there: its name, Starlight Courier, on the bottom screen, whole, inside the screen, in the middle of where a game's picture goes. (The pictures are laid out as the Duo's: checked on the window as the app drew it.)",
+   "state": "fresh",
+   "test_rom": "Starlight Courier (USA).sfc",
+   "env": {
+    "RETRODS_SCREENS": "1920x1080,1080x1240",
+    "RETRODS_WINDOW": "1920x2320"
+   },
+   "golden": [],
+   "script": [
+    "200 SHOT:name"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the second screen is the logo's (or the name's)",
+     "match": "^logo only: Starlight Courier \\(USA\\)"
+    },
+    {
+     "type": "not_uniform",
+     "what": "the name in the middle of the bottom screen: not black there",
+     "shot": "name",
+     "rect": [
+      560,
+      1600,
+      1360,
+      1800
+     ],
+     "color": "000000",
+     "tol": 8,
+     "frac": 0.97
+    },
+    {
+     "type": "uniform",
+     "what": "nothing of it outside the 4:3 picture's place on the bottom screen: its left and right edges black",
+     "shot": "name",
+     "rect": [
+      420,
+      1500,
+      440,
+      1900
+     ],
+     "color": "000000",
+     "tol": 8
+    },
+    {
+     "type": "pixels",
+     "what": "the game on the top screen",
+     "shot": "name",
+     "probes": [
+      [
+       960,
+       540,
+       "2163C6"
+      ],
+      [
+       700,
+       200,
+       "2163C6"
+      ],
+      [
+       1200,
+       900,
+       "2163C6"
+      ]
+     ]
+    }
+   ],
+   "never_log": []
+  },
+  {
+   "id": "app-unknown-snes-one-screen",
+   "rules": [],
+   "expect": "#208: the same game with one screen: the game alone, as before. The switch hotkey (HOME + Y), which puts a game's second screen in the game's place on one screen, changes nothing: the game stays, the same picture before and after. No logo or name takes the game's place.",
+   "state": "fresh",
+   "test_rom": "Starlight Courier (USA).sfc",
+   "settings": {
+    "layout": "single"
+   },
+   "env": {
+    "RETRODS_SCREENS": "",
+    "RETRODS_WINDOW": "1920x1080"
+   },
+   "golden": [],
+   "script": [
+    "100 SHOT:game",
+    "110 HOME+Y",
+    "114 -",
+    "160 SHOT:switched"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the hotkey was seen",
+     "match": "^hotkey: swap_screens$"
+    },
+    {
+     "type": "same",
+     "what": "the same picture after the hotkey",
+     "a": {
+      "shot": "game"
+     },
+     "b": {
+      "shot": "switched"
+     }
+    },
+    {
+     "type": "pixels",
+     "what": "the game is what's shown",
+     "shot": "switched",
+     "probes": [
+      [
+       960,
+       540,
+       "2163C6"
+      ],
+      [
+       700,
+       200,
+       "2163C6"
+      ],
+      [
+       1200,
+       900,
+       "2163C6"
+      ]
+     ]
+    },
+    {
+     "type": "no_log",
+     "what": "the logo doesn't stand in with one screen",
+     "match": "^logo only"
+    }
+   ],
+   "never_log": []
   }
  ]
 }

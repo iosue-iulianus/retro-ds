@@ -3135,8 +3135,8 @@ msgstr "SteamGridDB에서 알려진 게임 이름."
 msgid "The game's own logo"
 msgstr "게임 자체의 로고"
 
-msgid "The games on the Supported Games tab show a second screen of their own, drawn from the game; any other game plays on one screen, its logo on the other."
-msgstr "지원 게임 탭의 게임은 게임에서 그려낸 자기만의 두 번째 화면이 있습니다. 다른 게임은 한 화면에서 하고 다른 화면에는 로고가 나옵니다."
+msgid "The games on the Supported Games tab show a second screen of their own, drawn from the game; any other game plays on one screen, its logo, or its name, on the other."
+msgstr "지원 게임 탭의 게임은 게임에서 그려낸 자기만의 두 번째 화면이 있습니다. 다른 게임은 한 화면에서 하고 다른 화면에는 로고나 게임 이름이 나옵니다."
 
 msgid "the hero"
 msgstr "히어로"

@@ -216,6 +216,11 @@ are any.
   a second screen of its own shows its logo. A state saved with another
   file of the same disc (`.cue`, `.chd`, `.pbp`) just loads; there is no
   "convert your states?" menu (Dec 9, 2026, #40).
+- **A Super Nintendo game without a second screen of its own** (Dec 27,
+  2026, #208): its logo (the player's own or a scraped one), else its name,
+  on the other screen, as a PlayStation game's. Another region's release or
+  a changed copy of a supported game too: never a black screen, which a
+  player took for RetroDS being broken.
 - **Run-ahead shows on the game's screen only** (Dec 17, 2026, #135):
   the second screens read the real frame, never one run ahead, and sound
   comes from the real frame only. Why: a frame run ahead is a guess that
