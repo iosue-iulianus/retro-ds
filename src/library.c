@@ -30,6 +30,7 @@
 #include "update.h"
 #include "clocks.h"
 #include "game.h"
+#include "scroll.h"
 #include "sgdb.h"
 #include "clip.h"
 #include "vmusync_page.h"
@@ -2943,6 +2944,7 @@ static void draw_tag(int scr, SDL_Rect tg, bool on) {
 static bool listKeyBare; /* the selected game's key isn't drawn: the start's band is leaving from it (#170) */
 static Config* behindCfg; /* the list as last drawn: under a page drawn elsewhere (page_behind, #157) */
 static int behindSel, behindScroll;
+static Scroll listScroll = { .name = "the game list" }; /* (its place is the loop's `scroll`, taken from here each frame) */
 static int behindSystemSel; /* System's row that opened one (settings_activate) */
 enum { BW_SETTINGS, BW_FOLDERS, BW_SETUP, BW_GAMEPAGE /* (a game's page: its Settings for this game, #170) */ };
 static int behindPage = BW_SETTINGS; /* what a page drawn elsewhere was opened from (page_behind) */
@@ -3019,7 +3021,9 @@ static void draw_list(Config* cfg, int scr, int sel, int scroll) {
 			continue;
 		}
 		Tile* tl = &tiles[i];
-		if (!tl->tried) {
+		/* (flicked past too fast to see: its pictures aren't asked for, those it lands on are, #266) */
+		bool passing = scroll_fast(&listScroll);
+		if (!tl->tried && !passing) {
 			tl->tried = true;
 			bool pixelArt;
 			if (ui_load_logo(cfg, games[i].path, games[i].code, tl->logo, &tl->w, &tl->h, &pixelArt)) {
@@ -3029,7 +3033,7 @@ static void draw_list(Config* cfg, int scr, int sel, int scroll) {
 			}
 		}
 		bool sgShown = false;
-		if (sgdb_active(cfg) && cfg->sgdbTiles) {
+		if (sgdb_active(cfg) && cfg->sgdbTiles && !(passing && !tl->heroState)) {
 			/* the hero as the tile, the logo over it (SteamGridDB's, else the
 			 * ROM's) where the top screen has it; the same size selected or
 			 * not (the selected one has the key's glow round it), the others
@@ -3055,7 +3059,7 @@ static void draw_list(Config* cfg, int scr, int sel, int scroll) {
 				sgShown = true;
 			}
 		}
-		if (!sgShown && sgdb_active(cfg)) {
+		if (!sgShown && sgdb_active(cfg) && !(passing && !tl->sgState)) {
 			tile_sgdb(tl, i);
 			if (tl->sgState == 2) {
 				/* SteamGridDB's logo, unless it scales poorly here: smaller in
@@ -3129,14 +3133,14 @@ static void draw_list(Config* cfg, int scr, int sel, int scroll) {
 
 static char settingsMsg[320];
 static bool updatesOpen;   /* the Updates panel (Linux), over Settings or the game list */
-static int updScroll, updScrollMax; /* its text scrolled (What's new longer than the panel), pixels */
-static int updDragY = -1, updDragFrom;
+static Scroll updScroll = { .name = "What's new" }; /* its text (longer than the panel) */
 static bool updatesNotice; /* opened by an automatic check */
 static int updatesSel;
 /* the Updates page opened (notice: by an automatic check), What's new at its top, its first row chosen
  * (a new version's buttons have keys of their own: none is chosen) */
 static void updates_open(bool notice) {
-	updatesOpen = true, updatesNotice = notice, updScroll = 0, updatesSel = 0;
+	updatesOpen = true, updatesNotice = notice, updatesSel = 0;
+	scroll_set(&updScroll, 0);
 }
 
 /* Settings: a row of buttons, each with its text below, then Back.
@@ -3405,13 +3409,12 @@ static const struct { const char* title; const char* what; } helpTopics[] = {
 enum { HELP_GAMES, HELP_GENERAL };
 static int helpTab = HELP_GAMES;
 /* Supported Games scrolls (the owner, Dec 24, 2026, #133): one size of text however many games there are */
-static int helpScroll, helpScrollMax;           /* pixels */
-static int helpDragY = -1, helpDragFrom;        /* a finger dragging the list (-1: none) */
+static Scroll helpScroll = { .name = "Supported Games" };
 static int helpHeld[2];                         /* the D-pad's Up and Down held, in turns */
 /* a tab shown, from its top */
 static void help_show(int tab) {
 	helpTab = tab;
-	helpScroll = 0, helpDragY = -1;
+	scroll_set(&helpScroll, 0);
 }
 static SDL_Rect help_tab(int scr, int i) {
 	float px = ui_px(scr);
@@ -3442,10 +3445,13 @@ static SDL_Rect help_area(int scr) {
 
 /* the supported games in area, scrolled, a bar at the panel's right edge as Settings' pages have */
 static void draw_help_games(int scr, SDL_Rect panel, SDL_Rect area) {
-	int px = (int) ui_px(scr), y = area.y - helpScroll;
+	int px = (int) ui_px(scr), all = -px * 7;
+	const char *title, *what;
+	for (int i = 0; supported_game(i, &title, &what); ++i) all += px * 17 + ui_font_wrap_height(TF_BODY, area.w, px * 4, tr(what));
+	scroll_bounds(&helpScroll, scr, (float) all, (float) area.h, 0);
+	int y = area.y - scroll_at(&helpScroll);
 	SDL_Rect clip = { screens[scr].rect.x + area.x, screens[scr].rect.y + area.y, area.w, area.h };
 	ui_clip(scr, &clip);
-	const char *title, *what;
 	for (int i = 0; supported_game(i, &title, &what); ++i) {
 		if (i) y += px * 7;
 		int h = px * 10 + ui_font_wrap_height(TF_BODY, area.w, px * 4, tr(what));
@@ -3456,13 +3462,10 @@ static void draw_help_games(int scr, SDL_Rect panel, SDL_Rect area) {
 		y += h;
 	}
 	ui_clip(scr, NULL);
-	int all = y + helpScroll - area.y;
-	helpScrollMax = SDL_max(0, all - area.h);
-	helpScroll = SDL_min(helpScroll, helpScrollMax);
-	if (!helpScrollMax) return;
-	int bw = px * 2, bx = panel.x + panel.w - px * 4, bh = SDL_max(bw * 3, area.h * area.h / all);
-	ui_fill_round(scr, (SDL_Rect) { bx, area.y, bw, area.h }, (SDL_Color) { 60, 56, 84, 255 }, px);
-	ui_fill_round(scr, (SDL_Rect) { bx, area.y + (area.h - bh) * helpScroll / helpScrollMax, bw, bh }, ui_value_color(false), px);
+	if (all <= area.h) return;
+	SDL_Rect track = { panel.x + panel.w - px * 4, area.y, px * 2, area.h };
+	ui_fill_round(scr, track, (SDL_Color) { 60, 56, 84, 255 }, px);
+	ui_fill_round(scr, scroll_thumb(&helpScroll, track, px * 6), ui_value_color(false), px);
 }
 
 /* "Also list single-screen games" / "List only second-screen games": the
@@ -5681,22 +5684,20 @@ static int upd_progress(int scr, const UpdateInfo* u, int x, int y, int w) {
 	return bar.y + bar.h + px * 6;
 }
 
-/* What's new in area, scrolled: a bar down its right edge when there's more (updScrollMax) */
+/* What's new in area, scrolled: a bar down its right edge when there's more */
 static void upd_scrolled_notes(int scr, SDL_Rect area, const char* lead, SDL_Color leadC, const char* notes, int cap) {
 	int px = (int) ui_px(scr), w = area.w - px * 5;
 	SDL_Rect clip = { screens[scr].rect.x + area.x, screens[scr].rect.y + area.y, area.w, area.h };
 	ui_clip(scr, &clip);
-	int y = area.y - updScroll;
+	int from = area.y - scroll_at(&updScroll), y = from;
 	if (lead) y = ui_font_wrap(scr, TF_BODY, area.x, y, w, cap, lead, leadC) + cap / 2;
 	y = upd_notes(scr, area.x, y, w, cap, notes, true);
 	ui_clip(scr, NULL);
-	updScrollMax = SDL_max(0, y + updScroll - area.y - area.h);
-	if (updScroll > updScrollMax) updScroll = updScrollMax;
-	if (updScrollMax > 0) {
-		int bx = area.x + area.w - px * 2, all = area.h + updScrollMax, bh = SDL_max(px * 6, area.h * area.h / all);
-		int by = area.y + (area.h - bh) * updScroll / updScrollMax;
-		ui_fill_round(scr, (SDL_Rect) { bx, area.y, px * 2, area.h }, (SDL_Color) { 60, 56, 84, 255 }, px);
-		ui_fill_round(scr, (SDL_Rect) { bx, by, px * 2, bh }, ui_value_color(false), px);
+	scroll_bounds(&updScroll, scr, (float) (y - from), (float) area.h, 0);
+	if (updScroll.max > 0) {
+		SDL_Rect track = { area.x + area.w - px * 2, area.y, px * 2, area.h };
+		ui_fill_round(scr, track, (SDL_Color) { 60, 56, 84, 255 }, px);
+		ui_fill_round(scr, scroll_thumb(&updScroll, track, px * 6), ui_value_color(false), px);
 	}
 }
 static SDL_Rect updNotesArea = { 0, 0, 0, 0 }; /* where What's new was drawn, on updNotesScr (a drag there scrolls it) */
@@ -5855,7 +5856,7 @@ static void updates_hints(int sel) {
 	int n = update_items(&u, it);
 	hints_begin();
 	if (u.state == UPD_AVAILABLE) {
-		if (updScrollMax > 0) hint(HK_DPAD, N_("Scroll"));
+		if (updScroll.max > 0) hint(HK_DPAD, N_("Scroll"));
 		hint(HK_A, N_("Update now")), hint(HK_B, N_("Later")), hint(HK_X, N_("Skip"));
 	} else if (u.state == UPD_DOWNLOADING) {
 		hint(HK_B, "Cancel");
@@ -5882,9 +5883,9 @@ static bool updates_input(int ls) {
 		bool step = updHeld[k] == 1 || (updHeld[k] > 15 && updHeld[k] % 3 == 0);
 		if (!step) continue;
 		if (reading) {
-			int was = updScroll;
-			updScroll = SDL_clamp(updScroll + (k ? 1 : -1) * px * 14, 0, updScrollMax);
-			if (updScroll != was) fprintf(stderr, "updates: What's new scrolled to %d of %d (D-pad)\n", updScroll, updScrollMax);
+			float was = scroll_target(&updScroll);
+			scroll_to(&updScroll, was + (float) ((k ? 1 : -1) * px * 14));
+			if (scroll_target(&updScroll) != was) fprintf(stderr, "updates: What's new scrolled to %d of %d (D-pad)\n", (int) scroll_target(&updScroll), (int) updScroll.max);
 		}
 		else if (n && updHeld[k] == 1) updatesSel = (updatesSel + (k ? 1 : n - 1)) % n;
 	}
@@ -5906,11 +5907,10 @@ static bool updates_input(int ls) {
 	while (ui_next_pointer(&p)) {
 		SDL_Point pt = { p.x, p.y };
 		/* a drag on What's new scrolls it, as the game list does */
-		if (p.kind == 2 && updDragY >= 0) fprintf(stderr, "updates: What's new dragged to %d of %d\n", updScroll, updScrollMax);
-		if (p.kind == 2) updDragY = -1;
-		if (p.kind == 3 && updDragY >= 0) updScroll = SDL_clamp(updDragFrom + updDragY - p.y, 0, updScrollMax);
+		if (p.kind == 2) scroll_up(&updScroll, p.y);
+		if (p.kind == 3) scroll_move(&updScroll, p.y);
 		if (p.kind != 1) continue;
-		if (p.screen == updNotesScr && SDL_PointInRect(&pt, &updNotesArea)) updDragY = p.y, updDragFrom = updScroll;
+		if (p.screen == updNotesScr && SDL_PointInRect(&pt, &updNotesArea)) scroll_down(&updScroll, p.y);
 		if (p.screen != ls) continue;
 		UpdGeom g = upd_geom(ls);
 		for (int i = 0; i < n; ++i) {
@@ -5980,6 +5980,14 @@ static int keep_visible(int scr, int sel, int scroll) {
 	if (top < scroll) scroll = top;
 	if (top + g.tileH + g.m * 2 > scroll + g.listH) scroll = top + g.tileH + g.m * 2 - g.listH;
 	return clamp_scroll(scr, scroll);
+}
+
+/* the D-pad's: game sel glides into view (the list's place now: where it's got to) */
+static int glide_visible(int scr, int sel) {
+	ListGeom g = list_geom(scr);
+	int top = (sel / g.cols) * g.rowH;
+	scroll_show(&listScroll, (float) top, (float) (top + g.tileH + g.m * 2));
+	return scroll_at(&listScroll);
 }
 
 /* For a test script's picture of the list: where the selected game and
@@ -7480,8 +7488,9 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 	listMode = strcmp(cfg->libraryView, "grid") != 0;
 	int ls = ui_touch_screen();
 	int scroll = sel > 0 ? keep_visible(ls, sel, 0) : 0;
-	bool dragging = false, pressed = false, pressDock = false; /* (pressDock: the press began on the dock, #140) */
-	int pressY = 0, pressScroll = 0;
+	bool pressed = false, pressDock = false; /* (pressDock: the press began on the dock, #140) */
+	int scrolled = -1; /* where listScroll was last seen: `scroll` changed since is a list made again, put there at once */
+	scroll_set(&listScroll, 0);
 	int chosen = -1;
 	int waiting = -1; /* chosen, but its logo or map border isn't made yet */
 	int dcPending = -1; /* a Dreamcast game chosen: RetroDC's start animation plays first (#171) */
@@ -7607,7 +7616,14 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 		 * (and for the one under way, so the game doesn't compete with it
 		 * for the CPU: that made the audio crackle); the rest wait for the
 		 * game list (logo_pause). */
-		if (sel != prioSel || scroll != prioScroll) {
+		{
+			ListGeom lg = list_geom(ls);
+			scroll_bounds(&listScroll, ls, (float) (lg.m * 2 + (nGames + lg.cols - 1) / lg.cols * lg.rowH - lg.gap), (float) lg.listH, 0);
+			if (!pressed) scroll_drop(&listScroll);
+			if (scroll != scrolled) scroll_set(&listScroll, (float) scroll);
+			scroll = scrolled = scroll_at(&listScroll);
+		}
+		if ((sel != prioSel || scroll != prioScroll) && !scroll_fast(&listScroll)) {
 			prioritise(ls, sel, scroll);
 			prioSel = sel, prioScroll = scroll;
 		}
@@ -7796,9 +7812,9 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 			for (int k = 0; k < 2; ++k) {
 				helpHeld[k] = !growing && helpTab == HELP_GAMES && btnNow[k ? B_DOWN : B_UP] ? helpHeld[k] + 1 : 0;
 				if (helpHeld[k] != 1 && !(helpHeld[k] > 15 && helpHeld[k] % 3 == 0)) continue;
-				int was = helpScroll;
-				helpScroll = SDL_clamp(helpScroll + (k ? 1 : -1) * (int) ui_px(ls) * 14, 0, helpScrollMax);
-				if (helpScroll != was) fprintf(stderr, "help: Supported Games scrolled to %d of %d (D-pad)\n", helpScroll, helpScrollMax);
+				float was = scroll_target(&helpScroll);
+				scroll_to(&helpScroll, was + (k ? 1 : -1) * (int) ui_px(ls) * 14);
+				if (scroll_target(&helpScroll) != was) fprintf(stderr, "help: Supported Games scrolled to %d of %d (D-pad)\n", (int) scroll_target(&helpScroll), (int) helpScroll.max);
 			}
 			if (!growing && btn_pressed(B_A)) {
 				if (supportedSel == 0) flip = true;
@@ -7808,15 +7824,12 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 			Pointer sp;
 			while (ui_next_pointer(&sp)) {
 				/* (a drag on the list scrolls it, wherever it ends: only a touch's start presses anything) */
-				if (sp.kind == 3 && helpDragY >= 0) helpScroll = SDL_clamp(helpDragFrom + helpDragY - sp.y, 0, helpScrollMax);
-				if (sp.kind == 2 && helpDragY >= 0) {
-					if (helpScroll != helpDragFrom) fprintf(stderr, "help: Supported Games dragged to %d of %d\n", helpScroll, helpScrollMax);
-					helpDragY = -1;
-				}
+				if (sp.kind == 3) scroll_move(&helpScroll, sp.y);
+				if (sp.kind == 2) scroll_up(&helpScroll, sp.y);
 				if (growing || sp.screen != ls || sp.kind != 1) continue;
 				SDL_Point pt = { sp.x, sp.y };
 				SDL_Rect area = help_area(ls);
-				if (helpTab == HELP_GAMES && SDL_PointInRect(&pt, &area)) helpDragY = sp.y, helpDragFrom = helpScroll;
+				if (helpTab == HELP_GAMES && SDL_PointInRect(&pt, &area)) scroll_down(&helpScroll, sp.y);
 				SDL_Rect fb = help_button(ls, 0), bb = help_button(ls, 1), panel = set_panel(ls);
 				bool tab = false;
 				for (int t = 0; t < 2; ++t) {
@@ -8018,7 +8031,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 		}
 		if (btn_pressed(B_L2) && dockSel >= 0) {
 			dockSel = -1;
-			scroll = sel >= 0 ? keep_visible(ls, sel, scroll) : scroll;
+			if (sel >= 0) scroll = scrolled = glide_visible(ls, sel);
 			continue;
 		}
 		if (dockSel >= 0) {
@@ -8026,7 +8039,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 			if (btn_pressed(B_RIGHT)) dockSel = SDL_min(DOCK_N - 1, dockSel + 1);
 			if (btn_pressed(B_UP) || btn_pressed(B_B) || btn_released(B_HOME)) {
 				dockSel = -1;
-				scroll = sel >= 0 ? keep_visible(ls, sel, scroll) : scroll;
+				if (sel >= 0) scroll = scrolled = glide_visible(ls, sel);
 				continue;
 			}
 			if (btn_pressed(B_A)) {
@@ -8084,7 +8097,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 				sel += dir;
 				if (sel < 0) sel = 0;
 				if (sel >= nGames) sel = nGames - 1;
-				scroll = keep_visible(ls, sel, scroll);
+				scroll = scrolled = glide_visible(ls, sel);
 			}
 			if (btn_pressed(B_A)) openFor = sel; /* (its page; START: Settings) */
 			if (btn_pressed(B_X) && sel >= 0) chosen = sel, pageStartItem = -1; /* (played straight away) */
@@ -8133,16 +8146,14 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 					break;
 				}
 				pressed = true;
-				dragging = false;
 				pressDock = on_dock(ls, p.x, p.y); /* (a drag from there still scrolls; a tap chooses no game) */
-				pressY = p.y;
-				pressScroll = scroll;
+				scroll_down(&listScroll, p.y);
 			} else if (p.kind == 3 && pressed) {
-				if (abs(p.y - pressY) > g.tileH / 6) dragging = true;
-				if (dragging) scroll = clamp_scroll(ls, pressScroll - (p.y - pressY));
+				scroll_move(&listScroll, p.y);
+				scroll = scrolled = scroll_at(&listScroll);
 			} else if (p.kind == 2 && pressed) {
 				pressed = false;
-				if (dragging) continue;
+				if (scroll_up(&listScroll, p.y)) continue; /* (a drag, or it was caught moving) */
 				/* (a game anywhere down the screen, beside or between the
 				 * dock's pieces too: the dock's own are its, #140) */
 				if (pressDock || on_dock(ls, p.x, p.y)) {
