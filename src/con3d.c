@@ -52,7 +52,7 @@ typedef struct {
 	const Corner* corner;
 	const Uint16* index;
 	SDL_Surface* picture[MAX_PICTURES]; /* (gone once the GPU has them) */
-	int lid, disc, power, light, cart;  /* the parts that move, or -1 */
+	int lid, disc, power, light, cart, open; /* the parts that move, or -1 */
 	float lightTop[3];                  /* the power light's middle, at its top */
 } Model;
 static Model models[CON_COUNT];
@@ -79,7 +79,7 @@ static bool read_model(Model* m, const unsigned char* b, const unsigned char* en
 	memcpy(m->draw, p, m->draws * sizeof(Draw)), p += m->draws * sizeof(Draw);
 	m->corner = (const Corner*) p, p += m->corners * sizeof(Corner);
 	m->index = (const Uint16*) p;
-	m->lid = m->disc = m->power = m->light = m->cart = -1;
+	m->lid = m->disc = m->power = m->light = m->cart = m->open = -1;
 	for (int i = 0; i < m->parts; ++i) {
 		const char* n = m->part[i].name;
 		if (!strcmp(n, "lid")) m->lid = i;
@@ -87,6 +87,7 @@ static bool read_model(Model* m, const unsigned char* b, const unsigned char* en
 		if (!strcmp(n, "power")) m->power = i;
 		if (!strcmp(n, "light")) m->light = i;
 		if (!strcmp(n, "cartridge")) m->cart = i;
+		if (!strcmp(n, "open")) m->open = i;
 	}
 	/* where the light is: the middle of its corners, at the top */
 	float lo[3] = { 9, 9, 9 }, hi[3] = { -9, -9, -9 };
@@ -606,6 +607,7 @@ static Mat part_in(const Model* m, int part, const Con3DPose* p) {
 	if (part == m->disc)
 		return mul(mul(move(x + p->discMove[0], y + p->discMove[1], z + p->discMove[2]), mul(turn(0, p->discTilt), turn(2, p->discTurn))), mul(scale(p->discScale), turn(1, p->discSpin)));
 	if (part == m->power) return move(x + p->power[0], y + p->power[1], z + p->power[2]);
+	if (part == m->open) return move(x + p->open[0], y + p->open[1], z + p->open[2]);
 	if (part == m->cart) return move(x, y + p->cartUp, z);
 	return move(x, y, z);
 }

@@ -101,20 +101,29 @@ Con3DPose console_pose(int kind, double t) {
 	return p;
 }
 
-/* Closing: when what the start did begins to go back, from which of its
- * moments, how fast, and the moment the console starts to spin away */
+/* Closing: what the start did goes back from CLOSE_AT, from which of its
+ * moments, how fast; at one of them, the power off, it waits a beat and the
+ * button that opens the console goes down (how far), the lid or the cartridge
+ * coming up with it; and the moment the console starts to spin away */
 #define CLOSE_AT 0.5
+#define BEAT 0.08     /* power off, then the button */
+#define OPEN_LEAD 0.06 /* the button on its way, then what it opens */
 #define SPIN_LEN 0.95
 typedef struct {
-	double from, rate, spin;
+	double from, rate, open, spin;
 } Back;
-static const Back backs[2] = { { 1.75, 1.2, 0.9 }, { 2.1, 1.35, 0.86 } }; /* a cartridge, a disc */
+static const Back backs[2] = { { 1.75, 1.25, 1.41, 0.9 }, { 2.1, 1.4, 1.84, 0.86 } }; /* a cartridge, a disc */
+static const float openPress[CON_COUNT][3] = { { 0, -0.022f, 0 }, { 0, -0.028f, 0 }, { 0, -0.035f, 0 } };
 static const Back* back_of(int kind) {
 	return &backs[consoles[kind].disc > 0];
 }
+static double open_at(int kind) {
+	const Back* b = back_of(kind);
+	return CLOSE_AT + (b->from - b->open) / b->rate + BEAT;
+}
 static double spin_at(int kind) {
 	const Back* b = back_of(kind);
-	return CLOSE_AT + (b->from - b->spin) / b->rate;
+	return open_at(kind) + OPEN_LEAD + (b->open - b->spin) / b->rate;
 }
 
 double console_close_len(int kind) {
@@ -124,8 +133,13 @@ double console_close_len(int kind) {
 Con3DPose console_pose_close(int kind, double t) {
 	const Console* c = &consoles[kind];
 	const Back* b = back_of(kind);
-	double was = b->from - (t > CLOSE_AT ? t - CLOSE_AT : 0) * b->rate; /* the start's moment */
+	/* the start's moment, going back */
+	double opens = open_at(kind), was = t < CLOSE_AT ? b->from : t < opens + OPEN_LEAD ? b->from - (t - CLOSE_AT) * b->rate : b->open - (t - opens - OPEN_LEAD) * b->rate;
+	if (t < opens + OPEN_LEAD && was < b->open) was = b->open;
 	Con3DPose p = console_pose(kind, was);
+	float press = ease((t - opens) / 0.08) * (1 - ease((t - opens - 0.2) / 0.16));
+	for (int i = 0; i < 3; ++i) p.open[i] = openPress[kind][i] * press;
+	p.sink = kind == CON_SNES_US ? 0.012f * press : 0;
 	/* the disc slows the way it turned; it and the cartridge leave by the top */
 	p.discSpin = -p.discSpin;
 	float out = clamp01((float) ((1.08 - was) / 0.36));

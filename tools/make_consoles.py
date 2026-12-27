@@ -49,7 +49,11 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "assets", "consoles")
 MAGIC = b"RDSCON1\0"
 NAMES = ["dreamcast", "playstation", "super-nintendo-us"]
-PARTS = ["lid", "disc-spin", "power", "light", "cartridge"]   # (what moves; the rest is "body")
+PARTS = ["lid", "disc-spin", "power", "light", "cartridge"]   # (what moves; the rest is "body", but for "open")
+# the button that opens the lid or lifts the cartridge out: its node, and where it's one piece
+# of a larger one, the box round it (low corner, high corner)
+OPEN = {"dreamcast": ("Buttons_Case_0", None), "super-nintendo-us": ("snes_Elements12_Material_#958_0", None),
+        "playstation": ("MainBody_LP_2_phong1_0", ((.58, .155, .335), (.86, .21, .615)))}
 SPAN = 2.0          # a coordinate's reach from its part's pivot
 SIZE = 2048         # the largest side of a picture
 QUALITY = {"base": 82, "orm": 72, "normal": 82}
@@ -57,6 +61,9 @@ BLANK = {"base": None, "orm": (255, 200, 0), "normal": (128, 128, 255)}   # (Non
 # other people's pictures painted on a model where nothing shows them (left, top, right, bottom of the picture):
 # a cartridge's old label under the game's, a sticker's shadow under the disc
 HIDDEN = {"playstation": [(0, .59, .085, .73)], "super-nintendo-us": [(.806, .513, .957, .593), (.02, .56, .062, .69)]}
+
+# a floor right under that button, lowered so there's room to press it: its node, the box round it, how far
+FLOOR = {"super-nintendo-us": ("snes_Elements19_Material_#958_0", ((-.135, .16, .245), (.135, .17, .73)), .06)}
 
 
 def read_glb(path):
@@ -193,6 +200,11 @@ def bake(kit, name):
                               picture(m.get("normalTexture"), "normal"), kind))
         return mats[(i, kind)]
 
+    def opens(at):
+        at = at.reshape(-1, 3)
+        parts.append(("open", (at.min(0) + at.max(0)) / 2))
+        return len(parts) - 1
+
     def walk(i, up, part, kind):
         node = j["nodes"][i]
         m = up @ matrix(node)
@@ -204,6 +216,9 @@ def bake(kit, name):
         if "mesh" in node:
             for q in j["meshes"][node["mesh"]]["primitives"]:
                 pos = accessor(j, blob, q["attributes"]["POSITION"]) @ m[:3, :3].T + m[:3, 3]
+                if name in FLOOR and called == FLOOR[name][0]:
+                    _, (low, high), down = FLOOR[name]
+                    pos[((pos > low) & (pos < high)).all(axis=1), 1] -= down
                 turn = np.linalg.inv(m[:3, :3])
                 nrm = accessor(j, blob, q["attributes"]["NORMAL"]) @ turn
                 nrm /= np.maximum(np.linalg.norm(nrm, axis=1, keepdims=True), 1e-12)
@@ -215,7 +230,14 @@ def bake(kit, name):
                 uv = uv - np.floor(uv[idx].min(axis=(0, 1)))   # (a picture repeats: the same place, from 0 up)
                 if kind in (1, 3):
                     uv[:, 1] = 1 - uv[:, 1]                    # (a game's picture is given top row first)
-                groups.setdefault((part, material(q["material"], kind)), []).append((pos, nrm, uv, idx))
+                node_of, box = OPEN[name]
+                own = np.zeros(len(idx), bool)
+                if called == node_of and part == 0:
+                    own[:] = True if box is None else ((pos[idx] > box[0]) & (pos[idx] < box[1])).all(axis=(1, 2))
+                for its, tri in ((opens(pos[idx[own]]) if own.any() else 0, idx[own]), (part, idx[~own])):
+                    if len(tri):
+                        keep, back = np.unique(tri, return_inverse=True)
+                        groups.setdefault((its, material(q["material"], kind)), []).append((pos[keep], nrm[keep], uv[keep], back.reshape(-1, 3)))
         for k in node.get("children", []):
             walk(k, m, part, kind)
 

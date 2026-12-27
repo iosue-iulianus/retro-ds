@@ -22,6 +22,7 @@ typedef struct {
 	bool cart;             /* the cartridge is there */
 	float cartUp;          /* how far above its place in the slot */
 	float power[3];        /* how far the power button is moved */
+	float open[3];         /* and the one that opens the lid, or lifts the cartridge out */
 	float sink;            /* the whole console moved down (the cartridge's push) */
 	float turn;            /* the whole console turned round, under the same light */
 	float light, halo;     /* the power light, and what's round it: 0 to 1 */
