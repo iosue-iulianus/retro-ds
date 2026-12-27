@@ -1,4 +1,5 @@
 #include "paths.h"
+#include "discset.h"
 #include "i18n.h"
 
 #include "emu.h"
@@ -93,7 +94,16 @@ void game_paths(const Config* cfg, const char* rom, GamePaths* o) {
 	snprintf(o->mapThumb, sizeof(o->mapThumb), "%s/%s.map.bmp", cfg->stateDir, o->base);
 	snprintf(o->cheats, sizeof(o->cheats), "%s/%s.cheats", cfg->stateDir, o->base);
 	snprintf(o->patches, sizeof(o->patches), "%s/%s.patches", cfg->stateDir, o->base);
-	snprintf(o->settings, sizeof(o->settings), "%s/%s.cfg", cfg->stateDir, o->base);
+	{
+		/* (two games under one number, Resident Evil 2: one file for both, the first disc's, DC-19) */
+		const DiscSet* s = discset_of(rom);
+		const char* lead = s && s->names ? discset_lead(s) : NULL;
+		char base[256];
+		snprintf(base, sizeof(base), "%s", !lead ? o->base : strrchr(lead, '/') ? strrchr(lead, '/') + 1 : lead);
+		char* end = lead ? strrchr(base, '.') : NULL;
+		if (end) *end = 0;
+		snprintf(o->settings, sizeof(o->settings), "%s/%s.cfg", cfg->stateDir, base);
+	}
 
 	/* RetroDS's own save from where it kept them before (save_from: on
 	 * BananaOS, /data/saves/<game>.sav, now the GBA list's own

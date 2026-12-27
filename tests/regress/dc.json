@@ -1737,6 +1737,110 @@
      2040
     ]
    ]
+  },
+  {
+   "id": "dc-set-settings",
+   "rules": [
+    "DC-18"
+   ],
+   "expect": "#259: disc 1 and disc 2 each had settings of their own: disc 1's count (VMU size), disc 2's fill in what disc 1 never set (Widescreen), and the game starts with both.",
+   "state": "list",
+   "golden": [],
+   "settings": {
+    "save_dir": "",
+    "game_start_animation": "off"
+   },
+   "env": {
+    "RETRODS_NOW": "1798400000"
+   },
+   "fill_discs": {
+    "sets": [
+     {
+      "name": "A Two Disc Test",
+      "i": 7,
+      "of": 2,
+      "discs": [
+       1,
+       2
+      ],
+      "settings": {
+       "1": "dc_vmu_size = 2",
+       "2": "dc_vmu_size = 0\ndc_widescreen = 1"
+      }
+     }
+    ]
+   },
+   "script": [
+    "30 X",
+    "+4 -",
+    "+60 SHOT:play"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "one taken from disc 2's",
+     "match": "^discs: 1 setting\\(s\\) from .*Disc 2 of 2\\)\\.cfg"
+    },
+    {
+     "type": "log",
+     "what": "two for the game",
+     "match": "^game settings: 2 from .*Disc 1 of 2\\)\\.cfg"
+    }
+   ]
+  },
+  {
+   "id": "dc-re2-settings",
+   "rules": [
+    "DC-19"
+   ],
+   "expect": "#259: Claire's game started: the settings are the ones both share, kept under Leon's disc's name.",
+   "state": "list",
+   "golden": [],
+   "settings": {
+    "save_dir": "",
+    "game_start_animation": "off"
+   },
+   "env": {
+    "RETRODS_NOW": "1798400000"
+   },
+   "fill_discs": {
+    "sets": [
+     {
+      "name": "A Resident Evil 2 Test",
+      "i": "T1205N",
+      "of": 2,
+      "discs": [
+       1,
+       2
+      ],
+      "settings": {
+       "1": "dc_vmu_size = 2"
+      }
+     }
+    ]
+   },
+   "script": [
+    "30 X",
+    "+4 -",
+    "+20 -",
+    "+8 RIGHT",
+    "+4 -",
+    "+8 A",
+    "+4 -",
+    "+60 SHOT:play"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "Claire",
+     "match": "^asked: .*: Claire"
+    },
+    {
+     "type": "log",
+     "what": "the shared settings",
+     "match": "^game settings: 1 from .*Disc 1 of 2\\)\\.cfg"
+    }
+   ]
   }
  ]
 }

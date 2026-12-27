@@ -257,7 +257,8 @@ def product(s):
 def make_sets(folder, sets, states):
     """a case's games on discs, in folder: each {"name", "i": the product number, "of", "discs": the ones that are there,
     "form", "where": "each" a folder of its own or "one" for all, "cards": {"1": how many saves disc 1's folder has on its
-    card}, "states": {"2": ["slot3", "auto"]}: made-up files under that disc's own name in states, the later the newer}.
+    card}, "states": {"2": ["slot3", "auto"]}: made-up files under that disc's own name in states, the later the newer,
+    "settings": {"2": "shader = 1"}: that disc's own settings file}.
     Left as they are when they're there (a case's second start)."""
     if os.path.isdir(folder):
         return
@@ -271,6 +272,9 @@ def make_sets(folder, sets, states):
             if str(d) in s.get("cards", {}):
                 with open(os.path.join(into, product(s) + ".A1.bin"), "wb") as f:
                     f.write(card(s["cards"][str(d)]))
+            if str(d) in s.get("settings", {}):
+                with open(os.path.join(states, set_name(s, d) + ".cfg"), "w") as f:
+                    f.write(s["settings"][str(d)] + "\n")
             for k in s.get("states", {}).get(str(d), []):
                 when += 60
                 path = os.path.join(states, "%s.%s.state" % (set_name(s, d), k))
