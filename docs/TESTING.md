@@ -160,7 +160,7 @@ run, by name, and in a `--changed` run only when the change names it: its
 game's own files, the pause menu's cases, a test tool's. (The app's own
 heavy cases, `app-game-switch` and its like, are filed under Super Mario
 World but aren't its file's: a change to that game leaves them to the heavy
-run too.) The soaks and FF6's three longest checks have the mark; a fresh
+run too.) The soaks and FF6's longest checks have the mark; a fresh
 boot never does (`tools/suite_check.py` fails on one: every check runs
 the fresh boots).
 
