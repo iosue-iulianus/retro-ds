@@ -502,6 +502,8 @@ void wipe_draw_full(void) {
 	fs_note(&fsBefore);
 	++drawnSince;
 	plane_update();
+	/* (a console's first frame also hands it to the GPU, the list still standing there: its clock starts after) */
+	if (console && drawnSince <= 2) t0 = ui_clock();
 	double t = now_s();
 	/* (from a frontend, the logo fades in: its picture over black) */
 	Uint8 a = fade > 0 ? (Uint8) (255 * ease((float) (t / fade))) : 255;
