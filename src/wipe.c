@@ -5,6 +5,7 @@
  * the left edge, or turns to the band's slant as it falls, then stretches
  * into it; picked at random each time. */
 #include "wipe.h"
+#include "console_launch.h"
 
 #include "brand.h"
 #include "ui.h"
@@ -59,6 +60,7 @@ static char romName[256];
 static bool timed; /* the load's length still to be logged */
 static double openMs;
 
+static bool console; /* the start is the game's console's (#267), not the band's */
 static double now_s(void) {
 	return (double) (ui_clock() - t0) / (double) SDL_GetPerformanceFrequency();
 }
@@ -379,6 +381,8 @@ static void anim_sync(bool on);
 static void finish(void) {
 	anim_sync(false);
 	kind = W_IDLE;
+	if (console) console_launch_end();
+	console = false;
 	keyScr = -1;
 	free_snaps();
 	brandBare = false;
@@ -412,8 +416,15 @@ static bool scripted_off(Config* c) {
 	return ui_scripted() && !c->startAnimTest;
 }
 
+bool wipe_logo_out(void) {
+	return console && kind == W_START && snapDue;
+}
 void wipe_start(Config* c, const char* rom, bool list) {
+	wipe_start_code(c, rom, NULL, list);
+}
+void wipe_start_code(Config* c, const char* rom, const char* code, bool list) {
 	finish();
+	console = false;
 	wcfg = c;
 	fromList = list;
 	const char* base = strrchr(rom, '/') ? strrchr(rom, '/') + 1 : rom;
@@ -431,6 +442,11 @@ void wipe_start(Config* c, const char* rom, bool list) {
 	lengths(true);
 	snapDue = animate && list;
 	barScr = -1;
+	if (animate && console_launch_begin(c, rom, code)) {
+		console = true, keyScr = -1, fade = 0, pre = console_launch_wipe_at(), wipeLen = 0.7;
+		fprintf(stderr, "start: the game's console, %.2f s, then the band\n", pre);
+		return;
+	}
 	if (animate && !list) {
 		/* from a frontend: black, the logo at the top left (always: the owner,
 		 * Dec 11, 2026) at Settings' size (Off: none) */
@@ -489,10 +505,18 @@ void wipe_draw_full(void) {
 	double t = now_s();
 	/* (from a frontend, the logo fades in: its picture over black) */
 	Uint8 a = fade > 0 ? (Uint8) (255 * ease((float) (t / fade))) : 255;
+	if (console) a = (Uint8) (255 * console_launch_list(t));
 	for (int s = 0; s < nScreens && s < 2; ++s) {
 		SDL_Rect r = screens[s].rect;
 		ui_fill(s, (SDL_Rect) { 0, 0, r.w, r.h }, (SDL_Color) { 0, 0, 0, 255 });
 		if (snap[s][0] || snap[s][1]) ui_image_alpha(s, snap[s], snapW[s], snapH[s], "stretch", &(SDL_Rect) { 0, 0, r.w, r.h }, a);
+	}
+	if (console) {
+		static char at[48];
+		snprintf(at, sizeof at, "the console at %.2f s", t);
+		fsWhere = at;
+		console_launch_draw(t);
+		return;
 	}
 	double k = (t - fade) / pre;
 	SDL_FPoint q[4];
@@ -662,9 +686,11 @@ static bool wipe_over_game(void) {
 	}
 	plane_update();
 	SDL_FPoint b[4];
-	tall(wipe_dx(k), 0, b);
+	/* (after a console the band comes in from off the left edge; else it stands there) */
+	float in = console ? band_w() + (over() + planeH) * LEAN * 1.5f : 0;
+	tall(wipe_dx(k) - in * (1 - ease(k)), 0, b);
 	snap_beside(b[1], b[2], true); /* (what's still the list: right of the band) */
-	quad_on_screens(b, ui_accent_color(AC_SEL_MID));
+	quad_on_screens(b, console ? console_launch_color() : ui_accent_color(AC_SEL_MID));
 	return true;
 }
 
@@ -680,6 +706,16 @@ bool wipe_wipe_due(void) {
 void wipe_play_over_game(void (*draw)(void)) {
 	Uint64 last = 0;
 	anim_sync(true);
+	if (console) {
+		/* the console's last moment kept as a picture, for the band to wipe away */
+		SDL_Texture* now[2][2] = { { NULL } };
+		int w[2] = { 0 }, h[2] = { 0 };
+		ui_clear();
+		wipe_draw_full();
+		for (int s = 0; s < nScreens && s < 2; ++s) ui_snapshot_screen(s, now[s], &w[s], &h[s]);
+		free_snaps();
+		for (int s = 0; s < 2; ++s) memcpy(snap[s], now[s], sizeof snap[s]), snapW[s] = w[s], snapH[s] = h[s];
+	}
 	for (;;) {
 		Pointer p;
 		if (!ui_events()) uiQuit = 1;

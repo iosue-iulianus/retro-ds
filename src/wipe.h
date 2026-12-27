@@ -43,6 +43,10 @@ float wipe_ease(float t);
  * the frame that's drawn next: that frame is drawn with the bare logo and
  * kept as the picture the band wipes away (wipe_snapshot_due). */
 void wipe_start(Config* c, const char* rom, bool fromList);
+/* the same, with the game's code: its console starts it (#267), where that can be */
+void wipe_start_code(Config* c, const char* rom, const char* code, bool fromList);
+/* the list's frame to keep is to be drawn without the game's logo (it glides from there) */
+bool wipe_logo_out(void);
 /* the list's frame now drawn is the one to keep (call before presenting it) */
 bool wipe_snapshot_due(void);
 void wipe_snapshot(void);

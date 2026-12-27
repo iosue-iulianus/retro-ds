@@ -9,6 +9,7 @@
 #include "ui.h"
 #include "logo.h"
 #include "brand.h"
+#include "console_launch.h"
 #include "retrodc_launch.h"
 #include "retrodx_launch.h"
 #include "wipe.h"
@@ -2197,8 +2198,10 @@ static void draw_preview_art(Config* cfg, int scr, int sel) {
 	draw_logo_outs(scr, now, (int) (px * 1.5f));
 	if (anyLogo) {
 		SDL_Rect a = logo_rect(cfg, lp ? lp->w : logoW, lp ? lp->h : logoH, &lg);
-		draw_logo_in(scr, lp, (SDL_Rect) { a.x, a.y + bob, a.w, a.h }, now, (int) (px * 1.5f));
+		if (!wipe_logo_out()) draw_logo_in(scr, lp, (SDL_Rect) { a.x, a.y + bob, a.w, a.h }, now, (int) (px * 1.5f)); /* (#267: it glides from here) */
 		logoShownRect = a;
+		char lf[1100];
+		console_launch_logo(scr, (SDL_Rect) { a.x, a.y + bob, a.w, a.h }, lp && sgdb_logo_file(g->code, lf, sizeof(lf)) ? lf : NULL);
 	}
 
 	/* the picture of where it carries on from, with its date, over the old one */
@@ -8128,7 +8131,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 			else fprintf(stderr, "retrodx: (test) no launch animation (Game start animation is Off): handed over at once\n");
 			chosen = -1;
 		}
-		if (chosen >= 0 && system_for_path(games[chosen].path) && system_for_path(games[chosen].path)->id == SYS_DC && rdc_launch_start(cfg)) {
+		if (chosen >= 0 && system_for_path(games[chosen].path) && system_for_path(games[chosen].path)->id == SYS_DC && !console_launch_wanted(cfg, games[chosen].path) && rdc_launch_start(cfg)) {
 			/* (#171: a Dreamcast game: RetroDS's logo becomes RetroDC on the
 			 * game's screen, then the game starts; with the animation off,
 			 * the band as for any game) */
@@ -8141,7 +8144,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 			/* (#170: the band leaves from the key the game was started with: the page's, or the
 			 * game's row or tile on the list) */
 			wipe_from_key(ls, pageShown ? gamepage_item_rect(pageStartItem) : tile_rect(&g, chosen, scroll));
-			wipe_start(cfg, games[chosen].path, true); /* (#95: the band) */
+			wipe_start_code(cfg, games[chosen].path, games[chosen].code, true); /* (#95: the band; #267: the game's console) */
 			/* (its own jobs first, and nothing else started meanwhile) */
 			logo_pause(true);
 			logo_front(games[chosen].code, true);

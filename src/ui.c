@@ -14,6 +14,7 @@ void ui_stick_dpad(bool on) {
 }
 #include "android.h"
 #include "clip.h"
+#include "con3d.h"
 #include "crt.h"
 #include "brand.h"
 #include "icons.h"
@@ -109,7 +110,7 @@ static void crt_free(void) {
 		if (*t) SDL_DestroyTexture(*t);
 		*t = NULL;
 	}
-	crt_drop();
+	crt_drop(), con3d_drop();
 }
 static uint64_t pipeClock;
 
@@ -1909,7 +1910,7 @@ static void font_text_raw(int screen, int font, int x, int cy, int capPx, const 
  * showing the last picture. The second screen is drawn by the GPU into the
  * second display's window (android_second_begin/_end) or, failing that, by
  * a software renderer into views[1].surf. */
-enum { OP_IMAGE, OP_PIXELS, OP_FILL, OP_ROUND, OP_TEXT, OP_LABEL, OP_CLIP, OP_NOCLIP, OP_PART, OP_QUAD, OP_SHADER, OP_CRT, OP_CRT_END };
+enum { OP_IMAGE, OP_PIXELS, OP_FILL, OP_ROUND, OP_TEXT, OP_LABEL, OP_CLIP, OP_NOCLIP, OP_PART, OP_QUAD, OP_SHADER, OP_CRT, OP_CRT_END, OP_CON3D };
 typedef struct {
 	int kind, screen;
 	SDL_Texture* const* tex; /* per-view array, as passed in: read again at playback, so it must
@@ -2062,6 +2063,7 @@ static bool sw_render(int v) {
 		case OP_SHADER: ui_shader_over(o->screen, o->r, o->a); break;
 		case OP_CRT: crt_begin(o->screen, o->c, o->a, o->b, o->r); break;
 		case OP_CRT_END: ui_crt_end(o->screen); break;
+		case OP_CON3D: ui_con3d(o->screen, o->r, o->text); break;
 		case OP_QUAD: ui_fill_quad(o->screen, (const SDL_FPoint*) o->q, o->col); break;
 		}
 	}
@@ -2116,6 +2118,23 @@ static bool sw_render(int v) {
  * (the block fills in the op) and return instead of drawing. */
 #define RECORD(screen, kind) DrawOp* o = rec(screen, kind); if (o)
 
+
+bool ui_con3d_can(int screen) {
+	return screen >= 0 && screen < nScreens && !views[screens[screen].view].surf && con3d_can(views[screens[screen].view].ren);
+}
+
+void ui_con3d(int screen, SDL_Rect r, const void* pose) {
+	SDL_COMPILE_TIME_ASSERT(pose_fits, sizeof(Con3DPose) <= sizeof(((DrawOp*) 0)->text)); /* (the op carries it: a new moment, a new picture) */
+	RECORD(screen, OP_CON3D) {
+		o->r = r;
+		memcpy(o->text, pose, sizeof(Con3DPose));
+		return;
+	}
+	Con3DPose p;
+	memcpy(&p, pose, sizeof p);
+	SDL_Rect at = { screens[screen].rect.x + r.x, screens[screen].rect.y + r.y, r.w, r.h };
+	con3d_draw(views[screens[screen].view].ren, at, &p);
+}
 
 void ui_clip(int screen, const SDL_Rect* clip) {
 	RECORD(screen, clip ? OP_CLIP : OP_NOCLIP) {
