@@ -40,6 +40,13 @@ msgid_plural "%d clips"
 msgstr[0] ""
 msgstr[1] ""
 
+#: src/folderpick.c
+#, c-format
+msgid "%d Dreamcast game here"
+msgid_plural "%d Dreamcast games here"
+msgstr[0] ""
+msgstr[1] ""
+
 #: src/library.c
 #, c-format
 msgid "%d file checked"
@@ -1080,7 +1087,7 @@ msgid "Choose the driver file first, or another driver."
 msgstr ""
 
 #: src/library.c
-msgid "Choose the folders your games are in. Super Nintendo games: .sfc or .smc. PlayStation games: .cue and .bin, .chd or .pbp. Xbox games: .xiso or .iso."
+msgid "Choose the folders your games are in. Super Nintendo games: .sfc or .smc. PlayStation games: .cue and .bin, .chd or .pbp. Dreamcast games: .gdi or .chd. Xbox games: .xiso or .iso."
 msgstr ""
 
 #: src/sgdb_ui.c
@@ -1572,6 +1579,19 @@ msgstr ""
 
 #: src/sgdb_ui.c
 msgid "Downloading..."
+msgstr ""
+
+#: src/library.c
+msgid "Dreamcast games"
+msgstr ""
+
+#: src/library.c
+#, c-format
+msgid "Dreamcast games are read from %s (subfolders too)."
+msgstr ""
+
+#: src/library.c
+msgid "Dreamcast games are read from a dreamcast folder beside the Super Nintendo's."
 msgstr ""
 
 #: src/library.c
@@ -2545,6 +2565,10 @@ msgstr ""
 
 #: src/vmusync_page.c
 msgid "No date"
+msgstr ""
+
+#: src/folderpick.c
+msgid "No Dreamcast games here"
 msgstr ""
 
 #: src/vmusync_page.c
@@ -4230,7 +4254,7 @@ msgid "Super Nintendo games are read from %s (subfolders too)."
 msgstr ""
 
 #: src/library.c
-msgid "Super Nintendo games go in ROMs/snes, PlayStation discs (.cue and .bin, .chd or .pbp) in ROMs/psx, with the BIOS (scph5501.bin) in RetroDS/bios, Dreamcast discs (.gdi) in ROMs/dreamcast. Saves are the standard kind: copy them to a cartridge or memory card and back."
+msgid "Super Nintendo games go in ROMs/snes, PlayStation discs (.cue and .bin, .chd or .pbp) in ROMs/psx, with the BIOS (scph5501.bin) in RetroDS/bios, Dreamcast discs (.gdi or .chd) in ROMs/dreamcast. Saves are the standard kind: copy them to a cartridge or memory card and back."
 msgstr ""
 
 #: src/gamesettings.c src/pause_menu.c
@@ -4427,7 +4451,7 @@ msgid "The folder your Xbox games (.xiso or .iso) are in. RetroDS passes it to R
 msgstr ""
 
 #: src/library.c
-msgid "The folders your games are in. Super Nintendo games: .sfc or .smc. PlayStation games: .cue and .bin, .chd or .pbp. Xbox games: .xiso or .iso."
+msgid "The folders your games are in. Super Nintendo games: .sfc or .smc. PlayStation games: .cue and .bin, .chd or .pbp. Dreamcast games: .gdi or .chd. Xbox games: .xiso or .iso."
 msgstr ""
 
 #: src/library.c

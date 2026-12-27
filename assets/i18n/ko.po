@@ -3102,8 +3102,8 @@ msgstr "SteamGridDB: %s"
 msgid "Submit a bug report"
 msgstr "버그 보고서 제출"
 
-msgid "Super Nintendo games go in ROMs/snes, PlayStation discs (.cue and .bin, .chd or .pbp) in ROMs/psx, with the BIOS (scph5501.bin) in RetroDS/bios. Saves are the standard kind: copy them to a cartridge or memory card and back."
-msgstr "슈퍼 패미컴 게임은 ROMs/snes에, 플레이스테이션 디스크 (.cue와 .bin, .chd 또는 .pbp)는 ROMs/psx에, BIOS (scph5501.bin)는 RetroDS/bios에 넣으세요. 세이브는 표준 형식입니다: 카트리지나 메모리 카드로 복사하고 다시 가져올 수 있습니다."
+msgid "Super Nintendo games go in ROMs/snes, PlayStation discs (.cue and .bin, .chd or .pbp) in ROMs/psx, with the BIOS (scph5501.bin) in RetroDS/bios, Dreamcast discs (.gdi or .chd) in ROMs/dreamcast. Saves are the standard kind: copy them to a cartridge or memory card and back."
+msgstr "슈퍼 패미컴 게임은 ROMs/snes에, 플레이스테이션 디스크 (.cue와 .bin, .chd 또는 .pbp)는 ROMs/psx에, BIOS (scph5501.bin)는 RetroDS/bios에, Dreamcast 디스크 (.gdi 또는 .chd)는 ROMs/dreamcast에 넣으세요. 세이브는 표준 형식입니다: 카트리지나 메모리 카드로 복사하고 다시 가져올 수 있습니다."
 
 msgid "Super Nintendo games only: PlayStation games use L2 and R2"
 msgstr "슈퍼 패미컴 게임만: 플레이스테이션 게임은 L2와 R2를 씁니다"
@@ -3611,8 +3611,8 @@ msgstr "여기서 바꾼 것은 모든 게임에 저장됩니다"
 msgid "Changes here are saved for this game only"
 msgstr "여기서 바꾼 것은 이 게임에만 저장됩니다"
 
-msgid "Choose the folders your games are in. Super Nintendo games: .sfc or .smc. PlayStation games: .cue and .bin, .chd or .pbp. Xbox games: .xiso or .iso."
-msgstr "게임이 있는 폴더를 고르세요. 슈퍼 패미컴 게임: .sfc 또는 .smc. PlayStation 게임: .cue와 .bin, .chd 또는 .pbp. Xbox 게임: .xiso 또는 .iso."
+msgid "Choose the folders your games are in. Super Nintendo games: .sfc or .smc. PlayStation games: .cue and .bin, .chd or .pbp. Dreamcast games: .gdi or .chd. Xbox games: .xiso or .iso."
+msgstr "게임이 있는 폴더를 고르세요. 슈퍼 패미컴 게임: .sfc 또는 .smc. PlayStation 게임: .cue와 .bin, .chd 또는 .pbp. Dreamcast 게임: .gdi 또는 .chd. Xbox 게임: .xiso 또는 .iso."
 
 msgid "Couldn't open Android's settings: allow All files access for RetroDS there."
 msgstr "Android 설정을 열 수 없습니다: 그곳에서 RetroDS에 모든 파일 액세스를 허용하세요."
@@ -3725,11 +3725,20 @@ msgstr "PlayStation BIOS 찾음: scph5501.bin, 올바른 것입니다."
 msgid "PlayStation games"
 msgstr "PlayStation 게임"
 
+msgid "Dreamcast games"
+msgstr "Dreamcast 게임"
+
 msgid "PlayStation games are read from %s (subfolders too)."
 msgstr "PlayStation 게임은 %s에서 읽습니다(하위 폴더도)."
 
+msgid "Dreamcast games are read from %s (subfolders too)."
+msgstr "Dreamcast 게임은 %s에서 읽습니다(하위 폴더도)."
+
 msgid "PlayStation games are read from a psx folder beside the Super Nintendo's."
 msgstr "PlayStation 게임은 슈퍼 패미컴 폴더 옆의 psx 폴더에서 읽습니다."
+
+msgid "Dreamcast games are read from a dreamcast folder beside the Super Nintendo's."
+msgstr "Dreamcast 게임은 슈퍼 패미컴 폴더 옆의 dreamcast 폴더에서 읽습니다."
 
 msgid "PlayStation games need their BIOS: put scph5501.bin in RetroDS/bios."
 msgstr "PlayStation 게임에는 BIOS가 필요합니다: scph5501.bin을 RetroDS/bios에 넣으세요."
@@ -3797,8 +3806,8 @@ msgstr "지원 게임에는 게임 자체의 아트로 그린 두 번째 화면�
 msgid "The folder your Xbox games (.xiso or .iso) are in. RetroDS passes it to RetroDX, which sets up and starts NFL 2K5."
 msgstr "Xbox 게임(.xiso 또는 .iso)이 있는 폴더. RetroDS가 이것을 RetroDX에 넘기고, RetroDX가 NFL 2K5를 준비해 시작합니다."
 
-msgid "The folders your games are in. Super Nintendo games: .sfc or .smc. PlayStation games: .cue and .bin, .chd or .pbp. Xbox games: .xiso or .iso."
-msgstr "게임이 있는 폴더. 슈퍼 패미컴 게임: .sfc 또는 .smc. PlayStation 게임: .cue와 .bin, .chd 또는 .pbp. Xbox 게임: .xiso 또는 .iso."
+msgid "The folders your games are in. Super Nintendo games: .sfc or .smc. PlayStation games: .cue and .bin, .chd or .pbp. Dreamcast games: .gdi or .chd. Xbox games: .xiso or .iso."
+msgstr "게임이 있는 폴더. 슈퍼 패미컴 게임: .sfc 또는 .smc. PlayStation 게임: .cue와 .bin, .chd 또는 .pbp. Dreamcast 게임: .gdi 또는 .chd. Xbox 게임: .xiso 또는 .iso."
 
 msgid "The game"
 msgstr "게임"
@@ -4099,6 +4108,10 @@ msgid "%d PlayStation game here"
 msgid_plural "%d PlayStation games here"
 msgstr[0] "여기에 PlayStation 게임 %d개"
 
+msgid "%d Dreamcast game here"
+msgid_plural "%d Dreamcast games here"
+msgstr[0] "여기에 Dreamcast 게임 %d개"
+
 msgid "%d screenshot"
 msgid_plural "%d screenshots"
 msgstr[0] "스크린샷 %d개"
@@ -4230,6 +4243,9 @@ msgstr "모든 버튼 매핑"
 
 msgid "No PlayStation games here"
 msgstr "여기에 PlayStation 게임이 없습니다"
+
+msgid "No Dreamcast games here"
+msgstr "여기에 Dreamcast 게임이 없습니다"
 
 msgid "No Super Nintendo games here"
 msgstr "여기에 슈퍼 패미컴 게임이 없습니다"

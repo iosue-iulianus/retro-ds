@@ -1,7 +1,8 @@
 /* What differs between the consoles RetroDS plays (docs/SCOPE.md 2.2, kept
  * small): which files are a system's games, how its core takes them, its
  * BIOS, how many core copies it gets, and where its work RAM sits in the
- * CPU's address space. A game's system goes by its file's extension. */
+ * CPU's address space. A game's system goes by its file's extension (a
+ * .chd's by its contents). */
 #ifndef RETRODS_SYSTEM_H
 #define RETRODS_SYSTEM_H
 
@@ -50,7 +51,9 @@ typedef struct System {
 
 const System* system_get(SysId id);
 /* The system whose game this file is, by its extension (a .zip: the
- * SNES), or NULL. */
+ * SNES), or NULL. A .chd is a PlayStation disc or a Dreamcast one: by
+ * what's in it, so give its whole path (a name alone, or a file that
+ * can't be opened: the PlayStation's). */
 const System* system_for_path(const char* path);
 /* Does any system take this file name as a game? */
 bool system_is_game_name(const char* name);

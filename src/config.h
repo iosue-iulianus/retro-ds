@@ -91,6 +91,7 @@ typedef struct Config {
 	char raCfg[512];      /* RetroArch's retroarch.cfg (retroarch_cfg; default: looked for) */
 	char romDir[1024]; /* library folders, ':'-separated (Settings > Folders: the Super Nintendo's) */
 	char psxDir[1024]; /* the PlayStation games' folder (Settings > Folders); empty: a "psx" folder beside a "snes" one in romDir */
+	char dcDir[1024];  /* rom_dir_dc: the Dreamcast games' folder (Settings > Folders, #196); empty: a "dreamcast" folder beside the Super Nintendo's */
 	char xboxDir[1024]; /* rom_dir_xbox: the Xbox games' folder (the setup, Settings > Folders; Beta): RetroDS keeps it for RetroDX (#128); empty: none */
 	char screenshotDir[512]; /* "Take Screenshot" saves here */
 	char cheatDir[1024]; /* RetroArch .cht folders, ':'-separated (searched two levels deep) */

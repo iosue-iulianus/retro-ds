@@ -341,7 +341,8 @@ its RAM, its stick): they are about the core, not about a second screen.
   small): each system's file extensions, whether its core takes a path,
   its BIOS and the BIOS's MD5, its core copies, where its work RAM sits
   in the CPU's address space, its rewind keys. A game's system goes by
-  its file's extension.
+  its file's extension; a `.chd` is a PlayStation disc or a Dreamcast one
+  by what's in it (`disc_is_gdrom`, asked once a file: #195).
 - `disc.c` / `disc.h`: PlayStation discs as `.cue` sheets with their
   `.bin` tracks, `.chd` (libchdr, `third_party/libchdr`) or `.pbp` (the
   first disc's zlib blocks; encrypted ones refused), by extension, behind
@@ -350,6 +351,8 @@ its RAM, its stick): they are about the core, not about a second screen.
   hash) and the files RetroDS reads itself (SotN's logo). The harness's
   `disc` prints what it reads; `check_games.py`'s `discs` compares SotN's
   `.chd` and `.pbp` copies (made once, `tools/make_pbp.py`) with its `.cue`.
+  And a Dreamcast disc's header (IP.BIN: its product number), from its
+  `.gdi`'s track file or its `.chd` (#195).
 - `smmap.c`: Super Metroid's second screen drawn from the cartridge and
   the game's RAM (map, equipment page, item switching); `game_sm.c`'s
   `native_*` show it in a play session, behind its row `smModule` (chrome as a picture, the map's layer and marker as

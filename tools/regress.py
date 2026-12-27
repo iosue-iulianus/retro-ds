@@ -638,6 +638,15 @@ def run_app(case, args, workdir, res):
     if state not in ("fresh", "list") and not games.state(tag, state):
         res["error"] = "no state %s in %s%s" % (state, games.game_data(tag), " (%s)" % case["made_by"] if case.get("made_by") else "")
         return
+    # ("form": "chd": the game's disc as a .chd, games.form's, made from the
+    # disc the first time; an earlier start, "before", is on the disc itself:
+    # what was kept with one form found again with the other, #195)
+    disc = None
+    if case.get("form"):
+        disc = games.form(tag, case["form"])
+        if not disc:
+            res["error"] = "no .%s of %s's disc (chdman makes it into %s/formats)" % (case["form"], tag, games.game_data(tag))
+            return
     cache = logo_cache()
     home = None
     if case.get("before"):
@@ -669,7 +678,7 @@ def run_app(case, args, workdir, res):
         r = look.run(tag, state, "\n".join(script), out=workdir, settings=settings, save=case.get("save"), raw=False,
                      timeout=case.get("timeout", args.timeout), env_extra=env, app=app, logos=cache,
                      every_frame=case.get("every_frame", False), home=home, extra_roms=extra,
-                     fill_games=case.get("fill_games", 0), paced=case.get("paced", False))
+                     fill_games=case.get("fill_games", 0), paced=case.get("paced", False), folders=case.get("folders"), disc=disc)
     finally:
         if srv:
             srv.terminate()

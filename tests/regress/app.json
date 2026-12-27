@@ -726,6 +726,174 @@
    }
   },
   {
+   "id": "app-list-dc-folder-beside",
+   "rules": [],
+   "expect": "#196 (docs/games/dreamcast.md, DC-1): no Dreamcast folder chosen, and a dreamcast folder beside the Super Nintendo games' folder (which isn't named after a system here): the list has Super Mario World and Resident Evil - Code Veronica.",
+   "state": "list",
+   "needs": [
+    "smw",
+    "dc"
+   ],
+   "golden": [],
+   "folders": {
+    "dreamcast": [
+     "dc"
+    ]
+   },
+   "script": [
+    "60 SHOT:list"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "2 games on the list",
+     "match": "^library: 2 game\\(s\\)"
+    }
+   ],
+   "settings": {
+    "library_view": "list"
+   }
+  },
+  {
+   "id": "app-list-dc-folder-beside-psx-chosen",
+   "rules": [],
+   "expect": "#196: the same with a PlayStation folder chosen somewhere else, as on the owner's Duo: the Dreamcast's folder goes by its own setting, so the list still has both games.",
+   "state": "list",
+   "needs": [
+    "smw",
+    "dc"
+   ],
+   "golden": [],
+   "folders": {
+    "dreamcast": [
+     "dc"
+    ],
+    "playstation": []
+   },
+   "script": [
+    "60 SHOT:list"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "2 games on the list",
+     "match": "^library: 2 game\\(s\\)"
+    }
+   ],
+   "settings": {
+    "library_view": "list",
+    "rom_dir_psx": "{work}/playstation"
+   }
+  },
+  {
+   "id": "app-list-dc-folder-chosen",
+   "rules": [],
+   "expect": "#196: a Dreamcast folder chosen (rom_dir_dc), nothing beside the Super Nintendo's: the list has both games, the Dreamcast one read from the chosen folder.",
+   "state": "list",
+   "needs": [
+    "smw",
+    "dc"
+   ],
+   "golden": [],
+   "folders": {
+    "discs": [
+     "dc"
+    ]
+   },
+   "script": [
+    "60 SHOT:list"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "2 games on the list",
+     "match": "^library: 2 game\\(s\\)"
+    }
+   ],
+   "settings": {
+    "library_view": "list",
+    "rom_dir_dc": "{work}/discs"
+   }
+  },
+  {
+   "id": "app-list-dc-folder-chosen-not-beside",
+   "rules": [],
+   "expect": "#196: a Dreamcast folder chosen, with no game in it, and a dreamcast folder with a game beside the Super Nintendo's: the chosen folder is the one read, as the PlayStation's is, so the list has Super Mario World alone.",
+   "state": "list",
+   "needs": [
+    "smw",
+    "dc"
+   ],
+   "golden": [],
+   "folders": {
+    "discs": [],
+    "dreamcast": [
+     "dc"
+    ]
+   },
+   "script": [
+    "60 SHOT:list"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "1 game on the list",
+     "match": "^library: 1 game\\(s\\)"
+    }
+   ],
+   "settings": {
+    "library_view": "list",
+    "rom_dir_dc": "{work}/discs"
+   }
+  },
+  {
+   "id": "app-setup-games-scroll",
+   "rules": [],
+   "golden": [],
+   "expect": "#196 (the owner, Dec 27, 2026: the list scrolls): the setup's Your games on a second screen without room for its five rows (800 x 960 here, where the words take more lines; on the PC the Duo's has room for all five, on Android it hasn't): four rows at their full size with Settings' bar at the right, nothing on the buttons. Up from Next chooses the PlayStation BIOS, the last row, and the rows move up to show it (bios); a drag down brings the first row back (dragged); a tap on the BIOS's row uses it (Looked again.).",
+   "state": "list",
+   "settings": {
+    "setup_show": "1",
+    "setup_step": "3"
+   },
+   "env": {
+    "RETRODS_SCREENS": "1920x1080,800x960"
+   },
+   "script": [
+    "60 SHOT:games",
+    "+6 UP",
+    "+4 -",
+    "+20 SHOT:bios",
+    "+10 SWIPE:bottom:0.5,0.45,0.5,0.75",
+    "+30 SHOT:dragged",
+    "+10 SWIPE:bottom:0.5,0.75,0.5,0.45",
+    "+30 TAP:bottom:0.5,0.69",
+    "+30 SHOT:used"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the chosen row brought into view",
+     "match": "^setup: rows 2 to 5 of 5 shown$"
+    },
+    {
+     "type": "log",
+     "what": "a drag moves the rows",
+     "match": "^setup: rows 1 to 4 of 5 shown \\(dragged\\)"
+    },
+    {
+     "type": "log",
+     "what": "and back",
+     "match": "^setup: rows 2 to 5 of 5 shown \\(dragged\\)"
+    },
+    {
+     "type": "log",
+     "what": "a tap on a row uses it: the BIOS looked for again",
+     "match": "(?s)\\(dragged\\).*setup: the BIOS .* is the right one"
+    }
+   ]
+  },
+  {
    "id": "app-list-under-dock",
    "rules": [],
    "expect": "#140: a game list of 17 (Super Mario World and 16 placeholder games, tagged Single screen only) runs the whole bottom screen, under the dock: the round theme and list / grid buttons and the SELECT Help / START Settings pill float over the games in their glass, no black band. The grid and the names at the top: rows under the dock, the first selected above it. Down nine times: the tenth selected, kept above the dock. Down held to the end: the last game selected and the last row above the dock, the list scrolled as far as it goes. The grid at the end the same. (List and grid are switched with the dock's button, R2 then Left, Left, A: X starts a game now, #170.)",
@@ -1398,7 +1566,7 @@
    "id": "app-setup-walk",
    "heavy": true,
    "rules": [],
-   "expect": "#81, the setup (docs/MENUS.md, The setup), opened with setup_show and walked with A on Next to the end: Welcome (Start, no Back), Your look (Light/dark mode, Color), Your games (the two folders and the BIOS: Not found, with where it goes), the game's screen (RetroDS picked the bottom screen on the Duo's sizes; the device's two screens drawn, the game's lit; the top screen says it's the second screen), Supported Games (the owner's words, then the six supported games listed under Games shown), the pause menu (its picture on the top screen), Game art (the switch, Open steamgriddb.com and the key), Achievements (Sign in), Updates (the warning in gold), All set (Done, no Skip setup). Video clips isn't a step here (no encoder on the PC). Each page on the top screen is the brand header: the logo at the top left, 'Step N of 10' at the top right, the title with the accent under it and the dots, the step's icon on a key of the accent. Each step is one tick; Done closes it (no band in a scripted run) and the game list is there.",
+   "expect": "#81, the setup (docs/MENUS.md, The setup), opened with setup_show and walked with A on Next to the end: Welcome (Start, no Back), Your look (Light/dark mode, Color), Your games (the Super Nintendo, PlayStation and Dreamcast folders, the Xbox one and the BIOS: Not found, with where it goes), the game's screen (RetroDS picked the bottom screen on the Duo's sizes; the device's two screens drawn, the game's lit; the top screen says it's the second screen), Supported Games (the owner's words, then the six supported games listed under Games shown), the pause menu (its picture on the top screen), Game art (the switch, Open steamgriddb.com and the key), Achievements (Sign in), Updates (the warning in gold), All set (Done, no Skip setup). Video clips isn't a step here (no encoder on the PC). Each page on the top screen is the brand header: the logo at the top left, 'Step N of 10' at the top right, the title with the accent under it and the dots, the step's icon on a key of the accent. Each step is one tick; Done closes it (no band in a scripted run) and the game list is there.",
    "state": "list",
    "settings": {
     "setup_show": "1"
@@ -1727,7 +1895,7 @@
   {
    "id": "app-setup-xbox",
    "rules": [],
-   "expect": "#81's Xbox folder (the owner, Dec 13 and 14, 2026; #128): Your games (setup_step=3) has Xbox games under the Super Nintendo and PlayStation rows, a Beta tag (a small lit key of the accent) beside its name and its folder's own name as the value (xbox). The page names .xiso or .iso and says nothing of where folders are set. Here (the PC) the folder rows are greyed and Next is chosen, so the line on RetroDX, shown only while the Xbox row is chosen (on Android), isn't there.",
+   "expect": "#81's Xbox folder (the owner, Dec 13 and 14, 2026; #128): Your games (setup_step=3) has Xbox games under the Super Nintendo, PlayStation and Dreamcast rows, a Beta tag (a small lit key of the accent) beside its name and its folder's own name as the value (xbox). The page names .xiso or .iso and says nothing of where folders are set. Here (the PC) the folder rows are greyed and Next is chosen, so the line on RetroDX, shown only while the Xbox row is chosen (on Android), isn't there.",
    "state": "list",
    "settings": {
     "setup_show": "1",

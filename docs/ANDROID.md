@@ -85,7 +85,7 @@ design): with All files access it lists the storage itself, from
 |---|---|
 | RetroDS's data folder | `/storage/emulated/0/RetroDS/` (with All files access), else the app's own folder (`Android/data/...`, deleted on uninstall) |
 | In it | `states/` (save states, settings files, logos, caches), `bios/` (the player's `scph5501.bin`), `cheats/`, `overlays/`, `logos/`, `patches/`, `retrods.cfg` if the player makes one, `retrods.log`, `launch.log` |
-| ROMs | `/storage/emulated/0/ROMs/snes/` and `/storage/emulated/0/ROMs/psx/` by default; Settings > System > Folders chooses others (`library.cfg`) |
+| ROMs | `/storage/emulated/0/ROMs/snes/` and `/storage/emulated/0/ROMs/psx/` by default, Dreamcast discs in the `dreamcast` folder beside the Super Nintendo's; Settings > System > Folders chooses others (`library.cfg`: `rom_dir`, `rom_dir_psx`, `rom_dir_dc`) |
 | Battery saves | beside the ROM, or a save folder chosen in Folders |
 | Screenshots and clips | `/storage/emulated/0/Pictures/RetroDS/`, told to the media store so the gallery shows them |
 | `data-folder.cfg`, `rotation.cfg` | the app's own storage (`getFilesDir()`), read before the native side starts |

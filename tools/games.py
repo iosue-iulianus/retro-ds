@@ -84,6 +84,28 @@ def rom(tag):
     return None
 
 
+def form(tag, ext="chd"):
+    """the game's disc in another form: its .chd, in the game's test data
+    (formats/, the disc's own name), made from the owner's disc the first
+    time (chdman reads the disc where it is and writes only there, #40,
+    #195). None without the disc, or without chdman to make it"""
+    import shutil
+    import subprocess
+    disc = rom(tag)
+    if not disc or ext != "chd":
+        return None
+    out = os.path.join(game_data(tag), "formats", os.path.splitext(os.path.basename(disc))[0] + ".chd")
+    if not os.path.exists(out) and shutil.which("chdman"):
+        os.makedirs(os.path.dirname(out), exist_ok=True)
+        tmp = out + ".making-%d" % os.getpid()
+        made = subprocess.run(["chdman", "createcd", "-i", disc, "-o", tmp], capture_output=True)
+        if made.returncode == 0 and not os.path.exists(out):
+            os.replace(tmp, out)
+        elif os.path.exists(tmp):
+            os.remove(tmp)
+    return out if os.path.exists(out) else None
+
+
 def game_data(tag):
     return os.path.join(data_dir(), GAMES[tag][2])
 

@@ -562,6 +562,33 @@
    "script": [
     "60 SHOT:map"
    ]
+  },
+  {
+   "id": "sotn-chd-playstation",
+   "rules": [],
+   "form": "chd",
+   "golden": [],
+   "expect": "#195: Symphony of the Night's .chd is still a PlayStation game now that a .chd can be a Dreamcast disc: started from power-on, its serial (SLUS-00067) read and the BIOS's first pictures on the game's screen.",
+   "script": [
+    "600 SHOT:boot"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the PlayStation's serial",
+     "match": "game .*\\(SLUS-00067\\)"
+    },
+    {
+     "type": "log",
+     "what": "started from the .chd",
+     "match": "^start: .*\\.chd loaded"
+    },
+    {
+     "type": "no_log",
+     "what": "not taken for a Dreamcast game",
+     "match": "a Dreamcast game"
+    }
+   ]
   }
  ]
 }

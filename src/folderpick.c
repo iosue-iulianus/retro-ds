@@ -116,15 +116,16 @@ static void load_storages(View_* v, const char* select) {
 
 /* a file the folder's count is about: a RetroArch state, or a game of the system asked
  * (a disc's .bin tracks aside: its .cue counts) */
-static bool counted(FolderCount c, const char* name) {
+static bool counted(FolderCount c, const char* name, const char* full) {
 	size_t l = strlen(name);
 	const char* ext = strrchr(name, '.');
 	if (c == FC_STATES) return strstr(name, ".state") && (l < 4 || strcasecmp(name + l - 4, ".png"));
 	if (c == FC_XBOX) return ext && (!strcasecmp(ext, ".xiso") || !strcasecmp(ext, ".iso"));
-	if (c != FC_SNES && c != FC_PSX) return false;
-	const System* s = system_for_path(name);
-	if (!s || (ext && !strcasecmp(ext, ".bin"))) return false;
-	return s->id == (c == FC_SNES ? SYS_SNES : SYS_PSX);
+	if (c != FC_SNES && c != FC_PSX && c != FC_DC) return false;
+	if (ext && !strcasecmp(ext, ".bin")) return false;
+	const System* s = system_for_path(full); /* (the whole path: a .chd is the PlayStation's or the Dreamcast's by what's in it) */
+	if (!s) return false;
+	return s->id == (c == FC_SNES ? SYS_SNES : c == FC_PSX ? SYS_PSX : SYS_DC);
 }
 
 /* the folders in path (and how many files of the kind asked); the row of the folder named
@@ -147,7 +148,7 @@ static void load(View_* v, const char* path, const char* select) {
 		snprintf(full, sizeof(full), "%s/%s", strcmp(path, "/") ? path : "", e->d_name);
 		if (is_dir(full)) {
 			if (v->n < MAX_DIRS) v->names[v->n++] = strdup(e->d_name);
-		} else if (counted(v->ask->count, e->d_name)) {
+		} else if (counted(v->ask->count, e->d_name, full)) {
 			++v->counted;
 		}
 	}
@@ -234,6 +235,7 @@ static void foot_text(const View_* v, char* out, size_t n) {
 	case FC_STATES: snprintf(out, n, c ? trn("%d RetroArch state here", "%d RetroArch states here", c) : tr("No RetroArch states here"), c); break;
 	case FC_SNES: snprintf(out, n, c ? trn("%d Super Nintendo game here", "%d Super Nintendo games here", c) : tr("No Super Nintendo games here"), c); break;
 	case FC_PSX: snprintf(out, n, c ? trn("%d PlayStation game here", "%d PlayStation games here", c) : tr("No PlayStation games here"), c); break;
+	case FC_DC: snprintf(out, n, c ? trn("%d Dreamcast game here", "%d Dreamcast games here", c) : tr("No Dreamcast games here"), c); break;
 	case FC_XBOX: snprintf(out, n, c ? trn("%d Xbox game here", "%d Xbox games here", c) : tr("No Xbox games here"), c); break;
 	default: out[0] = 0;
 	}

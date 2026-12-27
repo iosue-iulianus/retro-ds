@@ -3102,8 +3102,8 @@ msgstr "SteamGridDB: %s"
 msgid "Submit a bug report"
 msgstr "バグ報告を送信"
 
-msgid "Super Nintendo games go in ROMs/snes, PlayStation discs (.cue and .bin, .chd or .pbp) in ROMs/psx, with the BIOS (scph5501.bin) in RetroDS/bios. Saves are the standard kind: copy them to a cartridge or memory card and back."
-msgstr "スーパーファミコンのゲームは ROMs/snes に、プレイステーションのディスク (.cue と .bin、.chd または .pbp) は ROMs/psx に、BIOS (scph5501.bin) は RetroDS/bios に。セーブデータは標準形式です: カートリッジやメモリーカードとの間でコピーできます。"
+msgid "Super Nintendo games go in ROMs/snes, PlayStation discs (.cue and .bin, .chd or .pbp) in ROMs/psx, with the BIOS (scph5501.bin) in RetroDS/bios, Dreamcast discs (.gdi or .chd) in ROMs/dreamcast. Saves are the standard kind: copy them to a cartridge or memory card and back."
+msgstr "スーパーファミコンのゲームは ROMs/snes に、プレイステーションのディスク (.cue と .bin、.chd または .pbp) は ROMs/psx に、BIOS (scph5501.bin) は RetroDS/bios に、Dreamcast のディスク (.gdi または .chd) は ROMs/dreamcast に。セーブデータは標準形式です: カートリッジやメモリーカードとの間でコピーできます。"
 
 msgid "Super Nintendo games only: PlayStation games use L2 and R2"
 msgstr "スーパーファミコンのゲームのみ: プレイステーションのゲームは L2 と R2 を使います"
@@ -3611,8 +3611,8 @@ msgstr "ここでの変更はすべてのゲームに保存されます"
 msgid "Changes here are saved for this game only"
 msgstr "ここでの変更はこのゲームだけに保存されます"
 
-msgid "Choose the folders your games are in. Super Nintendo games: .sfc or .smc. PlayStation games: .cue and .bin, .chd or .pbp. Xbox games: .xiso or .iso."
-msgstr "ゲームのあるフォルダを選んでください。スーパーファミコン：.sfc か .smc。PlayStation：.cue と .bin、.chd、.pbp。Xbox：.xiso か .iso。"
+msgid "Choose the folders your games are in. Super Nintendo games: .sfc or .smc. PlayStation games: .cue and .bin, .chd or .pbp. Dreamcast games: .gdi or .chd. Xbox games: .xiso or .iso."
+msgstr "ゲームのあるフォルダを選んでください。スーパーファミコン：.sfc か .smc。PlayStation：.cue と .bin、.chd、.pbp。Dreamcast：.gdi か .chd。Xbox：.xiso か .iso。"
 
 msgid "Couldn't open Android's settings: allow All files access for RetroDS there."
 msgstr "Android の設定を開けませんでした。そこで RetroDS にすべてのファイルへのアクセスを許可してください。"
@@ -3725,11 +3725,20 @@ msgstr "PlayStation の BIOS が見つかりました：scph5501.bin、正しい
 msgid "PlayStation games"
 msgstr "PlayStation のゲーム"
 
+msgid "Dreamcast games"
+msgstr "Dreamcast のゲーム"
+
 msgid "PlayStation games are read from %s (subfolders too)."
 msgstr "PlayStation のゲームは %s から読み込みます（サブフォルダも）。"
 
+msgid "Dreamcast games are read from %s (subfolders too)."
+msgstr "Dreamcast のゲームは %s から読み込みます（サブフォルダも）。"
+
 msgid "PlayStation games are read from a psx folder beside the Super Nintendo's."
 msgstr "PlayStation のゲームはスーパーファミコンの隣の psx フォルダから読み込みます。"
+
+msgid "Dreamcast games are read from a dreamcast folder beside the Super Nintendo's."
+msgstr "Dreamcast のゲームはスーパーファミコンの隣の dreamcast フォルダから読み込みます。"
 
 msgid "PlayStation games need their BIOS: put scph5501.bin in RetroDS/bios."
 msgstr "PlayStation のゲームには BIOS が必要です：scph5501.bin を RetroDS/bios に入れてください。"
@@ -3797,8 +3806,8 @@ msgstr "対応ゲームには、そのゲーム自身のアートで描いた 2 
 msgid "The folder your Xbox games (.xiso or .iso) are in. RetroDS passes it to RetroDX, which sets up and starts NFL 2K5."
 msgstr "Xbox ゲーム（.xiso か .iso）のあるフォルダ。RetroDS はこれを RetroDX に渡し、RetroDX が NFL 2K5 を準備して起動します。"
 
-msgid "The folders your games are in. Super Nintendo games: .sfc or .smc. PlayStation games: .cue and .bin, .chd or .pbp. Xbox games: .xiso or .iso."
-msgstr "ゲームのあるフォルダ。スーパーファミコン：.sfc か .smc。PlayStation：.cue と .bin、.chd、.pbp。Xbox：.xiso か .iso。"
+msgid "The folders your games are in. Super Nintendo games: .sfc or .smc. PlayStation games: .cue and .bin, .chd or .pbp. Dreamcast games: .gdi or .chd. Xbox games: .xiso or .iso."
+msgstr "ゲームのあるフォルダ。スーパーファミコン：.sfc か .smc。PlayStation：.cue と .bin、.chd、.pbp。Dreamcast：.gdi か .chd。Xbox：.xiso か .iso。"
 
 msgid "The game"
 msgstr "ゲーム"
@@ -4099,6 +4108,10 @@ msgid "%d PlayStation game here"
 msgid_plural "%d PlayStation games here"
 msgstr[0] "ここに PlayStation のゲームが %d 本"
 
+msgid "%d Dreamcast game here"
+msgid_plural "%d Dreamcast games here"
+msgstr[0] "ここに Dreamcast のゲームが %d 本"
+
 msgid "%d screenshot"
 msgid_plural "%d screenshots"
 msgstr[0] "%d 枚のスクリーンショット"
@@ -4230,6 +4243,9 @@ msgstr "すべてのボタンを割り当て"
 
 msgid "No PlayStation games here"
 msgstr "ここに PlayStation のゲームはありません"
+
+msgid "No Dreamcast games here"
+msgstr "ここに Dreamcast のゲームはありません"
 
 msgid "No Super Nintendo games here"
 msgstr "ここにスーパーファミコンのゲームはありません"

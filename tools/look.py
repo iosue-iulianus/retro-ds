@@ -179,11 +179,13 @@ def parse_script(text, tag, out):
 
 def run(game, state="fresh", script="", out=None, settings=None, save=None, scale=0.5, screen="both", raw=False,
         every_frame=False, paced=False, timeout=600, keep_work=False, env_extra=None, app=None, logos=None, home=None,
-        extra_roms=None, fill_games=0):
+        extra_roms=None, fill_games=0, folders=None, disc=None):
     """Runs the app; returns {"shots": {name: png}, "sheets": {name: png},
     "windows": {name: PIL window picture}, "log": text, "secs": s, "work": dir, "code": exit status}."""
     tag = games.tag_of(game)
     rom = games.rom(tag) if tag in games.GAMES and not os.path.exists(game) else os.path.abspath(game)
+    if disc:
+        rom = disc   # (the game's disc in another form, its .chd: games.form, #195; states and data stay the tag's)
     if not rom or not os.path.exists(rom):
         raise SystemExit("no ROM for %s (tools/games.py lists where they're looked for)" % game)
     out = os.path.abspath(out or os.path.join(REPO, "build", "look", "%s-%s" % (tag or "game", os.path.splitext(os.path.basename(state))[0])))
@@ -240,6 +242,21 @@ def run(game, state="fresh", script="", out=None, settings=None, save=None, scal
     for i in range(fill_games):
         with open(os.path.join(romdir, "Test game %02d.sfc" % (i + 1)), "wb") as f:
             f.write(b"RetroDS test game %02d\n" % (i + 1) * 64)
+    # (folders: more folders beside the run's ROM folder, {name: [tags]}: each
+    # with those games' ROMs or discs linked in, a disc in a folder of its
+    # own; a setting names one as "{work}/name": a system's own games
+    # folder, chosen or the one beside the Super Nintendo's, #196)
+    for name, tags in (folders or {}).items():
+        os.makedirs(os.path.join(work, name), exist_ok=True)
+        for t in tags:
+            x = games.rom(t)
+            if not x:
+                raise SystemExit("no ROM for %s (tools/games.py lists where they're looked for)" % t)
+            xs = [os.path.basename(x)] + disc_tracks(x)
+            into = os.path.join(work, name, t) if len(xs) > 1 else os.path.join(work, name)
+            os.makedirs(into, exist_ok=True)
+            for n in xs:
+                os.symlink(os.path.join(os.path.dirname(x), n), os.path.join(into, n))
     rom = os.path.join(romdir, os.path.basename(rom))
     if save:
         src = save if os.path.exists(save) else os.path.join(games.game_data(tag), save)
@@ -273,6 +290,8 @@ def run(game, state="fresh", script="", out=None, settings=None, save=None, scal
             v = os.path.join(work, "xbox")
             os.makedirs(v, exist_ok=True)
             xbox_disc.make(os.path.join(v, "ESPN NFL 2K5 (USA).xiso"))
+        if isinstance(v, str) and v.startswith("{work}/"):
+            v = os.path.join(work, v[len("{work}/"):])
         cmd.append("--%s=%s" % (k, v))
     if state == "list":
         # (no game started: the app opens at its game list, with this run's

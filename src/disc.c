@@ -1,5 +1,6 @@
 /* PlayStation discs (see disc.h): the first data track of a .cue, .chd
- * or .pbp, and the ISO 9660 file system on it as far as SYSTEM.CNF. */
+ * or .pbp, and the ISO 9660 file system on it as far as SYSTEM.CNF. And a
+ * Dreamcast disc's header, from its .gdi or .chd. */
 #include "disc.h"
 #include "emu.h"
 
@@ -299,7 +300,7 @@ static bool serial_from_cnf(const char* cnf, char* out, size_t n) {
 	return false;
 }
 
-/* A Dreamcast disc (.gdi: a list of its tracks' files): the first sector
+/* A Dreamcast disc as a .gdi (a list of its tracks' files): the first sector
  * of its third track, the first of the high-density area, where the game's
  * header is (IP.BIN: "SEGA SEGAKATANA", the disc's number of its set at
  * 0x2B, the product number at 0x40). */
@@ -338,12 +339,84 @@ static bool gdi_header(const char* gdiPath, uint8_t head[256]) {
 	return ok;
 }
 
+/* A GD-ROM's track `index` (from 0) in a .chd's track list: chdman's CHGD
+ * lines, CHGT in its oldest (a CD's are CHT2 or CHTR: disc_open's) */
+static bool chd_gd_track(chd_file* chd, int index, char type[32], int* frames, int* pregapKept) {
+	char meta[256] = "", sub[32], pgType[32] = "", pgSub[32];
+	int track = 0, pad = 0, pregap = 0, postgap = 0;
+	uint32_t len = 0;
+	if (chd_get_metadata(chd, GDROM_TRACK_METADATA_TAG, (uint32_t) index, meta, sizeof meta - 1, &len, NULL, NULL) != CHDERR_NONE &&
+	    chd_get_metadata(chd, GDROM_OLD_METADATA_TAG, (uint32_t) index, meta, sizeof meta - 1, &len, NULL, NULL) != CHDERR_NONE)
+		return false;
+	meta[len < sizeof meta ? len : sizeof meta - 1] = 0;
+	*frames = 0;
+	if (sscanf(meta, "TRACK:%d TYPE:%31s SUBTYPE:%31s FRAMES:%d PAD:%d PREGAP:%d PGTYPE:%31s PGSUB:%31s POSTGAP:%d", &track, type, sub,
+	           frames, &pad, &pregap, pgType, pgSub, &postgap) < 4)
+		return false;
+	/* (a pregap kept in the file, "V" in PGTYPE, comes before index 01) */
+	*pregapKept = pregap > 0 && pgType[0] == 'V' ? pregap : 0;
+	return track == index + 1 && *frames > 0;
+}
+
+bool disc_is_gdrom(const char* path) {
+	const char* dot = strrchr(path, '.');
+	chd_file* chd = NULL;
+	if (!dot || strcasecmp(dot, ".chd") || chd_open(path, CHD_OPEN_READ, NULL, &chd) != CHDERR_NONE) return false;
+	char type[32];
+	int frames, pregap;
+	bool gd = chd_gd_track(chd, 0, type, &frames, &pregap);
+	chd_close(chd);
+	return gd;
+}
+
+/* The same header from a .chd of a GD-ROM: its third track's first sector.
+ * A track's frames follow the one before's, each track rounded up to 4
+ * frames (as chdman stores them, and Flycast reads them); FRAMES counts
+ * the padding up to the next track, which is in the file too. */
+static bool chd_gd_header(const char* path, uint8_t head[256]) {
+	chd_file* chd = NULL;
+	if (chd_open(path, CHD_OPEN_READ, NULL, &chd) != CHDERR_NONE) return false;
+	const chd_header* h = chd_get_header(chd);
+	char type[32] = "";
+	uint32_t at = 0;
+	bool ok = h->hunkbytes && h->hunkbytes % CD_FRAME_SIZE == 0;
+	for (int i = 0; ok && i < 3; ++i) {
+		int frames = 0, pregap = 0;
+		ok = chd_gd_track(chd, i, type, &frames, &pregap);
+		if (i < 2) at += ((uint32_t) frames + CD_TRACK_PADDING - 1) / CD_TRACK_PADDING * CD_TRACK_PADDING;
+		else at += (uint32_t) pregap;
+	}
+	int data = !strcmp(type, "MODE1_RAW") ? 16 : !strcmp(type, "MODE1") ? 0 : -1;
+	uint8_t* hunk = ok && data >= 0 ? malloc(h->hunkbytes) : NULL;
+	ok = false;
+	if (hunk) {
+		uint32_t perHunk = h->hunkbytes / CD_FRAME_SIZE;
+		if (chd_read(chd, at / perHunk, hunk) == CHDERR_NONE) {
+			memcpy(head, hunk + (at % perHunk) * CD_FRAME_SIZE + data, 256);
+			ok = !memcmp(head, "SEGA SEGAKATANA", 15);
+		}
+		free(hunk);
+	}
+	chd_close(chd);
+	return ok;
+}
+
+static bool is_gdi(const char* path) {
+	const char* dot = strrchr(path, '.');
+	return dot && !strcasecmp(dot, ".gdi");
+}
+
+/* a Dreamcast disc's header, from its .gdi or its .chd (false for any other disc) */
+static bool dc_header(const char* discPath, uint8_t head[256]) {
+	return is_gdi(discPath) ? gdi_header(discPath, head) : chd_gd_header(discPath, head);
+}
+
 /* "MK-51117"; a later disc of a set gets its number after it ("MK-51052-2"),
  * the first is the product number alone (the name Flycast gives the game's
  * VMU file) */
-static bool gdi_code(const char* gdiPath, char* out, size_t n) {
+static bool dc_code(const char* discPath, char* out, size_t n) {
 	uint8_t head[256];
-	if (!gdi_header(gdiPath, head)) return false;
+	if (!dc_header(discPath, head)) return false;
 	char code[16];
 	size_t k = 0;
 	for (int i = 0; i < 10; ++i) {
@@ -359,15 +432,10 @@ static bool gdi_code(const char* gdiPath, char* out, size_t n) {
 	return true;
 }
 
-static bool is_gdi(const char* path) {
-	const char* dot = strrchr(path, '.');
-	return dot && !strcasecmp(dot, ".gdi");
-}
-
 bool disc_dc_date(const char* discPath, char date[9]) {
 	uint8_t head[256];
 	date[0] = 0;
-	if (!is_gdi(discPath) || !gdi_header(discPath, head)) return false;
+	if (!dc_header(discPath, head)) return false; /* (a PlayStation disc has no such header) */
 	for (int i = 0; i < 8; ++i) {
 		if (head[0x50 + i] < '0' || head[0x50 + i] > '9') return false;
 		date[i] = (char) head[0x50 + i];
@@ -377,7 +445,10 @@ bool disc_dc_date(const char* discPath, char date[9]) {
 }
 
 bool disc_code(const char* discPath, char* out, size_t n) {
-	if (is_gdi(discPath)) return gdi_code(discPath, out, n);
+	if (is_gdi(discPath)) return dc_code(discPath, out, n);
+	/* (a .chd of a GD-ROM: a Dreamcast disc; any other is read as a PlayStation's) */
+	const char* dot = strrchr(discPath, '.');
+	if (dot && !strcasecmp(dot, ".chd") && dc_code(discPath, out, n)) return true;
 	Disc* d = disc_open(discPath);
 	if (!d) return false;
 	uint8_t pvd[2048];

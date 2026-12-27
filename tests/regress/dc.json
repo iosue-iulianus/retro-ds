@@ -419,6 +419,154 @@
      "match": "vmusync: 1 card\\(s\\) written to the VMU Pro"
     }
    ]
+  },
+  {
+   "id": "dc-chd-start",
+   "rules": [
+    "DC-1",
+    "DC-2"
+   ],
+   "form": "chd",
+   "golden": [],
+   "expect": "#195: Code: Veronica from its .chd (chdman's, from the test .gdi), from power-on: a Dreamcast game by what's in the file, the .gdi's product number (T1204N), on the top screen with its VMU below. boot (15 s): the game has written its VMU picture, as from the .gdi.",
+   "script": [
+    "900 SHOT:boot"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the game on the top screen",
+     "match": "screens: a Dreamcast game, on the top screen"
+    },
+    {
+     "type": "log",
+     "what": "the disc's product number",
+     "match": "game .*\\(T1204N\\)"
+    },
+    {
+     "type": "uniform",
+     "what": "the VMU's glass, lit once the game draws",
+     "color": "#aaccaa",
+     "frac": 0.4,
+     "shot": "boot",
+     "screen": "bottom",
+     "rect": [
+      380,
+      276,
+      900,
+      620
+     ]
+    },
+    {
+     "type": "uniform",
+     "what": "the game's dark pixels on it",
+     "color": "#08104a",
+     "frac": 0.05,
+     "shot": "boot",
+     "screen": "bottom",
+     "rect": [
+      380,
+      276,
+      900,
+      620
+     ]
+    },
+    {
+     "type": "log",
+     "what": "started from the .chd",
+     "match": "^start: .*\\.chd loaded"
+    }
+   ],
+   "timeout": 900
+  },
+  {
+   "id": "dc-chd-gdi-state",
+   "rules": [
+    "DC-14"
+   ],
+   "form": "chd",
+   "golden": [],
+   "before": {
+    "state": "code-veronica/cell-first-room",
+    "script": [
+     "60 SHOT:gdi"
+    ]
+   },
+   "expect": "#195: the game closed in the cell on its .gdi (its automatic state kept), then started from the .chd of the same disc in the same RetroDS folder: it picks up in the cell, the heartbeat over FINE on its VMU.",
+   "script": [
+    "60 SHOT:chd"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the .gdi's automatic state loaded on the .chd",
+     "match": "^load state: .*\\.auto\\.state: loaded"
+    },
+    {
+     "type": "log",
+     "what": "the same game",
+     "match": "game .*\\(T1204N\\)"
+    },
+    {
+     "type": "log",
+     "what": "started from the .chd",
+     "match": "^start: .*\\.chd loaded"
+    },
+    {
+     "type": "uniform",
+     "what": "the lit glass",
+     "color": "#aaccaa",
+     "frac": 0.4,
+     "shot": "chd",
+     "screen": "bottom",
+     "rect": [
+      380,
+      276,
+      900,
+      620
+     ]
+    },
+    {
+     "type": "uniform",
+     "what": "the heartbeat and FINE in the VMU's dark ink",
+     "color": "#08104a",
+     "frac": 0.1,
+     "shot": "chd",
+     "screen": "bottom",
+     "rect": [
+      380,
+      276,
+      900,
+      620
+     ]
+    }
+   ]
+  },
+  {
+   "id": "dc-chd-vmu-cards",
+   "rules": [
+    "DC-14",
+    "DC-11"
+   ],
+   "form": "chd",
+   "state": "list",
+   "golden": [],
+   "env": {
+    "RETRODS_NOW": "1797721200",
+    "RETRODS_VMUSYNC_GAME": "T1204N",
+    "RETRODS_VMUSYNC": "duo={data}/flycast-cards;pro={out};records={out}/records.txt;data={out};address=192.168.0.53"
+   },
+   "expect": "#195: the VMU cards page with the .chd in the list: Code: Veronica's card on the Duo (the one its .gdi had: the card goes by the product number) with its save.",
+   "script": [
+    "60 SHOT:page"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "its card on the Duo read",
+     "match": "vmusync: Resident Evil \\- Code Veronica \\(T1204N\\): the Duo's card there"
+    }
+   ]
   }
  ]
 }

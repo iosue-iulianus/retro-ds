@@ -3102,8 +3102,8 @@ msgstr "SteamGridDB：%s"
 msgid "Submit a bug report"
 msgstr "提交錯誤報告"
 
-msgid "Super Nintendo games go in ROMs/snes, PlayStation discs (.cue and .bin, .chd or .pbp) in ROMs/psx, with the BIOS (scph5501.bin) in RetroDS/bios. Saves are the standard kind: copy them to a cartridge or memory card and back."
-msgstr "超級任天堂遊戲放在 ROMs/snes，PlayStation 光碟（.cue 和 .bin、.chd 或 .pbp）放在 ROMs/psx，BIOS (scph5501.bin) 放在 RetroDS/bios。存檔是標準格式：可以複製到卡匣或記憶卡，也可以複製回來。"
+msgid "Super Nintendo games go in ROMs/snes, PlayStation discs (.cue and .bin, .chd or .pbp) in ROMs/psx, with the BIOS (scph5501.bin) in RetroDS/bios, Dreamcast discs (.gdi or .chd) in ROMs/dreamcast. Saves are the standard kind: copy them to a cartridge or memory card and back."
+msgstr "超級任天堂遊戲放在 ROMs/snes，PlayStation 光碟（.cue 和 .bin、.chd 或 .pbp）放在 ROMs/psx，BIOS (scph5501.bin) 放在 RetroDS/bios，Dreamcast 光碟（.gdi 或 .chd）放在 ROMs/dreamcast。存檔是標準格式：可以複製到卡匣或記憶卡，也可以複製回來。"
 
 msgid "Super Nintendo games only: PlayStation games use L2 and R2"
 msgstr "僅限超級任天堂遊戲：PlayStation 遊戲使用 L2 和 R2"
@@ -3611,8 +3611,8 @@ msgstr "這裡的變更會儲存給所有遊戲"
 msgid "Changes here are saved for this game only"
 msgstr "這裡的變更只儲存給這個遊戲"
 
-msgid "Choose the folders your games are in. Super Nintendo games: .sfc or .smc. PlayStation games: .cue and .bin, .chd or .pbp. Xbox games: .xiso or .iso."
-msgstr "選擇你的遊戲所在的資料夾。超級任天堂遊戲：.sfc 或 .smc。PlayStation 遊戲：.cue 和 .bin、.chd 或 .pbp。Xbox 遊戲：.xiso 或 .iso。"
+msgid "Choose the folders your games are in. Super Nintendo games: .sfc or .smc. PlayStation games: .cue and .bin, .chd or .pbp. Dreamcast games: .gdi or .chd. Xbox games: .xiso or .iso."
+msgstr "選擇你的遊戲所在的資料夾。超級任天堂遊戲：.sfc 或 .smc。PlayStation 遊戲：.cue 和 .bin、.chd 或 .pbp。Dreamcast 遊戲：.gdi 或 .chd。Xbox 遊戲：.xiso 或 .iso。"
 
 msgid "Couldn't open Android's settings: allow All files access for RetroDS there."
 msgstr "無法開啟 Android 設定：請在那裡允許 RetroDS 存取所有檔案。"
@@ -3725,11 +3725,20 @@ msgstr "已找到 PlayStation BIOS：scph5501.bin，正確的那一個。"
 msgid "PlayStation games"
 msgstr "PlayStation 遊戲"
 
+msgid "Dreamcast games"
+msgstr "Dreamcast 遊戲"
+
 msgid "PlayStation games are read from %s (subfolders too)."
 msgstr "PlayStation 遊戲從 %s 讀取（包括子資料夾）。"
 
+msgid "Dreamcast games are read from %s (subfolders too)."
+msgstr "Dreamcast 遊戲從 %s 讀取（包括子資料夾）。"
+
 msgid "PlayStation games are read from a psx folder beside the Super Nintendo's."
 msgstr "PlayStation 遊戲從超級任天堂資料夾旁邊的 psx 資料夾讀取。"
+
+msgid "Dreamcast games are read from a dreamcast folder beside the Super Nintendo's."
+msgstr "Dreamcast 遊戲從超級任天堂資料夾旁邊的 dreamcast 資料夾讀取。"
 
 msgid "PlayStation games need their BIOS: put scph5501.bin in RetroDS/bios."
 msgstr "PlayStation 遊戲需要 BIOS：把 scph5501.bin 放進 RetroDS/bios。"
@@ -3797,8 +3806,8 @@ msgstr "支援的遊戲有用遊戲本身圖片畫出的副屏，可以觸控。
 msgid "The folder your Xbox games (.xiso or .iso) are in. RetroDS passes it to RetroDX, which sets up and starts NFL 2K5."
 msgstr "你的 Xbox 遊戲（.xiso 或 .iso）所在的資料夾。RetroDS 把它交給 RetroDX，由 RetroDX 設定並啟動 NFL 2K5。"
 
-msgid "The folders your games are in. Super Nintendo games: .sfc or .smc. PlayStation games: .cue and .bin, .chd or .pbp. Xbox games: .xiso or .iso."
-msgstr "你的遊戲所在的資料夾。超級任天堂遊戲：.sfc 或 .smc。PlayStation 遊戲：.cue 和 .bin、.chd 或 .pbp。Xbox 遊戲：.xiso 或 .iso。"
+msgid "The folders your games are in. Super Nintendo games: .sfc or .smc. PlayStation games: .cue and .bin, .chd or .pbp. Dreamcast games: .gdi or .chd. Xbox games: .xiso or .iso."
+msgstr "你的遊戲所在的資料夾。超級任天堂遊戲：.sfc 或 .smc。PlayStation 遊戲：.cue 和 .bin、.chd 或 .pbp。Dreamcast 遊戲：.gdi 或 .chd。Xbox 遊戲：.xiso 或 .iso。"
 
 msgid "The game"
 msgstr "遊戲"
@@ -4099,6 +4108,10 @@ msgid "%d PlayStation game here"
 msgid_plural "%d PlayStation games here"
 msgstr[0] "這裡有 %d 個 PlayStation 遊戲"
 
+msgid "%d Dreamcast game here"
+msgid_plural "%d Dreamcast games here"
+msgstr[0] "這裡有 %d 個 Dreamcast 遊戲"
+
 msgid "%d screenshot"
 msgid_plural "%d screenshots"
 msgstr[0] "%d 張截圖"
@@ -4230,6 +4243,9 @@ msgstr "對映所有按鍵"
 
 msgid "No PlayStation games here"
 msgstr "這裡沒有 PlayStation 遊戲"
+
+msgid "No Dreamcast games here"
+msgstr "這裡沒有 Dreamcast 遊戲"
 
 msgid "No Super Nintendo games here"
 msgstr "這裡沒有超級任天堂遊戲"

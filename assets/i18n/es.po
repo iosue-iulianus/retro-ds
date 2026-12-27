@@ -3105,8 +3105,8 @@ msgstr "SteamGridDB: %s"
 msgid "Submit a bug report"
 msgstr "Enviar un informe de error"
 
-msgid "Super Nintendo games go in ROMs/snes, PlayStation discs (.cue and .bin, .chd or .pbp) in ROMs/psx, with the BIOS (scph5501.bin) in RetroDS/bios. Saves are the standard kind: copy them to a cartridge or memory card and back."
-msgstr "Los juegos de Super Nintendo van en ROMs/snes, los discos de PlayStation (.cue y .bin, .chd o .pbp) en ROMs/psx, con la BIOS (scph5501.bin) en RetroDS/bios. Las partidas son del tipo estándar: cópialas a un cartucho o tarjeta de memoria y de vuelta."
+msgid "Super Nintendo games go in ROMs/snes, PlayStation discs (.cue and .bin, .chd or .pbp) in ROMs/psx, with the BIOS (scph5501.bin) in RetroDS/bios, Dreamcast discs (.gdi or .chd) in ROMs/dreamcast. Saves are the standard kind: copy them to a cartridge or memory card and back."
+msgstr "Los juegos de Super Nintendo van en ROMs/snes, los discos de PlayStation (.cue y .bin, .chd o .pbp) en ROMs/psx, con la BIOS (scph5501.bin) en RetroDS/bios, los discos de Dreamcast (.gdi o .chd) en ROMs/dreamcast. Las partidas son del tipo estándar: cópialas a un cartucho o tarjeta de memoria y de vuelta."
 
 msgid "Super Nintendo games only: PlayStation games use L2 and R2"
 msgstr "Solo juegos de Super Nintendo: los juegos de PlayStation usan L2 y R2"
@@ -3614,8 +3614,8 @@ msgstr "Los cambios aquí se guardan para todos los juegos"
 msgid "Changes here are saved for this game only"
 msgstr "Los cambios aquí se guardan solo para este juego"
 
-msgid "Choose the folders your games are in. Super Nintendo games: .sfc or .smc. PlayStation games: .cue and .bin, .chd or .pbp. Xbox games: .xiso or .iso."
-msgstr "Elige las carpetas donde están tus juegos. Juegos de Super Nintendo: .sfc o .smc. Juegos de PlayStation: .cue y .bin, .chd o .pbp. Juegos de Xbox: .xiso o .iso."
+msgid "Choose the folders your games are in. Super Nintendo games: .sfc or .smc. PlayStation games: .cue and .bin, .chd or .pbp. Dreamcast games: .gdi or .chd. Xbox games: .xiso or .iso."
+msgstr "Elige las carpetas donde están tus juegos. Juegos de Super Nintendo: .sfc o .smc. Juegos de PlayStation: .cue y .bin, .chd o .pbp. Juegos de Dreamcast: .gdi o .chd. Juegos de Xbox: .xiso o .iso."
 
 msgid "Couldn't open Android's settings: allow All files access for RetroDS there."
 msgstr "No se pudieron abrir los ajustes de Android: permite allí el acceso a todos los archivos para RetroDS."
@@ -3728,11 +3728,20 @@ msgstr "BIOS de PlayStation encontrada: scph5501.bin, la correcta."
 msgid "PlayStation games"
 msgstr "Juegos de PlayStation"
 
+msgid "Dreamcast games"
+msgstr "Juegos de Dreamcast"
+
 msgid "PlayStation games are read from %s (subfolders too)."
 msgstr "Los juegos de PlayStation se leen de %s (también subcarpetas)."
 
+msgid "Dreamcast games are read from %s (subfolders too)."
+msgstr "Los juegos de Dreamcast se leen de %s (también subcarpetas)."
+
 msgid "PlayStation games are read from a psx folder beside the Super Nintendo's."
 msgstr "Los juegos de PlayStation se leen de una carpeta psx junto a la de Super Nintendo."
+
+msgid "Dreamcast games are read from a dreamcast folder beside the Super Nintendo's."
+msgstr "Los juegos de Dreamcast se leen de una carpeta dreamcast junto a la de Super Nintendo."
 
 msgid "PlayStation games need their BIOS: put scph5501.bin in RetroDS/bios."
 msgstr "Los juegos de PlayStation necesitan su BIOS: pon scph5501.bin en RetroDS/bios."
@@ -3800,8 +3809,8 @@ msgstr "Los juegos compatibles tienen una segunda pantalla dibujada con el propi
 msgid "The folder your Xbox games (.xiso or .iso) are in. RetroDS passes it to RetroDX, which sets up and starts NFL 2K5."
 msgstr "La carpeta con tus juegos de Xbox (.xiso o .iso). RetroDS se la pasa a RetroDX, que prepara e inicia NFL 2K5."
 
-msgid "The folders your games are in. Super Nintendo games: .sfc or .smc. PlayStation games: .cue and .bin, .chd or .pbp. Xbox games: .xiso or .iso."
-msgstr "Las carpetas de tus juegos. Juegos de Super Nintendo: .sfc o .smc. Juegos de PlayStation: .cue y .bin, .chd o .pbp. Juegos de Xbox: .xiso o .iso."
+msgid "The folders your games are in. Super Nintendo games: .sfc or .smc. PlayStation games: .cue and .bin, .chd or .pbp. Dreamcast games: .gdi or .chd. Xbox games: .xiso or .iso."
+msgstr "Las carpetas de tus juegos. Juegos de Super Nintendo: .sfc o .smc. Juegos de PlayStation: .cue y .bin, .chd o .pbp. Juegos de Dreamcast: .gdi o .chd. Juegos de Xbox: .xiso o .iso."
 
 msgid "The game"
 msgstr "El juego"
@@ -4104,6 +4113,11 @@ msgid_plural "%d PlayStation games here"
 msgstr[0] "%d juego de PlayStation aquí"
 msgstr[1] "%d juegos de PlayStation aquí"
 
+msgid "%d Dreamcast game here"
+msgid_plural "%d Dreamcast games here"
+msgstr[0] "%d juego de Dreamcast aquí"
+msgstr[1] "%d juegos de Dreamcast aquí"
+
 msgid "%d screenshot"
 msgid_plural "%d screenshots"
 msgstr[0] "%d captura"
@@ -4238,6 +4252,9 @@ msgstr "Asignar todos los botones"
 
 msgid "No PlayStation games here"
 msgstr "No hay juegos de PlayStation aquí"
+
+msgid "No Dreamcast games here"
+msgstr "No hay juegos de Dreamcast aquí"
 
 msgid "No Super Nintendo games here"
 msgstr "No hay juegos de Super Nintendo aquí"

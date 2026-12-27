@@ -18,7 +18,7 @@ typedef enum {
 } FolderPick;
 
 /* what the folder shown holds, said over the buttons ("5 RetroArch states here") */
-typedef enum { FC_NONE, FC_STATES, FC_SNES, FC_PSX, FC_XBOX } FolderCount;
+typedef enum { FC_NONE, FC_STATES, FC_SNES, FC_PSX, FC_DC, FC_XBOX } FolderCount;
 
 typedef struct {
 	const char* title;     /* the page's heading */
