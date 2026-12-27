@@ -17,6 +17,11 @@
  * number in its header ("T1204N"; "MK-51052-2" for a set's second disc).
  * False if the disc or its data track can't be read. */
 bool disc_code(const char* discPath, char* out, size_t n);
+/* The same, and whether it's a Dreamcast disc: a .chd is opened once for
+ * both (#192). dreamcast is set even when the code can't be read. */
+bool disc_code_system(const char* discPath, char* out, size_t n, bool* dreamcast);
+/* How many times a .chd has been opened so far (the game list's scan logs its own) */
+int disc_chd_opens(void);
 
 /* Is this .chd a Dreamcast disc (a GD-ROM, by the kind of its track list),
  * not a PlayStation one (#195)? Opens the file: system_for_path keeps the

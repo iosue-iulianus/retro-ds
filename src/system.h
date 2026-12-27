@@ -58,4 +58,8 @@ const System* system_for_path(const char* path);
 /* Does any system take this file name as a game? */
 bool system_is_game_name(const char* name);
 
+/* Which system a .chd is for, learned elsewhere (its code read, or the game
+ * list's codes.cache): system_for_path doesn't open it to ask (#192). */
+void system_chd_known(const char* path, bool dreamcast);
+
 #endif

@@ -6,6 +6,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <strings.h>
 #include <sys/stat.h>
 
 #define PATCH_MAX_ROM (32u * 1024 * 1024) /* (an SNES ROM is at most 12 MB with its expansions) */
@@ -26,6 +27,21 @@ bool patch_find(const char* romPath, char* out, size_t outSize) {
 		if (stat(out, &st) == 0 && S_ISREG(st.st_mode)) return true;
 	}
 	return false;
+}
+
+bool patch_is_beside(const char* name, const char* romFile) {
+	static const char* const exts[] = { ".ips", ".ups", ".bps", ".xdelta", ".vcdiff" };
+	const char* dot = strrchr(romFile, '.');
+	size_t stem = dot ? (size_t) (dot - romFile) : strlen(romFile);
+	if (strncasecmp(name, romFile, stem)) return false;
+	for (size_t i = 0; i < sizeof(exts) / sizeof(exts[0]); ++i)
+		if (!strcasecmp(name + stem, exts[i])) return true;
+	return false;
+}
+
+bool patch_is_name(const char* name) {
+	const char* dot = strrchr(name, '.');
+	return dot && patch_is_beside(dot, ".");
 }
 
 const char* patch_name(const char* path) {
