@@ -133,10 +133,10 @@ Con3DPose console_pose_close(int kind, double t) {
 	p.discScale = 1;
 	p.halo = 0.5f * p.light;
 	/* the camera stays, drifting; then the console spins round, faster and faster, and is gone */
-	float k = clamp01((float) ((t - spin_at(kind)) / SPIN_LEN)), high = (c->disc > 0 ? 44 : 27) * PI_F / 180, round = (float) (-9 - 3 * t) * PI_F / 180;
+	float k = clamp01((float) ((t - spin_at(kind)) / SPIN_LEN)), high = (c->disc > 0 ? 44 : 27) * PI_F / 180, round = (float) (-9 + 4 * t) * PI_F / 180;
 	float far = mix(c->to, c->from, k * k);
 	p.eye[0] = far * cosf(high) * sinf(round), p.eye[1] = far * sinf(high) + c->high, p.eye[2] = far * cosf(high) * cosf(round);
-	p.turn = 2 * PI_F * 1.25f * k * k;
+	p.turn = -2 * PI_F * 1.25f * k * k; /* (clockwise from above, as it drifts: the owner) */
 	float left = 1 - ease((k - 0.5) / 0.5);
 	p.exposure = 0.95f * left;
 	p.floor = (0.14f + 0.36f * p.glow) * left;
