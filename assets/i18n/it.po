@@ -4360,11 +4360,29 @@ msgstr "Contatori sullo schermo di gioco"
 msgid "Hide: bananas, KONG letters, tokens and lives only on the second screen."
 msgstr "Nascondi: banane, lettere KONG, gettoni e vite solo sul secondo schermo."
 
+msgid "Behind the second screen's pages: Wrinkly's television, snowy mountains, the file select's shelves, or the map of the world you're in."
+msgstr "Dietro le pagine del secondo schermo: il televisore di Wrinkly, montagne innevate, gli scaffali della scelta della partita o la mappa del mondo in cui ti trovi."
+
+msgid "Television"
+msgstr "Televisore"
+
+msgid "Mountains"
+msgstr "Montagne"
+
+msgid "File select"
+msgstr "Scelta della partita"
+
+msgid "World map"
+msgstr "Mappa del mondo"
+
 msgid "Hide: bananas, KONG letters, coins and lives only on the second screen."
 msgstr "Nascondi: banane, lettere KONG, monete e vite solo sul secondo schermo."
 
 msgid "In a level, your letters, coins, lives and the bonus rooms won; on the map, what's still to find in each level."
 msgstr "In un livello, le tue lettere, le monete, le vite e le stanze bonus vinte; sulla mappa, cosa manca in ogni livello."
+
+msgid "In a level, your letters, coins, lives and the bonus rooms won; on the maps, what's still to find, your items and your birds."
+msgstr "In un livello, le tue lettere, le monete, le vite e le stanze bonus vinte; sulle mappe, cosa manca, i tuoi oggetti e i tuoi uccelli."
 
 #: src/game_mmx.c
 msgid "The weapons screen, always in view: tap a weapon to switch to it, a Sub Tank twice to use it; at the stage select, what you've found in each stage."

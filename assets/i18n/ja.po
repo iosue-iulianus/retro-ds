@@ -4351,11 +4351,29 @@ msgstr "ゲーム画面のカウンター"
 msgid "Hide: bananas, KONG letters, tokens and lives only on the second screen."
 msgstr "非表示: バナナ、KONG の文字、トークン、残り人数は 2 画面目だけに表示します。"
 
+msgid "Behind the second screen's pages: Wrinkly's television, snowy mountains, the file select's shelves, or the map of the world you're in."
+msgstr "2つ目の画面のページの背景：リンクリーのテレビ、雪山、ファイル選択の棚、または今いるワールドのマップ。"
+
+msgid "Television"
+msgstr "テレビ"
+
+msgid "Mountains"
+msgstr "雪山"
+
+msgid "File select"
+msgstr "ファイル選択"
+
+msgid "World map"
+msgstr "ワールドマップ"
+
 msgid "Hide: bananas, KONG letters, coins and lives only on the second screen."
 msgstr "非表示: バナナ、KONG の文字、コイン、残り人数は 2 画面目だけに表示します。"
 
 msgid "In a level, your letters, coins, lives and the bonus rooms won; on the map, what's still to find in each level."
 msgstr "ステージ中は文字、コイン、残り人数、クリアしたボーナスステージ。マップでは各ステージでまだ見つけていないもの。"
+
+msgid "In a level, your letters, coins, lives and the bonus rooms won; on the maps, what's still to find, your items and your birds."
+msgstr "ステージ中は文字、コイン、残り人数、クリアしたボーナスステージ。マップではまだ見つけていないもの、アイテム、鳥。"
 
 #: src/game_mmx.c
 msgid "The weapons screen, always in view: tap a weapon to switch to it, a Sub Tank twice to use it; at the stage select, what you've found in each stage."

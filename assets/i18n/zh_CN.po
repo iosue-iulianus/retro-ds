@@ -4351,11 +4351,29 @@ msgstr "游戏画面计数器"
 msgid "Hide: bananas, KONG letters, tokens and lives only on the second screen."
 msgstr "隐藏：香蕉、KONG 字母、动物代币和生命数只在副屏显示。"
 
+msgid "Behind the second screen's pages: Wrinkly's television, snowy mountains, the file select's shelves, or the map of the world you're in."
+msgstr "第二屏幕页面的背景：Wrinkly 的电视、雪山、存档选择界面的木架，或当前世界的地图。"
+
+msgid "Television"
+msgstr "电视"
+
+msgid "Mountains"
+msgstr "雪山"
+
+msgid "File select"
+msgstr "存档选择"
+
+msgid "World map"
+msgstr "世界地图"
+
 msgid "Hide: bananas, KONG letters, coins and lives only on the second screen."
 msgstr "隐藏：香蕉、KONG 字母、硬币和生命数只在副屏显示。"
 
 msgid "In a level, your letters, coins, lives and the bonus rooms won; on the map, what's still to find in each level."
 msgstr "在关卡中显示字母、硬币、生命数和已赢得的奖励房间；在地图上显示每关尚未找到的内容。"
+
+msgid "In a level, your letters, coins, lives and the bonus rooms won; on the maps, what's still to find, your items and your birds."
+msgstr "在关卡中显示字母、硬币、生命数和已赢得的奖励房间；在地图上显示尚未找到的内容、道具和鸟。"
 
 #: src/game_mmx.c
 msgid "The weapons screen, always in view: tap a weapon to switch to it, a Sub Tank twice to use it; at the stage select, what you've found in each stage."
