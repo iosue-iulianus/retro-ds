@@ -514,7 +514,9 @@ The menus as they are today are `docs/MENUS.md`; this is why.
   #267): the device fetches its own games', each once, and keeps them;
   RetroDS ships and hosts none ("as long as the devices only download once
   and store/cache it"). On by default, a switch in Integrations. The list of
-  which is whose comes with RetroDS. An exception to "everything on the
+  which is whose comes with RetroDS. Kept in `RetroDS/art/<system>/`, not
+  `states/`: "only the pictures for actual states should be stored in
+  states" (Dec 28; the older art follows). An exception to "everything on the
   second screen comes from the game itself": a disc's printed face isn't in
   its data, and it's only on the way into the game (`wiki/Philosophy.md`, 9).
 - **The setup on first start** (Dec 10 to 13, 2026, #81): players missed

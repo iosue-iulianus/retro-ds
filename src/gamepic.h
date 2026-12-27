@@ -3,8 +3,8 @@
  * Which picture is whose comes with RetroDS (assets/launchbox.table, made by
  * tools/make_launchbox.py; no pictures in it). Each of the player's games'
  * is fetched once, on a worker thread, made ready and kept
- * (<state_dir>/discs/<CODE>.jpg), and never asked for again; a game there's
- * none for (<CODE>.none) waits for a newer table. Setting: launchbox. */
+ * (RetroDS/art/<system>/<CODE>/disc.jpg, a cartridge's label.jpg), and never
+ * asked for again; a game there's none for (disc.none) waits for a newer table. Setting: launchbox. */
 #ifndef RETRODS_GAMEPIC_H
 #define RETRODS_GAMEPIC_H
 
@@ -23,7 +23,7 @@ void gamepic_want(const char* code, const char* path, bool first);
 void gamepic_pause(bool on);
 /* The picture as the console takes it, RGBA32, the caller's: the one kept, else
  * one made of its logo (a file; NULL: plain). *own: it's the game's own. Any thread. */
-SDL_Surface* gamepic_load(const char* code, const char* logo, bool cart, bool* own);
+SDL_Surface* gamepic_load(const char* code, const char* path, const char* logo, bool* own);
 /* A scan made ready: the disc cut to its edge, or the label cut out of the
  * cartridge; NULL when it's neither. (tools/gamepic_check.c too) */
 SDL_Surface* gamepic_prepare(const SDL_Surface* scan, bool cart);

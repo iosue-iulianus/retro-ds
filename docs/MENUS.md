@@ -487,15 +487,17 @@ console spins away clockwise, 2.5 to 2.9 s; the list on the other screen is
 there from the band on, and a button pressed cuts the rest short. The console
 stays on the GPU while its game is played.
 
-**The disc's or cartridge's picture** (`gamepic.c`): `<state_dir>/discs/`,
-`<CODE>.png` (the player's own) or `<CODE>.jpg` (fetched), else the game's
-logo on a dark label. Which of LaunchBox's pictures is whose comes with
+**The disc's or cartridge's picture** (`gamepic.c`): `RetroDS/art/<system>/<CODE>/`
+(`snes`, `psx`, `dreamcast`), `disc.png` or a cartridge's `label.png` (the
+player's own) or the same as `.jpg` (fetched), else the game's logo on a dark
+label. In `art/`, not `states/`, so it's where a player looks (the owner, Dec
+28, 2026). Which of LaunchBox's pictures is whose comes with
 RetroDS (`assets/launchbox.table`, `tools/make_launchbox.py`), by the file's
 name: the release's own (USA, Europe, Japan) for a disc, the American one for
 a cartridge, as the console is. Each is asked for once, one at a time, the
 selected game's first, not while a game is played; made ready on the device
 (the label cut out of the cartridge, by its edges; a tilted one or another
-shape refused), and a refusal kept (`<CODE>.none`) until a newer table. No
+shape refused), and a refusal kept (`disc.none`, `label.none`) until a newer table. No
 answer stops the rest until RetroDS starts again.
 
 ## A game's page

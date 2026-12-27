@@ -194,6 +194,7 @@ Play Super Metroid on the bus, copy the save to a flash cart, and finish it on y
 └── RetroDS/
     ├── bios/        scph5501.bin (never included)
     ├── states/      save states, settings for each game, logos
+    ├── art/         your games' discs and cartridge labels, a folder for each system
     ├── logos/       your own logos for the game list and second screen (optional)
     ├── overlays/    your own overlays (optional)
     └── cheats/

@@ -4,6 +4,7 @@
  * tools/checks_app.py runs it (app-disc-pictures). */
 #include "../src/gamepic.h"
 #include "../src/http.h"
+#include "../src/paths.h"
 #include "../src/ui.h"
 #include <stdio.h>
 #include <string.h>
@@ -14,6 +15,9 @@
 SDL_Surface* image_load(const char* path);
 
 /* (what gamepic.c asks the app for: nothing is fetched here) */
+void mkdirs(const char* path) {
+	(void) path;
+}
 bool ui_scripted(void) {
 	return true;
 }

@@ -36,10 +36,10 @@ bool console_launch_wanted(const Config* c, const char* rom) {
 }
 
 /* the game's own disc or label, or one made of its logo */
-static char gameCode[64], logoFile[1100];
+static char gameCode[64], gameRom[1100], logoFile[1100];
 static void load_picture(void) {
 	bool cart = kind == CON_SNES_US, own = false;
-	SDL_Surface* face = gamepic_load(gameCode, logoFile, cart, &own);
+	SDL_Surface* face = gamepic_load(gameCode, gameRom, logoFile, &own);
 	SDL_Surface* fold = NULL;
 	if (face && cart) {
 		/* (the label's own top edge, on over the top of the cartridge) */
@@ -62,7 +62,7 @@ static bool begin(const Config* c, const char* rom, const char* code) {
 	console_launch_end();
 	if (!console_launch_wanted(c, rom)) return false;
 	kind = kind_of(rom);
-	snprintf(gameCode, sizeof gameCode, "%s", code ? code : "");
+	snprintf(gameCode, sizeof gameCode, "%s", code ? code : ""), snprintf(gameRom, sizeof gameRom, "%s", rom);
 	gamepic_init(c); /* (from a frontend: the list, which does, wasn't there) */
 	/* (its logo, for one with no picture: the list's art, else the ROM's own) */
 	if (!c->sgdbOn || !sgdb_logo_file(gameCode, logoFile, sizeof logoFile)) ui_logo_source(c, rom, gameCode, logoFile, sizeof logoFile);

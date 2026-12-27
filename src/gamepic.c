@@ -1,6 +1,7 @@
 /* The games' own discs and cartridge labels: see gamepic.h. */
 #include "gamepic.h"
 #include "http.h"
+#include "paths.h"
 #include "ui.h"
 
 #include <math.h>
@@ -99,10 +100,15 @@ static const unsigned char* row_at(uint64_t key, int release) {
 	return found;
 }
 
+/* the system a game is for, as the table and the art folder call it; NULL: another */
+static const char* system_of(const char* path) {
+	const System* sys = system_for_path(path);
+	return !sys ? NULL : sys->id == SYS_SNES ? "snes" : sys->id == SYS_PSX ? "psx" : sys->id == SYS_DC ? "dreamcast" : NULL;
+}
+
 /* the picture's name on the server, by the file's name or its folder's */
 bool gamepic_picture(const char* path, char* out, size_t n) {
-	const System* sys = system_for_path(path);
-	const char* id = !sys ? NULL : sys->id == SYS_SNES ? "snes" : sys->id == SYS_PSX ? "psx" : sys->id == SYS_DC ? "dreamcast" : NULL;
+	const char* id = system_of(path);
 	if (!id) return false;
 	char p[1100];
 	snprintf(p, sizeof p, "%s", path);
@@ -268,34 +274,47 @@ static pthread_mutex_t L = PTHREAD_MUTEX_INITIALIZER;
 static pthread_cond_t C = PTHREAD_COND_INITIALIZER;
 typedef struct Want {
 	struct Want* next;
+	const char* sys;
 	char code[40], picture[64];
-	bool cart;
 } Want;
 static Want* wants;
 static char dir[1100], server[200];
 static bool on, paused, running, noAnswer;
 
-static void kept_path(const char* code, const char* ext, char* out, size_t n) {
-	snprintf(out, n, "%s/%s.%s", dir, code, ext);
-}
 static bool there(const char* path) {
 	struct stat st;
 	return stat(path, &st) == 0;
+}
+static bool is_cart(const char* sys) {
+	return !strcmp(sys, "snes");
+}
+/* RetroDS/art/<system>/<CODE>/disc.jpg, or label.jpg for a cartridge */
+static void kept_path(const char* sys, const char* code, const char* ext, char* out, size_t n) {
+	snprintf(out, n, "%s/%s/%s/%s.%s", dir, sys, code, is_cart(sys) ? "label" : "disc", ext);
+}
+static void make_folder(const char* sys, const char* code) {
+	char p[1200];
+	snprintf(p, sizeof p, "%s/%s/%s", dir, sys, code);
+	mkdirs(p);
+	/* (not among the player's photos in Android's gallery) */
+	snprintf(p, sizeof p, "%s/.nomedia", dir);
+	FILE* f = there(p) ? NULL : fopen(p, "w");
+	if (f) fclose(f);
 }
 static unsigned table_stamp(void) {
 	return (unsigned) hash(0xcbf29ce484222325ull, "") ^ (unsigned) (launchboxTableEnd - launchboxTable) ^ (unsigned) u64(launchboxTable + 12);
 }
 
-static void none_kept(const char* code, const char* why) {
+static void none_kept(const char* sys, const char* code, const char* why) {
 	char p[1200];
-	kept_path(code, "none", p, sizeof p);
+	kept_path(sys, code, "none", p, sizeof p);
 	FILE* f = fopen(p, "w");
 	if (f) fprintf(f, "%u\n%s\n", table_stamp(), why), fclose(f);
 }
-static bool none_known(const char* code) {
+static bool none_known(const char* sys, const char* code) {
 	char p[1200];
 	unsigned was = 0;
-	kept_path(code, "none", p, sizeof p);
+	kept_path(sys, code, "none", p, sizeof p);
 	FILE* f = fopen(p, "r");
 	if (!f) return false;
 	if (fscanf(f, "%u", &was) != 1) was = 0;
@@ -303,9 +322,9 @@ static bool none_known(const char* code) {
 	return was == table_stamp();
 }
 
-static bool keep(const char* code, const SDL_Surface* s) {
+static bool keep(const char* sys, const char* code, const SDL_Surface* s) {
 	char p[1200], tmp[1210];
-	kept_path(code, "jpg", p, sizeof p);
+	kept_path(sys, code, "jpg", p, sizeof p);
 	snprintf(tmp, sizeof tmp, "%s.part", p);
 	unsigned char* rgb = malloc((size_t) s->w * s->h * 3);
 	if (!rgb) return false;
@@ -324,13 +343,14 @@ static bool keep(const char* code, const SDL_Surface* s) {
 static void fetch(const Want* w) {
 	char url[300], raw[1200], err[200] = "";
 	snprintf(url, sizeof url, "%s/%s", server, w->picture);
-	kept_path(w->code, "scan", raw, sizeof raw);
+	make_folder(w->sys, w->code);
+	kept_path(w->sys, w->code, "scan", raw, sizeof raw);
 	int code = http_request(url, UA, NULL, 60, raw, NULL, NULL, err, sizeof err, NULL);
 	if (code / 100 != 2) {
 		remove(raw);
 		fprintf(stderr, "disc pictures: %s: %d%s%s\n", w->code, code, err[0] ? ", " : "", err);
 		if (code == 404 || code == 410) {
-			none_kept(w->code, "not there");
+			none_kept(w->sys, w->code, "not there");
 		} else {
 			/* (no answer, or a no: none of the rest is asked for until RetroDS starts again) */
 			pthread_mutex_lock(&L);
@@ -340,10 +360,10 @@ static void fetch(const Want* w) {
 		return;
 	}
 	SDL_Surface* scan = image_load(raw);
-	SDL_Surface* s = scan ? gamepic_prepare(scan, w->cart) : NULL;
-	bool ok = s && keep(w->code, s);
+	SDL_Surface* s = scan ? gamepic_prepare(scan, is_cart(w->sys)) : NULL;
+	bool ok = s && keep(w->sys, w->code, s);
 	fprintf(stderr, "disc pictures: %s: %s, %dx%d, %s\n", w->code, w->picture, scan ? scan->w : 0, scan ? scan->h : 0, ok ? "kept" : !scan ? "couldn't be read" : !s ? "not a picture of one straight on" : "couldn't be written");
-	if (!s) none_kept(w->code, w->picture);
+	if (!s) none_kept(w->sys, w->code, w->picture);
 	SDL_FreeSurface(scan), SDL_FreeSurface(s);
 	remove(raw);
 }
@@ -357,8 +377,8 @@ static void* worker(void* arg) {
 		wants = w->next;
 		pthread_mutex_unlock(&L);
 		char p[1200];
-		kept_path(w->code, "jpg", p, sizeof p);
-		if (!there(p) && !none_known(w->code)) fetch(w), SDL_Delay(BETWEEN_MS); /* (asked for again while it was fetched) */
+		kept_path(w->sys, w->code, "jpg", p, sizeof p);
+		if (!there(p) && !none_known(w->sys, w->code)) fetch(w), SDL_Delay(BETWEEN_MS); /* (asked for again while it was fetched) */
 		free(w);
 	}
 	return NULL;
@@ -367,7 +387,7 @@ static void* worker(void* arg) {
 void gamepic_init(const Config* c) {
 	const char* test = getenv("RETRODS_LAUNCHBOX_URL"); /* (the tests' own server) */
 	pthread_mutex_lock(&L);
-	snprintf(dir, sizeof dir, "%s/discs", c->stateDir);
+	snprintf(dir, sizeof dir, "%s/art", c->assetDir);
 	snprintf(server, sizeof server, "%s", test ? test : SERVER);
 	/* (a scripted run asks nobody for anything) */
 	on = c->launchbox && (test || !ui_scripted());
@@ -383,13 +403,13 @@ void gamepic_pause(bool p) {
 }
 
 void gamepic_want(const char* code, const char* path, bool first) {
-	if (!on || noAnswer || !code || !code[0]) return;
+	const char* sys = on && !noAnswer && code && code[0] ? system_of(path) : NULL;
+	if (!sys) return;
 	char p[1200], picture[64];
-	kept_path(code, "jpg", p, sizeof p);
+	kept_path(sys, code, "jpg", p, sizeof p);
 	if (there(p)) return;
-	kept_path(code, "png", p, sizeof p);
-	if (there(p) || none_known(code) || !gamepic_picture(path, picture, sizeof picture)) return;
-	const System* sys = system_for_path(path);
+	kept_path(sys, code, "png", p, sizeof p);
+	if (there(p) || none_known(sys, code) || !gamepic_picture(path, picture, sizeof picture)) return;
 	pthread_mutex_lock(&L);
 	/* already asked for: only its turn changes */
 	Want** at = &wants;
@@ -400,14 +420,13 @@ void gamepic_want(const char* code, const char* path, bool first) {
 	} else if ((w = calloc(1, sizeof *w))) {
 		snprintf(w->code, sizeof w->code, "%s", code);
 		snprintf(w->picture, sizeof w->picture, "%s", picture);
-		w->cart = sys && sys->id == SYS_SNES;
+		w->sys = sys;
 	}
 	if (w) {
 		if (first) at = &wants;
 		w->next = *at, *at = w;
 	}
 	if (wants && !running) {
-		mkdir(dir, 0755);
 		pthread_t t;
 		running = pthread_create(&t, NULL, worker, NULL) == 0;
 		if (running) pthread_detach(t);
@@ -416,12 +435,14 @@ void gamepic_want(const char* code, const char* path, bool first) {
 	pthread_mutex_unlock(&L);
 }
 
-SDL_Surface* gamepic_load(const char* code, const char* logo, bool cart, bool* own) {
+SDL_Surface* gamepic_load(const char* code, const char* path, const char* logo, bool* own) {
 	char p[1200];
+	const char* sys = system_of(path);
+	bool cart = sys && is_cart(sys);
 	SDL_Surface* s = NULL;
 	/* (a .png: one the player put there) */
-	for (int i = 0; i < 2 && !s && code && code[0]; ++i) {
-		kept_path(code, i ? "jpg" : "png", p, sizeof p);
+	for (int i = 0; i < 2 && !s && sys && code && code[0]; ++i) {
+		kept_path(sys, code, i ? "jpg" : "png", p, sizeof p);
 		if (there(p)) s = image_load(p);
 	}
 	*own = s != NULL;
