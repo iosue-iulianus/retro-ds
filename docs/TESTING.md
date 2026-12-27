@@ -403,6 +403,12 @@ picture is judged against before it's approved). Then one of three kinds:
   files no game knows: listed with `show_all=1`), a list longer than the
   screen (#140: the dock over the games). A picture of the list logs where
   the selected game and the last row are against the dock (`list: ...`).
+  `"fill_discs": {"form": "gdi", "n": 300}` makes that many made-up
+  Dreamcast discs (or `"chd"`, by chdman: a few) in the Dreamcast folder
+  chosen, the same files for a `before` start and the case's own, so a
+  case sees what the second start reads again (`tools/dc_disc.py`; the scan
+  logs it: `library: read for it: ...`, #192). `"mock": "no-answer"`:
+  nothing on the network answers (a `curl` of the run's own).
   `"mock": "update"` starts `tools/update_mock.py` answering as GitHub with
   a newer release (`"mock_notes"`: its release notes, a file, `{repo}/...`),
   and `"paced": true` runs at the game's own speed, for what another thread
