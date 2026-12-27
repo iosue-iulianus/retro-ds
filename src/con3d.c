@@ -719,7 +719,10 @@ static void draw_scene(const Con3DPose* p, float aspect) {
 	gl.glDepthMask(GL_FALSE);
 	gl.glBlendFuncSeparate(GL_ONE, GL_ONE, GL_ZERO, GL_ONE);
 	const float y = under[p->kind], s = 4.2f, ground[4][3] = { { -s, y, s }, { s, y, s }, { -s, y, -s }, { s, y, -s } };
-	soft_light(&view, ground, con3dGlow[p->kind], p->floor, p->exposure);
+	/* (the Dreamcast's, dark, was brown: purer and brighter, it's the orange of its band; the owner, Dec 27, 2026) */
+	static const float orange[3] = { 1.2f, 0.103f, 0 };
+	bool dc = p->kind == CON_DREAMCAST;
+	soft_light(&view, ground, dc ? orange : con3dGlow[p->kind], p->floor * (dc ? 2.3f : 1), p->exposure);
 	gl.glDisable(GL_DEPTH_TEST);
 	const float* c = m->lightTop;
 	float ring[4][3];
