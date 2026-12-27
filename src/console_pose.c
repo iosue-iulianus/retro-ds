@@ -35,16 +35,28 @@ static const Console consoles[CON_COUNT] = {
 	[CON_SNES_US] = { 7, 5.3f, 0.2f, { 0, 0.008f, -0.05f } },
 };
 
-double console_wipe_at(int kind) {
-	return kind == CON_SNES_US ? 2.22 : 2.54; /* (a third of a second more of it lit and turning: the owner, Dec 27, 2026, "a bit short") */
+/* the button that opens a console: how far down it goes, or is tipped (a
+ * lever, the Super Nintendo's); down quickly, held, and up again */
+static const float openDown[CON_COUNT] = { 0.045f, 0.045f, 0 }, openTilt[CON_COUNT] = { 0, 0, 0.09f };
+static float pressed(double t) {
+	return ease(t / 0.08) * (1 - ease((t - 0.2) / 0.16));
 }
 
-/* a disc comes down in front of the lid while that opens, onto its spindle,
- * and spins up; the lid shuts, the power button is pressed, the light comes on */
+/* the console stands there a moment, its open button is pressed and the lid
+ * comes up; a disc comes down in front of the lid, onto its spindle, and spins
+ * up; the lid shuts, a moment more, the power button is pressed, the light
+ * comes on (the owner, Dec 27, 2026: the button seen before the lid moves, and
+ * a hold before the power) */
+#define DISC_PRESS 0.78
+#define DISC_LID 0.9   /* the lid begins to open */
+#define DISC_SHUT 2.24 /* it's shut */
+#define DISC_POWER 2.48
 static void with_disc(const Console* c, double t, Con3DPose* p) {
-	p->lid = c->open * ease((t - 0.5) / 0.4) * (1 - ease((t - 1.58) / 0.26));
-	float d = ease((t - 0.74) / 0.62), up = c->disc * 2.7f * (1 - d), front = c->disc * 0.9f * (1 - d) * (1 - d);
-	p->discTilt = 1.15f * (1 - ease((t - 0.76) / 0.56));
+	p->open = openDown[p->kind] * pressed(t - DISC_PRESS);
+	p->lid = c->open * ease((t - DISC_LID) / 0.32) * (1 - ease((t - DISC_SHUT + 0.26) / 0.26));
+	double in = t - DISC_LID - 0.28; /* (the disc's own time) */
+	float d = ease(in / 0.62), up = c->disc * 2.7f * (1 - d), front = c->disc * 0.9f * (1 - d) * (1 - d);
+	p->discTilt = 1.15f * (1 - ease((in - 0.02) / 0.56));
 	/* never through the lid: how far its nearest edge is from the lid's plane */
 	float sn = sinf(p->lid), cs = cosf(p->lid);
 	if (d < 0.999f && sn > 0.3f) {
@@ -52,21 +64,22 @@ static void with_disc(const Console* c, double t, Con3DPose* p) {
 		float need = c->clear + 0.05f * c->disc;
 		if (near < need) front += (need - near) / sn * (1 - ease((d - 0.9) / 0.1));
 	}
-	p->disc = t > 0.72;
+	p->disc = in > -0.02;
 	p->discMove[1] = up, p->discMove[2] = front;
 	p->discTurn = mix(-0.5f, 0, d);
-	p->discScale = mix(0.75f, 1, clamp01((float) ((t - 0.72) / 0.12)));
-	float spun = (float) (t > 1.32 ? t - 1.32 : 0);
+	p->discScale = mix(0.75f, 1, clamp01((float) ((in + 0.02) / 0.12)));
+	float spun = (float) (in > 0.58 ? in - 0.58 : 0);
 	/* (faster and faster, to 7 turns a second: past that it only flickers) */
 	float full = 0.62f, angle = spun < full ? spun * spun * 36 : full * full * 36 + (spun - full) * full * 72;
 	p->discSpin = -(0.35f * (1 - d) + angle);
-	float press = ease((t - 1.84) / 0.09) * (1 - 0.45f * ease((t - 1.96) / 0.1));
+	double on = t - DISC_POWER;
+	float press = ease(on / 0.09) * (1 - 0.45f * ease((on - 0.12) / 0.1));
 	for (int i = 0; i < 3; ++i) p->power[i] = c->press[i] * press;
-	p->light = ease((t - 1.91) / 0.07);
-	float all = 0.35f * ease((t - 1.36) / 0.3) + 0.65f * p->light;
+	p->light = ease((on - 0.07) / 0.07);
+	float all = 0.35f * ease((in - 0.62) / 0.3) + 0.65f * p->light;
 	p->glow = 2.1f * all, p->glowAt[1] = 0.95f, p->glowAt[2] = 0.1f;
 	p->floor = (0.14f + 0.75f * all) * ease((t - CONSOLE_IN) / 0.4);
-	p->halo = p->light * (0.5f + 0.5f * expf((float) -(t > 1.98 ? t - 1.98 : 0) * 9));
+	p->halo = p->light * (0.5f + 0.5f * expf((float) -(on > 0.14 ? on - 0.14 : 0) * 9));
 }
 
 /* a cartridge comes down to the slot, waits a moment and is pushed home, the
@@ -83,6 +96,10 @@ static void with_cartridge(const Console* c, double t, Con3DPose* p) {
 	p->glow = 1.5f * all, p->glowAt[1] = -0.05f, p->glowAt[2] = 1.5f;
 	p->floor = (0.14f + 0.75f * all) * ease((t - CONSOLE_IN) / 0.4);
 	p->halo = p->light * (0.5f + 0.5f * expf((float) -(t > 1.63 ? t - 1.63 : 0) * 9));
+}
+
+double console_wipe_at(int kind) {
+	return kind == CON_SNES_US ? 2.22 : DISC_POWER + 0.7; /* (a third of a second more of it lit and turning: the owner, Dec 27, 2026, "a bit short") */
 }
 
 Con3DPose console_pose(int kind, double t) {
@@ -107,13 +124,16 @@ Con3DPose console_pose(int kind, double t) {
  * coming up with it; and the moment the console starts to spin away */
 #define CLOSE_AT 0.5
 #define BEAT 0.08     /* power off, then the button */
-#define OPEN_LEAD 0.06 /* the button on its way, then what it opens */
 #define SPIN_LEN 0.95
 typedef struct {
 	double from, rate, open, spin;
+	double lead; /* the button on its way, then what it opens */
+	double out;  /* the moment from which it leaves by the top */
 } Back;
-static const Back backs[2] = { { 1.75, 1.25, 1.41, 0.9 }, { 2.1, 1.4, 1.84, 0.86 } }; /* a cartridge, a disc */
-static const float openDown[CON_COUNT] = { 0.022f, 0.028f, 0 }, openTilt[CON_COUNT] = { 0, 0, 0.09f }; /* (a lever, the Super Nintendo's) */
+static const Back backs[2] = {
+	{ 1.75, 1.25, 1.41, 0.9, 0.06, 1.08 },                                                     /* a cartridge */
+	{ DISC_POWER + 0.26, 1.4, DISC_SHUT, DISC_LID + 0.36, 0.12, DISC_LID + 0.62 }, /* a disc: longer from the power to the button, as at the start */
+};
 static const Back* back_of(int kind) {
 	return &backs[consoles[kind].disc > 0];
 }
@@ -123,7 +143,7 @@ static double open_at(int kind) {
 }
 static double spin_at(int kind) {
 	const Back* b = back_of(kind);
-	return open_at(kind) + OPEN_LEAD + (b->open - b->spin) / b->rate;
+	return open_at(kind) + b->lead + (b->open - b->spin) / b->rate;
 }
 
 double console_close_len(int kind) {
@@ -134,15 +154,15 @@ Con3DPose console_pose_close(int kind, double t) {
 	const Console* c = &consoles[kind];
 	const Back* b = back_of(kind);
 	/* the start's moment, going back */
-	double opens = open_at(kind), was = t < CLOSE_AT ? b->from : t < opens + OPEN_LEAD ? b->from - (t - CLOSE_AT) * b->rate : b->open - (t - opens - OPEN_LEAD) * b->rate;
-	if (t < opens + OPEN_LEAD && was < b->open) was = b->open;
+	double opens = open_at(kind), was = t < CLOSE_AT ? b->from : t < opens + b->lead ? b->from - (t - CLOSE_AT) * b->rate : b->open - (t - opens - b->lead) * b->rate;
+	if (t < opens + b->lead && was < b->open) was = b->open;
 	Con3DPose p = console_pose(kind, was);
-	float press = ease((t - opens) / 0.08) * (1 - ease((t - opens - 0.2) / 0.16));
+	float press = pressed(t - opens);
 	p.open = openDown[kind] * press, p.openTilt = openTilt[kind] * press;
 	p.sink = kind == CON_SNES_US ? 0.012f * press : 0;
 	/* the disc slows the way it turned; it and the cartridge leave by the top */
 	p.discSpin = -p.discSpin;
-	float out = clamp01((float) ((1.08 - was) / 0.36));
+	float out = clamp01((float) ((b->out - was) / 0.36));
 	p.discMove[1] += c->disc * 4.5f * out * out, p.cartUp += 2.4f * out * out;
 	p.discScale = 1;
 	p.halo = 0.5f * p.light;

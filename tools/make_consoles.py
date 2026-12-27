@@ -63,7 +63,8 @@ BLANK = {"base": None, "orm": (255, 200, 0), "normal": (128, 128, 255)}   # (Non
 HIDDEN = {"playstation": [(0, .59, .085, .73)], "super-nintendo-us": [(.806, .513, .957, .593), (.02, .56, .062, .69)]}
 
 # a floor right under that button, lowered so there's room to press it: its node, the box round it, how far
-FLOOR = {"super-nintendo-us": ("snes_Elements19_Material_#958_0", ((-.135, .16, .245), (.135, .17, .73)), .06)}
+FLOOR = {"super-nintendo-us": ("snes_Elements19_Material_#958_0", ((-.135, .16, .245), (.135, .17, .73)), .06),
+         "playstation": ("MainBody_LP_1_phong1_0", ((.58, .155, .335), (.86, .165, .615)), .06)}
 
 
 def read_glb(path):
