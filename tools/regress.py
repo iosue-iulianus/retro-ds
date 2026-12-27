@@ -647,7 +647,8 @@ def run_app(case, args, workdir, res):
         if not disc:
             res["error"] = "no .%s of %s's disc (chdman makes it into %s/formats)" % (case["form"], tag, games.game_data(tag))
             return
-    cache = logo_cache()
+    # ("no_logo_cache": the logos made in the run itself, not an earlier run's)
+    cache = None if case.get("no_logo_cache") else logo_cache()
     home = None
     if case.get("before"):
         # an earlier start of the app in the same RetroDS folder (its states
@@ -658,6 +659,9 @@ def run_app(case, args, workdir, res):
         look.run(tag, b.get("state", "fresh"), "\n".join(b.get("script", ["200 SHOT:before"])), out=os.path.join(workdir, "before"),
                  save=b.get("save"), settings=b.get("settings"), timeout=case.get("timeout", args.timeout), env_extra=env, logos=cache, home=home)
         before_files(case, b, home, os.path.join(workdir, "before"))
+    # ("test_rom": the game is a made-up Super Nintendo ROM of that file name, a game RetroDS doesn't know,
+    # and "test_logo" a made-up logo for it, the player's "own" or a "scraped" one; "test_patch": a made-up
+    # patch beside the game's ROM, "title" or "stops": look.run's, #208)
     # ("more_games": the other games' ROMs, where found, in the game list too, as the theme check's list has)
     # ("fill_games": N placeholder games too, look.run's: a list longer than the screen, #140)
     # ("all": every game whose ROM or disc is here, the game-switch case's)
@@ -678,7 +682,8 @@ def run_app(case, args, workdir, res):
         r = look.run(tag, state, "\n".join(script), out=workdir, settings=settings, save=case.get("save"), raw=False,
                      timeout=case.get("timeout", args.timeout), env_extra=env, app=app, logos=cache,
                      every_frame=case.get("every_frame", False), home=home, extra_roms=extra,
-                     fill_games=case.get("fill_games", 0), paced=case.get("paced", False), folders=case.get("folders"), disc=disc)
+                     fill_games=case.get("fill_games", 0), paced=case.get("paced", False), folders=case.get("folders"), disc=disc,
+                     test_rom=case.get("test_rom"), test_logo=case.get("test_logo"), test_patch=case.get("test_patch"))
     finally:
         if srv:
             srv.terminate()

@@ -179,14 +179,24 @@ def parse_script(text, tag, out):
 
 def run(game, state="fresh", script="", out=None, settings=None, save=None, scale=0.5, screen="both", raw=False,
         every_frame=False, paced=False, timeout=600, keep_work=False, env_extra=None, app=None, logos=None, home=None,
-        extra_roms=None, fill_games=0, folders=None, disc=None):
+        extra_roms=None, fill_games=0, folders=None, disc=None, test_rom=None, test_logo=None, test_patch=None):
     """Runs the app; returns {"shots": {name: png}, "sheets": {name: png},
-    "windows": {name: PIL window picture}, "log": text, "secs": s, "work": dir, "code": exit status}."""
+    "windows": {name: PIL window picture}, "log": text, "secs": s, "work": dir, "code": exit status}.
+    test_rom: the run's game is a made-up Super Nintendo ROM of that file
+    name, a game RetroDS doesn't know (tools/test_rom.py, #208), made in the
+    run's own folder: the game started, or with state "list" one more in the
+    list. test_logo: a made-up logo for it too, the player's "own" (logos/
+    in RetroDS's folder, named by its code) or a "scraped" one (named after
+    the ROM in a folder of the run's, which logo_folder is set to).
+    test_patch: a made-up patch beside the run's link to the ROM, the game
+    as a changed copy (the ROM itself isn't touched): "title" (one harmless
+    byte) or "stops" (no title screen, so no logo): test_rom.patch."""
     tag = games.tag_of(game)
     rom = games.rom(tag) if tag in games.GAMES and not os.path.exists(game) else os.path.abspath(game)
     if disc:
         rom = disc   # (the game's disc in another form, its .chd: games.form, #195; states and data stay the tag's)
-    if not rom or not os.path.exists(rom):
+    made = test_rom and state != "list"   # (the made-up ROM is the game started: no ROM of the owner's is read)
+    if not made and (not rom or not os.path.exists(rom)):
         raise SystemExit("no ROM for %s (tools/games.py lists where they're looked for)" % game)
     out = os.path.abspath(out or os.path.join(REPO, "build", "look", "%s-%s" % (tag or "game", os.path.splitext(os.path.basename(state))[0])))
     os.makedirs(out, exist_ok=True)
@@ -219,9 +229,24 @@ def run(game, state="fresh", script="", out=None, settings=None, save=None, scal
     # save folder, and the owner's are beside theirs
     romdir = os.path.join(work, "rom")
     os.makedirs(romdir)
-    names = [os.path.basename(rom)] + disc_tracks(rom)
+    names = [] if made else [os.path.basename(rom)] + disc_tracks(rom)
     for n in names:
         os.symlink(os.path.join(os.path.dirname(rom), n), os.path.join(romdir, n))
+    if test_patch:
+        import test_rom as made_up
+        made_up.patch(os.path.join(romdir, os.path.splitext(os.path.basename(rom))[0] + ".ips"), test_patch)
+    if test_rom:
+        import test_rom as made_up
+        made_up.write(os.path.join(romdir, test_rom))
+        if made:
+            rom = os.path.join(romdir, test_rom)
+        if test_logo == "own":
+            os.makedirs(os.path.join(home, "logos"), exist_ok=True)
+            made_up.logo(os.path.join(home, "logos", made_up.code() + ".png"))
+        elif test_logo == "scraped":
+            os.makedirs(os.path.join(work, "scraped-logos"))
+            made_up.logo(os.path.join(work, "scraped-logos", os.path.splitext(test_rom)[0].split(" (")[0] + ".png"))
+            settings = dict(settings or {}, logo_folder=os.path.join(work, "scraped-logos"))
     # (extra_roms: more games in the run's ROM folder, for a game list with
     # more than one: tools/theme_check.py)
     # A disc with tracks gets a folder of its own (the list looks in

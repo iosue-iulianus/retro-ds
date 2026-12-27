@@ -19,7 +19,7 @@
   "row": "3c1929ebcf51d37f40349e22331bfe2224c9aaa5e369a5e65eb3b606ab9e1102"
  },
  "app-hints-follow-settings": {
-  "help": "abec053364e210ba38c5ca5149d0605137060d36591f8c8082c6713102b06176",
+  "help": "89327d80be1d769af3ace7dd10644da9fe923e6b97f2e3a03182f4b6aa308a1e",
   "help-games": "e47f0103328ce6b4a02c04a1570831e62ce4d03359852e3fa25e86801c7c4cae",
   "home": "af00d14152fdcaa3754237b8925c456be57ad52c56e8a423a74223e884649ce2",
   "list": "f7ad2052df071dbb031b27c1db7b78549177cb23a9c4dc5075221963dcd003fb",
@@ -103,5 +103,20 @@
   "logo": "916482929729af11371bdbcd6c7df3f1654147fbc53689c9eb2cb3873c914403",
   "turning": "0163040a0bde7956abf1d9f7e968d258a105630075238bdad4779c6ce3108a45",
   "wiping": "c890c2be4f0eb4f4e731d03593f6b181a987fde532cec4261bdbe5c0b52f7fea"
+ },
+ "app-unknown-snes-name": {
+  "name": "6f7d51f3d9474f7aea315a445d845fce7647ec48d23c80bcb0fb1e52f7e3ffc6"
+ },
+ "app-unknown-snes-name-game-above": {
+  "name": "0c4a7d5b9d764f85dae7c05176726b0903ad0df22f4095860c87ec8e4c060c46"
+ },
+ "app-unknown-snes-other-region": {
+  "name": "4730d9c6ef1d9cf9872eb5f1f31aa262002abf9e771bfe430fb0f693ea786e0e"
+ },
+ "app-unknown-snes-own-logo": {
+  "logo": "723edc50796f92add38243a5cadc91d14056a6f4a4808e5bcc86a3ebab5bfcee"
+ },
+ "app-unknown-snes-scraped-logo": {
+  "logo": "723edc50796f92add38243a5cadc91d14056a6f4a4808e5bcc86a3ebab5bfcee"
  }
 }
