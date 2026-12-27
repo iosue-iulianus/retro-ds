@@ -69,6 +69,15 @@ on [GBA DS's GitHub](https://github.com/kyannon/gba-ds)).
   other screen black** (#208). It shows its logo now (your own or a scraped
   one), or its name, as a PlayStation game does. So does another region's
   release or a patched copy of a supported game.
+  A blank logo an earlier version made for one no longer hides its name.
+- **Help opens on Supported Games, and the list scrolls** (#133), by finger or
+  up and down on the D-pad, at one readable size. The text got smaller with
+  every game added.
+- **The folder picker counts the games in subfolders too** (#260): it could
+  say "No Dreamcast games here" when each disc had a folder of its own.
+- **Run-ahead is off by default on the AYN Thor Lite** (#257), whose chip is
+  older than the other Thors'. It's still on where RetroDS sees the Snapdragon
+  8 Gen 2. You can turn it on yourself, and a setting you made is kept.
 
 ## v2.0.2 (December 23, 2026)
 
