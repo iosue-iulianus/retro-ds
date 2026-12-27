@@ -34,6 +34,17 @@ bool disc_is_gdrom(const char* path);
  * .chd) or can't be read. */
 bool disc_dc_date(const char* discPath, char date[9]);
 
+/* A Dreamcast disc's product number (the same on every disc of a set),
+ * which disc it is and of how many ("GD-ROM2/2" in its header; 1 of 1 when
+ * it doesn't say), #259. False as disc_dc_date. */
+bool disc_dc_set(const char* discPath, char product[16], int* disc, int* of);
+
+/* The name Flycast gives the game's VMU card, by the disc's product number
+ * as its header has it: "T1204N.A1.bin" ("T8120D__50.A1.bin": a number with
+ * spaces in it), the same for every disc of a set. False if the disc can't
+ * be read or has no number. */
+bool disc_dc_card(const char* discPath, char* out, size_t n);
+
 /* A file on the disc's data track by its path ("BIN/F_TITLE0.BIN", any
  * case, no version), malloc'd (*n its size, up to 8 MB); NULL if it
  * isn't there or can't be read. */

@@ -425,22 +425,57 @@ static bool dc_header(const char* discPath, uint8_t head[256]) {
 	return ok;
 }
 
-/* "MK-51117"; a later disc of a set gets its number after it ("MK-51052-2"),
- * the first is the product number alone (the name Flycast gives the game's
- * VMU file) */
-static void dc_code(const uint8_t head[256], char* out, size_t n) {
-	char code[16];
+/* the product number, without its spaces ("MK-51117"); a disc with none: its header's checksum */
+static void dc_product(const uint8_t head[256], char code[16]) {
 	size_t k = 0;
 	for (int i = 0; i < 10; ++i) {
 		char c = (char) head[0x40 + i];
 		if ((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '-') code[k++] = c;
 	}
 	code[k] = 0;
-	if (!k) snprintf(code, sizeof code, "%08X", emu_crc32(0, head, 256));
-	/* "GD-ROM2/2" at 0x25 */
-	int disc = head[0x2B] >= '1' && head[0x2B] <= '9' && head[0x2C] == '/' ? head[0x2B] - '0' : 1;
+	if (!k) snprintf(code, 16, "%08X", emu_crc32(0, head, 256));
+}
+
+/* which disc of how many: "GD-ROM2/2" at 0x25 */
+static int dc_disc(const uint8_t head[256], int* of) {
+	bool set = head[0x2B] >= '1' && head[0x2B] <= '9' && head[0x2C] == '/';
+	int disc = set ? head[0x2B] - '0' : 1;
+	*of = set && head[0x2D] >= '1' && head[0x2D] <= '9' ? head[0x2D] - '0' : 1;
+	if (*of < disc) *of = disc;
+	return disc;
+}
+
+/* The game's code: "MK-51117"; a later disc of a set gets its number after
+ * it ("MK-51052-2") */
+static void dc_code(const uint8_t head[256], char* out, size_t n) {
+	char code[16];
+	int of, disc = dc_disc(head, &of);
+	dc_product(head, code);
 	if (disc > 1) snprintf(out, n, "%.10s-%d", code, disc);
 	else snprintf(out, n, "%s", code);
+}
+
+bool disc_dc_set(const char* discPath, char product[16], int* disc, int* of) {
+	uint8_t head[256];
+	if (!dc_header(discPath, head)) return false;
+	dc_product(head, product);
+	*disc = dc_disc(head, of);
+	return true;
+}
+
+bool disc_dc_card(const char* discPath, char* out, size_t n) {
+	uint8_t head[256];
+	if (!dc_header(discPath, head)) return false;
+	/* (Flycast's gameId: the ten letters as they are, the spaces after them
+	 * left out; getVmuPath puts a _ for what a file name can't have) */
+	char id[11];
+	snprintf(id, sizeof id, "%.10s", (const char*) head + 0x40);
+	for (size_t k = strlen(id); k && isspace((unsigned char) id[k - 1]);) id[--k] = 0;
+	for (char* c = id; *c; ++c)
+		if (strchr(" /\\:*?|<>", *c)) *c = '_';
+	if (!id[0]) return false;
+	snprintf(out, n, "%s.A1.bin", id);
+	return true;
 }
 
 bool disc_dc_date(const char* discPath, char date[9]) {

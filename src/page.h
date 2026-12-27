@@ -81,6 +81,23 @@ void page_other(int scr, ...);
 /* the other screen as the brand header (host's), these hints in its pill */
 void page_header(int scr, const char* topRight, const char* title, const char* sub, ...);
 
+/* A question over the page: the box, its title, the question and a dim note
+ * under it (either NULL for none); returns the box and where its keys go. */
+SDL_Rect page_question(int scr, const char* title, const char* why, const char* note, int* keysY);
+
+/* The same asked and waited for, in a loop of its own: its keys, a line
+ * under each ("" for none), the one chosen first. behind draws the list's
+ * screen under it (NULL: black, a game started without the list). Returns
+ * the key, or -1 when it's put off (B, or RetroDS closing). Data only, so a
+ * game's own way of asking (#263) can take its place. */
+#define PAGE_ASK_KEYS 3
+typedef struct {
+	const char *title, *why, *note;
+	int n, sel;
+	char key[PAGE_ASK_KEYS][64], under[PAGE_ASK_KEYS][96];
+} PageAsk;
+int page_ask(const PageAsk* a, void (*behind)(int scr));
+
 /* the frame shown, after a script's picture of it if one is due (a Duo run's: on Android
  * the game list's and the game's loops take them, not ui_present) */
 void page_present(void);

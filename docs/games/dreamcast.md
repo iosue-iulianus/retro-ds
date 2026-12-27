@@ -6,7 +6,7 @@
 | Game code | The product number in the disc's IP.BIN (the first sector of its data track, from the `.gdi`'s track file or the `.chd`: `src/disc.c`), `-2` and on for a disc after the first |
 | Core | Flycast, at `scripts/build-cores.sh`'s pinned commit, with `scripts/cores/flycast-vmu.patch` (`retrods_vmu_screen`: the VMU's screen as the game writes it, read only) and `flycast-close.patch` (#209: it frees the memory it kept after a game closed). It draws with the graphics chip, in a context of its own (`src/emu_gl.c`) |
 | Module | `dcModule`, the row at the end of `src/game_dc.c`, in `src/modules.c`'s table: the Dreamcast's default, every Dreamcast game's (a game with a second screen of its own would be a row beside it, inheriting the rest) |
-| Code | `src/game_dc.c` (the second screen), `src/retrodc_launch.c` (the start animation), `src/emu.c` and `src/emu_gl.c` (the core and its context) |
+| Code | `src/game_dc.c` (the second screen), `src/discset.c` (games on more than one disc), `src/retrodc_launch.c` (the start animation), `src/emu.c` and `src/emu_gl.c` (the core and its context) |
 | Tests | `scripts/check-games.sh dc` (`tests/regress/dc.json`, each case naming the rules it checks; the state in `test-data/dreamcast/`), among them a fresh boot |
 | Status | On the Dreamcast branch (#171), after RetroDS 2.0; not released |
 
@@ -43,6 +43,20 @@ Every Dreamcast game gets the same second screen: the console really had one, th
 **DC-10. Leaving the app and coming back.** On Android, leaving RetroDS mid-game (the home screen, another app) and coming back carries the game on where it was, with its picture and its VMU.
 
 **DC-14. A `.gdi` made into a `.chd` is the same game.** The `.chd` of a disc has the `.gdi`'s product number, so the game keeps its VMU card and its saves (DC-8), whatever the file is called: the card is looked for where saves are kept, beside the disc unless a Saves folder is chosen, so a `.chd` put in another folder than its `.gdi` was in needs the card (`<product>.A1.bin`) moved with it. With the `.gdi`'s file name, it keeps its states, its automatic state and its own settings too (they go by the file's name, as every game's): a game closed on the `.gdi` picks up where it was from the `.chd`, and a state saved with either loads with the other (#195).
+
+## Games on more than one disc (#259)
+
+**DC-15. One game in the list.** Discs with the same product number, each another disc of the same count by its own header ("GD-ROM1/2", "GD-ROM2/2"), are one game, wherever they are in the Dreamcast games folder and whatever their files are called: one entry, one page, one set of states and settings, under the name of its first disc that's there. No playlist file. A Japanese game and its English patch (the same number, both disc 1 of 1), and the same disc twice (`.gdi` and `.chd`), stay games of their own. A player who has only a later disc has the game too.
+
+**DC-16. Change disc.** The pause menu's Game page has Change disc under Restart game, for a game on more than one disc: it names the disc that's in, and asks first ("Put in Disc 2?"; with more than two, left and right pick which). The drive opens, the disc goes in and the drive closes, about a tenth of a second: a game that asked for the disc goes on, in its own time and with its own words ("This is not Disc 1."). A game that didn't ask does what it does on the console when its lid is opened: it leaves, and here it starts again from the disc that's in. So the moment before is kept, and Undo ("Undo disc change") goes back to it, with the disc that was in. When the other discs aren't in the folder the row is grey and says so. RetroDS adds nothing to the game's own screen that asks for a disc.
+
+**DC-17. One VMU card for the set.** All its discs use one card (DC-8), as on the console, wherever the discs are. Where each disc's folder has a card already, the one with saves is used; where two have saves, RetroDS asks once, before the game starts, which card the game uses, with how many saves each has and the newest one's date. Neither is moved, changed or deleted by it. The VMU cards page shows both cards of such a game, a tab each: a save can be copied from one to the other, and the other card used instead.
+
+**DC-18. The right disc goes in by itself.** A state says which disc was in when it was saved: loading it (Continue too) puts that disc in. With no state to go on from, a game starts with the disc that was in when it was last played, as one left in the console's drive. States saved under a later disc's own name (before its set was one game, or before its first disc was there) come over into the game's free slots, keeping their number when it's free; none is ever replaced. The newer of two quit saves is the one Continue uses, the other gets a slot. With no slot free, a state stays as it is, and RetroDS says so once. A later disc's own settings fill in what the first disc's don't say; its file is left as it is.
+
+**DC-19. Resident Evil 2 is two games under one number.** Its headers are an ordinary set's, but Leon's disc and Claire's each start a game of their own (known by the product number: `T1205N`, the US release). It's one game in the list. Starting it, Continue too, asks Leon or Claire, the one played last already chosen, with when each was last saved. Each keeps states of their own, the quit save too; the VMU card and the settings are shared. No Change disc: close the game and choose the other.
+
+**DC-20. The card as it was, kept before a state's.** A state holds the VMU card as it was when it was saved, and one loaded in the middle of a game brings that card back; the game's next save then writes it whole over the card's file. So before such a load, the card's file is copied to the sync's backups (`<state_dir>/vmu-sync/backups`, DC-12), unless a copy of it is there already. (A state loaded as the game starts doesn't: the card's file counts.)
 
 ## VMU cards and the VMU Pro (#175)
 

@@ -1,4 +1,5 @@
 #include "gamepage.h"
+#include "discset.h"
 #include "android.h"
 #include "i18n.h"
 #include "paths.h"
@@ -242,9 +243,26 @@ void gamepage_open(const Config* cfg, const PageGame* g) {
 #endif
 		snprintf(dir, sizeof(dir), "%s/clips", cfg->stateDir);
 	media_scan(cfg, dir, gp.base, true);
+	char clipDir[1200];
+	snprintf(clipDir, sizeof(clipDir), "%s", dir);
 	snprintf(dir, sizeof(dir), "%s", cfg->screenshotDir);
 	if (cfg->testRun || stat(dir, &ds) != 0 || !S_ISDIR(ds.st_mode)) snprintf(dir, sizeof(dir), "%s/screenshots", cfg->stateDir);
 	media_scan(cfg, dir, gp.base, false);
+	{
+		/* (kept under a later disc's own name, before its set was one game: DC-15) */
+		const DiscSet* s = discset_of(g->rom);
+		char base[256];
+		for (int k = 0; s && !s->names && k < DISC_SET_MAX; ++k) {
+			if (!s->path[k][0] || !strcmp(s->path[k], g->rom)) continue;
+			const char* slash = strrchr(s->path[k], '/');
+			snprintf(base, sizeof(base), "%s", slash ? slash + 1 : s->path[k]);
+			char* dot = strrchr(base, '.');
+			if (dot) *dot = 0;
+			if (!strcmp(base, gp.base)) continue;
+			media_scan(cfg, clipDir, base, true);
+			media_scan(cfg, dir, base, false);
+		}
+	}
 	pg.sel = GP_CONTINUE, pg.bare = -1;
 	gamepage_motion(NULL);
 	fprintf(stderr, "game page: %s, %d state(s), %s, played %ld s, achievements %d of %d\n", pg.name, pg.n,
@@ -339,7 +357,7 @@ time_t gamepage_now(void) {
 }
 
 /* "Today, 7:14 PM", "Yesterday, 10:41 PM", "Dec 12, 7:14 PM", or with the year when it isn't this one's */
-static void when_text(time_t t, char* out, size_t n) {
+void gamepage_when(time_t t, char* out, size_t n) {
 	static const char* const mon[12] = { N_("Jan"), N_("Feb"), N_("Mar"), N_("Apr"), N_("May"), N_("Jun"), N_("Jul"), N_("Aug"), N_("Sep"), N_("Oct"), N_("Nov"), N_("Dec") };
 	struct tm a, b;
 	time_t now = gamepage_now();
@@ -560,10 +578,10 @@ void gamepage_draw(int scr, SDL_Rect in) {
 		const char* title = pg.cont >= 0 ? "Continue" : "Start";
 		if (pg.cont >= 0) {
 			state_name(&pg.st[pg.cont], name, sizeof(name));
-			when_text(pg.st[pg.cont].when, when, sizeof(when));
+			gamepage_when(pg.st[pg.cont].when, when, sizeof(when));
 			snprintf(line, sizeof(line), "%s · %s", name, when);
 		} else if (pg.hasSave) {
-			when_text(pg.saveWhen, when, sizeof(when));
+			gamepage_when(pg.saveWhen, when, sizeof(when));
 			snprintf(line, sizeof(line), tr("From your save · %s"), when);
 		} else {
 			snprintf(line, sizeof(line), "%s", tr("A new game"));
@@ -596,7 +614,7 @@ void gamepage_draw(int scr, SDL_Rect in) {
 			SDL_Rect box = { t.x + px * 3, t.y + px * 3, t.w - px * 6, g.picH };
 			state_pic(scr, s, box, px * 2, false, al(k));
 			state_name(s, name, sizeof(name));
-			when_text(s->when, when, sizeof(when));
+			gamepage_when(s->when, when, sizeof(when));
 			int cx = t.x + t.w / 2, room = t.w - px * 4;
 			ui_font_text(scr, TF_BOLD, cx, box.y + box.h + px * 6, fit(TF_BOLD, px * 4, room, name), name, faded(c1, k), 0);
 			ui_font_text(scr, TF_BODY, cx, box.y + box.h + px * 13, fit(TF_BODY, px * 7 / 2, room, when), when, faded(c2, k), 0);
@@ -824,7 +842,7 @@ void gamepage_draw_gallery(int scr, SDL_Rect in) {
 			ui_fill_round(scr, a, (SDL_Color) { 128, 128, 150, 60 }, px * 2);
 		}
 		if (md->video) clip_mark(scr, a, md, px);
-		when_text(md->when, when, sizeof(when));
+		gamepage_when(md->when, when, sizeof(when));
 		SDL_Color c = on ? ui_ink_on(ui_key_mid(KEY_SEL)) : dim;
 		ui_font_text(scr, TF_BODY, t.x + t.w / 2, t.y + t.h - px * 5, fit(TF_BODY, px * 7 / 2, t.w - px * 4, when), when, c, 0);
 	}
@@ -834,7 +852,7 @@ bool gamepage_gallery_words(char* title, size_t tn, char* sub, size_t sn) {
 	if (!pg.gallery || pg.gsel >= pg.nMedia) return false;
 	const Media* m = &pg.media[pg.gsel];
 	char when[80];
-	when_text(m->when, when, sizeof(when));
+	gamepage_when(m->when, when, sizeof(when));
 	snprintf(title, tn, "%s", m->video ? tr("Clip") : tr("Screenshot"));
 	if (m->video && m->seconds > 0) snprintf(sub, sn, "%s · %d:%02d · %s", title, m->seconds / 60, m->seconds % 60, when);
 	else snprintf(sub, sn, "%s · %s", title, when);
@@ -896,7 +914,7 @@ void gamepage_draw_plate(int scr, SDL_Rect plate, Uint8 alpha) {
 			ui_fill(scr, (SDL_Rect) { x, y, plate.w - pad * 2, SDL_max(1, px / 3) }, ln);
 			y += px * 6;
 		}
-		when_text(pg.lastPlayed, when, sizeof(when));
+		gamepage_when(pg.lastPlayed, when, sizeof(when));
 		ui_font_text(scr, TF_BODY, x, y, px * 7 / 2, "Last played", d, -1);
 		ui_font_text(scr, TF_BOLD, x, y + px * 8, fit(TF_BOLD, px * 9 / 2, plate.w - pad * 2, when), when, c, -1);
 	}
@@ -906,7 +924,7 @@ bool gamepage_caption(char* out, size_t n) {
 	char part[80];
 	out[0] = 0;
 	if (pg.lastPlayed) {
-		when_text(pg.lastPlayed, part, sizeof(part));
+		gamepage_when(pg.lastPlayed, part, sizeof(part));
 		snprintf(out, n, tr("Last played %s"), part);
 	}
 	if (pg.played > 0) {

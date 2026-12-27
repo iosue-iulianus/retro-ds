@@ -158,6 +158,23 @@ unsigned long emu_hidden_frames(void);
 bool emu_cancelled(const Emu* e);
 void emu_reset(Emu* e);
 
+/* Another disc in the drive of the game that's running (#259; a Dreamcast
+ * game's). With openFrames the drive's lid is open for that many frames
+ * first, as a player's hand has it, for a game that waits to see it open;
+ * with 0 the disc is simply another one, for a state about to be loaded.
+ * False when the disc can't be read, and nothing changed.
+ *
+ * DISC_OPEN_FRAMES, measured with Code: Veronica (findings.md, Dec 27,
+ * 2026): waiting for a disc it notices the lid from 3 frames on. A game
+ * that isn't waiting leaves for the console's menu when it sees it, and
+ * finds the new disc there, which then starts, up to 8 frames; at 20 there
+ * is no disc yet and the core stands still for good. */
+#define DISC_OPEN_FRAMES 6
+bool emu_disc_put(Emu* e, const char* path, int openFrames);
+/* the lid shut, its last frames run: before a state is kept (one saved with
+ * the drive open would come back with it open) */
+void emu_disc_settle(Emu* e);
+
 /* States, the core's own bytes. They can go to another Emu of the same
  * game (the hidden copy) and into files. */
 size_t emu_state_size(Emu* e);

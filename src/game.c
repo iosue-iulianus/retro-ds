@@ -7,6 +7,8 @@
 #include "i18n.h"
 #include "android.h"
 #include "brand.h"
+#include "disc.h"
+#include "discset.h"
 #include "emu.h"
 #include "mapcap.h"
 #include "game_screens.h"
@@ -15,6 +17,7 @@
 #include <zlib.h>
 #include "hotkeys.h"
 #include "paths.h"
+#include "vmusync_page.h"
 #include "wipe.h"
 #include "ui.h"
 #include "bezel.h"
@@ -1354,6 +1357,7 @@ static void state_thumbnail(const char* path) {
 }
 static bool state_file_save(const char* path) {
 	size_t n;
+	emu_disc_settle(&emu); /* (#259: not with the drive open) */
 	void* blob = screen_blob(&n, false);
 	bool ra = state_is_retroarch(path);
 	StateFormat fmt = !ra ? STATE_FORMAT_OWN : gp.raCompress ? STATE_FORMAT_RETROARCH_RZIP : STATE_FORMAT_RETROARCH;
@@ -1439,11 +1443,12 @@ static bool state_load(const char* path);
 /* Undo for the player's own saves and loads (the menu, the quick bar, the
  * hotkeys), one step back: a load first keeps the game as it was
  * (<auto state>.undo-load), a save over a state keeps the old one
- * (<state>.undo). "Undo load" / "Undo save" in the menu puts it back. The
+ * (<state>.undo). "Undo load" / "Undo save" in the menu puts it back. A disc
+ * changed keeps the game as a load does ("Undo disc change", #259). The
  * files go when the game closes. */
 static char undoPath[1100]; /* the load's: the kept game; the save's: the state saved over */
 static void undo_file(char* out, size_t size) {
-	if (undoKind == UNDO_LOAD) snprintf(out, size, "%s.undo-load", gp.autoState);
+	if (undoKind != UNDO_SAVE) snprintf(out, size, "%s.undo-load", gp.autoState);
 	else snprintf(out, size, "%s.undo", undoPath);
 }
 static void undo_clear(void) {
@@ -1484,6 +1489,51 @@ bool user_load(const char* path) {
 	else if (kept) remove(f);
 	return ok;
 }
+/* ---- a game on more than one disc (#259; docs/games/dreamcast.md, DC-15 to DC-19) */
+const DiscSet* discSet; /* (Change disc's: not one whose discs are games of their own) */
+int discIn;             /* the disc in the drive, 1 on */
+char stateWhy[200];
+static DiscSet discSetNow;
+static char cardDate[9]; /* the disc's date, for its card's backups */
+
+/* another disc in the drive: frames, how long its lid is open first */
+static bool disc_put(int disc, int frames) {
+	if (!discSet || disc < 1 || disc > DISC_SET_MAX || !discSet->path[disc - 1][0] || !emu_disc_put(&emu, discSet->path[disc - 1], frames)) return false;
+	fprintf(stderr, "disc: %d of %d in (was %d)%s\n", disc, discSet->of, discIn, frames ? ", as the player asked" : ", for a state");
+	discIn = disc;
+	emu.romCrc = emu.fileCrc = discset_crc(discSet, disc); /* (what a state saved now says it was saved with) */
+	discset_set_in(cfg, discSet, disc);
+	return true;
+}
+
+bool user_disc(int disc) {
+	undo_clear();
+	char f[1200];
+	snprintf(f, sizeof(f), "%s.undo-load", gp.autoState);
+	bool kept = state_file_save(f);
+	if (!disc_put(disc, DISC_OPEN_FRAMES)) {
+		if (kept) remove(f);
+		return false;
+	}
+	if (kept) undoKind = UNDO_DISC;
+	return true;
+}
+
+/* the disc a state was saved with, in: false (and why) when it isn't there */
+static bool disc_for_state(const char* path) {
+	uint32_t crc;
+	if (!discSet || !emu_state_file_rom_crc(path, &crc)) return true;
+	for (int d = 1; d <= discSet->of && d <= DISC_SET_MAX; ++d) {
+		if (discset_crc(discSet, d) != crc) continue;
+		if (d == discIn) return true;
+		if (disc_put(d, 0)) return true;
+		snprintf(stateWhy, sizeof(stateWhy), tr("Saved with Disc %d, which isn't in the Dreamcast games folder"), d);
+		fprintf(stderr, "load state: %s needs disc %d, which isn't there\n", path, d);
+		return false;
+	}
+	return true;
+}
+
 /* Auto-load (the owner, Dec 7, 2026): with Save on quit on, the state it
  * keeps; off, the newest slot saved by hand (the next newest when one won't
  * load), never the quit save left from when it was on. *slot: the slot it
@@ -1523,10 +1573,10 @@ bool user_undo(void) {
 	char f[1200];
 	undo_file(f, sizeof(f));
 	bool ok;
-	if (undoKind == UNDO_LOAD) {
+	if (undoKind != UNDO_SAVE) {
 		ok = state_load(f);
 		remove(f);
-		ui_osd(ok ? "Back to where you were before loading" : "Undo failed");
+		ui_osd(!ok ? "Undo failed" : undoKind == UNDO_DISC ? "Back to where you were before the disc change" : "Back to where you were before loading");
 		if (ok) osd_icon(PI_UNDO);
 	} else {
 		ok = rename(f, undoPath) == 0;
@@ -1574,7 +1624,21 @@ static bool state_load(const char* path) {
 	bool fromRetrods = false;
 	sceneNow = true; /* (#178: a state's scene: its screen at once) */
 	stateLoadKind = emu_state_file_kind(&emu, path, &fromRetrods);
-	bool ok = emu_state_load_file(&emu, path);
+	stateWhy[0] = 0;
+	int discWas = discIn;
+	if (frameCount > 0 && emu.sys && emu.sys->id == SYS_DC && file_exists(path)) {
+		/* (the state brings the VMU card back as it was then, and the
+		 * game's next save writes that over the file: the card as it is
+		 * now is kept, DC-20) */
+		char card[1100], name[32], *slash;
+		snprintf(card, sizeof(card), "%s", gp.sav);
+		if ((slash = strrchr(card, '/')) && disc_dc_card(romPath, name, sizeof(name))) {
+			snprintf(slash + 1, sizeof(card) - (size_t) (slash + 1 - card), "%s", name);
+			discset_keep_card(cfg, card, emu.gameCode, cardDate);
+		}
+	}
+	bool ok = disc_for_state(path) && emu_state_load_file(&emu, path);
+	if (!ok && discIn != discWas) disc_put(discWas, 0);
 	{
 		static const char* const kinds[] = { "no file", "RetroDS's", "RetroArch's", "another emulator's", "unreadable" };
 		fprintf(stderr, "load state: %s: %s (%s%s)\n", path, ok ? "loaded" : "not loaded", kinds[stateLoadKind],
@@ -3983,7 +4047,61 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
  * settings for the length of the game: what the file changed goes back to
  * what it was when the game ends, unless it was changed again meanwhile
  * (a menu choice for all games, which is saved already). */
+/* A game on more than one disc (#259): the file it goes by, its first
+ * disc's, for any of them (a frontend may send a later one: that one goes
+ * in); discStart: the disc the core opens. */
+static bool inSet; /* (discSetNow holds the game's discs) */
+static char discStart[1024];
+static const char* disc_session(const Config* c, const char* rom, bool fromLibrary) {
+	discSet = NULL, discIn = 0, inSet = false, cardDate[0] = 0;
+	snprintf(discStart, sizeof(discStart), "%s", rom);
+	const System* sys = system_for_path(rom);
+	if (!sys || sys->id != SYS_DC) return rom;
+	disc_dc_date(rom, cardDate);
+	const DiscSet* s = discset_find(rom);
+	if (!s) return rom;
+	discSetNow = *s, inSet = true;
+	int sent = discset_disc(&discSetNow, rom);
+	if (!fromLibrary) discset_adopt(c, &discSetNow); /* (the list does it as it finds the set) */
+	if (discSetNow.names) {
+		discset_set_in(c, &discSetNow, sent); /* (the one played last) */
+		return rom;
+	}
+	const char* lead = discset_lead(&discSetNow);
+	discSet = &discSetNow;
+	discIn = strcmp(rom, lead) ? sent : discset_in(c, &discSetNow);
+	discset_set_in(c, &discSetNow, discIn);
+	snprintf(discStart, sizeof(discStart), "%s", discSetNow.path[discIn - 1]);
+	fprintf(stderr, "disc: %d of %d in the drive, %d there\n", discIn, discSet->of, discset_there(discSet));
+	return lead;
+}
+
+/* its VMU card's folder, in the save's path (the core keeps the card where
+ * the save would go): asked first when two discs have one with saves. False
+ * when it was put off. */
+static bool disc_card(void) {
+	if (!inSet) return true;
+	DiscCards* cards = malloc(sizeof(*cards));
+	if (!cards) return true;
+	discset_cards(cfg, &discSetNow, cards);
+	bool ok = true;
+	if (cards->ask) {
+		char name[160];
+		snprintf(name, sizeof(name), "%.159s", gp.base);
+		vmusync_tidy_name(name);
+		discset_strip_name(name);
+		ok = discset_ask_card(cfg, &discSetNow, cards, name, NULL);
+	}
+	char file[300];
+	const char* slash = strrchr(gp.sav, '/');
+	snprintf(file, sizeof(file), "%s", slash ? slash + 1 : gp.sav);
+	snprintf(gp.sav, sizeof(gp.sav), "%.700s/%.300s", cards->card[cards->use].dir, file);
+	free(cards);
+	return ok;
+}
+
 enum GameExit game_run(Config* c, const char* rom, bool fromLibrary) {
+	rom = disc_session(c, rom, fromLibrary);
 	GamePaths p;
 	game_paths(c, rom, &p);
 	Config before = *c;
@@ -4022,6 +4140,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 	 * sent as well, rather than quitting with nothing said, #53) */
 	enum GameExit notOpened = fromLibrary ? GAME_TO_LIBRARY : GAME_NOT_OPENED;
 	const char* name = strrchr(rom, '/') ? strrchr(rom, '/') + 1 : rom;
+	if (!disc_card()) return notOpened;
 	if (!fromLibrary) wipe_start(cfg, rom, false); /* #95: from a frontend, the logo on black, then the band */
 	struct stat romSt;
 	if (stat(rom, &romSt) != 0) {
@@ -4048,10 +4167,11 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 		const GameModule* d = module_default(sys->id);
 		if (d && d->core_options) d->core_options();
 	}
-	if (!wipe_emu_open(&emu, rom, gp.sav)) { /* (#95: the band moves on while the core opens) */
+	if (!wipe_emu_open(&emu, discStart, gp.sav)) { /* (#95: the band moves on while the core opens) */
 		ui_osd_long("Couldn't open %s.", name);
 		return notOpened;
 	}
+	if (inSet) snprintf(emu.gameCode, sizeof(emu.gameCode), "%s", discSetNow.product); /* (whichever disc is in: a state's checksum says that, romCrc) */
 	fprintf(stderr, "game %s (%s), save %s\n", gp.base, emu.gameCode, gp.sav);
 	{
 		char d[640];
@@ -4101,6 +4221,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 	memset(rowN, 0, sizeof(rowN));
 	pages[PG_GAME][pageLen[PG_GAME]++] = M_RESUME;
 	pages[PG_GAME][pageLen[PG_GAME]++] = M_RESTART;
+	if (discSet) pages[PG_GAME][pageLen[PG_GAME]++] = M_DISC;
 	pages[PG_GAME][pageLen[PG_GAME]++] = M_SAVE;
 	pages[PG_GAME][pageLen[PG_GAME]++] = M_LOAD;
 	pages[PG_GAME][pageLen[PG_GAME]++] = M_UNDO;

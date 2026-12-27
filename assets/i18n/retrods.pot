@@ -122,7 +122,7 @@ msgstr[1] ""
 msgid "%d saves"
 msgstr ""
 
-#: src/vmusync_page.c
+#: src/discset.c src/vmusync_page.c
 #, c-format
 msgid "%d saves, the newest %s"
 msgstr ""
@@ -233,6 +233,11 @@ msgstr ""
 msgid "%s was %s's: that has no button now"
 msgstr ""
 
+#: src/discset.c
+#, c-format
+msgid "%s's card"
+msgstr ""
+
 #: src/library.c
 #, c-format
 msgid "%s, %s"
@@ -324,7 +329,7 @@ msgstr ""
 msgid "1 s"
 msgstr ""
 
-#: src/vmusync_page.c
+#: src/discset.c src/vmusync_page.c
 #, c-format
 msgid "1 save, %s"
 msgstr ""
@@ -529,7 +534,7 @@ msgstr ""
 msgid "A light tick as you move through the menus."
 msgstr ""
 
-#: src/gamepage.c
+#: src/gamepage.c src/library.c
 msgid "A new game"
 msgstr ""
 
@@ -607,6 +612,13 @@ msgstr ""
 #: src/library.c
 msgid "All set"
 msgstr ""
+
+#: src/library.c
+#, c-format
+msgid "All ten slots are taken: %d state of a later disc stays under its own name"
+msgid_plural "All ten slots are taken: %d states of a later disc stay under their own name"
+msgstr[0] ""
+msgstr[1] ""
 
 #: src/library.c
 msgid "Allow"
@@ -701,7 +713,7 @@ msgstr ""
 msgid "API key"
 msgstr ""
 
-#: src/gamepage.c src/library.c src/pause_menu.c src/vmusync_page.c
+#: src/discset.c src/gamepage.c src/library.c src/pause_menu.c ...
 msgid "Apr"
 msgstr ""
 
@@ -759,7 +771,7 @@ msgstr ""
 msgid "At the sync:"
 msgstr ""
 
-#: src/gamepage.c src/library.c src/pause_menu.c src/vmusync_page.c
+#: src/discset.c src/gamepage.c src/library.c src/pause_menu.c ...
 msgid "Aug"
 msgstr ""
 
@@ -802,6 +814,10 @@ msgstr ""
 
 #: src/game.c
 msgid "Back to where you were before loading"
+msgstr ""
+
+#: src/game.c
+msgid "Back to where you were before the disc change"
 msgstr ""
 
 #: src/config.c
@@ -1001,6 +1017,10 @@ msgstr ""
 msgid "Change"
 msgstr ""
 
+#: src/pause_menu.c
+msgid "Change disc"
+msgstr ""
+
 #: src/vmusync_page.c
 msgid "Changed on both: choose"
 msgstr ""
@@ -1038,7 +1058,7 @@ msgstr ""
 msgid "Checking for a new version..."
 msgstr ""
 
-#: src/folderpick.c src/gamesettings.c src/library.c
+#: src/folderpick.c src/gamesettings.c src/library.c src/page.c
 msgid "Choose"
 msgstr ""
 
@@ -1248,6 +1268,11 @@ msgstr ""
 
 #: src/vmusync_page.c
 msgid "Copied to the Duo: 1 card."
+msgstr ""
+
+#: src/vmusync_page.c
+#, c-format
+msgid "Copy to Disc %d's card"
 msgstr ""
 
 #: src/vmusync_page.c
@@ -1470,7 +1495,7 @@ msgstr ""
 msgid "Dark or light, and the color for what's selected. The rest of the setup is in your look."
 msgstr ""
 
-#: src/gamepage.c src/library.c src/pause_menu.c src/vmusync_page.c
+#: src/discset.c src/gamepage.c src/library.c src/pause_menu.c ...
 msgid "Dec"
 msgstr ""
 
@@ -1537,6 +1562,21 @@ msgstr ""
 
 #: src/library.c
 msgid "Deleted the settings of 1 game."
+msgstr ""
+
+#: src/discset.c src/library.c src/pause_menu.c
+#, c-format
+msgid "Disc %d"
+msgstr ""
+
+#: src/pause_menu.c
+#, c-format
+msgid "Disc %d couldn't be read"
+msgstr ""
+
+#: src/pause_menu.c
+#, c-format
+msgid "Disc %d is in"
 msgstr ""
 
 #: src/library.c src/mapper.c src/pause_menu.c
@@ -1652,7 +1692,7 @@ msgid "Every button was skipped, so nothing changed."
 msgstr ""
 
 #: src/game_dc.c
-msgid "Every Dreamcast game, with its VMU's screen on the second screen as the game draws it, in a Dreamcast controller's window. Each game's settings have the picture's resolution, widescreen and the VMU's size."
+msgid "Every Dreamcast game, with its VMU's screen on the second screen as the game draws it, in a Dreamcast controller's window. Each game's settings have the picture's resolution, widescreen and the VMU's size. A game on more than one disc is one game: when it asks for the next disc, Change disc is in the pause menu."
 msgstr ""
 
 #: src/ra.c
@@ -1683,7 +1723,7 @@ msgstr ""
 msgid "Fast forwarding..."
 msgstr ""
 
-#: src/gamepage.c src/library.c src/pause_menu.c src/vmusync_page.c
+#: src/discset.c src/gamepage.c src/library.c src/pause_menu.c ...
 msgid "Feb"
 msgstr ""
 
@@ -2021,6 +2061,10 @@ msgstr ""
 msgid "In use"
 msgstr ""
 
+#: src/vmusync_page.c
+msgid "in use"
+msgstr ""
+
 #: src/library.c
 msgid "In-Game"
 msgstr ""
@@ -2085,7 +2129,7 @@ msgstr ""
 msgid "Its saves were deleted on the VMU Pro since the last sync. Delete them on the Duo too, or send the Duo's back to the VMU Pro?"
 msgstr ""
 
-#: src/gamepage.c src/library.c src/pause_menu.c src/vmusync_page.c
+#: src/discset.c src/gamepage.c src/library.c src/pause_menu.c ...
 msgid "Jan"
 msgstr ""
 
@@ -2093,11 +2137,11 @@ msgstr ""
 msgid "Japan"
 msgstr ""
 
-#: src/gamepage.c src/library.c src/pause_menu.c src/vmusync_page.c
+#: src/discset.c src/gamepage.c src/library.c src/pause_menu.c ...
 msgid "Jul"
 msgstr ""
 
-#: src/gamepage.c src/library.c src/pause_menu.c src/vmusync_page.c
+#: src/discset.c src/gamepage.c src/library.c src/pause_menu.c ...
 msgid "Jun"
 msgstr ""
 
@@ -2421,7 +2465,7 @@ msgstr ""
 msgid "Maps, items and menus here"
 msgstr ""
 
-#: src/gamepage.c src/library.c src/pause_menu.c src/vmusync_page.c
+#: src/discset.c src/gamepage.c src/library.c src/pause_menu.c ...
 msgid "Mar"
 msgstr ""
 
@@ -2433,7 +2477,7 @@ msgstr ""
 msgid "Max: full speed, a warmer device and a shorter battery."
 msgstr ""
 
-#: src/gamepage.c src/library.c src/pause_menu.c src/vmusync_page.c
+#: src/discset.c src/gamepage.c src/library.c src/pause_menu.c ...
 msgid "May"
 msgstr ""
 
@@ -2563,7 +2607,7 @@ msgstr ""
 msgid "No controller found"
 msgstr ""
 
-#: src/vmusync_page.c
+#: src/discset.c src/vmusync_page.c
 msgid "No date"
 msgstr ""
 
@@ -2729,7 +2773,7 @@ msgstr ""
 msgid "Not matched on SteamGridDB: find the game on the Search tab."
 msgstr ""
 
-#: src/library.c src/retrodx.c src/vmusync_page.c
+#: src/discset.c src/library.c src/retrodx.c src/vmusync_page.c
 msgid "Not now"
 msgstr ""
 
@@ -2755,6 +2799,10 @@ msgstr ""
 
 #: src/ra.c
 msgid "Not supported by RetroAchievements"
+msgstr ""
+
+#: src/vmusync_page.c
+msgid "not used"
 msgstr ""
 
 #: src/library.c src/pause_menu.c
@@ -2802,7 +2850,7 @@ msgstr ""
 msgid "Nothing unlocked in this set yet"
 msgstr ""
 
-#: src/gamepage.c src/library.c src/pause_menu.c src/vmusync_page.c
+#: src/discset.c src/gamepage.c src/library.c src/pause_menu.c ...
 msgid "Nov"
 msgstr ""
 
@@ -2810,7 +2858,7 @@ msgstr ""
 msgid "Now"
 msgstr ""
 
-#: src/gamepage.c src/library.c src/pause_menu.c src/vmusync_page.c
+#: src/discset.c src/gamepage.c src/library.c src/pause_menu.c ...
 msgid "Oct"
 msgstr ""
 
@@ -2890,12 +2938,21 @@ msgstr ""
 msgid "One game on the other screen: its pause menu, Screens. Later: Settings > Dual Screens."
 msgstr ""
 
+#: src/pause_menu.c
+#, c-format
+msgid "Only Disc %d here"
+msgstr ""
+
 #: src/gamesettings.c src/library.c src/pause_menu.c
 msgid "Only for Basic scanlines"
 msgstr ""
 
 #: src/pause_menu.c
 msgid "Only patches that are on have an order, and this is the only one"
+msgstr ""
+
+#: src/pause_menu.c
+msgid "Only when the game asks for a disc: at any other time it restarts"
 msgstr ""
 
 #: src/folderpick.c src/library.c
@@ -3190,6 +3247,11 @@ msgstr ""
 #: src/pause_menu.c
 #, c-format
 msgid "Put .ips, .ups, .bps or .xdelta files in %s"
+msgstr ""
+
+#: src/pause_menu.c
+#, c-format
+msgid "Put in Disc %d?"
 msgstr ""
 
 #: src/library.c
@@ -3706,6 +3768,11 @@ msgstr ""
 msgid "Saved for when a patch is on"
 msgstr ""
 
+#: src/game.c
+#, c-format
+msgid "Saved with Disc %d, which isn't in the Dreamcast games folder"
+msgstr ""
+
 #: src/library.c
 msgid "Saves"
 msgstr ""
@@ -3821,7 +3888,7 @@ msgstr ""
 msgid "Send it back"
 msgstr ""
 
-#: src/gamepage.c src/library.c src/pause_menu.c src/vmusync_page.c
+#: src/discset.c src/gamepage.c src/library.c src/pause_menu.c ...
 msgid "Sep"
 msgstr ""
 
@@ -4466,6 +4533,11 @@ msgstr ""
 msgid "The game list"
 msgstr ""
 
+#: src/vmusync_page.c
+#, c-format
+msgid "The game uses Disc %d's card now. The other one is unchanged."
+msgstr ""
+
 #: src/config.c
 msgid "The game's logo bobs gently over the art on the top screen."
 msgstr ""
@@ -4533,6 +4605,10 @@ msgstr ""
 
 #: src/library.c
 msgid "The notices' style and position, and the achievements page, are in Look and Feel's Achievements."
+msgstr ""
+
+#: src/discset.c
+msgid "The other card stays where it is, unchanged. VMU cards shows both, to copy saves across or to use the other one."
 msgstr ""
 
 #: src/pause_menu.c
@@ -4795,6 +4871,18 @@ msgstr ""
 msgid "Turns this ROM into another official release: %s"
 msgstr ""
 
+#: src/vmusync_page.c
+msgid "Two cards: choose which one it uses"
+msgstr ""
+
+#: src/vmusync_page.c
+msgid "Two of its discs have a card: A on a save, then Use this card, for the one the game should use."
+msgstr ""
+
+#: src/discset.c
+msgid "Two of its discs have a VMU card with saves. A game uses one card for all its discs, as on the console. Which one should it use?"
+msgstr ""
+
 #: src/library.c
 msgid "Type its address, then Enter (Esc: cancel):"
 msgstr ""
@@ -4813,6 +4901,10 @@ msgstr ""
 
 #: src/pause_menu.c
 msgid "Undo"
+msgstr ""
+
+#: src/pause_menu.c
+msgid "Undo disc change"
 msgstr ""
 
 #: src/game.c src/pause_menu.c
@@ -4914,6 +5006,10 @@ msgstr ""
 
 #: src/config.c
 msgid "USA"
+msgstr ""
+
+#: src/vmusync_page.c
+msgid "Use this card"
 msgstr ""
 
 #: src/folderpick.c

@@ -29,6 +29,12 @@ typedef struct EmuCore {
 	uint8_t* rom; /* the ROM as played, kept while the game is loaded */
 	size_t romSize;
 	char disc[1200]; /* a disc: the path the core was given ("" otherwise) */
+	/* Flycast's disc control (#259): the disc waiting to go in while the
+	 * drive is open, and for how many more frames it is */
+	struct retro_disk_control_ext_callback disk;
+	bool hasDisk;
+	char discNext[1200];
+	int discWait;
 
 	void (*set_environment)(retro_environment_t);
 	void (*set_video_refresh)(retro_video_refresh_t);
@@ -650,6 +656,16 @@ static bool env_cb(unsigned cmd, void* data) {
 	Emu* e = cur;
 	if (!e || !e->core) return false;
 	switch (cmd) {
+	case RETRO_ENVIRONMENT_GET_DISK_CONTROL_INTERFACE_VERSION:
+		/* (the Dreamcast's core only: a PlayStation set needs more, #259) */
+		if (e->core->sys->id != SYS_DC) return false;
+		*(unsigned*) data = 1;
+		return true;
+	case RETRO_ENVIRONMENT_SET_DISK_CONTROL_EXT_INTERFACE:
+		if (e->core->sys->id != SYS_DC || !data) return false;
+		e->core->disk = *(const struct retro_disk_control_ext_callback*) data;
+		e->core->hasDisk = true;
+		return true;
 	case RETRO_ENVIRONMENT_GET_CAN_DUPE:
 		if (data) *(bool*) data = true;
 		return true;
@@ -1270,7 +1286,54 @@ unsigned long emu_hidden_frames(void) {
 	return __atomic_load_n(&hiddenFrames, __ATOMIC_RELAXED);
 }
 
+/* ---- another disc in the drive (#259) */
+
+static bool disc_in(EmuCore* c, const char* path) {
+	struct retro_game_info g = { .path = path };
+	return c->disk.replace_image_index(0, &g) && c->disk.set_image_index(0) && c->disk.set_eject_state(false);
+}
+
+static void disc_close(Emu* e) {
+	EmuCore* c = e->core;
+	c->discWait = 0;
+	if (disc_in(c, c->discNext)) {
+		snprintf(c->disc, sizeof(c->disc), "%s", c->discNext);
+		fprintf(stderr, "emu: the disc in the drive: %s\n", c->disc);
+	} else {
+		fprintf(stderr, "emu: the core couldn't open %s: the disc before it is back in\n", c->discNext);
+		disc_in(c, c->disc);
+	}
+}
+
+struct DiscJob {
+	const char* path;
+	int frames;
+	bool ok;
+};
+static void core_disc(Emu* e, void* arg) {
+	struct DiscJob* j = arg;
+	EmuCore* c = e->core;
+	snprintf(c->discNext, sizeof(c->discNext), "%s", j->path);
+	if (j->frames > 0) {
+		c->discWait = j->frames;
+		j->ok = c->disk.set_eject_state(true);
+		return;
+	}
+	disc_close(e);
+	j->ok = !strcmp(c->disc, j->path);
+}
+
+bool emu_disc_put(Emu* e, const char* path, int openFrames) {
+	if (!e->core || !e->core->hasDisk) return false;
+	char code[GAME_CODE_N];
+	if (!disc_code(path, code, sizeof(code))) return false; /* (gone, or not readable: the drive stays shut) */
+	struct DiscJob j = { .path = path, .frames = openFrames };
+	on_core(e, core_disc, &j);
+	return j.ok;
+}
+
 static void core_run(Emu* e, void* arg) {
+	if (e->core->discWait && !--e->core->discWait) disc_close(e);
 	e->core->run();
 }
 
@@ -1292,6 +1355,10 @@ void emu_frame(Emu* e, uint32_t keys) {
 
 void emu_frame_blind(Emu* e, uint32_t keys) {
 	run_frame(e, keys, true);
+}
+
+void emu_disc_settle(Emu* e) {
+	while (e->core && e->core->discWait && !emu_cancelled(e)) run_frame(e, 0, true);
 }
 
 /* Run-ahead: the real frame as emu_frame runs it (its picture in fb, its

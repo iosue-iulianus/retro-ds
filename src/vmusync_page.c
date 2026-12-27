@@ -38,6 +38,8 @@ typedef struct {
 	VmuSyncGame g;
 	char id[16], key[24];       /* its VMU Pro id ("MK51117"), the record of its card's sync ("MK51117-1") */
 	Card duo, pro[MAX_CH];
+	Card alt;                   /* the other disc's card (g.other, #259) */
+	bool viewAlt;               /* that one is shown on the Duo's side */
 	int nCh;                    /* channels there on the VMU Pro (1 when none: channel 1, missing) */
 	VmuSide side[2];            /* channel 1 and the Duo's card, for the rule */
 	VmuSyncAction act;
@@ -50,6 +52,7 @@ typedef struct {
  * synced: the deletion would be carried over, so it asks first) */
 enum { WHY_NEVER, WHY_BOTH, WHY_EMPTIED_DUO, WHY_EMPTIED_PRO };
 
+static const Config* cfg; /* (which card a game uses is kept with its settings: discset.c) */
 static Game* games;
 static int nGames;
 static bool shown, asking, menu, confirming;
@@ -61,7 +64,7 @@ static int cur[2], ch, selSide, selSave, gridTop[2];
 static bool onSync, ownPickers;
 static char status[240];
 /* where the last draw put things, for touches */
-static SDL_Rect cellRect[2][COLS * ROWS_SHOWN], syncRect, backRect, askRect[3], prevRect[2], nextRect[2], tabRect[MAX_CH], confirmRect[2];
+static SDL_Rect cellRect[2][COLS * ROWS_SHOWN], syncRect, backRect, askRect[3], prevRect[2], nextRect[2], tabRect[MAX_CH], duoTab[2], confirmRect[2];
 static int cellSave[2][COLS * ROWS_SHOWN];
 
 /* ---------------------------------------------------------------- the test's staging */
@@ -211,12 +214,13 @@ static void decide(Game* g) {
 	       : g->side[DUO].empty && !memcmp(g->side[PRO].hash, last, 32) ? WHY_EMPTIED_DUO
 	       : g->side[PRO].empty && !memcmp(g->side[DUO].hash, last, 32) ? WHY_EMPTIED_PRO
 	                                                                    : WHY_BOTH;
+	if (g->g.unsure) g->act = VMUSYNC_NOTHING; /* (which card is the game's isn't said yet, #259) */
 }
 
 /* a game's name for the page's narrow picker: its file's tags and version
  * left out ("Marvel vs. Capcom 2 v1.001 (2000)(Capcom)" -> "Marvel vs.
  * Capcom 2"), whatever the list's own setting */
-static void tidy_name(char* name) {
+void vmusync_tidy_name(char* name) {
 	char out[160];
 	size_t n = 0;
 	int depth = 0;
@@ -436,8 +440,9 @@ static void job_poll(void) {
 
 /* ---------------------------------------------------------------- opening and closing */
 
-void vmusync_page_open(const Config* cfg, const VmuSyncGame* list, int n, const char* first) {
+void vmusync_page_open(const Config* config, const VmuSyncGame* list, int n, const char* first) {
 	vmusync_page_close();
+	cfg = config;
 	paths_set(cfg);
 	vmusync_address(cfg, cfgAddress, sizeof(cfgAddress));
 	const char* sw = getenv("RETRODS_VMUSYNC_SWITCH");
@@ -451,12 +456,8 @@ void vmusync_page_open(const Config* cfg, const VmuSyncGame* list, int n, const 
 		Game* g = &games[nGames];
 		memset(g, 0, sizeof(*g));
 		g->g = list[i];
-		tidy_name(g->g.name);
-		/* (a later disc of a set, "MK-51052-2", shares the game's card) */
-		char product[24];
-		snprintf(product, sizeof(product), "%s", list[i].product);
-		char* dash = strrchr(product, '-');
-		if (dash && dash[1] >= '2' && dash[1] <= '9' && !dash[2] && strchr(product, '-') != dash) *dash = 0;
+		vmusync_tidy_name(g->g.name);
+		const char* product = list[i].product; /* (a set's is its number alone, whichever disc is there: #259) */
 		if (!vmucard_pro_id(product, list[i].date, g->id, sizeof(g->id))) continue;
 		bool dup = false;
 		for (int k = 0; k < nGames && !dup; ++k) dup = !strcmp(games[k].id, g->id);
@@ -466,6 +467,7 @@ void vmusync_page_open(const Config* cfg, const VmuSyncGame* list, int n, const 
 		size_t len = 0;
 		uint8_t* d = read_card(g->g.duo, &len);
 		card_load(&g->duo, d, len);
+		if (g->g.other[0]) d = read_card(g->g.other, &len), card_load(&g->alt, d, len);
 		g->nCh = 1;
 		decide(g);
 		fprintf(stderr, "vmusync: %s (%s): the Duo's card %s\n", g->g.name, g->id, g->duo.data ? "there" : "none");
@@ -509,6 +511,7 @@ void vmusync_page_close(void) {
 	}
 	for (int i = 0; i < nGames; ++i) {
 		card_free(&games[i].duo);
+		card_free(&games[i].alt);
 		for (int c = 0; c < MAX_CH; ++c) card_free(&games[i].pro[c]);
 	}
 	free(games);
@@ -524,7 +527,7 @@ void vmusync_page_close(void) {
 static const Card* side_card(int s) {
 	if (!nGames) return NULL;
 	const Game* g = &games[cur[s]];
-	return s == DUO ? &g->duo : &g->pro[SDL_min(ch, g->nCh - 1)];
+	return s == DUO ? (g->viewAlt ? &g->alt : &g->duo) : &g->pro[SDL_min(ch, g->nCh - 1)];
 }
 
 static int saves_of(const Card* c) {
@@ -532,6 +535,7 @@ static int saves_of(const Card* c) {
 }
 
 static const char* action_words(const Game* g) {
+	if (g->g.unsure) return tr("Two cards: choose which one it uses");
 	if (g->notNow) return tr("Left out of this sync");
 	switch (g->act) {
 	case VMUSYNC_TO_DUO: return g->chosen ? tr("Copy to the Duo (your choice)") : tr("Copy to the Duo");
@@ -591,19 +595,20 @@ static bool backup(const Game* g, int side, int c, const uint8_t* data) {
 	return false;
 }
 
-/* the Duo's card for a game replaced by these bytes (backed up first) */
-static bool write_duo(Game* g, uint8_t* data) {
-	if (!backup(g, DUO, 0, g->duo.data)) {
+/* the Duo's card for a game (alt: the other disc's) replaced by these bytes (backed up first) */
+static bool write_duo(Game* g, bool alt, uint8_t* data) {
+	Card* c = alt ? &g->alt : &g->duo;
+	if (!backup(g, DUO, 0, c->data)) {
 		free(data);
 		return false;
 	}
-	if (!write_whole(g->g.duo, data, VMU_CARD_BYTES)) {
+	if (!write_whole(alt ? g->g.other : g->g.duo, data, VMU_CARD_BYTES)) {
 		snprintf(status, sizeof(status), "%s", tr("The Duo's card couldn't be written."));
 		free(data);
 		return false;
 	}
-	card_free(&g->duo);
-	card_load(&g->duo, data, VMU_CARD_BYTES);
+	card_free(c);
+	card_load(c, data, VMU_CARD_BYTES);
 	return true;
 }
 
@@ -648,7 +653,7 @@ static void sync_all(void) {
 		Game* g = &games[i];
 		if (!to_copy_one(g)) continue;
 		if (g->act == VMUSYNC_TO_DUO && g->pro[0].data) {
-			if (write_duo(g, copy_of(g->pro[0].data, VMU_CARD_BYTES))) {
+			if (write_duo(g, false, copy_of(g->pro[0].data, VMU_CARD_BYTES))) {
 				vmusync_remember(recs, g->key, g->side[PRO].hash, time(NULL));
 				decide(g);
 				++toDuo;
@@ -674,6 +679,47 @@ static const char* copy_error(int r) {
 	}
 }
 
+/* the chosen save copied onto the other disc's card, on the Duo both (#259) */
+static void copy_across(void) {
+	Game* g = &games[cur[DUO]];
+	const Card *src = side_card(DUO), *to = g->viewAlt ? &g->duo : &g->alt;
+	if (job_busy() || !saves_of(src) || selSave >= saves_of(src) || !to->data) return;
+	uint8_t* dst = copy_of(to->data, VMU_CARD_BYTES);
+	VmuFile f = src->card->files[selSave];
+	int r = dst ? vmucard_copy(src->data, &f, dst) : VMUCARD_BAD;
+	if (r != VMUCARD_OK) {
+		snprintf(status, sizeof(status), "%s", copy_error(r));
+		free(dst);
+		return;
+	}
+	if (write_duo(g, !g->viewAlt, dst)) snprintf(status, sizeof(status), tr("Copied %s."), f.desc[0] ? f.desc : f.name);
+	decide(g);
+}
+
+/* the card shown is the one the game uses from now on; both files stay as they are */
+static void use_card(void) {
+	Game* g = &games[cur[DUO]];
+	if (g->viewAlt) {
+		Card c = g->duo;
+		g->duo = g->alt, g->alt = c;
+		char p[1100];
+		snprintf(p, sizeof(p), "%s", g->g.duo);
+		snprintf(g->g.duo, sizeof(g->g.duo), "%s", g->g.other);
+		snprintf(g->g.other, sizeof(g->g.other), "%s", p);
+		int d = g->g.disc[0];
+		g->g.disc[0] = g->g.disc[1], g->g.disc[1] = d;
+		g->viewAlt = false;
+	}
+	char dir[1100];
+	snprintf(dir, sizeof(dir), "%s", g->g.duo);
+	char* slash = strrchr(dir, '/');
+	if (slash) *slash = 0;
+	discset_use_card(cfg, g->g.set, dir);
+	g->g.unsure = false;
+	decide(g);
+	snprintf(status, sizeof(status), tr("The game uses Disc %d's card now. The other one is unchanged."), g->g.disc[0]);
+}
+
 /* the chosen save copied (and with move, deleted) onto the other side's card */
 static void copy_save(bool move) {
 	if (job_busy() || !nGames) return;
@@ -685,7 +731,7 @@ static void copy_save(bool move) {
 		snprintf(status, sizeof(status), "%s", tr("Not connected to the VMU Pro."));
 		return;
 	}
-	const Card* dstCard = to == DUO ? &g->duo : &g->pro[toCh];
+	const Card* dstCard = to == DUO ? side_card(DUO) : &g->pro[toCh];
 	uint8_t* dst = malloc(VMU_CARD_BYTES);
 	if (!dst) return;
 	if (dstCard->data && dstCard->card && dstCard->card->ok) memcpy(dst, dstCard->data, VMU_CARD_BYTES);
@@ -709,8 +755,8 @@ static void copy_save(bool move) {
 	memset(&job, 0, sizeof(job));
 	job.kind = JOB_WRITE;
 	int srcCh = selSide == PRO ? SDL_min(ch, g->nCh - 1) : 0;
-	bool ok = to == DUO ? write_duo(g, dst) : queue_pro(cur[selSide], toCh, dst);
-	if (ok && move) ok = selSide == DUO ? write_duo(g, srcAfter) : queue_pro(cur[selSide], srcCh, srcAfter);
+	bool ok = to == DUO ? write_duo(g, g->viewAlt, dst) : queue_pro(cur[selSide], toCh, dst);
+	if (ok && move) ok = selSide == DUO ? write_duo(g, g->viewAlt, srcAfter) : queue_pro(cur[selSide], srcCh, srcAfter);
 	else if (move) free(srcAfter);
 	decide(g);
 	if (ok) snprintf(status, sizeof(status), move ? tr("Moved %s.") : tr("Copied %s."), f.desc[0] ? f.desc : f.name);
@@ -736,7 +782,7 @@ static void delete_save(void) {
 	}
 	memset(&job, 0, sizeof(job));
 	job.kind = JOB_WRITE;
-	bool ok = selSide == DUO ? write_duo(g, after) : queue_pro(cur[selSide], SDL_min(ch, g->nCh - 1), after);
+	bool ok = selSide == DUO ? write_duo(g, g->viewAlt, after) : queue_pro(cur[selSide], SDL_min(ch, g->nCh - 1), after);
 	decide(g);
 	if (ok) snprintf(status, sizeof(status), tr("Deleted %s. It's kept in the backups."), f.desc[0] ? f.desc : f.name);
 	if (job.nw) job_start(), job_poll();
@@ -818,6 +864,10 @@ static void draw_grid(int scr, int s, SDL_Rect area) {
 	else if (!c || !c->data) snprintf(t, sizeof(t), "%s", tr("No card"));
 	else if (!c->card->ok) snprintf(t, sizeof(t), "%s", tr("Not a VMU card"));
 	else snprintf(t, sizeof(t), tr("%d of 200 blocks free"), c->card->free_blocks);
+	if (s == DUO && nGames && games[cur[DUO]].g.other[0] && !games[cur[DUO]].g.unsure) { /* (of two discs' cards: which one is in use) */
+		size_t l = strlen(t);
+		snprintf(t + l, sizeof(t) - l, " · %s", games[cur[DUO]].viewAlt ? tr("not used") : tr("in use"));
+	}
 	ui_font_text(scr, TF_BODY, x0, y, px * 4, t, PAGE_DIM, -1);
 	if (n > COLS * ROWS_SHOWN) {
 		char more[40];
@@ -857,6 +907,22 @@ static void draw_tabs(int scr, SDL_Rect r) {
 	}
 }
 
+/* a game's two cards on the Duo, one a disc, as tabs in the discs' order (#259) */
+static void draw_duo_tabs(int scr, SDL_Rect r) {
+	int px = (int) ui_px(scr);
+	duoTab[0] = duoTab[1] = (SDL_Rect) { 0, 0, 0, 0 };
+	if (!nGames || !games[cur[DUO]].g.other[0]) return;
+	const Game* g = &games[cur[DUO]];
+	int tw = SDL_min(px * 24, (r.w - px * 2) / 2);
+	bool turned = g->g.disc[1] < g->g.disc[0]; /* (the one in use is the later disc's) */
+	for (int k = 0; k < 2; ++k) { /* (k 0: the one in use) */
+		SDL_Rect t = { r.x + (k != turned) * (tw + px * 2), r.y, tw, r.h };
+		char name[40];
+		duoTab[k] = t;
+		page_button(scr, t, discset_name(g->g.set, g->g.disc[k], name, sizeof(name)), false, k == g->viewAlt, false);
+	}
+}
+
 /* the list's screen: the heading, the game, the two grids, which way the card goes, the strip */
 static void draw_main(int scr) {
 	int px = (int) ui_px(scr);
@@ -884,6 +950,8 @@ static void draw_main(int scr) {
 	ui_font_text(scr, TF_BOLD, left.x, y, px * 4, tr("On the Duo"), PAGE_DIM, -1);
 	ui_font_text(scr, TF_BOLD, right.x, y, px * 4, tr("On the VMU Pro"), PAGE_DIM, -1);
 	int lw = ui_font_width(TF_BOLD, px * 4, tr("On the VMU Pro")) + px * 4; /* (its cards' tabs after it) */
+	int dw = ui_font_width(TF_BOLD, px * 4, tr("On the Duo")) + px * 4;
+	draw_duo_tabs(scr, (SDL_Rect) { left.x + dw, y - px * 4, left.w - dw, px * 8 });
 	draw_tabs(scr, (SDL_Rect) { right.x + lw, y - px * 4, right.w - lw, px * 8 });
 	y += px * 6;
 	left.y = right.y = y;
@@ -896,7 +964,8 @@ static void draw_main(int scr) {
 		const Game* g = &games[cur[DUO]];
 		int dir = game_dir(g), size = icon_px((left.w - px * 2 * (COLS - 1)) / COLS);
 		SDL_Color ac = g->act == VMUSYNC_ASK ? UI_WARN : ui_value_color(false);
-		if (dir) arrow(scr, mid, y + size / 2, gapMid - px * 4, dir, ac);
+		if (g->g.unsure) ui_font_text(scr, TF_BOLD, mid, y + size / 2, px * 7, "?", UI_WARN, 0);
+		else if (dir) arrow(scr, mid, y + size / 2, gapMid - px * 4, dir, ac);
 		else if (g->act == VMUSYNC_ASK && !g->notNow) ui_font_text(scr, TF_BOLD, mid, y + size / 2, px * 7, "?", ac, 0);
 		else if (g->act == VMUSYNC_NOTHING && (saves_of(&g->duo) || saves_of(&g->pro[0])))
 			ui_font_text(scr, TF_BOLD, mid, y + size / 2, px * 7, "=", ac, 0);
@@ -908,6 +977,7 @@ static void draw_main(int scr) {
 	int n = to_copy(), q = to_ask();
 	char t[240];
 	if (status[0]) snprintf(t, sizeof(t), "%s", status);
+	else if (nGames && games[cur[DUO]].g.unsure) snprintf(t, sizeof(t), "%s", tr("Two of its discs have a card: A on a save, then Use this card, for the one the game should use."));
 	else if (!linkOk) snprintf(t, sizeof(t), "%s", tr("The Duo's cards can be sorted without the VMU Pro."));
 	else if (n) snprintf(t, sizeof(t), n == 1 ? tr("1 game's card to copy. What a sync replaces is kept: the newest 5 of each card.")
 	                                          : tr("%d games' cards to copy. What a sync replaces is kept: the newest 5 of each card."), n);
@@ -968,7 +1038,7 @@ static void draw_detail(int scr) {
 	/* this game's card at the sync */
 	int ay = p.y + p.h - px * 16, mid = p.x + p.w / 2;
 	const char* words = action_words(g);
-	SDL_Color ac = g->act == VMUSYNC_ASK && !g->notNow ? UI_WARN : ui_value_color(false);
+	SDL_Color ac = g->g.unsure || (g->act == VMUSYNC_ASK && !g->notNow) ? UI_WARN : ui_value_color(false);
 	int dir = game_dir(g), aw = dir ? px * 14 : 0, gap = dir ? px * 4 : 0, ww = ui_font_width(TF_BOLD, px * 5, words);
 	const char* sync = tr("At the sync:");
 	int sw = ui_font_width(TF_BODY, px * 5, sync) + px * 4;
@@ -979,11 +1049,26 @@ static void draw_detail(int scr) {
 }
 
 /* A on a save: what can be done with it (the organizer, #174) */
-static const char* menu_item(int k, char* buf, size_t n) {
-	switch (k) {
-	case 0: snprintf(buf, n, "%s", selSide == DUO ? tr("Copy to the VMU Pro") : tr("Copy to the Duo")); break;
-	case 1: snprintf(buf, n, "%s", selSide == DUO ? tr("Move to the VMU Pro") : tr("Move to the Duo")); break;
-	case 2: snprintf(buf, n, "%s", tr("Delete")); break;
+enum { MI_COPY, MI_MOVE, MI_ACROSS, MI_USE, MI_DELETE, MI_CANCEL };
+static int menu_items(int out[6]) {
+	const Game* g = &games[cur[selSide]];
+	bool two = selSide == DUO && g->g.other[0];
+	int n = 0;
+	out[n++] = MI_COPY, out[n++] = MI_MOVE;
+	if (two) out[n++] = MI_ACROSS;                              /* (onto the other disc's card, #259) */
+	if (two && (g->viewAlt || g->g.unsure)) out[n++] = MI_USE;
+	out[n++] = MI_DELETE, out[n++] = MI_CANCEL;
+	return n;
+}
+
+static const char* menu_item(int item, char* buf, size_t n) {
+	const Game* g = &games[cur[selSide]];
+	switch (item) {
+	case MI_COPY: snprintf(buf, n, "%s", selSide == DUO ? tr("Copy to the VMU Pro") : tr("Copy to the Duo")); break;
+	case MI_MOVE: snprintf(buf, n, "%s", selSide == DUO ? tr("Move to the VMU Pro") : tr("Move to the Duo")); break;
+	case MI_ACROSS: snprintf(buf, n, tr("Copy to Disc %d's card"), g->g.disc[g->viewAlt ? 0 : 1]); break;
+	case MI_USE: snprintf(buf, n, "%s", tr("Use this card")); break;
+	case MI_DELETE: snprintf(buf, n, "%s", tr("Delete")); break;
 	default: snprintf(buf, n, "%s", tr("Cancel")); break;
 	}
 	return buf;
@@ -995,38 +1080,26 @@ static void draw_menu(int scr) {
 	int k = selSave - gridTop[selSide] * COLS;
 	if (k < 0 || k >= COLS * ROWS_SHOWN) return;
 	SDL_Rect cell = cellRect[selSide][k], p = page_panel(scr);
-	int w = px * 70, rowH = px * 14, h = rowH * 4 + px * 6;
+	int items[6], n = menu_items(items);
+	int w = px * 70, rowH = px * 14, h = rowH * n + px * 6;
+	for (int i = 0; i < n; ++i) { /* (as wide as its longest words) */
+		char b[64];
+		w = SDL_max(w, ui_font_width(TF_BOLD, px * 5, menu_item(items[i], b, sizeof(b))) + px * 16);
+	}
 	int x = selSide == DUO ? cell.x + cell.w + px * 4 : cell.x - px * 4 - w;
 	x = SDL_max(p.x + px * 4, SDL_min(x, p.x + p.w - px * 4 - w));
 	int y = SDL_max(p.y + px * 4, SDL_min(cell.y, p.y + p.h - px * 4 - h));
 	ui_panel(scr, (SDL_Rect) { x, y, w, h }, px * 3);
 	bool noPro = !linkOk;
-	for (int i = 0; i < 4; ++i) {
+	for (int i = 0; i < n; ++i) {
 		SDL_Rect r = { x + px * 3, y + px * 3 + i * rowH, w - px * 6, rowH - px };
-		bool off = noPro && (i < 2 || (i == 2 && selSide == PRO)); /* (the VMU Pro's side needs it there) */
+		bool off = noPro && (items[i] == MI_COPY || items[i] == MI_MOVE || (items[i] == MI_DELETE && selSide == PRO)); /* (the VMU Pro's side needs it there) */
 		if (i == menuSel) ui_key(scr, r, px * 3, KEY_SEL);
 		char b[64];
 		ui_inactive(off);
-		ui_font_text(scr, TF_BOLD, r.x + px * 5, r.y + r.h / 2, px * 5, menu_item(i, b, sizeof(b)), off ? PAGE_DIM : PAGE_TEXT, -1);
+		ui_font_text(scr, TF_BOLD, r.x + px * 5, r.y + r.h / 2, px * 5, menu_item(items[i], b, sizeof(b)), off ? PAGE_DIM : PAGE_TEXT, -1);
 		ui_inactive(false);
 	}
-}
-
-/* a box over the page: a title, words, keys */
-static SDL_Rect question_box(int scr, const char* title, const char* why, const char* note, int* keysY) {
-	int px = (int) ui_px(scr);
-	SDL_Rect p = page_panel(scr);
-	ui_dim(scr, 170);
-	int qw = p.w - px * 20, tw = qw - px * 20;
-	int th = ui_font_wrap_height(TF_BODY, tw, px * 4, why) + (note ? px * 2 + ui_font_wrap_height(TF_BODY, tw, px * 4, note) : 0);
-	int qh = px * 20 + th + px * 8 + px * 16 + px * 14;
-	SDL_Rect q = { p.x + px * 10, p.y + p.h / 2 - qh / 2, qw, qh };
-	ui_panel(scr, q, px * 4);
-	ui_label(scr, q.x + q.w / 2, q.y + px * 11, px * 7, title, PAGE_TEXT);
-	int y = ui_font_wrap(scr, TF_BODY, q.x + px * 10, q.y + px * 20, tw, px * 4, why, PAGE_TEXT);
-	if (note) ui_font_wrap(scr, TF_BODY, q.x + px * 10, y + px * 2, tw, px * 4, note, PAGE_DIM);
-	*keysY = q.y + px * 20 + th + px * 8;
-	return q;
 }
 
 /* the question where both changed: which card both sides keep */
@@ -1038,7 +1111,7 @@ static void draw_ask(int scr) {
 	                : g->why == WHY_EMPTIED_DUO ? tr("Its saves were deleted on the Duo since the last sync. Delete them on the VMU Pro too, or bring the VMU Pro's back to the Duo?")
 	                : g->why == WHY_EMPTIED_PRO ? tr("Its saves were deleted on the VMU Pro since the last sync. Delete them on the Duo too, or send the Duo's back to the VMU Pro?")
 	                                            : tr("Both changed since the last sync. Which card should both have?");
-	SDL_Rect q = question_box(scr, g->g.name, why, tr("The card replaced is kept in the backups."), &ky);
+	SDL_Rect q = page_question(scr, g->g.name, why, tr("The card replaced is kept in the backups."), &ky);
 	/* (the first key makes both the Duo's card, the second the VMU Pro's) */
 	const char* keys[3] = { N_("Keep the Duo's"), N_("Keep the VMU Pro's"), N_("Not now") };
 	if (g->why == WHY_EMPTIED_DUO) keys[0] = N_("Delete on the VMU Pro"), keys[1] = N_("Bring it back");
@@ -1075,7 +1148,7 @@ static void draw_confirm(int scr) {
 	int px = (int) ui_px(scr), ky;
 	char why[200];
 	snprintf(why, sizeof(why), selSide == DUO ? tr("Delete %s from the Duo's card?") : tr("Delete %s from the VMU Pro's card?"), f->desc[0] ? f->desc : f->name);
-	SDL_Rect q = question_box(scr, games[cur[selSide]].g.name, why, tr("It's kept in the backups."), &ky);
+	SDL_Rect q = page_question(scr, games[cur[selSide]].g.name, why, tr("It's kept in the backups."), &ky);
 	static const char* const keys[2] = { N_("Delete"), N_("Cancel") };
 	int gap = px * 4, kw = (q.w - px * 12 - gap) / 2, kh = px * 16;
 	for (int k = 0; k < 2; ++k) {
@@ -1168,10 +1241,14 @@ static void use_selected(void) {
 }
 
 static void menu_use(int k) {
+	int items[6], n = menu_items(items);
 	menu = false;
-	if (k == 0) copy_save(false);
-	else if (k == 1) copy_save(true);
-	else if (k == 2) confirming = true, confirmSel = 1;
+	if (k < 0 || k >= n) return;
+	if (items[k] == MI_COPY) copy_save(false);
+	else if (items[k] == MI_MOVE) copy_save(true);
+	else if (items[k] == MI_ACROSS) copy_across();
+	else if (items[k] == MI_USE) use_card();
+	else if (items[k] == MI_DELETE) confirming = true, confirmSel = 1;
 }
 
 bool vmusync_page_input(int ls) {
@@ -1211,6 +1288,8 @@ bool vmusync_page_input(int ls) {
 		}
 		for (int k = 0; k < MAX_CH; ++k)
 			if (hit(tabRect[k], p.x, p.y)) ch = k, selSide = PRO, selSave = 0;
+		for (int k = 0; k < 2; ++k)
+			if (hit(duoTab[k], p.x, p.y)) games[cur[DUO]].viewAlt = k == 1, selSide = DUO, selSave = 0, gridTop[DUO] = 0;
 	}
 	if (asking) {
 		if (btn_pressed(B_LEFT) && askSel > 0) --askSel;
@@ -1231,7 +1310,8 @@ bool vmusync_page_input(int ls) {
 	}
 	if (menu) {
 		if (btn_pressed(B_UP) && menuSel > 0) --menuSel;
-		if (btn_pressed(B_DOWN) && menuSel < 3) ++menuSel;
+		int items[6];
+		if (btn_pressed(B_DOWN) && menuSel < menu_items(items) - 1) ++menuSel;
 		if (btn_pressed(B_A)) menu_use(menuSel);
 		if (btn_pressed(B_B)) menu = false;
 		return true;
@@ -1239,8 +1319,14 @@ bool vmusync_page_input(int ls) {
 	int ps = ownPickers ? selSide : DUO;
 	if (btn_pressed(B_L)) pick_game(ps, cur[ps] - 1);
 	if (btn_pressed(B_R)) pick_game(ps, cur[ps] + 1);
-	if (btn_pressed(B_L2) && ch > 0) --ch, selSave = 0;
-	if (btn_pressed(B_R2) && nGames && ch < games[cur[PRO]].nCh - 1) ++ch, selSave = 0;
+	if (selSide == DUO && nGames && games[cur[DUO]].g.other[0]) { /* (two cards on the Duo: L2 the first disc's, R2 the later one's) */
+		Game* g = &games[cur[DUO]];
+		bool turned = g->g.disc[1] < g->g.disc[0], was = g->viewAlt;
+		if (btn_pressed(B_L2)) g->viewAlt = turned;
+		if (btn_pressed(B_R2)) g->viewAlt = !turned;
+		if (g->viewAlt != was) selSave = 0, gridTop[DUO] = 0;
+	} else if (btn_pressed(B_L2) && ch > 0) --ch, selSave = 0;
+	else if (btn_pressed(B_R2) && nGames && ch < games[cur[PRO]].nCh - 1) ++ch, selSave = 0;
 	if (btn_pressed(B_LEFT) && !onSync) grid_move(-1, 0);
 	if (btn_pressed(B_RIGHT) && !onSync) grid_move(1, 0);
 	if (btn_pressed(B_UP)) grid_move(0, -1);
