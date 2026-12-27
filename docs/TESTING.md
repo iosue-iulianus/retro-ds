@@ -399,6 +399,11 @@ picture is judged against before it's approved). Then one of three kinds:
   `"form": "chd"` runs the game's disc as a `.chd` (`games.form`: made by
   chdman from the disc the first time, into the game's test data,
   `formats/`; a `before` start stays on the disc itself, #195);
+  `"test_rom": "NAME.sfc"` plays a made-up Super Nintendo ROM of that name,
+  a game RetroDS doesn't know (`tools/test_rom.py`, #208), `"test_logo"`
+  (`"own"` or `"scraped"`) with a made-up logo for it; `"test_patch"`
+  (`"title"` or `"stops"`) puts a made-up patch beside the run's link to a
+  real game's ROM; `"no_logo_cache": true` makes the logos in the run itself.
   `"fill_games": N` adds N placeholder games ("Test game 01"..., small
   files no game knows: listed with `show_all=1`), a list longer than the
   screen (#140: the dock over the games). A picture of the list logs where

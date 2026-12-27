@@ -210,8 +210,8 @@ has its comment there. This section is the way in.
 
 **A row is a game, or a system's default.** A game's row has its game
 codes (`ids`). A row without any is its system's default, for that
-system's games with no module of their own: Super Nintendo (nothing on the
-other screen), PlayStation (the logo, or the game's name), Dreamcast (the
+system's games with no module of their own: Super Nintendo and PlayStation
+(the logo, or the game's name, on the other screen), Dreamcast (the
 VMU, `game_dc.c`). `module_for(system, code)` gives a game its own row,
 else its system's default.
 

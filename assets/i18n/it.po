@@ -3139,8 +3139,8 @@ msgstr "Il nome del gioco, come lo conosce SteamGridDB."
 msgid "The game's own logo"
 msgstr "Il logo del gioco"
 
-msgid "The games on the Supported Games tab show a second screen of their own, drawn from the game; any other game plays on one screen, its logo on the other."
-msgstr "I giochi della scheda Giochi supportati hanno un secondo schermo tutto loro, disegnato dal gioco; ogni altro gioco si gioca su uno schermo, con il suo logo sull'altro."
+msgid "The games on the Supported Games tab show a second screen of their own, drawn from the game; any other game plays on one screen, its logo, or its name, on the other."
+msgstr "I giochi della scheda Giochi supportati hanno un secondo schermo tutto loro, disegnato dal gioco; ogni altro gioco si gioca su uno schermo, con il suo logo, o il suo nome, sull'altro."
 
 msgid "the hero"
 msgstr "l'hero"
