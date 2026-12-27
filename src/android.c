@@ -105,7 +105,7 @@ void android_data_setup(void) {
 	if (strcmp(was, out)) {
 		char lib[1100], v[1024], fixed[2100];
 		snprintf(lib, sizeof(lib), "%s/states/library.cfg", out);
-		static const char* const keys[] = { "save_dir", "rom_dir", "rom_dir_psx" };
+		static const char* const keys[] = { "save_dir", "rom_dir", "rom_dir_psx", "rom_dir_dc" };
 		for (size_t i = 0; i < sizeof(keys) / sizeof(keys[0]); ++i) {
 			if (!kv_get(lib, keys[i], v, sizeof(v)) || strncmp(v, was, wn) || (v[wn] && v[wn] != '/')) continue;
 			snprintf(fixed, sizeof(fixed), "%s%s", out, v + wn);

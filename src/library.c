@@ -276,13 +276,14 @@ static bool dir_seen(const char* d, const struct stat* st) {
 
 /* What the last full scan listed with (anything else: scan again) */
 static bool scanned;
-static char scannedRomDir[sizeof(((Config*) 0)->romDir)], scannedPsxDir[sizeof(((Config*) 0)->psxDir)], scannedXboxDir[sizeof(((Config*) 0)->xboxDir)];
+static char scannedRomDir[sizeof(((Config*) 0)->romDir)], scannedPsxDir[sizeof(((Config*) 0)->psxDir)], scannedDcDir[sizeof(((Config*) 0)->dcDir)],
+            scannedXboxDir[sizeof(((Config*) 0)->xboxDir)];
 static bool scannedShowAll, scannedNameTags;
 
 /* Has anything the list was made from changed since the last scan? */
 static bool library_changed(const Config* cfg) {
-	if (!scanned || seenOverflow || strcmp(scannedRomDir, cfg->romDir) || strcmp(scannedPsxDir, cfg->psxDir) || strcmp(scannedXboxDir, cfg->xboxDir) || scannedShowAll != cfg->showAll ||
-	    scannedNameTags != cfg->nameTags)
+	if (!scanned || seenOverflow || strcmp(scannedRomDir, cfg->romDir) || strcmp(scannedPsxDir, cfg->psxDir) || strcmp(scannedDcDir, cfg->dcDir) ||
+	    strcmp(scannedXboxDir, cfg->xboxDir) || scannedShowAll != cfg->showAll || scannedNameTags != cfg->nameTags)
 		return true;
 	for (int i = 0; i < nSeenDirs; ++i) {
 		struct stat st;
@@ -652,8 +653,19 @@ static void scan_progress(void) {
 	list_present();
 }
 
-/* A ROM folder named after a system (ROMs/snes) brings the other
- * systems' folders beside it (ROMs/psx), when they're there. */
+/* The folder chosen for a system's games (Settings > Folders), "" when none
+ * is: the PlayStation's and the Dreamcast's (the Super Nintendo's is the
+ * ROM folder itself) */
+static const char* system_dir(const Config* cfg, int sys) {
+	return sys == SYS_PSX ? cfg->psxDir : sys == SYS_DC ? cfg->dcDir : "";
+}
+
+/* A system's games with no folder chosen for them: the folder with the
+ * system's name beside a Super Nintendo folder d, when it's there
+ * (ROMs/psx and ROMs/dreamcast beside ROMs/snes). Each system goes by its
+ * own setting, whatever the others' are (#196). The Dreamcast's is looked
+ * for beside any folder; the others' only beside one itself named after a
+ * system, as before #196. */
 static void scan_siblings(Config* cfg, const char* d) {
 	char dir[1024];
 	snprintf(dir, sizeof(dir), "%s", d);
@@ -663,10 +675,10 @@ static void scan_siblings(Config* cfg, const char* d) {
 	if (!slash) return;
 	bool named = false;
 	for (int i = 0; i < SYS_COUNT && !named; ++i) named = !strcasecmp(slash + 1, system_get(i)->key);
-	if (!named) return;
 	for (int i = 0; i < SYS_COUNT; ++i) {
 		const char* key = system_get(i)->key;
-		if (!strcasecmp(slash + 1, key)) continue;
+		if (!strcasecmp(slash + 1, key) || system_dir(cfg, i)[0]) continue;
+		if (!named && i != SYS_DC) continue;
 		char other[1100];
 		snprintf(other, sizeof(other), "%.*s/%s", (int) (slash - dir), dir, key);
 		struct stat st;
@@ -728,26 +740,10 @@ static void scan(Config* cfg) {
 	crcCfg = cfg;
 	for (char* d = strtok_r(dirs, ":", &save); d; d = strtok_r(NULL, ":", &save)) {
 		scan_dir(cfg, d, 0);
-		if (!cfg->psxDir[0]) scan_siblings(cfg, d); /* (no PlayStation folder chosen: the one beside) */
+		scan_siblings(cfg, d); /* (a system with no folder chosen: the one beside) */
 	}
-	if (cfg->psxDir[0]) scan_dir(cfg, cfg->psxDir, 0);
-	{
-		/* the Dreamcast's games: a "dreamcast" folder beside the Super
-		 * Nintendo's (no folder setting of its own yet; with a PlayStation
-		 * folder chosen the folders beside aren't looked through above) */
-		char dc[1100];
-		snprintf(dc, sizeof(dc), "%s", cfg->romDir);
-		char* colon = strchr(dc, ':');
-		if (colon) *colon = 0;
-		size_t len = strlen(dc);
-		while (len > 1 && dc[len - 1] == '/') dc[--len] = 0;
-		char* slash = strrchr(dc, '/');
-		struct stat st;
-		if (slash && cfg->psxDir[0]) {
-			snprintf(slash + 1, sizeof(dc) - (size_t) (slash + 1 - dc), "%s", system_get(SYS_DC)->key);
-			if (!stat(dc, &st) && S_ISDIR(st.st_mode)) scan_dir(cfg, dc, 0);
-		}
-	}
+	for (int i = 0; i < SYS_COUNT; ++i)
+		if (system_dir(cfg, i)[0]) scan_dir(cfg, system_dir(cfg, i), 0);
 	retrodx_scan(cfg, add_xbox, cfg); /* (the Xbox games folder: NFL 2K5, played in RetroDX) */
 	code_cache_save(cfg);
 	if (nGames > 1) qsort(games, nGames, sizeof(*games), cmp_games); /* (none found: no list to sort, and no pointer to give qsort) */
@@ -758,6 +754,7 @@ static void scan(Config* cfg) {
 	scanned = true;
 	snprintf(scannedRomDir, sizeof(scannedRomDir), "%s", cfg->romDir);
 	snprintf(scannedPsxDir, sizeof(scannedPsxDir), "%s", cfg->psxDir);
+	snprintf(scannedDcDir, sizeof(scannedDcDir), "%s", cfg->dcDir);
 	snprintf(scannedXboxDir, sizeof(scannedXboxDir), "%s", cfg->xboxDir);
 	scannedShowAll = cfg->showAll;
 	scannedNameTags = cfg->nameTags;
@@ -2760,7 +2757,7 @@ static void save_library_cfg(const Config* cfg) {
 	/* (Settings > RetroArch's Folder: one chosen by hand, or empty: found from RetroArch's settings) */
 	fprintf(f, "retroarch_state_dir = %s\n", cfg->raStateDir);
 #ifdef __ANDROID__
-	fprintf(f, "rom_dir = %s\nrom_dir_psx = %s\nrom_dir_xbox = %s\n", cfg->romDir, cfg->psxDir, cfg->xboxDir);
+	fprintf(f, "rom_dir = %s\nrom_dir_psx = %s\nrom_dir_dc = %s\nrom_dir_xbox = %s\n", cfg->romDir, cfg->psxDir, cfg->dcDir, cfg->xboxDir);
 	/* (Settings > Folders; empty: next to the games) */
 	fprintf(f, "save_dir = %s\nsave_ext = %s\n", cfg->saveDir, cfg->saveExt[0] ? cfg->saveExt : "sav");
 #endif
@@ -2867,15 +2864,17 @@ static void draw_list(Config* cfg, int scr, int sel, int scroll) {
 	ui_fill(scr, (SDL_Rect) { 0, 0, r.w, r.h }, C_BG);
 	if (nGames == 0) {
 		ui_label(scr, r.w / 2, r.h / 2 - px * 14, px * 6, cfg->showAll ? "No games found" : "No supported games found", C_TEXT);
-		if (!cfg->showAll)
-			ui_font_text(scr, TF_BODY, r.w / 2, r.h / 2 + px * (cfg->psxDir[0] ? 26 : 14), px * 4, tr("To list every game: Help (SELECT) > Supported Games."), C_DIM, 0);
-		char dir[300];
-		fit_text(dir, sizeof(dir), TF_BODY, px * 5, cfg->romDir, r.w - px * 16);
-		ui_font_text(scr, TF_BODY, r.w / 2, r.h / 2, px * 5, dir, C_GOLD, 0);
-		if (cfg->psxDir[0]) {
-			fit_text(dir, sizeof(dir), TF_BODY, px * 5, cfg->psxDir, r.w - px * 16);
-			ui_font_text(scr, TF_BODY, r.w / 2, r.h / 2 + px * 12, px * 5, dir, C_GOLD, 0);
+		/* the folders looked in: the Super Nintendo's, then each one chosen for another system */
+		const char* const dirs[] = { cfg->romDir, cfg->psxDir, cfg->dcDir };
+		int y = r.h / 2;
+		for (size_t i = 0; i < sizeof(dirs) / sizeof(dirs[0]); ++i) {
+			if (i && !dirs[i][0]) continue;
+			char dir[300];
+			fit_text(dir, sizeof(dir), TF_BODY, px * 5, dirs[i], r.w - px * 16);
+			ui_font_text(scr, TF_BODY, r.w / 2, y, px * 5, dir, C_GOLD, 0);
+			y += px * 12;
 		}
+		if (!cfg->showAll) ui_font_text(scr, TF_BODY, r.w / 2, y + px * 2, px * 4, tr("To list every game: Help (SELECT) > Supported Games."), C_DIM, 0);
 	}
 	int done, total;
 	logo_progress(&done, &total);
@@ -4829,8 +4828,8 @@ static bool settings_pages_input(Config* cfg, int ls) {
 /* Android: the ROM and save folders (Folders, a panel of its own), chosen
  * with Android's folder picker (android.c), kept in <state_dir>/library.cfg. */
 static bool pickPending;
-static int pickFor; /* PICK_ROMS, PICK_PSX, PICK_SAVES or PICK_DATA: what the picker's folder is for */
-enum { PICK_ROMS, PICK_PSX, PICK_SAVES, PICK_DATA, PICK_XBOX };
+static int pickFor; /* PICK_ROMS, PICK_PSX, PICK_DC, PICK_SAVES or PICK_DATA: what the picker's folder is for */
+enum { PICK_ROMS, PICK_PSX, PICK_SAVES, PICK_DATA, PICK_XBOX, PICK_DC };
 static int settingsMsgRow; /* the row settingsMsg is about: shown in place of its text */
 static bool foldersOpen;
 static int foldersSel;
@@ -5011,6 +5010,7 @@ static bool folder_picked(Config* cfg, const char* path) {
 		return false;
 	}
 	if (pickFor == PICK_PSX) snprintf(cfg->psxDir, sizeof(cfg->psxDir), "%s", path);
+	else if (pickFor == PICK_DC) snprintf(cfg->dcDir, sizeof(cfg->dcDir), "%s", path);
 	else snprintf(cfg->romDir, sizeof(cfg->romDir), "%s", path);
 	save_library_cfg(cfg);
 	return true;
@@ -5047,10 +5047,11 @@ static void pick_folder(Config* cfg, int what, int behind) {
 		else snprintf(settingsMsg, sizeof(settingsMsg), "%s", tr("Couldn't open the file picker."));
 		return;
 	}
-	static const char* const titles[] = { [PICK_ROMS] = N_("Super Nintendo games"), [PICK_PSX] = N_("PlayStation games"),
+	static const char* const titles[] = { [PICK_ROMS] = N_("Super Nintendo games"), [PICK_PSX] = N_("PlayStation games"), [PICK_DC] = N_("Dreamcast games"),
 	                                      [PICK_SAVES] = N_("Saves"), [PICK_DATA] = N_("RetroDS folder"), [PICK_XBOX] = N_("Xbox games") };
-	static const FolderCount counts[] = { [PICK_ROMS] = FC_SNES, [PICK_PSX] = FC_PSX, [PICK_SAVES] = FC_NONE, [PICK_DATA] = FC_NONE, [PICK_XBOX] = FC_XBOX };
-	const char* start = what == PICK_PSX && cfg->psxDir[0] ? cfg->psxDir : what == PICK_XBOX && cfg->xboxDir[0] ? cfg->xboxDir
+	static const FolderCount counts[] = { [PICK_ROMS] = FC_SNES, [PICK_PSX] = FC_PSX, [PICK_DC] = FC_DC, [PICK_SAVES] = FC_NONE, [PICK_DATA] = FC_NONE, [PICK_XBOX] = FC_XBOX };
+	const char* start = what == PICK_PSX && cfg->psxDir[0] ? cfg->psxDir : what == PICK_DC && cfg->dcDir[0] ? cfg->dcDir
+	                  : what == PICK_XBOX && cfg->xboxDir[0] ? cfg->xboxDir
 	                  : what == PICK_SAVES && cfg->saveDir[0] ? cfg->saveDir : what == PICK_DATA ? android_home() : cfg->romDir;
 	const FolderAsk ask = { titles[what], start, counts[what], NULL, what == PICK_SAVES || what == PICK_DATA, true };
 	char out[1024];
@@ -5066,8 +5067,8 @@ static void pick_folder(Config* cfg, int what, int behind) {
  * what it's for, a row a folder or choice with its value (as Settings' rows, the setup's Your
  * games too), the chosen row's note and what the last pick did, Back at the bottom left (#107). */
 
-enum { FB_ROMS, FB_PSX, FB_XBOX, FB_SAVES, FB_BESIDE, FB_TYPE, FB_DATA, FB_N };
-static const char* const folderIds[FB_N] = { "@fd_snes", "@fd_psx", "rom_dir_xbox", "@fd_saves", "@fd_beside", "@fd_type", "@fd_data" };
+enum { FB_ROMS, FB_PSX, FB_DC, FB_XBOX, FB_SAVES, FB_BESIDE, FB_TYPE, FB_DATA, FB_N };
+static const char* const folderIds[FB_N] = { "@fd_snes", "@fd_psx", "@fd_dc", "rom_dir_xbox", "@fd_saves", "@fd_beside", "@fd_type", "@fd_data" };
 
 /* the rows shown: Keep saves next to the games only with a save folder chosen */
 static int folders_rows(const Config* cfg, int* ids) {
@@ -5081,6 +5082,7 @@ static int folders_rows(const Config* cfg, int* ids) {
 static const char* folders_label(const char* id) {
 	if (!strcmp(id, "@fd_snes")) return N_("Super Nintendo games");
 	if (!strcmp(id, "@fd_psx")) return N_("PlayStation games");
+	if (!strcmp(id, "@fd_dc")) return N_("Dreamcast games");
 	if (!strcmp(id, "@fd_saves")) return N_("Saves");
 	if (!strcmp(id, "@fd_beside")) return N_("Keep saves next to the games");
 	if (!strcmp(id, "@fd_type")) return N_("Save files");
@@ -5088,13 +5090,16 @@ static const char* folders_label(const char* id) {
 	return NULL;
 }
 static const char* folders_value(const Config* cfg, const char* id) {
-	static char v[3][160];
+	static char v[4][160];
 	const char* d = NULL;
 	int slot = 0;
 	if (!strcmp(id, "@fd_snes")) d = cfg->romDir, slot = 0;
 	else if (!strcmp(id, "@fd_psx")) {
 		if (!cfg->psxDir[0]) return N_("Beside the Super Nintendo's");
 		d = cfg->psxDir, slot = 1;
+	} else if (!strcmp(id, "@fd_dc")) {
+		if (!cfg->dcDir[0]) return N_("Beside the Super Nintendo's");
+		d = cfg->dcDir, slot = 3;
 	} else if (!strcmp(id, "@fd_saves")) {
 		if (!cfg->saveDir[0]) return N_("Next to the games");
 		d = cfg->saveDir, slot = 2;
@@ -5114,6 +5119,7 @@ static const char* folders_note(const Config* cfg, int k, char* buf, size_t n) {
 	switch (k) {
 	case FB_ROMS: snprintf(buf, n, tr("Super Nintendo games are read from %s (subfolders too)."), cfg->romDir); return buf;
 	case FB_PSX: return cfg->psxDir[0] ? (snprintf(buf, n, tr("PlayStation games are read from %s (subfolders too)."), cfg->psxDir), buf) : tr("PlayStation games are read from a psx folder beside the Super Nintendo's.");
+	case FB_DC: return cfg->dcDir[0] ? (snprintf(buf, n, tr("Dreamcast games are read from %s (subfolders too)."), cfg->dcDir), buf) : tr("Dreamcast games are read from a dreamcast folder beside the Super Nintendo's.");
 	case FB_XBOX: return tr(config_setting("rom_dir_xbox")->note);
 	case FB_SAVES: return cfg->saveDir[0] ? (snprintf(buf, n, tr("Battery saves are kept in %s."), cfg->saveDir), buf) : tr("Battery saves are kept next to the games, as a cartridge's would be on a flash cart.");
 	case FB_BESIDE: return tr("Back to saves next to the games.");
@@ -5150,7 +5156,7 @@ static FoldersGeom folders_geom(int scr) {
 	g.rowsY = g.textY + ui_font_wrap_height(TF_BODY, g.w, px * 4, folders_intro()) + px * 4;
 	return g;
 }
-/* row i of n: as the setup's (16 tall, 2 apart), closer where seven don't fit above the notes */
+/* row i of n: as the setup's (16 tall, 2 apart), closer where they don't all fit above the notes */
 static SDL_Rect folders_row(const FoldersGeom* g, int i, int n) {
 	int px = g->px, room = g->back.y - px * 26 - g->rowsY;
 	int step = SDL_min(px * 18, room / SDL_max(1, n)), h = step - px * 2;
@@ -5192,10 +5198,11 @@ static bool folders_use(Config* cfg, int k) {
 	switch (k) {
 	case FB_ROMS:
 	case FB_PSX:
+	case FB_DC:
 	case FB_XBOX:
 	case FB_SAVES:
 	case FB_DATA:
-		pick_folder(cfg, k == FB_ROMS ? PICK_ROMS : k == FB_PSX ? PICK_PSX : k == FB_XBOX ? PICK_XBOX : k == FB_SAVES ? PICK_SAVES : PICK_DATA, BW_FOLDERS);
+		pick_folder(cfg, k == FB_ROMS ? PICK_ROMS : k == FB_PSX ? PICK_PSX : k == FB_DC ? PICK_DC : k == FB_XBOX ? PICK_XBOX : k == FB_SAVES ? PICK_SAVES : PICK_DATA, BW_FOLDERS);
 		break;
 	case FB_BESIDE:
 		cfg->saveDir[0] = 0;

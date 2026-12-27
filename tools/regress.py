@@ -669,7 +669,7 @@ def run_app(case, args, workdir, res):
         r = look.run(tag, state, "\n".join(script), out=workdir, settings=settings, save=case.get("save"), raw=False,
                      timeout=case.get("timeout", args.timeout), env_extra=env, app=app, logos=cache,
                      every_frame=case.get("every_frame", False), home=home, extra_roms=extra,
-                     fill_games=case.get("fill_games", 0), paced=case.get("paced", False))
+                     fill_games=case.get("fill_games", 0), paced=case.get("paced", False), folders=case.get("folders"))
     finally:
         if srv:
             srv.terminate()

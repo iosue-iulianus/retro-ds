@@ -726,6 +726,127 @@
    }
   },
   {
+   "id": "app-list-dc-folder-beside",
+   "rules": [],
+   "expect": "#196 (docs/games/dreamcast.md, DC-1): no Dreamcast folder chosen, and a dreamcast folder beside the Super Nintendo games' folder (which isn't named after a system here): the list has Super Mario World and Resident Evil - Code Veronica.",
+   "state": "list",
+   "needs": [
+    "smw",
+    "dc"
+   ],
+   "golden": [],
+   "folders": {
+    "dreamcast": [
+     "dc"
+    ]
+   },
+   "script": [
+    "60 SHOT:list"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "2 games on the list",
+     "match": "^library: 2 game\\(s\\)"
+    }
+   ],
+   "settings": {
+    "library_view": "list"
+   }
+  },
+  {
+   "id": "app-list-dc-folder-beside-psx-chosen",
+   "rules": [],
+   "expect": "#196: the same with a PlayStation folder chosen somewhere else, as on the owner's Duo: the Dreamcast's folder goes by its own setting, so the list still has both games.",
+   "state": "list",
+   "needs": [
+    "smw",
+    "dc"
+   ],
+   "golden": [],
+   "folders": {
+    "dreamcast": [
+     "dc"
+    ],
+    "playstation": []
+   },
+   "script": [
+    "60 SHOT:list"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "2 games on the list",
+     "match": "^library: 2 game\\(s\\)"
+    }
+   ],
+   "settings": {
+    "library_view": "list",
+    "rom_dir_psx": "{work}/playstation"
+   }
+  },
+  {
+   "id": "app-list-dc-folder-chosen",
+   "rules": [],
+   "expect": "#196: a Dreamcast folder chosen (rom_dir_dc), nothing beside the Super Nintendo's: the list has both games, the Dreamcast one read from the chosen folder.",
+   "state": "list",
+   "needs": [
+    "smw",
+    "dc"
+   ],
+   "golden": [],
+   "folders": {
+    "discs": [
+     "dc"
+    ]
+   },
+   "script": [
+    "60 SHOT:list"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "2 games on the list",
+     "match": "^library: 2 game\\(s\\)"
+    }
+   ],
+   "settings": {
+    "library_view": "list",
+    "rom_dir_dc": "{work}/discs"
+   }
+  },
+  {
+   "id": "app-list-dc-folder-chosen-not-beside",
+   "rules": [],
+   "expect": "#196: a Dreamcast folder chosen, with no game in it, and a dreamcast folder with a game beside the Super Nintendo's: the chosen folder is the one read, as the PlayStation's is, so the list has Super Mario World alone.",
+   "state": "list",
+   "needs": [
+    "smw",
+    "dc"
+   ],
+   "golden": [],
+   "folders": {
+    "discs": [],
+    "dreamcast": [
+     "dc"
+    ]
+   },
+   "script": [
+    "60 SHOT:list"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "1 game on the list",
+     "match": "^library: 1 game\\(s\\)"
+    }
+   ],
+   "settings": {
+    "library_view": "list",
+    "rom_dir_dc": "{work}/discs"
+   }
+  },
+  {
    "id": "app-list-under-dock",
    "rules": [],
    "expect": "#140: a game list of 17 (Super Mario World and 16 placeholder games, tagged Single screen only) runs the whole bottom screen, under the dock: the round theme and list / grid buttons and the SELECT Help / START Settings pill float over the games in their glass, no black band. The grid and the names at the top: rows under the dock, the first selected above it. Down nine times: the tenth selected, kept above the dock. Down held to the end: the last game selected and the last row above the dock, the list scrolled as far as it goes. The grid at the end the same. (List and grid are switched with the dock's button, R2 then Left, Left, A: X starts a game now, #170.)",

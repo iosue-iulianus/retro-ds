@@ -297,6 +297,7 @@ static bool set_option(Config* c, const char* key, const char* val) {
 	STR("retroarch_cfg", raCfg)
 	STR("rom_dir", romDir)
 	STR("rom_dir_psx", psxDir)
+	STR("rom_dir_dc", dcDir)
 	STR("rom_dir_xbox", xboxDir)
 	STR("cheat_dir", cheatDir)
 	STR("patch_dir", patchDir)

@@ -40,6 +40,13 @@ msgid_plural "%d clips"
 msgstr[0] ""
 msgstr[1] ""
 
+#: src/folderpick.c
+#, c-format
+msgid "%d Dreamcast game here"
+msgid_plural "%d Dreamcast games here"
+msgstr[0] ""
+msgstr[1] ""
+
 #: src/library.c
 #, c-format
 msgid "%d file checked"
@@ -1571,6 +1578,19 @@ msgid "Downloading..."
 msgstr ""
 
 #: src/library.c
+msgid "Dreamcast games"
+msgstr ""
+
+#: src/library.c
+#, c-format
+msgid "Dreamcast games are read from %s (subfolders too)."
+msgstr ""
+
+#: src/library.c
+msgid "Dreamcast games are read from a dreamcast folder beside the Super Nintendo's."
+msgstr ""
+
+#: src/library.c
 msgid "Dual Screens"
 msgstr ""
 
@@ -2529,6 +2549,10 @@ msgstr ""
 
 #: src/vmusync_page.c
 msgid "No date"
+msgstr ""
+
+#: src/folderpick.c
+msgid "No Dreamcast games here"
 msgstr ""
 
 #: src/vmusync_page.c
