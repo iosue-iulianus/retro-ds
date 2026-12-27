@@ -199,6 +199,9 @@ fi
 
 step "self-tests"
 st=0 sn=0
+# (the mapping kit's Ghidra part, 50 seconds where Ghidra is installed: only
+# when the branch changes it, tools/regress_changed.py ghidra; --full always)
+[ "$full" = 1 ] || python3 tools/regress_changed.py ghidra $since > /dev/null || export RAMKIT_NO_GHIDRA=1
 for s in "bash scripts/ci/no-game-data.sh test" "bash scripts/ci/needed.sh test" "bash scripts/issue-names.sh test" "bash scripts/pr-check.sh test" \
          "python3 tools/suite_check.py test" "python3 tools/ramkit.py test" "python3 tools/hooks/pre_bash.py --self-test" "python3 tools/regress.py --self-test"; do
   sn=$((sn + 1))

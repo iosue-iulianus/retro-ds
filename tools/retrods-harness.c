@@ -28,7 +28,9 @@
  *   peek ADDR [LEN]        print LEN bytes (hex SNES address: 7E0998)
  *   hide LINES X Y         SNES (the bsnes patch): layer 3 left out of the
  *                          first LINES lines, the sprite at (X, Y) (hex) too
- *   poke ADDR LEN VAL      write 1 or 2 bytes (all hex but LEN); an address
+ *   poke ADDR LEN VAL      write 1, 2 or 4 bytes (all hex but LEN; any other
+ *                          LEN stops the script: it used to write one byte
+ *                          and say nothing); an address
  *                          that isn't work RAM (FC31, where 7EFC31 was
  *                          meant) stops the script: nothing would be written
  *   (each game's own commands, ff6, sm..., alttp, smw, yi, sotn and disc,
@@ -768,8 +770,16 @@ int main(int argc, char** argv) {
 		} else if (!strcmp(cmd, "poke")) {
 			unsigned addr = (unsigned) strtoul(s1, NULL, 16);
 			unsigned v = (unsigned) strtoul(s3, NULL, 16);
+			int size = atoi(s2);
+			if (size != 1 && size != 2 && size != 4) {
+				printf("poke %X: FAILED: %s bytes? 1, 2 or 4: the script stops here\n", addr, s2);
+				fclose(f);
+				emu_close(&inst[1]);
+				emu_close(&inst[0]);
+				return 1;
+			}
 			/* (is there memory to write? what isn't reads as 0 and stays 0) */
-			for (int i = 0; i < (atoi(s2) == 2 ? 2 : 1); ++i) {
+			for (int i = 0; i < size; ++i) {
 				uint8_t was = emu_read8(e, addr + i), other = was ^ 0xFF;
 				emu_write8(e, addr + i, other);
 				bool there = emu_read8(e, addr + i) == other;
@@ -781,8 +791,9 @@ int main(int argc, char** argv) {
 				emu_close(&inst[0]);
 				return 1;
 			}
-			if (atoi(s2) == 2) emu_write16(e, addr, (uint16_t) v);
-			else emu_write8(e, addr, (uint8_t) v);
+			if (size == 2) emu_write16(e, addr, (uint16_t) v);
+			else
+				for (int i = 0; i < size; ++i) emu_write8(e, addr + (unsigned) i, (uint8_t) (v >> (8 * i)));
 		} else if (!strcmp(cmd, "pokefile")) {
 			unsigned addr = (unsigned) strtoul(s1, NULL, 16);
 			FILE* in = fopen(s2, "rb");

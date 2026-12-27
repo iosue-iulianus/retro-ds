@@ -978,6 +978,7 @@
   },
   {
    "id": "mmx-check-weak",
+   "heavy": true,
    "rules": [
     "MMX-14",
     "MMX-11"
@@ -987,6 +988,7 @@
   },
   {
    "id": "mmx-check-own",
+   "heavy": true,
    "rules": [
     "MMX-2",
     "MMX-3",
@@ -1007,6 +1009,7 @@
   },
   {
    "id": "mmx-check-screens",
+   "heavy": true,
    "rules": [
     "MMX-1",
     "MMX-7",
