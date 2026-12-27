@@ -34,16 +34,10 @@ bool console_launch_wanted(const Config* c, const char* rom) {
 	return kind_of(rom) >= 0 && ui_con3d_can(0);
 }
 
-static void* read_thread(void* arg) {
-	(void) arg;
-	con3d_read(kind);
-	return NULL;
-}
-
 /* the game's own disc or label: <state_dir>/discs/<its code>.png */
-static void load_picture(const Config* c, const char* code) {
-	char path[1200];
-	snprintf(path, sizeof path, "%s/discs/%s.png", c->stateDir, code);
+static char picturePath[1200];
+static void load_picture(void) {
+	const char* path = picturePath;
 	struct stat st;
 	SDL_Surface* face = stat(path, &st) == 0 ? image_load(path) : NULL;
 	SDL_Surface* fold = NULL;
@@ -57,12 +51,25 @@ static void load_picture(const Config* c, const char* code) {
 	SDL_FreeSurface(face), SDL_FreeSurface(fold);
 }
 
-bool console_launch_begin(const Config* c, const char* rom, const char* code) {
+/* all that's slow and isn't the GPU's */
+static void* read_thread(void* arg) {
+	(void) arg;
+	load_picture();
+	con3d_read(kind);
+	return NULL;
+}
+static bool begin(const Config* c, const char* rom, const char* code) {
 	console_launch_end();
 	if (!console_launch_wanted(c, rom)) return false;
 	kind = kind_of(rom);
+	snprintf(picturePath, sizeof picturePath, "%s/discs/%s.png", c->stateDir, code ? code : "");
 	reading = pthread_create(&reader, NULL, read_thread, NULL) == 0;
-	load_picture(c, code ? code : "");
+	if (!reading) load_picture(); /* (con3d_draw reads the console itself) */
+	return true;
+}
+
+bool console_launch_begin(const Config* c, const char* rom, const char* code) {
+	if (!begin(c, rom, code)) return false;
 	if (fromScr >= 0 && logoPath[0]) {
 		SDL_Surface* s = image_load(logoPath);
 		if (s) ui_load_surface(s, logoTex, &logoW, &logoH, true);
@@ -110,9 +117,28 @@ void console_launch_draw(double t) {
 	}
 }
 
+bool console_launch_close(const Config* c, const char* rom, const char* code) {
+	return begin(c, rom, code);
+}
+
+double console_launch_close_len(void) {
+	return console_close_len(kind) + 0.2;
+}
+
+void console_launch_close_draw(double t, float rush) {
+	if (kind < 0) return;
+	SDL_Rect r = screens[0].rect;
+	if (reading) pthread_join(reader, NULL), reading = false;
+	float list = ease((t - console_close_len(kind) + 0.1) / 0.3), left = 1 - ease(rush);
+	ui_fill(0, (SDL_Rect) { 0, 0, r.w, r.h }, (SDL_Color) { 0, 0, 0, (Uint8) (255 * (1 - list) * left) });
+	Con3DPose p = console_pose_close(kind, t);
+	p.exposure *= left, p.floor *= left;
+	if (p.exposure > 0) ui_con3d(0, (SDL_Rect) { 0, 0, r.w, r.h }, &p);
+}
+
 void console_launch_end(void) {
 	if (reading) pthread_join(reader, NULL), reading = false;
-	if (kind >= 0) con3d_free();
+	if (kind >= 0) con3d_keep(kind);
 	ui_free_image(logoTex);
 	kind = -1;
 }

@@ -23,6 +23,7 @@ typedef struct {
 	float cartUp;          /* how far above its place in the slot */
 	float power[3];        /* how far the power button is moved */
 	float sink;            /* the whole console moved down (the cartridge's push) */
+	float turn;            /* the whole console turned round, under the same light */
 	float light, halo;     /* the power light, and what's round it: 0 to 1 */
 	float glow, glowAt[3]; /* the lamp in the console's color */
 	float floor;           /* the glow on the ground under it: 0 to 1 */
@@ -47,7 +48,8 @@ bool con3d_draw(SDL_Renderer* ren, SDL_Rect dst, const Con3DPose* p);
 double con3d_ms(void);
 /* the renderer is going, or its context was lost: made again when next used */
 void con3d_drop(void);
-/* done with them for now: their memory given back */
-void con3d_free(void);
+/* Done with them for now. The one of this kind stays on the GPU, for a game's
+ * closing and the next start (-1: none); the rest's memory is given back. */
+void con3d_keep(int kind);
 
 #endif

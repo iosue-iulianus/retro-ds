@@ -26,6 +26,14 @@ SDL_Color console_launch_color(void);
 void console_launch_draw(double t);
 /* how much of the list is left (1 to 0) */
 float console_launch_list(double t);
+/* A game closes to the list (#267): the same backwards. False: not wanted. */
+bool console_launch_close(const Config* c, const char* rom, const char* code);
+/* how long it is, seconds since the band began to go back */
+double console_launch_close_len(void);
+/* A moment of it on the top screen, over the list, which is black under it and
+ * comes up as the console goes; rush, 0 to 1: how far it's cut short */
+void console_launch_close_draw(double t, float rush);
+/* Over: the console stays on the GPU for the next time */
 void console_launch_end(void);
 
 #endif

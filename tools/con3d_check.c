@@ -1,7 +1,8 @@
 /* The 3D consoles' pictures, from the app's own drawing (con3d.c,
  * console_pose.c) without the app: for tools/con3d_check.py, which compares
  * them with the approved mockup's, and for a look at one moment.
- *   con3d-check OUTFOLDER W H KIND PICTURE FOLD T...   (PICTURE, FOLD: a file, or -) */
+ *   con3d-check OUTFOLDER W H KIND PICTURE FOLD T...   (PICTURE, FOLD: a file, or -;
+ *   T: seconds from the press, or c and the seconds from a game's closing) */
 #include "../src/con3d.h"
 #include "../src/console_pose.h"
 #include <stdio.h>
@@ -24,7 +25,7 @@ int main(int argc, char** argv) {
 	SDL_Surface* s = SDL_CreateRGBSurfaceWithFormat(0, w, h, 32, SDL_PIXELFORMAT_RGBA32);
 	int bad = 0;
 	for (int i = 7; i < argc; ++i) {
-		Con3DPose p = console_pose(kind, atof(argv[i]));
+		Con3DPose p = argv[i][0] == 'c' ? console_pose_close(kind, atof(argv[i] + 1)) : console_pose(kind, atof(argv[i]));
 		SDL_SetRenderDrawColor(ren, 0, 0, 0, 255);
 		SDL_RenderClear(ren);
 		if (!con3d_draw(ren, (SDL_Rect) { 0, 0, w, h }, &p)) ++bad;
@@ -33,7 +34,7 @@ int main(int argc, char** argv) {
 		snprintf(out, sizeof out, "%s/%d-%s.bmp", argv[1], kind, argv[i]);
 		SDL_SaveBMP(s, out);
 	}
-	con3d_free();
+	con3d_keep(-1);
 	SDL_FreeSurface(face), SDL_FreeSurface(fold), SDL_FreeSurface(s);
 	SDL_DestroyRenderer(ren), SDL_DestroyWindow(win), SDL_Quit();
 	return bad != 0;

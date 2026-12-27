@@ -43,6 +43,7 @@ SDL_COMPILE_TIME_ASSERT(material_size, sizeof(Material) == 56);
 SDL_COMPILE_TIME_ASSERT(corner_size, sizeof(Corner) == 20);
 typedef struct {
 	bool read, failed;
+	bool given; /* the GPU has it: only what drawing needs is still here */
 	int parts, materials, pictures, corners, indices, draws;
 	Part part[MAX_PARTS];
 	Material material[MAX_MATERIALS];
@@ -112,26 +113,6 @@ static void free_model(Model* m) {
 	free(m->block);
 	for (int i = 0; i < MAX_PICTURES; ++i) SDL_FreeSurface(m->picture[i]);
 	memset(m, 0, sizeof *m);
-}
-
-void con3d_read(int kind) {
-	static const unsigned char* const file[CON_COUNT][2] = { { con3dDreamcast, con3dDreamcastEnd }, { con3dPlaystation, con3dPlaystationEnd }, { con3dSnesUs, con3dSnesUsEnd } };
-	if (kind < 0 || kind >= CON_COUNT) return;
-	if (!readLock) readLock = SDL_CreateMutex();
-	SDL_LockMutex(readLock);
-	Model* m = &models[kind];
-	if (!m->read && !m->failed) {
-		Uint64 t = SDL_GetPerformanceCounter();
-		if (read_model(m, file[kind][0], file[kind][1])) {
-			m->read = true;
-			fprintf(stderr, "console: %d read, %d triangles, in %.0f ms\n", kind, m->indices / 3, (double) (SDL_GetPerformanceCounter() - t) * 1000. / (double) SDL_GetPerformanceFrequency());
-		} else {
-			free_model(m);
-			m->failed = true;
-			fprintf(stderr, "console: %d couldn't be read\n", kind);
-		}
-	}
-	SDL_UnlockMutex(readLock);
 }
 
 /* ---- the game's picture ---- */
@@ -246,6 +227,27 @@ static struct {
 	GLuint face, fold, quad;
 } g;
 static double lastMs;
+
+void con3d_read(int kind) {
+	static const unsigned char* const file[CON_COUNT][2] = { { con3dDreamcast, con3dDreamcastEnd }, { con3dPlaystation, con3dPlaystationEnd }, { con3dSnesUs, con3dSnesUsEnd } };
+	if (kind < 0 || kind >= CON_COUNT) return;
+	if (!readLock) readLock = SDL_CreateMutex();
+	SDL_LockMutex(readLock);
+	Model* m = &models[kind];
+	if (m->given && !g.up[kind]) free_model(m); /* (given to a context that's gone) */
+	if (!m->read && !m->failed) {
+		Uint64 t = SDL_GetPerformanceCounter();
+		if (read_model(m, file[kind][0], file[kind][1])) {
+			m->read = true;
+			fprintf(stderr, "console: %d read, %d triangles, in %.0f ms\n", kind, m->indices / 3, (double) (SDL_GetPerformanceCounter() - t) * 1000. / (double) SDL_GetPerformanceFrequency());
+		} else {
+			free_model(m);
+			m->failed = true;
+			fprintf(stderr, "console: %d couldn't be read\n", kind);
+		}
+	}
+	SDL_UnlockMutex(readLock);
+}
 
 static bool load_gl(void) {
 	bool ok = true;
@@ -546,7 +548,6 @@ static bool upload(int kind) {
 	if (!m->read) return false;
 	Uint64 t = SDL_GetPerformanceCounter();
 	for (int i = 0; i < m->pictures; ++i) {
-		if (!m->picture[i]) return false; /* (given to a context that's gone: read again) */
 		g.pic[kind][i] = surface_texture(U_BASE, m->picture[i], true, true);
 	}
 	gl.glGenBuffers(2, g.buf[kind]);
@@ -598,7 +599,7 @@ static Mat look_at(const float eye[3], const float at[3], float right[3], float 
 	return mul(r, move(-eye[0], -eye[1], -eye[2]));
 }
 
-static Mat part_at(const Model* m, int part, const Con3DPose* p) {
+static Mat part_in(const Model* m, int part, const Con3DPose* p) {
 	const float* v = m->part[part].pivot;
 	float x = v[0], y = v[1] - p->sink, z = v[2];
 	if (part == m->lid) return mul(move(x, y, z), turn(0, -p->lid));
@@ -607,6 +608,10 @@ static Mat part_at(const Model* m, int part, const Con3DPose* p) {
 	if (part == m->power) return move(x + p->power[0], y + p->power[1], z + p->power[2]);
 	if (part == m->cart) return move(x, y + p->cartUp, z);
 	return move(x, y, z);
+}
+static Mat part_at(const Model* m, int part, const Con3DPose* p) {
+	Mat at = part_in(m, part, p);
+	return p->turn != 0 ? mul(turn(1, p->turn), at) : at;
 }
 static bool part_shown(const Model* m, int part, const Con3DPose* p) {
 	return (part != m->disc || p->disc) && (part != m->cart || p->cart);
@@ -815,12 +820,18 @@ void con3d_drop(void) {
 	pictureNew = true;
 }
 
-void con3d_free(void) {
-	if (g.ready) {
-		for (int k = 0; k < CON_COUNT; ++k)
-			if (g.up[k]) gl.glDeleteTextures(models[k].pictures, g.pic[k]), gl.glDeleteBuffers(2, g.buf[k]), g.up[k] = false;
-	}
+void con3d_keep(int kind) {
 	if (readLock) SDL_LockMutex(readLock);
-	for (int k = 0; k < CON_COUNT; ++k) free_model(&models[k]);
+	for (int k = 0; k < CON_COUNT; ++k) {
+		Model* m = &models[k];
+		if (k == kind && g.ready && g.up[k]) {
+			for (int i = 0; i < MAX_PICTURES; ++i) SDL_FreeSurface(m->picture[i]), m->picture[i] = NULL;
+			free(m->block), m->block = NULL, m->corner = NULL, m->index = NULL;
+			m->given = true;
+			continue;
+		}
+		if (g.ready && g.up[k]) gl.glDeleteTextures(m->pictures, g.pic[k]), gl.glDeleteBuffers(2, g.buf[k]), g.up[k] = false;
+		free_model(m);
+	}
 	if (readLock) SDL_UnlockMutex(readLock);
 }

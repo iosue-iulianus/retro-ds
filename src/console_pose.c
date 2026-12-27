@@ -36,7 +36,7 @@ static const Console consoles[CON_COUNT] = {
 };
 
 double console_wipe_at(int kind) {
-	return kind == CON_SNES_US ? 1.88 : 2.2;
+	return kind == CON_SNES_US ? 2.22 : 2.54; /* (a third of a second more of it lit and turning: the owner, Dec 27, 2026, "a bit short") */
 }
 
 /* a disc comes down in front of the lid while that opens, onto its spindle,
@@ -98,5 +98,47 @@ Con3DPose console_pose(int kind, double t) {
 	p.exposure = 0.95f * ease((t - CONSOLE_IN) / 0.35);
 	if (c->disc > 0) with_disc(c, t, &p);
 	else with_cartridge(c, t, &p);
+	return p;
+}
+
+/* Closing: when what the start did begins to go back, from which of its
+ * moments, how fast, and the moment the console starts to spin away */
+#define CLOSE_AT 0.5
+#define SPIN_LEN 0.95
+typedef struct {
+	double from, rate, spin;
+} Back;
+static const Back backs[2] = { { 1.75, 1.2, 0.9 }, { 2.1, 1.35, 0.86 } }; /* a cartridge, a disc */
+static const Back* back_of(int kind) {
+	return &backs[consoles[kind].disc > 0];
+}
+static double spin_at(int kind) {
+	const Back* b = back_of(kind);
+	return CLOSE_AT + (b->from - b->spin) / b->rate;
+}
+
+double console_close_len(int kind) {
+	return spin_at(kind) + SPIN_LEN;
+}
+
+Con3DPose console_pose_close(int kind, double t) {
+	const Console* c = &consoles[kind];
+	const Back* b = back_of(kind);
+	double was = b->from - (t > CLOSE_AT ? t - CLOSE_AT : 0) * b->rate; /* the start's moment */
+	Con3DPose p = console_pose(kind, was);
+	/* the disc slows the way it turned; it and the cartridge leave by the top */
+	p.discSpin = -p.discSpin;
+	float out = clamp01((float) ((1.08 - was) / 0.36));
+	p.discMove[1] += c->disc * 4.5f * out * out, p.cartUp += 2.4f * out * out;
+	p.discScale = 1;
+	p.halo = 0.5f * p.light;
+	/* the camera stays, drifting; then the console spins round, faster and faster, and is gone */
+	float k = clamp01((float) ((t - spin_at(kind)) / SPIN_LEN)), high = (c->disc > 0 ? 44 : 27) * PI_F / 180, round = (float) (-9 - 3 * t) * PI_F / 180;
+	float far = mix(c->to, c->from, k * k);
+	p.eye[0] = far * cosf(high) * sinf(round), p.eye[1] = far * sinf(high) + c->high, p.eye[2] = far * cosf(high) * cosf(round);
+	p.turn = 2 * PI_F * 1.25f * k * k;
+	float left = 1 - ease((k - 0.5) / 0.5);
+	p.exposure = 0.95f * left;
+	p.floor = (0.14f + 0.36f * p.glow) * left;
 	return p;
 }

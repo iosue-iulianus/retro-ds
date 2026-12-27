@@ -60,7 +60,10 @@ static char romName[256];
 static bool timed; /* the load's length still to be logged */
 static double openMs;
 
-static bool console; /* the start is the game's console's (#267), not the band's */
+static bool console; /* the start (or the closing) is the game's console's (#267), not the band's */
+#define CONSOLE_WIPE 0.6
+static char gameRom[1024], gameCode[64]; /* the game started last, for its closing */
+static double rushAt = -1;               /* a button on the list: the rest of the closing is cut short from here */
 static double now_s(void) {
 	return (double) (ui_clock() - t0) / (double) SDL_GetPerformanceFrequency();
 }
@@ -298,7 +301,7 @@ bool wipe_brand_where(int* screen, SDL_Rect* logo) {
 }
 bool wipe_brand_bare(void) {
 	if (kind == W_START) return snapDue && keyScr < 0;
-	return kind == W_CLOSE && animate;
+	return kind == W_CLOSE && animate && !console;
 }
 
 /* ---- each game's last load (Paced to loading): <state_dir>/load-times.cfg */
@@ -429,6 +432,7 @@ void wipe_start_code(Config* c, const char* rom, const char* code, bool list) {
 	fromList = list;
 	const char* base = strrchr(rom, '/') ? strrchr(rom, '/') + 1 : rom;
 	snprintf(romName, sizeof romName, "%s", base);
+	snprintf(gameRom, sizeof gameRom, "%s", rom), snprintf(gameCode, sizeof gameCode, "%s", code ? code : "");
 	t0 = ui_clock(), drawnSince = 0;
 	pressReal = SDL_GetPerformanceCounter();
 	timed = true;
@@ -752,7 +756,41 @@ void wipe_close(Config* c) {
 	for (int s = 0; s < nScreens && s < 2; ++s) ui_snapshot_screen(s, snap[s], &snapW[s], &snapH[s]);
 	kind = W_CLOSE;
 	t0 = 0; /* (from the list's first frame) */
+	drawnSince = 0, rushAt = -1;
+	if (console_launch_close(c, gameRom, gameCode)) {
+		console = true, wipeLen = CONSOLE_WIPE;
+		fprintf(stderr, "close: the band back to the game's console, %.2f s in all\n", console_launch_close_len());
+		return;
+	}
 	fprintf(stderr, "close: the band back, %s\n", turning ? "turning" : "skewing");
+}
+
+/* the game's console: the band goes back over it, off the left edge; what the
+ * start did is undone, and the console spins away to the list, which can be
+ * used all the while */
+static void close_console(void) {
+	/* (its first frames, the game's picture still standing: the GPU is given what it needs) */
+	if (++drawnSince <= 2) t0 = ui_clock();
+	double t = now_s();
+	static char at[48];
+	snprintf(at, sizeof at, "closing, %.2f s", t);
+	fsWhere = at;
+	if (t > wipeLen && rushAt < 0)
+		for (int b = 0; b < B_COUNT; ++b)
+			if (btn_pressed(b)) rushAt = t;
+	float rush = rushAt < 0 ? 0 : (float) ((t - rushAt) / 0.25);
+	if (t >= console_launch_close_len() || rush >= 1) {
+		fs_report(&fsClose, "closing a game (the list's frames)");
+		finish();
+		return;
+	}
+	console_launch_close_draw(t, rush);
+	if (t >= wipeLen) return;
+	SDL_FPoint b[4];
+	float k = 1 - (float) (t / wipeLen), out = band_w() + (over() + planeH) * LEAN * 1.5f;
+	tall(wipe_dx(k) - out * (1 - ease(k)), 0, b);
+	snap_beside(b[0], b[3], false);
+	quad_on_screens(b, console_launch_color());
 }
 
 void wipe_draw_over_list(void) {
@@ -760,6 +798,10 @@ void wipe_draw_over_list(void) {
 	if (!t0) t0 = ui_clock();
 	fs_note(&fsClose);
 	plane_update();
+	if (console) {
+		close_console();
+		return;
+	}
 	double t = now_s();
 	SDL_Color ac = ui_accent_color(AC_SEL_MID);
 	if (t < wipeLen) {

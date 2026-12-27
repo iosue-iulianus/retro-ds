@@ -99,7 +99,8 @@ bool wipe_key_out(void);
 
 /* Closing a game to the list: the game's screens as now drawn (without its
  * menu) are kept, then the list's first frames show the band going back
- * (wipe_draw_over_list, after the list is drawn, before presenting). */
+ * (wipe_draw_over_list, after the list is drawn, before presenting). A game
+ * with a console (#267): the band goes back to it, and the start is undone. */
 void wipe_close(Config* c);
 void wipe_draw_over_list(void);
 
