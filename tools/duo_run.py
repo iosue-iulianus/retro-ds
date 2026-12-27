@@ -429,6 +429,8 @@ def main():
         args = ["--state-dir=%s/states" % RUN, "--save_dir=%s/saves" % RUN, "--asset_dir=" + RUN, "--input-script=%s/script.txt" % RUN,
                 "--quick_bar_hint=0", "--auto_load=0", "--audio_auto=0",   # (a picture's stall dries the sound queue: its notice kept out of the next pictures)
                 "--update_check=0"]   # (the game list's update notice would take the script's presses: a test build was offered its own release, and a script started the download)
+        if a.test_rom:
+            args.append("--patch_dir=%s/patches" % RUN)   # (the app makes a patches folder for each game it starts: not among the owner's)
         if a.sgdb_art:
             duo.sh("mkdir -p '%s/states/steamgriddb' && cd '%s/states/steamgriddb' && for d in *; do [ -d \"$d\" ] || continue; "
                    "mkdir -p '%s/states/steamgriddb/'\"$d\"; for f in art.cfg look.cfg hero.png hero.jpg hero.webp logo.png logo.webp; do "
