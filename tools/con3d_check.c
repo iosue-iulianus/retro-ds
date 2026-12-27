@@ -1,6 +1,5 @@
 /* The 3D consoles' pictures, from the app's own drawing (con3d.c,
- * console_pose.c) without the app: for tools/con3d_check.py, which compares
- * them with the approved mockup's, and for a look at one moment.
+ * console_pose.c) without the app, for a look at one moment (make tools).
  *   con3d-check OUTFOLDER W H KIND PICTURE FOLD T...   (PICTURE, FOLD: a file, or -;
  *   T: seconds from the press, or c and the seconds from a game's closing) */
 #include "../src/con3d.h"

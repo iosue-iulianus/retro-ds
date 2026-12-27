@@ -1,6 +1,6 @@
 /* The 3D consoles: see con3d.h. The light, the shadow and the plastic are
  * worked out as three.js does (MeshStandardMaterial), in which the look was
- * made and approved: the picture is to be the mockup's (tools/con3d_check). */
+ * made and approved (tools/con3d_check.c draws a moment alone). */
 #include "con3d.h"
 #include "con3d_data.h"
 

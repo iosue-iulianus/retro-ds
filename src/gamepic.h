@@ -27,5 +27,7 @@ SDL_Surface* gamepic_load(const char* code, const char* logo, bool cart, bool* o
 /* A scan made ready: the disc cut to its edge, or the label cut out of the
  * cartridge; NULL when it's neither. (tools/gamepic_check.c too) */
 SDL_Surface* gamepic_prepare(const SDL_Surface* scan, bool cart);
+/* the picture the table has for a file of that name (the same) */
+bool gamepic_picture(const char* path, char* out, size_t n);
 
 #endif

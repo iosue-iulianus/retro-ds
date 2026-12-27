@@ -137,7 +137,7 @@ $(CHDR_OBJ): $(CHDR_DIR)/retrods_unity.c $(OUT)/lib.cmd
 -include $(RC_OBJ:.o=.d) $(WEBP_OBJ:.o=.d) $(CHDR_OBJ:.o=.d)
 
 # development tools (host only; need libpng): the harness (tools/retrods-harness.c)
-tools: build/host/retrods-harness
+tools: build/host/retrods-harness build/host/gamepic-check build/host/con3d-check
 
 # The harness (tools/retrods-harness.c): two copies of the core driven by a
 # script, for finding a game's addresses and timing captures; each game's
@@ -151,6 +151,14 @@ $(eval $(call objects,build/host/harness,HARNESS_CC))
 -include $(HARNESS_OBJ:.o=.d)
 build/host/retrods-harness: $(HARNESS_OBJ) $(RC_OBJ) build/host/libchdr.o
 	$(CC) $(CFLAGS) -o $@ $(HARNESS_OBJ) $(HARNESS_LIBS)
+
+# The disc and cartridge pictures made ready, and the 3D consoles drawn, without
+# the app (tools/gamepic_check.c, con3d_check.c; #267)
+CHECK_CC = $(CC) $(CFLAGS) $(APP_EXTRA) -I$(WEBP_DIR) -Wl,--gc-sections -ffunction-sections
+build/host/gamepic-check: tools/gamepic_check.c src/gamepic.c src/gamepic.h src/image.c src/system.c src/disc.c assets/launchbox.bin $(WEBP_OBJ) $(CHDR_OBJ)
+	$(CHECK_CC) -I$(CHDR_DIR)/include -o $@ $(filter %.c %.o,$^) $(LDFLAGS) $(LIBS)
+build/host/con3d-check: tools/con3d_check.c src/con3d.c src/con3d_data.c src/console_pose.c src/image.c src/con3d.h src/console_pose.h $(wildcard assets/consoles/*.con) $(WEBP_OBJ)
+	$(CHECK_CC) -o $@ $(filter %.c %.o,$^) $(LDFLAGS) $(LIBS)
 
 # The harness with the address and undefined-behaviour sanitizers (the
 # soak runs: check_games.py's ff6soak uses it when it's built)

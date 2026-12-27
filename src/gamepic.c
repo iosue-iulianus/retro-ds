@@ -100,7 +100,7 @@ static const unsigned char* row_at(uint64_t key, int release) {
 }
 
 /* the picture's name on the server, by the file's name or its folder's */
-static bool picture_of(const char* path, char* out, size_t n) {
+bool gamepic_picture(const char* path, char* out, size_t n) {
 	const System* sys = system_for_path(path);
 	const char* id = !sys ? NULL : sys->id == SYS_SNES ? "snes" : sys->id == SYS_PSX ? "psx" : sys->id == SYS_DC ? "dreamcast" : NULL;
 	if (!id) return false;
@@ -388,7 +388,7 @@ void gamepic_want(const char* code, const char* path, bool first) {
 	kept_path(code, "jpg", p, sizeof p);
 	if (there(p)) return;
 	kept_path(code, "png", p, sizeof p);
-	if (there(p) || none_known(code) || !picture_of(path, picture, sizeof picture)) return;
+	if (there(p) || none_known(code) || !gamepic_picture(path, picture, sizeof picture)) return;
 	const System* sys = system_for_path(path);
 	pthread_mutex_lock(&L);
 	/* already asked for: only its turn changes */

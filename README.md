@@ -151,6 +151,8 @@ Any other SNES or PlayStation game plays on one screen with its logo, or its nam
 
 **Art from SteamGridDB (optional, online):** switch on SteamGridDB art in Settings > Integrations and enter your own free API key from [steamgriddb.com](https://www.steamgriddb.com) (your profile > Preferences > API), and the launcher's top screen shows each game's hero art and logo, with where you left off in the corner. It's off unless you turn it on, it needs the internet to fetch the art (once per game; after that it's kept on the device), and Y on the game list picks other art or finds the right game when the match is wrong. Your key stays on your device (encrypted on Android) and is only sent to SteamGridDB, over https.
 
+**Discs and cartridge labels (online):** a game starts in its own console, with its real disc or cartridge going in. The pictures of them come from the [LaunchBox Games Database](https://gamesdb.launchbox-app.com): RetroDS downloads the one for each of your games once and keeps it on the device. Settings > Integrations > LaunchBox turns that off; a game without one shows its logo.
+
 Tap the game screen or press Back for the menu: save states with undo, screen layout and scaling (4:3 or Pixel Perfect), shaders, and global or per-game controls. Also there: video clips (Save clip keeps the last 15 seconds, 30 seconds or minute of both screens and the sound, in Pictures/RetroDS), cheats, RetroAchievements (casual mode), ten languages, and on the Super Nintendo rewind (L2) and fast forward (R2).
 
 **Run-ahead** (on by default on the Retroid Pocket Duo and the AYN Thor, off on other devices, where you can turn it on) shows what you press a frame or two sooner on the game screen; the second screen, sound, saves and achievements still run from the real game. It is more work for the handheld: on the Retroid Pocket Duo, High performance mode is recommended for Symphony of the Night and Yoshi's Island with Run-ahead on. AYN Thor users are probably fine on standard performance.
@@ -242,6 +244,8 @@ The Android APK is built by `scripts/build-android.sh` on GitHub Actions ([`.git
 - **The people who took these games apart,** whose work told RetroDS where to look: P.JBoy's Super Metroid bank logs ([sm_disassembly](https://github.com/insanefirebat/sm_disassembly)), spannerisms' A Link to the Past disassembly ([usdasm](https://github.com/spannerisms/usdasm)), snesrev's [zelda3](https://github.com/snesrev/zelda3) and [smw](https://github.com/snesrev/smw), IsoFrieze's Super Mario World disassembly ([SMWDisX](https://github.com/IsoFrieze/SMWDisX)), Raidenthequick and TheGreekBrit's Yoshi's Island disassembly ([yoshisisland-disassembly](https://github.com/brunovalads/yoshisisland-disassembly)), everything8215's Final Fantasy VI disassembly ([ff6](https://github.com/everything8215/ff6)), p4plus2's Donkey Kong Country 2 disassembly ([DKC2-disassembly](https://github.com/p4plus2/DKC2-disassembly)), the Mega Man X memory maps of [Data Crystal](https://datacrystal.tcrf.net/wiki/Mega_Man_X/RAM_map), [TASVideos](https://tasvideos.org/GameResources/SNES/MegamanX/RAMMap) and tjsander's [boss rush reference](https://github.com/tjsander/megaman-x-bossrush), and the [sotn-decomp](https://github.com/Xeeynamo/sotn-decomp) project (Xeeynamo and contributors). Used as references for addresses and formats only: no code from them.
 - **[RetroAchievements](https://retroachievements.org)** and its rcheevos library.
 - **[SteamGridDB](https://www.steamgriddb.com)** and the artists who share their work there, for the optional launcher art.
+- **The [LaunchBox Games Database](https://gamesdb.launchbox-app.com)** and the people who scan their discs and cartridges for it, for the pictures of them.
+- **The 3D consoles' makers,** under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), changed for RetroDS (how, and links to each: [`assets/consoles/CREDITS.md`](assets/consoles/CREDITS.md)): the Dreamcast by Zerescas, the PlayStation by Lars Maes with its disc reader from Juan Galindo's, the Super Nintendo by Manny Ruiz.
 
 ## Not affiliated
 
@@ -258,6 +262,7 @@ GPLv3 only ([LICENSE](LICENSE)), as GBA DS. Third-party parts keep their own lic
 - libwebp (`third_party/libwebp`): BSD 3-clause
 - libchdr (`third_party/libchdr`): BSD 3-clause, with the LZMA SDK (public domain) and zstd (BSD)
 - the CRT shaders (`third_party/crt-shaders`): crt-gdv-mini by guest(r) and metallic77, crt-pi by davej, zfast-crt by Greg Hogan, each GPLv2 or later
+- the 3D consoles (`assets/consoles`): Creative Commons Attribution 4.0; the room they're lit by, from three.js: MIT
 - Barlow and Noto Sans JP / KR / SC / TC subsets (`assets/fonts/`): SIL Open Font License 1.1
 - stb headers (`src/stb_*.h`): public domain or MIT
 - the libretro API header (`src/libretro.h`): MIT

@@ -500,6 +500,23 @@ The menus as they are today are `docs/MENUS.md`; this is why.
   red wipe across both screens when a game starts and closes, two
   variants picked at random, paced to the game's load by default.
   **1 s by default** (Dec 13, 2026); Paced to loading stays a choice.
+- **A game starts in its console, in 3D** (Dec 27 and 28, 2026, #267), for
+  everyone by default ("they are too good"), in 2.1 ("a huge wow factor").
+  Drawn live, one animation for each console, never a clip for each game. The
+  consoles keep their names (on Dec 23 it was no 3D consoles at all): real
+  models under CC BY 4.0, their makers credited. If a company asks for its
+  name off, it's painted out of that console's picture
+  (`tools/make_consoles.py`, HIDDEN) and baked again. Closing a game undoes
+  the start, "wipe back, power off, remove cartridge or disc, spin the
+  console and fade away", clockwise, its open or eject button pressed.
+  RetroDS's logo stays on screen throughout.
+- **The discs' and cartridges' pictures come from LaunchBox** (Dec 27, 2026,
+  #267): the device fetches its own games', each once, and keeps them;
+  RetroDS ships and hosts none ("as long as the devices only download once
+  and store/cache it"). On by default, a switch in Integrations. The list of
+  which is whose comes with RetroDS. An exception to "everything on the
+  second screen comes from the game itself": a disc's printed face isn't in
+  its data, and it's only on the way into the game (`wiki/Philosophy.md`, 9).
 - **The setup on first start** (Dec 10 to 13, 2026, #81): players missed
   where games and the BIOS go, which screen the game is on, art,
   achievements, clips and updates, so a fresh install opens a short
