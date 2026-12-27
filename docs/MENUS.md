@@ -423,6 +423,25 @@ width eases to the new one's. A sample notice along the bottom sits above
 the pill. With one screen there is no pill, and the Unlock sound rows'
 notes end "X plays it."
 
+**Scrolling** (#266, the owner, Dec 27, 2026: *"There is no spring or
+'trackball' nature to it. Once you lift your finger scrolling stops."*):
+every list moves by one scroller, `scroll.c`: the game list, Settings' pages,
+the setup's rows, Help, What's new, the folder picker, the art picker, the
+pause menu's rows, cheats, patches and the achievements. It follows the
+finger, carries on when it lifts and slows down; a flick on a moving list
+adds to its speed. A touch stops a moving list, and that touch chooses
+nothing. Past an end it gives way less and less, then springs back; the bar
+gets shorter meanwhile. Rows come to rest whole. The D-pad's selection moves
+at once and the list glides after it. In a list that scrolls, a row is used
+when the finger is let go on it, so a drag that starts on a row changes
+nothing. The list draws at `scroll_at`, tells `scroll_bounds` how long it
+is, and hands it the finger (`scroll_down`, `scroll_move`, `scroll_up`: true
+when the touch wasn't a tap); a list of rows alike uses `ScrollRows`. Speeds
+are in millimetres, and the place comes from the time, so it's the same on
+every screen and at 60 and 120 Hz. The game list and the art picker load no
+pictures for what's flicked past too fast to see. The games' own pages and
+maps keep each game's design.
+
 **L1 / R1 beside the tabs** (#107, the owner, Dec 11, 2026): Help's tabs
 and the art picker's have the L1 and R1 keys at either end, as the pause
 menu's tab bar does; L1 / R1 switch tabs, going round from the last to

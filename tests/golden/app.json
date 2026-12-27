@@ -67,6 +67,15 @@
   "gliding": "c6af7e6516d02f3ac7796ae34d5bab5a3fc1da79585c9d7eb6108d6743c95cbe",
   "start": "9b6feddfde98000b8b590b5fbd29bd5e7cfbc3cc0b57c1eb92ad6710bcc889a9"
  },
+ "app-scroll-pause": {
+  "rows-held": "c1119bb3dbd26ad493e865c55e5d008dd111162189e254a7e147659e6fff1a43",
+  "rows-rest": "0a95a03711b7d91497c64709f77b0660e895a3106a8206c33d90eaa3682d2f94"
+ },
+ "app-scroll-rows": {
+  "flick": "998ca3ec7c554fd2ca20de09e2b1acf32c5c4dec0fdb34ba28e2d15f648be262",
+  "held": "93fefa545ec5abd3679ef261feb854f7156215b3f3966c5feb9d92d3df26c101",
+  "rest": "0be295d97b8947668d0709ab0769fa9cd6775ea68cfdd4818690fac452a3c073"
+ },
  "app-settings-file-texts": {
   "ra": "8c8f4ab58ee293cff81b6741b97a6379d1de177e93663ddd009aaea5e59975d7",
   "sgdb": "ceb77c7c6ec79bb9d0ace0c11bfee7ba7e11437fc6106c70eded575547ac5e20"

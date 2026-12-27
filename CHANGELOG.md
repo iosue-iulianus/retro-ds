@@ -73,6 +73,12 @@ on [GBA DS's GitHub](https://github.com/kyannon/gba-ds)).
 - **Help opens on Supported Games, and the list scrolls** (#133), by finger or
   up and down on the D-pad, at one readable size. The text got smaller with
   every game added.
+- **Lists carry on after your finger** (#266): flick the game list, Settings,
+  the pause menu's pages, the achievements or any other list and it keeps
+  going, slows down, and springs back at its ends. Touch it to stop it. Rows
+  move with your finger instead of jumping one at a time, and the D-pad
+  glides. In a list that scrolls, a row now changes when you lift your
+  finger, so a drag that starts on one changes nothing.
 - **The folder picker counts the games in subfolders too** (#260): it could
   say "No Dreamcast games here" when each disc had a folder of its own.
 - **Run-ahead is off by default on the AYN Thor Lite** (#257), whose chip is

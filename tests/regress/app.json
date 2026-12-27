@@ -866,8 +866,8 @@
     "+20 SHOT:bios",
     "+10 SWIPE:bottom:0.5,0.45,0.5,0.75",
     "+30 SHOT:dragged",
-    "+10 SWIPE:bottom:0.5,0.75,0.5,0.45",
-    "+30 TAP:bottom:0.5,0.69",
+    "+60 SWIPE:bottom:0.5,0.75,0.5,0.45",
+    "+90 TAP:bottom:0.5,0.69",
     "+30 SHOT:used"
    ],
    "checks": [
@@ -879,17 +879,17 @@
     {
      "type": "log",
      "what": "a drag moves the rows",
-     "match": "^setup: rows 1 to 4 of 5 shown \\(dragged\\)"
+     "match": "^scroll: the setup's rows let go at .*, to 0$"
     },
     {
      "type": "log",
      "what": "and back",
-     "match": "^setup: rows 2 to 5 of 5 shown \\(dragged\\)"
+     "match": "^scroll: the setup's rows let go at .* of ([1-9]\\d*), .*, to \\1$"
     },
     {
      "type": "log",
      "what": "a tap on a row uses it: the BIOS looked for again",
-     "match": "(?s)\\(dragged\\).*setup: the BIOS .* is the right one"
+     "match": "(?s)scroll: the setup's rows let go.*setup: the BIOS .* is the right one"
     }
    ]
   },
@@ -1485,9 +1485,9 @@
     "+10 SHOT:theme",
     "+4 TAP:bottom:0.05,0.94",
     "+10 SWIPE:bottom:0.75,0.905,0.75,0.5",
-    "+20 SHOT:swiped-from-dock",
+    "+90 SHOT:swiped-from-dock",
     "+4 SWIPE:bottom:0.35,0.3,0.35,0.94",
-    "+20 SHOT:swiped-back",
+    "+90 SHOT:swiped-back",
     "+4 TAP:bottom:0.35,0.94",
     "+40 SHOT:chosen"
    ],
@@ -1513,6 +1513,234 @@
      "match": "^game page: opening"
     }
    ]
+  },
+  {
+   "id": "app-scroll-flick",
+   "rules": [],
+   "expect": "#266: the game list of 41 as names, a finger flicked up it and lifted while it moves. The list carries on after the finger (moving: further down than where it was let go), slows down and stops (rest and still: the same place, some way on). Flicked again and tapped while it moves: the list stops under the finger and no game is chosen (caught). Once it's still a tap chooses the game under it.",
+   "state": "list",
+   "fill_games": 40,
+   "settings": {
+    "show_all": "1",
+    "library_view": "list"
+   },
+   "golden": [],
+   "script": [
+    "60 SWIPE:bottom:0.35,0.7,0.35,0.55",
+    "+12 SHOT:moving",
+    "+200 SHOT:rest",
+    "+30 SHOT:still",
+    "+4 SWIPE:bottom:0.35,0.7,0.35,0.55",
+    "+14 TAP:bottom:0.35,0.5",
+    "+10 SHOT:caught",
+    "+30 SHOT:held",
+    "+4 TAP:bottom:0.35,0.5",
+    "+30 SHOT:chosen"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "it goes on after the finger, further each time it's looked at, then stays",
+     "match": "^scroll: the game list let go at (\\d+) of (?:.*\\n)*?list: .* scrolled (?!\\1 )(\\d+) of (?:.*\\n)*?list: .* scrolled (?!\\2 )(\\d+) of (?:.*\\n)*?list: .* scrolled \\3 of"
+    },
+    {
+     "type": "log",
+     "what": "a tap catches it, and it stays there",
+     "match": "^scroll: the game list caught at (\\d+) of (?:.*\\n)*?list: .* scrolled \\1 of (?:.*\\n)*?list: .* scrolled \\1 of"
+    },
+    {
+     "type": "log",
+     "what": "the game chosen by the tap after that, not by the catch",
+     "match": "^scroll: the game list caught(?:(?!chosen).*\\n)*list: (?:(?!chosen).*\\n)*list: (?:.*\\n)*library: .* chosen \\(a tap"
+    }
+   ],
+   "never_log": []
+  },
+  {
+   "id": "app-scroll-ends",
+   "rules": [],
+   "expect": "#266: the game list of 41 as names. A finger drags it down at its top and holds: the first game comes away from the top, less far than the finger went (past). Let go, it springs back (back). A hard flick up from near the end goes a little past the last row (over) and settles on it (end). A drag that stops before the finger lifts leaves the list where it is (stopped, stayed).",
+   "state": "list",
+   "fill_games": 40,
+   "settings": {
+    "show_all": "1",
+    "library_view": "list"
+   },
+   "golden": [],
+   "script": [
+    "60 PTR:1,1,400,200",
+    "+2 PTR:3,1,400,300",
+    "+2 PTR:3,1,400,600",
+    "+12 SHOT:past",
+    "+2 PTR:2,1,400,600",
+    "+60 SHOT:back",
+    "+4 PTR:1,1,400,700",
+    "+2 PTR:3,1,400,600",
+    "+2 PTR:3,1,400,400",
+    "+20 SHOT:stopped",
+    "+2 PTR:2,1,400,400",
+    "+60 SHOT:stayed",
+    "+4 SWIPE:bottom:0.35,0.8,0.35,0.1",
+    "+40 SWIPE:bottom:0.35,0.8,0.35,0.1",
+    "+40 SWIPE:bottom:0.35,0.8,0.35,0.1",
+    "+200 SHOT:end"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "past the top, held back: less than the finger's 300 pixels",
+     "match": "^list: .* scrolled -(?:[4-9]\\d|1\\d\\d|2[0-4]\\d) of (?:.*\\n)*?scroll: the game list let go at -\\d+ of \\d+, 0 mm/s"
+    },
+    {
+     "type": "log",
+     "what": "back at the top",
+     "match": "let go at -\\d+ of(?:.*\\n)*?list: .* scrolled 0 of"
+    },
+    {
+     "type": "log",
+     "what": "the finger stopped, so it stays",
+     "match": "list: .* scrolled ([1-9]\\d*) of (?:.*\\n)*?scroll: the game list let go at \\1 of \\d+, 0 mm/s .* to \\1\\n(?:.*\\n)*?list: .* scrolled \\1 of"
+    },
+    {
+     "type": "log",
+     "what": "the end, exactly",
+     "match": "list: .* scrolled ([1-9]\\d*) of \\1$"
+    }
+   ],
+   "never_log": []
+  },
+  {
+   "id": "app-scroll-rows",
+   "rules": [],
+   "expect": "#266: Settings > Controls, more rows than show. A slow drag of half a row (held): the rows between places, the ones at the top and bottom cut off where the list ends, nothing over the heading or Back. Let go, they come to rest on a whole row (rest). A flick (flick) goes further and rests on a whole row too. The touch began on a row each time and changes none.",
+   "state": "list",
+   "golden": [
+    "held",
+    "rest",
+    "flick"
+   ],
+   "script": [
+    "60 START",
+    "+4 -",
+    "+16 RIGHT",
+    "+4 -",
+    "+10 DOWN",
+    "+4 -",
+    "+16 A",
+    "+4 -",
+    "+20 SHOT:top",
+    "+4 PTR:1,1,400,600",
+    "+2 PTR:3,1,400,580",
+    "+2 PTR:3,1,400,530",
+    "+12 SHOT:held",
+    "+2 PTR:2,1,400,530",
+    "+60 SHOT:rest",
+    "+4 SWIPE:bottom:0.3,0.7,0.3,0.55",
+    "+120 SHOT:flick"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "a drag, then at rest",
+     "match": "^scroll: Settings' rows let go at \\d+ of \\d+, 0 mm/s .*, to \\d+$"
+    },
+    {
+     "type": "differs",
+     "what": "moved",
+     "a": {
+      "shot": "top"
+     },
+     "b": {
+      "shot": "rest"
+     }
+    },
+    {
+     "type": "differs",
+     "what": "the flick goes on",
+     "a": {
+      "shot": "rest"
+     },
+     "b": {
+      "shot": "flick"
+     }
+    }
+   ],
+   "never_log": [
+    "^settings: .* = "
+   ]
+  },
+  {
+   "id": "app-scroll-pause",
+   "rules": [],
+   "expect": "#266: the pause menu's Controls page (more rows than show) and the achievements page (Super Metroid's set, offline). Controls: a drag of part of a row held (rows-held: the rows cut off at the panel's top and bottom), a flick rests on a whole row (rows-rest), a tap then changes the row under it (Saved for this game). Achievements: a flick goes on down the list and a tap after it has come to rest selects the row under it.",
+   "state": "harness-file1-overworld",
+   "ra_offline": true,
+   "golden": [
+    "rows-held",
+    "rows-rest"
+   ],
+   "golden_mask": [
+    [
+     0,
+     0,
+     160,
+     90
+    ]
+   ],
+   "script": [
+    "200 HOME",
+    "+4 -",
+    "+16 -",
+    "+6 R",
+    "+4 -",
+    "+6 R",
+    "+4 -",
+    "+6 R",
+    "+4 -",
+    "+6 R",
+    "+4 -",
+    "+10 PTR:1,1,500,700",
+    "+2 PTR:3,1,500,660",
+    "+2 PTR:3,1,500,600",
+    "+10 SHOT:rows-held",
+    "+4 PTR:2,1,500,600",
+    "+40 SWIPE:bottom:0.4,0.7,0.4,0.5",
+    "+120 SHOT:rows-rest",
+    "+4 TAP:bottom:0.4,0.5",
+    "+20 -",
+    "+6 L",
+    "+4 -",
+    "+6 L",
+    "+4 -",
+    "+6 L",
+    "+4 -",
+    "+6 L",
+    "+4 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 A",
+    "+4 -",
+    "+20 SWIPE:bottom:0.4,0.7,0.4,0.5",
+    "+200 TAP:bottom:0.4,0.5",
+    "+20 SHOT:selected"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the page's rows flicked on to its end",
+     "match": "^scroll: the page's rows let go at (\\d+) of (\\d+), [1-9]\\d* mm/s .*, to \\2$"
+    },
+    {
+     "type": "log",
+     "what": "the achievements flicked, then one selected by the tap",
+     "match": "^scroll: the achievements let go at (?:.*\\n)*ra: page: \\d+ selected"
+    }
+   ],
+   "never_log": []
   },
   {
    "id": "app-list-no-logo",
@@ -3355,7 +3583,7 @@
     {
      "type": "log",
      "what": "a drag scrolls it",
-     "match": "updates: What's new dragged to [1-9][0-9]* of"
+     "match": "scroll: What's new let go at [1-9][0-9]* of"
     }
    ],
    "never_log": [
@@ -3671,7 +3899,10 @@
     "60 SELECT",
     "+4 -",
     "+25 SHOT:top",
-    "+4 SWIPE:bottom:0.5,0.6,0.5,0.001",
+    "+4 PTR:1,1,620,900",
+    "+2 PTR:3,1,620,700",
+    "+2 PTR:3,1,620,2",
+    "+10 PTR:2,1,620,2",
     "+12 SHOT:dragged",
     "+4 DOWN",
     "+170 -",
@@ -3691,7 +3922,7 @@
     {
      "type": "log",
      "what": "the drag moved it, though it ended off the card",
-     "match": "^help: Supported Games dragged to [1-9]\\d+ of \\d+$"
+     "match": "^scroll: Supported Games let go at [1-9]\\d+ of \\d+, "
     },
     {
      "type": "log",

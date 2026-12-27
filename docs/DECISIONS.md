@@ -581,6 +581,12 @@ The menus as they are today are `docs/MENUS.md`; this is why.
   only what is hard to read, text under 3:1 and icons under 2:1, and a
   selected item that can't be told from the rest; not WCAG's 4.5:1.
   "We're splitting hairs: a simple emulator for a few hundred people."
+- **Every list carries on after the finger and springs back at its ends**
+  (Dec 27, 2026, #266): *"In general our scrolling feels like a device from
+  2005. There is no spring or 'trackball' nature to it. Once you lift your
+  finger scrolling stops."* One scroller for all of them (`docs/MENUS.md`,
+  Scrolling), no setting for it; the games' own pages and maps keep each
+  game's design.
 - **Help's General tab asks players to report issues on GitHub** (Dec 7,
   2026).
 - **The older pages in the current design** (Dec 18, 2026, #157; the
