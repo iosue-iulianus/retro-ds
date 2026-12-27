@@ -3611,8 +3611,8 @@ msgstr "这里的更改保存给所有游戏"
 msgid "Changes here are saved for this game only"
 msgstr "这里的更改只保存给这个游戏"
 
-msgid "Choose the folders your games are in. Super Nintendo games: .sfc or .smc. PlayStation games: .cue and .bin, .chd or .pbp. Xbox games: .xiso or .iso."
-msgstr "选择你的游戏所在的文件夹。超级任天堂游戏：.sfc 或 .smc。PlayStation 游戏：.cue 和 .bin、.chd 或 .pbp。Xbox 游戏：.xiso 或 .iso。"
+msgid "Choose the folders your games are in. Super Nintendo games: .sfc or .smc. PlayStation games: .cue and .bin, .chd or .pbp. Dreamcast games: .gdi or .chd. Xbox games: .xiso or .iso."
+msgstr "选择你的游戏所在的文件夹。超级任天堂游戏：.sfc 或 .smc。PlayStation 游戏：.cue 和 .bin、.chd 或 .pbp。Dreamcast 游戏：.gdi 或 .chd。Xbox 游戏：.xiso 或 .iso。"
 
 msgid "Couldn't open Android's settings: allow All files access for RetroDS there."
 msgstr "无法打开 Android 设置：请在那里允许 RetroDS 访问所有文件。"
@@ -3806,8 +3806,8 @@ msgstr "支持的游戏有用游戏自身图片画出的副屏，可以触摸。
 msgid "The folder your Xbox games (.xiso or .iso) are in. RetroDS passes it to RetroDX, which sets up and starts NFL 2K5."
 msgstr "你的 Xbox 游戏（.xiso 或 .iso）所在的文件夹。RetroDS 把它交给 RetroDX，由 RetroDX 设置并启动 NFL 2K5。"
 
-msgid "The folders your games are in. Super Nintendo games: .sfc or .smc. PlayStation games: .cue and .bin, .chd or .pbp. Xbox games: .xiso or .iso."
-msgstr "你的游戏所在的文件夹。超级任天堂游戏：.sfc 或 .smc。PlayStation 游戏：.cue 和 .bin、.chd 或 .pbp。Xbox 游戏：.xiso 或 .iso。"
+msgid "The folders your games are in. Super Nintendo games: .sfc or .smc. PlayStation games: .cue and .bin, .chd or .pbp. Dreamcast games: .gdi or .chd. Xbox games: .xiso or .iso."
+msgstr "你的游戏所在的文件夹。超级任天堂游戏：.sfc 或 .smc。PlayStation 游戏：.cue 和 .bin、.chd 或 .pbp。Dreamcast 游戏：.gdi 或 .chd。Xbox 游戏：.xiso 或 .iso。"
 
 msgid "The game"
 msgstr "游戏"

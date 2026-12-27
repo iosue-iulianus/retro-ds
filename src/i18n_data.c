@@ -214,7 +214,7 @@ static const char* const lang_de_f209[] = { "Nochmal w\303\244hlen, um jede Eins
 static const char* const lang_de_f210[] = { "Nochmal w\303\244hlen, um ihn zu ersetzen: R\303\274ckg\303\244ngig holt ihn zur\303\274ck" };
 static const char* const lang_de_f211[] = { "W\303\244hle es erneut zum Neustart: Nicht gespeicherter Fortschritt geht verloren" };
 static const char* const lang_de_f212[] = { "W\303\244hle zuerst die Treiberdatei oder einen anderen Treiber." };
-static const char* const lang_de_f213[] = { "W\303\244hle die Ordner, in denen deine Spiele liegen. Super-Nintendo-Spiele: .sfc oder .smc. PlayStation-Spiele: .cue und .bin, .chd oder .pbp. Xbox-Spiele: .xiso oder .iso." };
+static const char* const lang_de_f213[] = { "W\303\244hle die Ordner, in denen deine Spiele liegen. Super-Nintendo-Spiele: .sfc oder .smc. PlayStation-Spiele: .cue und .bin, .chd oder .pbp. Dreamcast-Spiele: .gdi oder .chd. Xbox-Spiele: .xiso oder .iso." };
 static const char* const lang_de_f214[] = { "W\303\244hle das Spiel: Seine Bilder werden neu gesucht." };
 static const char* const lang_de_f215[] = { "W\303\244hle, wo gesucht werden soll." };
 static const char* const lang_de_f216[] = { "Der gew\303\244hlte Ordner liegt im eigenen Ordner von RetroDS, Dateien nicht verschoben: %s" };
@@ -920,7 +920,7 @@ static const char* const lang_de_f915[] = { "Der Download passte nicht zu seiner
 static const char* const lang_de_f916[] = { "Der Download war besch\303\244digt%s. Versuche es nochmal." };
 static const char* const lang_de_f917[] = { "Der Download war unvollst\303\244ndig%s. Versuche es nochmal." };
 static const char* const lang_de_f918[] = { "Der Ordner mit deinen Xbox-Spielen (.xiso oder .iso). RetroDS gibt ihn an RetroDX weiter, das NFL 2K5 einrichtet und startet." };
-static const char* const lang_de_f919[] = { "Die Ordner mit deinen Spielen. Super-Nintendo-Spiele: .sfc oder .smc. PlayStation-Spiele: .cue und .bin, .chd oder .pbp. Xbox-Spiele: .xiso oder .iso." };
+static const char* const lang_de_f919[] = { "Die Ordner mit deinen Spielen. Super-Nintendo-Spiele: .sfc oder .smc. PlayStation-Spiele: .cue und .bin, .chd oder .pbp. Dreamcast-Spiele: .gdi oder .chd. Xbox-Spiele: .xiso oder .iso." };
 static const char* const lang_de_f920[] = { "Das Spiel" };
 static const char* const lang_de_f921[] = { "Die Spieleliste" };
 static const char* const lang_de_f922[] = { "Das Spiellogo wippt sanft \303\274ber dem Bild auf dem oberen Bildschirm." };
@@ -1324,7 +1324,7 @@ static const I18nEntry lang_de_entries[] = {
 	{ "Choose it again to replace it: Undo brings it back", lang_de_f210, 1 },
 	{ "Choose it again to restart: unsaved progress is lost", lang_de_f211, 1 },
 	{ "Choose the driver file first, or another driver.", lang_de_f212, 1 },
-	{ "Choose the folders your games are in. Super Nintendo games: .sfc or .smc. PlayStation games: .cue and .bin, .chd or .pbp. Xbox games: .xiso or .iso.", lang_de_f213, 1 },
+	{ "Choose the folders your games are in. Super Nintendo games: .sfc or .smc. PlayStation games: .cue and .bin, .chd or .pbp. Dreamcast games: .gdi or .chd. Xbox games: .xiso or .iso.", lang_de_f213, 1 },
 	{ "Choose the game: its art is looked up again.", lang_de_f214, 1 },
 	{ "Choose where to look.", lang_de_f215, 1 },
 	{ "Chosen folder is inside RetroDS's own, files not moved: %s", lang_de_f216, 1 },
@@ -2030,7 +2030,7 @@ static const I18nEntry lang_de_entries[] = {
 	{ "The download was damaged%s. Try again.", lang_de_f916, 1 },
 	{ "The download was incomplete%s. Try again.", lang_de_f917, 1 },
 	{ "The folder your Xbox games (.xiso or .iso) are in. RetroDS passes it to RetroDX, which sets up and starts NFL 2K5.", lang_de_f918, 1 },
-	{ "The folders your games are in. Super Nintendo games: .sfc or .smc. PlayStation games: .cue and .bin, .chd or .pbp. Xbox games: .xiso or .iso.", lang_de_f919, 1 },
+	{ "The folders your games are in. Super Nintendo games: .sfc or .smc. PlayStation games: .cue and .bin, .chd or .pbp. Dreamcast games: .gdi or .chd. Xbox games: .xiso or .iso.", lang_de_f919, 1 },
 	{ "The game", lang_de_f920, 1 },
 	{ "The game list", lang_de_f921, 1 },
 	{ "The game's logo bobs gently over the art on the top screen.", lang_de_f922, 1 },
@@ -2435,7 +2435,7 @@ static const char* const lang_es_f209[] = { "El\303\255gelo otra vez para devolv
 static const char* const lang_es_f210[] = { "El\303\255gelo otra vez para reemplazarlo: Deshacer lo recupera" };
 static const char* const lang_es_f211[] = { "El\303\255gelo otra vez para reiniciar: se pierde el progreso sin guardar" };
 static const char* const lang_es_f212[] = { "Elige primero el archivo del controlador, u otro controlador." };
-static const char* const lang_es_f213[] = { "Elige las carpetas donde est\303\241n tus juegos. Juegos de Super Nintendo: .sfc o .smc. Juegos de PlayStation: .cue y .bin, .chd o .pbp. Juegos de Xbox: .xiso o .iso." };
+static const char* const lang_es_f213[] = { "Elige las carpetas donde est\303\241n tus juegos. Juegos de Super Nintendo: .sfc o .smc. Juegos de PlayStation: .cue y .bin, .chd o .pbp. Juegos de Dreamcast: .gdi o .chd. Juegos de Xbox: .xiso o .iso." };
 static const char* const lang_es_f214[] = { "Elige el juego: se vuelve a buscar su arte." };
 static const char* const lang_es_f215[] = { "Elige d\303\263nde buscar." };
 static const char* const lang_es_f216[] = { "La carpeta elegida est\303\241 dentro de la propia de RetroDS, archivos sin mover: %s" };
@@ -3141,7 +3141,7 @@ static const char* const lang_es_f915[] = { "La descarga no coincid\303\255a con
 static const char* const lang_es_f916[] = { "La descarga estaba da\303\261ada%s. Int\303\251ntalo de nuevo." };
 static const char* const lang_es_f917[] = { "La descarga estaba incompleta%s. Int\303\251ntalo de nuevo." };
 static const char* const lang_es_f918[] = { "La carpeta con tus juegos de Xbox (.xiso o .iso). RetroDS se la pasa a RetroDX, que prepara e inicia NFL 2K5." };
-static const char* const lang_es_f919[] = { "Las carpetas de tus juegos. Juegos de Super Nintendo: .sfc o .smc. Juegos de PlayStation: .cue y .bin, .chd o .pbp. Juegos de Xbox: .xiso o .iso." };
+static const char* const lang_es_f919[] = { "Las carpetas de tus juegos. Juegos de Super Nintendo: .sfc o .smc. Juegos de PlayStation: .cue y .bin, .chd o .pbp. Juegos de Dreamcast: .gdi o .chd. Juegos de Xbox: .xiso o .iso." };
 static const char* const lang_es_f920[] = { "El juego" };
 static const char* const lang_es_f921[] = { "La lista de juegos" };
 static const char* const lang_es_f922[] = { "El logo del juego se mece suavemente sobre el arte de la pantalla de arriba." };
@@ -3545,7 +3545,7 @@ static const I18nEntry lang_es_entries[] = {
 	{ "Choose it again to replace it: Undo brings it back", lang_es_f210, 1 },
 	{ "Choose it again to restart: unsaved progress is lost", lang_es_f211, 1 },
 	{ "Choose the driver file first, or another driver.", lang_es_f212, 1 },
-	{ "Choose the folders your games are in. Super Nintendo games: .sfc or .smc. PlayStation games: .cue and .bin, .chd or .pbp. Xbox games: .xiso or .iso.", lang_es_f213, 1 },
+	{ "Choose the folders your games are in. Super Nintendo games: .sfc or .smc. PlayStation games: .cue and .bin, .chd or .pbp. Dreamcast games: .gdi or .chd. Xbox games: .xiso or .iso.", lang_es_f213, 1 },
 	{ "Choose the game: its art is looked up again.", lang_es_f214, 1 },
 	{ "Choose where to look.", lang_es_f215, 1 },
 	{ "Chosen folder is inside RetroDS's own, files not moved: %s", lang_es_f216, 1 },
@@ -4251,7 +4251,7 @@ static const I18nEntry lang_es_entries[] = {
 	{ "The download was damaged%s. Try again.", lang_es_f916, 1 },
 	{ "The download was incomplete%s. Try again.", lang_es_f917, 1 },
 	{ "The folder your Xbox games (.xiso or .iso) are in. RetroDS passes it to RetroDX, which sets up and starts NFL 2K5.", lang_es_f918, 1 },
-	{ "The folders your games are in. Super Nintendo games: .sfc or .smc. PlayStation games: .cue and .bin, .chd or .pbp. Xbox games: .xiso or .iso.", lang_es_f919, 1 },
+	{ "The folders your games are in. Super Nintendo games: .sfc or .smc. PlayStation games: .cue and .bin, .chd or .pbp. Dreamcast games: .gdi or .chd. Xbox games: .xiso or .iso.", lang_es_f919, 1 },
 	{ "The game", lang_es_f920, 1 },
 	{ "The game list", lang_es_f921, 1 },
 	{ "The game's logo bobs gently over the art on the top screen.", lang_es_f922, 1 },
@@ -4656,7 +4656,7 @@ static const char* const lang_fr_f209[] = { "Choisissez-le encore pour remettre 
 static const char* const lang_fr_f210[] = { "Choisissez-le encore pour le remplacer : Annuler le r\303\251cup\303\250re" };
 static const char* const lang_fr_f211[] = { "Choisissez-le \303\240 nouveau pour red\303\251marrer : la progression non sauvegard\303\251e est perdue" };
 static const char* const lang_fr_f212[] = { "Choisissez d'abord le fichier du pilote, ou un autre pilote." };
-static const char* const lang_fr_f213[] = { "Choisissez les dossiers o\303\271 se trouvent vos jeux. Jeux Super Nintendo : .sfc ou .smc. Jeux PlayStation : .cue et .bin, .chd ou .pbp. Jeux Xbox : .xiso ou .iso." };
+static const char* const lang_fr_f213[] = { "Choisissez les dossiers o\303\271 se trouvent vos jeux. Jeux Super Nintendo : .sfc ou .smc. Jeux PlayStation : .cue et .bin, .chd ou .pbp. Jeux Dreamcast : .gdi ou .chd. Jeux Xbox : .xiso ou .iso." };
 static const char* const lang_fr_f214[] = { "Choisissez le jeu : ses visuels sont recherch\303\251s \303\240 nouveau." };
 static const char* const lang_fr_f215[] = { "Choisissez o\303\271 chercher." };
 static const char* const lang_fr_f216[] = { "Le dossier choisi se trouve dans celui de RetroDS, fichiers non d\303\251plac\303\251s : %s" };
@@ -5362,7 +5362,7 @@ static const char* const lang_fr_f915[] = { "Le t\303\251l\303\251chargement ne 
 static const char* const lang_fr_f916[] = { "Le t\303\251l\303\251chargement \303\251tait endommag\303\251%s. R\303\251essayez." };
 static const char* const lang_fr_f917[] = { "Le t\303\251l\303\251chargement \303\251tait incomplet%s. R\303\251essayez." };
 static const char* const lang_fr_f918[] = { "Le dossier de vos jeux Xbox (.xiso ou .iso). RetroDS le passe \303\240 RetroDX, qui pr\303\251pare et lance NFL 2K5." };
-static const char* const lang_fr_f919[] = { "Les dossiers de vos jeux. Jeux Super Nintendo : .sfc ou .smc. Jeux PlayStation : .cue et .bin, .chd ou .pbp. Jeux Xbox : .xiso ou .iso." };
+static const char* const lang_fr_f919[] = { "Les dossiers de vos jeux. Jeux Super Nintendo : .sfc ou .smc. Jeux PlayStation : .cue et .bin, .chd ou .pbp. Jeux Dreamcast : .gdi ou .chd. Jeux Xbox : .xiso ou .iso." };
 static const char* const lang_fr_f920[] = { "Le jeu" };
 static const char* const lang_fr_f921[] = { "La liste des jeux" };
 static const char* const lang_fr_f922[] = { "Le logo du jeu flotte doucement sur le visuel de l'\303\251cran du haut." };
@@ -5766,7 +5766,7 @@ static const I18nEntry lang_fr_entries[] = {
 	{ "Choose it again to replace it: Undo brings it back", lang_fr_f210, 1 },
 	{ "Choose it again to restart: unsaved progress is lost", lang_fr_f211, 1 },
 	{ "Choose the driver file first, or another driver.", lang_fr_f212, 1 },
-	{ "Choose the folders your games are in. Super Nintendo games: .sfc or .smc. PlayStation games: .cue and .bin, .chd or .pbp. Xbox games: .xiso or .iso.", lang_fr_f213, 1 },
+	{ "Choose the folders your games are in. Super Nintendo games: .sfc or .smc. PlayStation games: .cue and .bin, .chd or .pbp. Dreamcast games: .gdi or .chd. Xbox games: .xiso or .iso.", lang_fr_f213, 1 },
 	{ "Choose the game: its art is looked up again.", lang_fr_f214, 1 },
 	{ "Choose where to look.", lang_fr_f215, 1 },
 	{ "Chosen folder is inside RetroDS's own, files not moved: %s", lang_fr_f216, 1 },
@@ -6472,7 +6472,7 @@ static const I18nEntry lang_fr_entries[] = {
 	{ "The download was damaged%s. Try again.", lang_fr_f916, 1 },
 	{ "The download was incomplete%s. Try again.", lang_fr_f917, 1 },
 	{ "The folder your Xbox games (.xiso or .iso) are in. RetroDS passes it to RetroDX, which sets up and starts NFL 2K5.", lang_fr_f918, 1 },
-	{ "The folders your games are in. Super Nintendo games: .sfc or .smc. PlayStation games: .cue and .bin, .chd or .pbp. Xbox games: .xiso or .iso.", lang_fr_f919, 1 },
+	{ "The folders your games are in. Super Nintendo games: .sfc or .smc. PlayStation games: .cue and .bin, .chd or .pbp. Dreamcast games: .gdi or .chd. Xbox games: .xiso or .iso.", lang_fr_f919, 1 },
 	{ "The game", lang_fr_f920, 1 },
 	{ "The game list", lang_fr_f921, 1 },
 	{ "The game's logo bobs gently over the art on the top screen.", lang_fr_f922, 1 },
@@ -6877,7 +6877,7 @@ static const char* const lang_it_f209[] = { "Sceglilo di nuovo per riportare ogn
 static const char* const lang_it_f210[] = { "Sceglilo di nuovo per sostituirlo: Annulla lo recupera" };
 static const char* const lang_it_f211[] = { "Sceglilo di nuovo per riavviare: i progressi non salvati vanno persi" };
 static const char* const lang_it_f212[] = { "Scegli prima il file del driver, o un altro driver." };
-static const char* const lang_it_f213[] = { "Scegli le cartelle in cui sono i tuoi giochi. Giochi Super Nintendo: .sfc o .smc. Giochi PlayStation: .cue e .bin, .chd o .pbp. Giochi Xbox: .xiso o .iso." };
+static const char* const lang_it_f213[] = { "Scegli le cartelle in cui sono i tuoi giochi. Giochi Super Nintendo: .sfc o .smc. Giochi PlayStation: .cue e .bin, .chd o .pbp. Giochi Dreamcast: .gdi o .chd. Giochi Xbox: .xiso o .iso." };
 static const char* const lang_it_f214[] = { "Scegli il gioco: le sue immagini vengono cercate di nuovo." };
 static const char* const lang_it_f215[] = { "Scegli dove cercare." };
 static const char* const lang_it_f216[] = { "La cartella scelta \303\250 dentro quella di RetroDS, file non spostati: %s" };
@@ -7583,7 +7583,7 @@ static const char* const lang_it_f915[] = { "Il download non corrispondeva al su
 static const char* const lang_it_f916[] = { "Il download era danneggiato%s. Riprova." };
 static const char* const lang_it_f917[] = { "Il download era incompleto%s. Riprova." };
 static const char* const lang_it_f918[] = { "La cartella dei tuoi giochi Xbox (.xiso o .iso). RetroDS la passa a RetroDX, che prepara e avvia NFL 2K5." };
-static const char* const lang_it_f919[] = { "Le cartelle dei tuoi giochi. Giochi Super Nintendo: .sfc o .smc. Giochi PlayStation: .cue e .bin, .chd o .pbp. Giochi Xbox: .xiso o .iso." };
+static const char* const lang_it_f919[] = { "Le cartelle dei tuoi giochi. Giochi Super Nintendo: .sfc o .smc. Giochi PlayStation: .cue e .bin, .chd o .pbp. Giochi Dreamcast: .gdi o .chd. Giochi Xbox: .xiso o .iso." };
 static const char* const lang_it_f920[] = { "Il gioco" };
 static const char* const lang_it_f921[] = { "La lista dei giochi" };
 static const char* const lang_it_f922[] = { "Il logo del gioco ondeggia sull'immagine dello schermo superiore." };
@@ -7987,7 +7987,7 @@ static const I18nEntry lang_it_entries[] = {
 	{ "Choose it again to replace it: Undo brings it back", lang_it_f210, 1 },
 	{ "Choose it again to restart: unsaved progress is lost", lang_it_f211, 1 },
 	{ "Choose the driver file first, or another driver.", lang_it_f212, 1 },
-	{ "Choose the folders your games are in. Super Nintendo games: .sfc or .smc. PlayStation games: .cue and .bin, .chd or .pbp. Xbox games: .xiso or .iso.", lang_it_f213, 1 },
+	{ "Choose the folders your games are in. Super Nintendo games: .sfc or .smc. PlayStation games: .cue and .bin, .chd or .pbp. Dreamcast games: .gdi or .chd. Xbox games: .xiso or .iso.", lang_it_f213, 1 },
 	{ "Choose the game: its art is looked up again.", lang_it_f214, 1 },
 	{ "Choose where to look.", lang_it_f215, 1 },
 	{ "Chosen folder is inside RetroDS's own, files not moved: %s", lang_it_f216, 1 },
@@ -8693,7 +8693,7 @@ static const I18nEntry lang_it_entries[] = {
 	{ "The download was damaged%s. Try again.", lang_it_f916, 1 },
 	{ "The download was incomplete%s. Try again.", lang_it_f917, 1 },
 	{ "The folder your Xbox games (.xiso or .iso) are in. RetroDS passes it to RetroDX, which sets up and starts NFL 2K5.", lang_it_f918, 1 },
-	{ "The folders your games are in. Super Nintendo games: .sfc or .smc. PlayStation games: .cue and .bin, .chd or .pbp. Xbox games: .xiso or .iso.", lang_it_f919, 1 },
+	{ "The folders your games are in. Super Nintendo games: .sfc or .smc. PlayStation games: .cue and .bin, .chd or .pbp. Dreamcast games: .gdi or .chd. Xbox games: .xiso or .iso.", lang_it_f919, 1 },
 	{ "The game", lang_it_f920, 1 },
 	{ "The game list", lang_it_f921, 1 },
 	{ "The game's logo bobs gently over the art on the top screen.", lang_it_f922, 1 },
@@ -9098,7 +9098,7 @@ static const char* const lang_ja_f209[] = { "\343\202\202\343\201\206\344\270\20
 static const char* const lang_ja_f210[] = { "\343\202\202\343\201\206\344\270\200\345\272\246\351\201\270\343\201\266\343\201\250\344\270\212\346\233\270\343\201\215: \345\217\226\343\202\212\346\266\210\343\201\231\343\201\247\345\205\203\343\201\253\346\210\273\343\201\233\343\201\276\343\201\231" };
 static const char* const lang_ja_f211[] = { "\343\202\202\343\201\206\344\270\200\345\272\246\351\201\270\343\201\266\343\201\250\345\206\215\350\265\267\345\213\225\343\201\227\343\201\276\343\201\231\343\200\202\346\234\252\343\202\273\343\203\274\343\203\226\343\201\256\351\200\262\350\241\214\343\201\257\345\244\261\343\202\217\343\202\214\343\201\276\343\201\231" };
 static const char* const lang_ja_f212[] = { "\345\205\210\343\201\253\343\203\211\343\203\251\343\202\244\343\203\220\343\203\274\343\203\225\343\202\241\343\202\244\343\203\253\343\202\222\351\201\270\343\201\266\343\201\213\343\200\201\345\210\245\343\201\256\343\203\211\343\203\251\343\202\244\343\203\220\343\203\274\343\202\222\351\201\270\343\202\223\343\201\247\343\201\217\343\201\240\343\201\225\343\201\204\343\200\202" };
-static const char* const lang_ja_f213[] = { "\343\202\262\343\203\274\343\203\240\343\201\256\343\201\202\343\202\213\343\203\225\343\202\251\343\203\253\343\203\200\343\202\222\351\201\270\343\202\223\343\201\247\343\201\217\343\201\240\343\201\225\343\201\204\343\200\202\343\202\271\343\203\274\343\203\221\343\203\274\343\203\225\343\202\241\343\203\237\343\202\263\343\203\263\357\274\232.sfc \343\201\213 .smc\343\200\202PlayStation\357\274\232.cue \343\201\250 .bin\343\200\201.chd\343\200\201.pbp\343\200\202Xbox\357\274\232.xiso \343\201\213 .iso\343\200\202" };
+static const char* const lang_ja_f213[] = { "\343\202\262\343\203\274\343\203\240\343\201\256\343\201\202\343\202\213\343\203\225\343\202\251\343\203\253\343\203\200\343\202\222\351\201\270\343\202\223\343\201\247\343\201\217\343\201\240\343\201\225\343\201\204\343\200\202\343\202\271\343\203\274\343\203\221\343\203\274\343\203\225\343\202\241\343\203\237\343\202\263\343\203\263\357\274\232.sfc \343\201\213 .smc\343\200\202PlayStation\357\274\232.cue \343\201\250 .bin\343\200\201.chd\343\200\201.pbp\343\200\202Dreamcast\357\274\232.gdi \343\201\213 .chd\343\200\202Xbox\357\274\232.xiso \343\201\213 .iso\343\200\202" };
 static const char* const lang_ja_f214[] = { "\343\202\262\343\203\274\343\203\240\343\202\222\351\201\270\343\201\266\343\201\250\343\200\201\343\202\242\343\203\274\343\203\210\343\202\222\343\202\202\343\201\206\344\270\200\345\272\246\346\216\242\343\201\227\343\201\276\343\201\231\343\200\202" };
 static const char* const lang_ja_f215[] = { "\346\216\242\343\201\231\345\240\264\346\211\200\343\202\222\351\201\270\343\202\223\343\201\247\343\201\217\343\201\240\343\201\225\343\201\204\343\200\202" };
 static const char* const lang_ja_f216[] = { "\351\201\270\346\212\236\343\201\227\343\201\237\343\203\225\343\202\251\343\203\253\343\203\200\343\201\257 RetroDS \350\207\252\350\272\253\343\201\256\343\203\225\343\202\251\343\203\253\343\203\200\345\206\205\343\201\253\343\201\202\343\202\213\343\201\237\343\202\201\343\200\201\343\203\225\343\202\241\343\202\244\343\203\253\343\201\257\347\247\273\345\213\225\343\201\227\343\201\246\343\201\204\343\201\276\343\201\233\343\202\223: %s" };
@@ -9804,7 +9804,7 @@ static const char* const lang_ja_f915[] = { "\343\203\200\343\202\246\343\203\26
 static const char* const lang_ja_f916[] = { "\343\203\200\343\202\246\343\203\263\343\203\255\343\203\274\343\203\211\343\201\214\345\243\212\343\202\214\343\201\246\343\201\204\343\201\276\343\201\227\343\201\237%s\343\200\202\343\202\202\343\201\206\344\270\200\345\272\246\350\251\246\343\201\227\343\201\246\343\201\217\343\201\240\343\201\225\343\201\204\343\200\202" };
 static const char* const lang_ja_f917[] = { "\343\203\200\343\202\246\343\203\263\343\203\255\343\203\274\343\203\211\343\201\214\344\270\215\345\256\214\345\205\250\343\201\247\343\201\227\343\201\237%s\343\200\202\343\202\202\343\201\206\344\270\200\345\272\246\350\251\246\343\201\227\343\201\246\343\201\217\343\201\240\343\201\225\343\201\204\343\200\202" };
 static const char* const lang_ja_f918[] = { "Xbox \343\202\262\343\203\274\343\203\240\357\274\210.xiso \343\201\213 .iso\357\274\211\343\201\256\343\201\202\343\202\213\343\203\225\343\202\251\343\203\253\343\203\200\343\200\202RetroDS \343\201\257\343\201\223\343\202\214\343\202\222 RetroDX \343\201\253\346\270\241\343\201\227\343\200\201RetroDX \343\201\214 NFL 2K5 \343\202\222\346\272\226\345\202\231\343\201\227\343\201\246\350\265\267\345\213\225\343\201\227\343\201\276\343\201\231\343\200\202" };
-static const char* const lang_ja_f919[] = { "\343\202\262\343\203\274\343\203\240\343\201\256\343\201\202\343\202\213\343\203\225\343\202\251\343\203\253\343\203\200\343\200\202\343\202\271\343\203\274\343\203\221\343\203\274\343\203\225\343\202\241\343\203\237\343\202\263\343\203\263\357\274\232.sfc \343\201\213 .smc\343\200\202PlayStation\357\274\232.cue \343\201\250 .bin\343\200\201.chd\343\200\201.pbp\343\200\202Xbox\357\274\232.xiso \343\201\213 .iso\343\200\202" };
+static const char* const lang_ja_f919[] = { "\343\202\262\343\203\274\343\203\240\343\201\256\343\201\202\343\202\213\343\203\225\343\202\251\343\203\253\343\203\200\343\200\202\343\202\271\343\203\274\343\203\221\343\203\274\343\203\225\343\202\241\343\203\237\343\202\263\343\203\263\357\274\232.sfc \343\201\213 .smc\343\200\202PlayStation\357\274\232.cue \343\201\250 .bin\343\200\201.chd\343\200\201.pbp\343\200\202Dreamcast\357\274\232.gdi \343\201\213 .chd\343\200\202Xbox\357\274\232.xiso \343\201\213 .iso\343\200\202" };
 static const char* const lang_ja_f920[] = { "\343\202\262\343\203\274\343\203\240" };
 static const char* const lang_ja_f921[] = { "\343\202\262\343\203\274\343\203\240\344\270\200\350\246\247" };
 static const char* const lang_ja_f922[] = { "\344\270\212\347\224\273\351\235\242\343\201\256\343\202\242\343\203\274\343\203\210\343\201\256\344\270\212\343\201\247\343\202\262\343\203\274\343\203\240\343\203\255\343\202\264\343\201\214\343\202\206\343\201\243\343\201\217\343\202\212\346\217\272\343\202\214\343\201\276\343\201\231\343\200\202" };
@@ -10208,7 +10208,7 @@ static const I18nEntry lang_ja_entries[] = {
 	{ "Choose it again to replace it: Undo brings it back", lang_ja_f210, 1 },
 	{ "Choose it again to restart: unsaved progress is lost", lang_ja_f211, 1 },
 	{ "Choose the driver file first, or another driver.", lang_ja_f212, 1 },
-	{ "Choose the folders your games are in. Super Nintendo games: .sfc or .smc. PlayStation games: .cue and .bin, .chd or .pbp. Xbox games: .xiso or .iso.", lang_ja_f213, 1 },
+	{ "Choose the folders your games are in. Super Nintendo games: .sfc or .smc. PlayStation games: .cue and .bin, .chd or .pbp. Dreamcast games: .gdi or .chd. Xbox games: .xiso or .iso.", lang_ja_f213, 1 },
 	{ "Choose the game: its art is looked up again.", lang_ja_f214, 1 },
 	{ "Choose where to look.", lang_ja_f215, 1 },
 	{ "Chosen folder is inside RetroDS's own, files not moved: %s", lang_ja_f216, 1 },
@@ -10914,7 +10914,7 @@ static const I18nEntry lang_ja_entries[] = {
 	{ "The download was damaged%s. Try again.", lang_ja_f916, 1 },
 	{ "The download was incomplete%s. Try again.", lang_ja_f917, 1 },
 	{ "The folder your Xbox games (.xiso or .iso) are in. RetroDS passes it to RetroDX, which sets up and starts NFL 2K5.", lang_ja_f918, 1 },
-	{ "The folders your games are in. Super Nintendo games: .sfc or .smc. PlayStation games: .cue and .bin, .chd or .pbp. Xbox games: .xiso or .iso.", lang_ja_f919, 1 },
+	{ "The folders your games are in. Super Nintendo games: .sfc or .smc. PlayStation games: .cue and .bin, .chd or .pbp. Dreamcast games: .gdi or .chd. Xbox games: .xiso or .iso.", lang_ja_f919, 1 },
 	{ "The game", lang_ja_f920, 1 },
 	{ "The game list", lang_ja_f921, 1 },
 	{ "The game's logo bobs gently over the art on the top screen.", lang_ja_f922, 1 },
@@ -11319,7 +11319,7 @@ static const char* const lang_ko_f209[] = { "\355\225\234 \353\262\210 \353\215\
 static const char* const lang_ko_f210[] = { "\355\225\234 \353\262\210 \353\215\224 \352\263\240\353\245\264\353\251\264 \353\215\256\354\226\264\354\224\201\353\213\210\353\213\244: \354\267\250\354\206\214\353\241\234 \353\220\230\353\217\214\353\246\275\353\213\210\353\213\244" };
 static const char* const lang_ko_f211[] = { "\353\213\244\354\213\234 \354\213\234\354\236\221\355\225\230\353\240\244\353\251\264 \353\213\244\354\213\234 \354\204\240\355\203\235\355\225\230\354\204\270\354\232\224: \354\240\200\354\236\245\355\225\230\354\247\200 \354\225\212\354\235\200 \354\247\204\355\226\211 \354\203\201\355\231\251\354\235\200 \354\202\254\353\235\274\354\247\221\353\213\210\353\213\244" };
 static const char* const lang_ko_f212[] = { "\353\250\274\354\240\200 \353\223\234\353\235\274\354\235\264\353\262\204 \355\214\214\354\235\274\354\235\204 \352\263\240\353\245\264\352\261\260\353\202\230 \353\213\244\353\245\270 \353\223\234\353\235\274\354\235\264\353\262\204\353\245\274 \352\263\240\353\245\264\354\204\270\354\232\224." };
-static const char* const lang_ko_f213[] = { "\352\262\214\354\236\204\354\235\264 \354\236\210\353\212\224 \355\217\264\353\215\224\353\245\274 \352\263\240\353\245\264\354\204\270\354\232\224. \354\212\210\355\215\274 \355\214\250\353\257\270\354\273\264 \352\262\214\354\236\204: .sfc \353\230\220\353\212\224 .smc. PlayStation \352\262\214\354\236\204: .cue\354\231\200 .bin, .chd \353\230\220\353\212\224 .pbp. Xbox \352\262\214\354\236\204: .xiso \353\230\220\353\212\224 .iso." };
+static const char* const lang_ko_f213[] = { "\352\262\214\354\236\204\354\235\264 \354\236\210\353\212\224 \355\217\264\353\215\224\353\245\274 \352\263\240\353\245\264\354\204\270\354\232\224. \354\212\210\355\215\274 \355\214\250\353\257\270\354\273\264 \352\262\214\354\236\204: .sfc \353\230\220\353\212\224 .smc. PlayStation \352\262\214\354\236\204: .cue\354\231\200 .bin, .chd \353\230\220\353\212\224 .pbp. Dreamcast \352\262\214\354\236\204: .gdi \353\230\220\353\212\224 .chd. Xbox \352\262\214\354\236\204: .xiso \353\230\220\353\212\224 .iso." };
 static const char* const lang_ko_f214[] = { "\352\262\214\354\236\204\354\235\204 \352\263\240\353\245\264\353\251\264 \354\225\204\355\212\270\353\245\274 \353\213\244\354\213\234 \354\260\276\354\212\265\353\213\210\353\213\244." };
 static const char* const lang_ko_f215[] = { "\354\260\276\354\225\204\353\263\274 \352\263\263\354\235\204 \352\263\240\353\245\264\354\204\270\354\232\224." };
 static const char* const lang_ko_f216[] = { "\354\204\240\355\203\235\355\225\234 \355\217\264\353\215\224\352\260\200 RetroDS \354\236\220\354\262\264 \355\217\264\353\215\224 \354\225\210\354\227\220 \354\236\210\354\226\264 \355\214\214\354\235\274\354\235\204 \354\230\256\352\270\260\354\247\200 \354\225\212\354\225\230\354\212\265\353\213\210\353\213\244: %s" };
@@ -12025,7 +12025,7 @@ static const char* const lang_ko_f915[] = { "\353\213\244\354\232\264\353\241\23
 static const char* const lang_ko_f916[] = { "\353\213\244\354\232\264\353\241\234\353\223\234\352\260\200 \354\206\220\354\203\201\353\220\230\354\227\210\354\212\265\353\213\210\353\213\244%s. \353\213\244\354\213\234 \354\213\234\353\217\204\355\225\230\354\204\270\354\232\224." };
 static const char* const lang_ko_f917[] = { "\353\213\244\354\232\264\353\241\234\353\223\234\352\260\200 \354\231\204\353\243\214\353\220\230\354\247\200 \354\225\212\354\225\230\354\212\265\353\213\210\353\213\244%s. \353\213\244\354\213\234 \354\213\234\353\217\204\355\225\230\354\204\270\354\232\224." };
 static const char* const lang_ko_f918[] = { "Xbox \352\262\214\354\236\204(.xiso \353\230\220\353\212\224 .iso)\354\235\264 \354\236\210\353\212\224 \355\217\264\353\215\224. RetroDS\352\260\200 \354\235\264\352\262\203\354\235\204 RetroDX\354\227\220 \353\204\230\352\270\260\352\263\240, RetroDX\352\260\200 NFL 2K5\353\245\274 \354\244\200\353\271\204\355\225\264 \354\213\234\354\236\221\355\225\251\353\213\210\353\213\244." };
-static const char* const lang_ko_f919[] = { "\352\262\214\354\236\204\354\235\264 \354\236\210\353\212\224 \355\217\264\353\215\224. \354\212\210\355\215\274 \355\214\250\353\257\270\354\273\264 \352\262\214\354\236\204: .sfc \353\230\220\353\212\224 .smc. PlayStation \352\262\214\354\236\204: .cue\354\231\200 .bin, .chd \353\230\220\353\212\224 .pbp. Xbox \352\262\214\354\236\204: .xiso \353\230\220\353\212\224 .iso." };
+static const char* const lang_ko_f919[] = { "\352\262\214\354\236\204\354\235\264 \354\236\210\353\212\224 \355\217\264\353\215\224. \354\212\210\355\215\274 \355\214\250\353\257\270\354\273\264 \352\262\214\354\236\204: .sfc \353\230\220\353\212\224 .smc. PlayStation \352\262\214\354\236\204: .cue\354\231\200 .bin, .chd \353\230\220\353\212\224 .pbp. Dreamcast \352\262\214\354\236\204: .gdi \353\230\220\353\212\224 .chd. Xbox \352\262\214\354\236\204: .xiso \353\230\220\353\212\224 .iso." };
 static const char* const lang_ko_f920[] = { "\352\262\214\354\236\204" };
 static const char* const lang_ko_f921[] = { "\352\262\214\354\236\204 \353\252\251\353\241\235" };
 static const char* const lang_ko_f922[] = { "\354\234\204 \355\231\224\353\251\264\354\235\230 \354\225\204\355\212\270 \354\234\204\354\227\220\354\204\234 \352\262\214\354\236\204 \353\241\234\352\263\240\352\260\200 \354\202\264\354\247\235 \355\235\224\353\223\244\353\246\275\353\213\210\353\213\244." };
@@ -12429,7 +12429,7 @@ static const I18nEntry lang_ko_entries[] = {
 	{ "Choose it again to replace it: Undo brings it back", lang_ko_f210, 1 },
 	{ "Choose it again to restart: unsaved progress is lost", lang_ko_f211, 1 },
 	{ "Choose the driver file first, or another driver.", lang_ko_f212, 1 },
-	{ "Choose the folders your games are in. Super Nintendo games: .sfc or .smc. PlayStation games: .cue and .bin, .chd or .pbp. Xbox games: .xiso or .iso.", lang_ko_f213, 1 },
+	{ "Choose the folders your games are in. Super Nintendo games: .sfc or .smc. PlayStation games: .cue and .bin, .chd or .pbp. Dreamcast games: .gdi or .chd. Xbox games: .xiso or .iso.", lang_ko_f213, 1 },
 	{ "Choose the game: its art is looked up again.", lang_ko_f214, 1 },
 	{ "Choose where to look.", lang_ko_f215, 1 },
 	{ "Chosen folder is inside RetroDS's own, files not moved: %s", lang_ko_f216, 1 },
@@ -13135,7 +13135,7 @@ static const I18nEntry lang_ko_entries[] = {
 	{ "The download was damaged%s. Try again.", lang_ko_f916, 1 },
 	{ "The download was incomplete%s. Try again.", lang_ko_f917, 1 },
 	{ "The folder your Xbox games (.xiso or .iso) are in. RetroDS passes it to RetroDX, which sets up and starts NFL 2K5.", lang_ko_f918, 1 },
-	{ "The folders your games are in. Super Nintendo games: .sfc or .smc. PlayStation games: .cue and .bin, .chd or .pbp. Xbox games: .xiso or .iso.", lang_ko_f919, 1 },
+	{ "The folders your games are in. Super Nintendo games: .sfc or .smc. PlayStation games: .cue and .bin, .chd or .pbp. Dreamcast games: .gdi or .chd. Xbox games: .xiso or .iso.", lang_ko_f919, 1 },
 	{ "The game", lang_ko_f920, 1 },
 	{ "The game list", lang_ko_f921, 1 },
 	{ "The game's logo bobs gently over the art on the top screen.", lang_ko_f922, 1 },
@@ -13540,7 +13540,7 @@ static const char* const lang_pt_f209[] = { "Escolha de novo para voltar cada co
 static const char* const lang_pt_f210[] = { "Escolha de novo para substitu\303\255-lo: Desfazer o traz de volta" };
 static const char* const lang_pt_f211[] = { "Escolha de novo para reiniciar: o progresso n\303\243o salvo ser\303\241 perdido" };
 static const char* const lang_pt_f212[] = { "Escolha primeiro o arquivo do driver, ou outro driver." };
-static const char* const lang_pt_f213[] = { "Escolha as pastas onde est\303\243o seus jogos. Jogos de Super Nintendo: .sfc ou .smc. Jogos de PlayStation: .cue e .bin, .chd ou .pbp. Jogos de Xbox: .xiso ou .iso." };
+static const char* const lang_pt_f213[] = { "Escolha as pastas onde est\303\243o seus jogos. Jogos de Super Nintendo: .sfc ou .smc. Jogos de PlayStation: .cue e .bin, .chd ou .pbp. Jogos de Dreamcast: .gdi ou .chd. Jogos de Xbox: .xiso ou .iso." };
 static const char* const lang_pt_f214[] = { "Escolha o jogo: a arte dele \303\251 procurada de novo." };
 static const char* const lang_pt_f215[] = { "Escolha onde procurar." };
 static const char* const lang_pt_f216[] = { "A pasta escolhida est\303\241 dentro da pr\303\263pria pasta do RetroDS, arquivos n\303\243o movidos: %s" };
@@ -14246,7 +14246,7 @@ static const char* const lang_pt_f915[] = { "O download n\303\243o correspondeu 
 static const char* const lang_pt_f916[] = { "O download veio corrompido%s. Tente de novo." };
 static const char* const lang_pt_f917[] = { "O download ficou incompleto%s. Tente de novo." };
 static const char* const lang_pt_f918[] = { "A pasta dos seus jogos de Xbox (.xiso ou .iso). O RetroDS a passa para o RetroDX, que prepara e inicia o NFL 2K5." };
-static const char* const lang_pt_f919[] = { "As pastas dos seus jogos. Jogos de Super Nintendo: .sfc ou .smc. Jogos de PlayStation: .cue e .bin, .chd ou .pbp. Jogos de Xbox: .xiso ou .iso." };
+static const char* const lang_pt_f919[] = { "As pastas dos seus jogos. Jogos de Super Nintendo: .sfc ou .smc. Jogos de PlayStation: .cue e .bin, .chd ou .pbp. Jogos de Dreamcast: .gdi ou .chd. Jogos de Xbox: .xiso ou .iso." };
 static const char* const lang_pt_f920[] = { "O jogo" };
 static const char* const lang_pt_f921[] = { "A lista de jogos" };
 static const char* const lang_pt_f922[] = { "O logo do jogo balan\303\247a de leve sobre a arte da tela de cima." };
@@ -14650,7 +14650,7 @@ static const I18nEntry lang_pt_entries[] = {
 	{ "Choose it again to replace it: Undo brings it back", lang_pt_f210, 1 },
 	{ "Choose it again to restart: unsaved progress is lost", lang_pt_f211, 1 },
 	{ "Choose the driver file first, or another driver.", lang_pt_f212, 1 },
-	{ "Choose the folders your games are in. Super Nintendo games: .sfc or .smc. PlayStation games: .cue and .bin, .chd or .pbp. Xbox games: .xiso or .iso.", lang_pt_f213, 1 },
+	{ "Choose the folders your games are in. Super Nintendo games: .sfc or .smc. PlayStation games: .cue and .bin, .chd or .pbp. Dreamcast games: .gdi or .chd. Xbox games: .xiso or .iso.", lang_pt_f213, 1 },
 	{ "Choose the game: its art is looked up again.", lang_pt_f214, 1 },
 	{ "Choose where to look.", lang_pt_f215, 1 },
 	{ "Chosen folder is inside RetroDS's own, files not moved: %s", lang_pt_f216, 1 },
@@ -15356,7 +15356,7 @@ static const I18nEntry lang_pt_entries[] = {
 	{ "The download was damaged%s. Try again.", lang_pt_f916, 1 },
 	{ "The download was incomplete%s. Try again.", lang_pt_f917, 1 },
 	{ "The folder your Xbox games (.xiso or .iso) are in. RetroDS passes it to RetroDX, which sets up and starts NFL 2K5.", lang_pt_f918, 1 },
-	{ "The folders your games are in. Super Nintendo games: .sfc or .smc. PlayStation games: .cue and .bin, .chd or .pbp. Xbox games: .xiso or .iso.", lang_pt_f919, 1 },
+	{ "The folders your games are in. Super Nintendo games: .sfc or .smc. PlayStation games: .cue and .bin, .chd or .pbp. Dreamcast games: .gdi or .chd. Xbox games: .xiso or .iso.", lang_pt_f919, 1 },
 	{ "The game", lang_pt_f920, 1 },
 	{ "The game list", lang_pt_f921, 1 },
 	{ "The game's logo bobs gently over the art on the top screen.", lang_pt_f922, 1 },
@@ -15761,7 +15761,7 @@ static const char* const lang_zh_CN_f209[] = { "\345\206\215\346\254\241\351\200
 static const char* const lang_zh_CN_f210[] = { "\345\206\215\346\254\241\351\200\211\346\213\251\344\273\245\350\246\206\347\233\226\357\274\232\346\222\244\351\224\200\345\217\257\346\201\242\345\244\215\345\256\203" };
 static const char* const lang_zh_CN_f211[] = { "\345\206\215\351\200\211\344\270\200\346\254\241\351\207\215\346\226\260\345\274\200\345\247\213\357\274\232\346\234\252\344\277\235\345\255\230\347\232\204\350\277\233\345\272\246\344\274\232\344\270\242\345\244\261" };
 static const char* const lang_zh_CN_f212[] = { "\350\257\267\345\205\210\351\200\211\346\213\251\351\251\261\345\212\250\346\226\207\344\273\266\357\274\214\346\210\226\351\200\211\346\213\251\345\205\266\344\273\226\351\251\261\345\212\250\343\200\202" };
-static const char* const lang_zh_CN_f213[] = { "\351\200\211\346\213\251\344\275\240\347\232\204\346\270\270\346\210\217\346\211\200\345\234\250\347\232\204\346\226\207\344\273\266\345\244\271\343\200\202\350\266\205\347\272\247\344\273\273\345\244\251\345\240\202\346\270\270\346\210\217\357\274\232.sfc \346\210\226 .smc\343\200\202PlayStation \346\270\270\346\210\217\357\274\232.cue \345\222\214 .bin\343\200\201.chd \346\210\226 .pbp\343\200\202Xbox \346\270\270\346\210\217\357\274\232.xiso \346\210\226 .iso\343\200\202" };
+static const char* const lang_zh_CN_f213[] = { "\351\200\211\346\213\251\344\275\240\347\232\204\346\270\270\346\210\217\346\211\200\345\234\250\347\232\204\346\226\207\344\273\266\345\244\271\343\200\202\350\266\205\347\272\247\344\273\273\345\244\251\345\240\202\346\270\270\346\210\217\357\274\232.sfc \346\210\226 .smc\343\200\202PlayStation \346\270\270\346\210\217\357\274\232.cue \345\222\214 .bin\343\200\201.chd \346\210\226 .pbp\343\200\202Dreamcast \346\270\270\346\210\217\357\274\232.gdi \346\210\226 .chd\343\200\202Xbox \346\270\270\346\210\217\357\274\232.xiso \346\210\226 .iso\343\200\202" };
 static const char* const lang_zh_CN_f214[] = { "\351\200\211\346\213\251\346\270\270\346\210\217\357\274\232\344\274\232\351\207\215\346\226\260\346\237\245\346\211\276\345\256\203\347\232\204\345\233\276\347\211\207\343\200\202" };
 static const char* const lang_zh_CN_f215[] = { "\351\200\211\346\213\251\350\246\201\346\237\245\346\211\276\347\232\204\344\275\215\347\275\256\343\200\202" };
 static const char* const lang_zh_CN_f216[] = { "\346\211\200\351\200\211\346\226\207\344\273\266\345\244\271\345\234\250 RetroDS \350\207\252\345\267\261\347\232\204\346\226\207\344\273\266\345\244\271\351\207\214\351\235\242\357\274\214\346\226\207\344\273\266\346\234\252\347\247\273\345\212\250\357\274\232%s" };
@@ -16467,7 +16467,7 @@ static const char* const lang_zh_CN_f915[] = { "\344\270\213\350\275\275\347\232
 static const char* const lang_zh_CN_f916[] = { "\344\270\213\350\275\275\345\267\262\346\215\237\345\235\217%s\343\200\202\350\257\267\351\207\215\350\257\225\343\200\202" };
 static const char* const lang_zh_CN_f917[] = { "\344\270\213\350\275\275\344\270\215\345\256\214\346\225\264%s\343\200\202\350\257\267\351\207\215\350\257\225\343\200\202" };
 static const char* const lang_zh_CN_f918[] = { "\344\275\240\347\232\204 Xbox \346\270\270\346\210\217\357\274\210.xiso \346\210\226 .iso\357\274\211\346\211\200\345\234\250\347\232\204\346\226\207\344\273\266\345\244\271\343\200\202RetroDS \346\212\212\345\256\203\344\272\244\347\273\231 RetroDX\357\274\214\347\224\261 RetroDX \350\256\276\347\275\256\345\271\266\345\220\257\345\212\250 NFL 2K5\343\200\202" };
-static const char* const lang_zh_CN_f919[] = { "\344\275\240\347\232\204\346\270\270\346\210\217\346\211\200\345\234\250\347\232\204\346\226\207\344\273\266\345\244\271\343\200\202\350\266\205\347\272\247\344\273\273\345\244\251\345\240\202\346\270\270\346\210\217\357\274\232.sfc \346\210\226 .smc\343\200\202PlayStation \346\270\270\346\210\217\357\274\232.cue \345\222\214 .bin\343\200\201.chd \346\210\226 .pbp\343\200\202Xbox \346\270\270\346\210\217\357\274\232.xiso \346\210\226 .iso\343\200\202" };
+static const char* const lang_zh_CN_f919[] = { "\344\275\240\347\232\204\346\270\270\346\210\217\346\211\200\345\234\250\347\232\204\346\226\207\344\273\266\345\244\271\343\200\202\350\266\205\347\272\247\344\273\273\345\244\251\345\240\202\346\270\270\346\210\217\357\274\232.sfc \346\210\226 .smc\343\200\202PlayStation \346\270\270\346\210\217\357\274\232.cue \345\222\214 .bin\343\200\201.chd \346\210\226 .pbp\343\200\202Dreamcast \346\270\270\346\210\217\357\274\232.gdi \346\210\226 .chd\343\200\202Xbox \346\270\270\346\210\217\357\274\232.xiso \346\210\226 .iso\343\200\202" };
 static const char* const lang_zh_CN_f920[] = { "\346\270\270\346\210\217" };
 static const char* const lang_zh_CN_f921[] = { "\346\270\270\346\210\217\345\210\227\350\241\250" };
 static const char* const lang_zh_CN_f922[] = { "\346\270\270\346\210\217\345\276\275\346\240\207\345\234\250\344\270\212\345\261\217\347\232\204\345\233\276\347\211\207\344\270\212\350\275\273\350\275\273\346\231\203\345\212\250\343\200\202" };
@@ -16871,7 +16871,7 @@ static const I18nEntry lang_zh_CN_entries[] = {
 	{ "Choose it again to replace it: Undo brings it back", lang_zh_CN_f210, 1 },
 	{ "Choose it again to restart: unsaved progress is lost", lang_zh_CN_f211, 1 },
 	{ "Choose the driver file first, or another driver.", lang_zh_CN_f212, 1 },
-	{ "Choose the folders your games are in. Super Nintendo games: .sfc or .smc. PlayStation games: .cue and .bin, .chd or .pbp. Xbox games: .xiso or .iso.", lang_zh_CN_f213, 1 },
+	{ "Choose the folders your games are in. Super Nintendo games: .sfc or .smc. PlayStation games: .cue and .bin, .chd or .pbp. Dreamcast games: .gdi or .chd. Xbox games: .xiso or .iso.", lang_zh_CN_f213, 1 },
 	{ "Choose the game: its art is looked up again.", lang_zh_CN_f214, 1 },
 	{ "Choose where to look.", lang_zh_CN_f215, 1 },
 	{ "Chosen folder is inside RetroDS's own, files not moved: %s", lang_zh_CN_f216, 1 },
@@ -17577,7 +17577,7 @@ static const I18nEntry lang_zh_CN_entries[] = {
 	{ "The download was damaged%s. Try again.", lang_zh_CN_f916, 1 },
 	{ "The download was incomplete%s. Try again.", lang_zh_CN_f917, 1 },
 	{ "The folder your Xbox games (.xiso or .iso) are in. RetroDS passes it to RetroDX, which sets up and starts NFL 2K5.", lang_zh_CN_f918, 1 },
-	{ "The folders your games are in. Super Nintendo games: .sfc or .smc. PlayStation games: .cue and .bin, .chd or .pbp. Xbox games: .xiso or .iso.", lang_zh_CN_f919, 1 },
+	{ "The folders your games are in. Super Nintendo games: .sfc or .smc. PlayStation games: .cue and .bin, .chd or .pbp. Dreamcast games: .gdi or .chd. Xbox games: .xiso or .iso.", lang_zh_CN_f919, 1 },
 	{ "The game", lang_zh_CN_f920, 1 },
 	{ "The game list", lang_zh_CN_f921, 1 },
 	{ "The game's logo bobs gently over the art on the top screen.", lang_zh_CN_f922, 1 },
@@ -17982,7 +17982,7 @@ static const char* const lang_zh_TW_f209[] = { "\345\206\215\346\254\241\351\201
 static const char* const lang_zh_TW_f210[] = { "\345\206\215\346\254\241\351\201\270\346\223\207\344\273\245\350\246\206\345\257\253\357\274\232\345\276\251\345\216\237\345\217\257\346\211\276\345\233\236\345\256\203" };
 static const char* const lang_zh_TW_f211[] = { "\345\206\215\351\201\270\344\270\200\346\254\241\351\207\215\346\226\260\351\226\213\345\247\213\357\274\232\346\234\252\345\204\262\345\255\230\347\232\204\351\200\262\345\272\246\346\234\203\344\270\237\345\244\261" };
 static const char* const lang_zh_TW_f212[] = { "\350\253\213\345\205\210\351\201\270\346\223\207\351\251\205\345\213\225\347\250\213\345\274\217\346\252\224\346\241\210\357\274\214\346\210\226\351\201\270\346\223\207\345\205\266\344\273\226\351\251\205\345\213\225\347\250\213\345\274\217\343\200\202" };
-static const char* const lang_zh_TW_f213[] = { "\351\201\270\346\223\207\344\275\240\347\232\204\351\201\212\346\210\262\346\211\200\345\234\250\347\232\204\350\263\207\346\226\231\345\244\276\343\200\202\350\266\205\347\264\232\344\273\273\345\244\251\345\240\202\351\201\212\346\210\262\357\274\232.sfc \346\210\226 .smc\343\200\202PlayStation \351\201\212\346\210\262\357\274\232.cue \345\222\214 .bin\343\200\201.chd \346\210\226 .pbp\343\200\202Xbox \351\201\212\346\210\262\357\274\232.xiso \346\210\226 .iso\343\200\202" };
+static const char* const lang_zh_TW_f213[] = { "\351\201\270\346\223\207\344\275\240\347\232\204\351\201\212\346\210\262\346\211\200\345\234\250\347\232\204\350\263\207\346\226\231\345\244\276\343\200\202\350\266\205\347\264\232\344\273\273\345\244\251\345\240\202\351\201\212\346\210\262\357\274\232.sfc \346\210\226 .smc\343\200\202PlayStation \351\201\212\346\210\262\357\274\232.cue \345\222\214 .bin\343\200\201.chd \346\210\226 .pbp\343\200\202Dreamcast \351\201\212\346\210\262\357\274\232.gdi \346\210\226 .chd\343\200\202Xbox \351\201\212\346\210\262\357\274\232.xiso \346\210\226 .iso\343\200\202" };
 static const char* const lang_zh_TW_f214[] = { "\351\201\270\346\223\207\351\201\212\346\210\262\357\274\232\346\234\203\351\207\215\346\226\260\345\260\213\346\211\276\345\256\203\347\232\204\345\234\226\347\211\207\343\200\202" };
 static const char* const lang_zh_TW_f215[] = { "\351\201\270\346\223\207\350\246\201\345\260\213\346\211\276\347\232\204\344\275\215\347\275\256\343\200\202" };
 static const char* const lang_zh_TW_f216[] = { "\346\211\200\351\201\270\350\263\207\346\226\231\345\244\276\345\234\250 RetroDS \350\207\252\345\267\261\347\232\204\350\263\207\346\226\231\345\244\276\350\243\241\351\235\242\357\274\214\346\252\224\346\241\210\346\234\252\347\247\273\345\213\225\357\274\232%s" };
@@ -18688,7 +18688,7 @@ static const char* const lang_zh_TW_f915[] = { "\344\270\213\350\274\211\347\232
 static const char* const lang_zh_TW_f916[] = { "\344\270\213\350\274\211\345\267\262\346\220\215\345\243\236%s\343\200\202\350\253\213\351\207\215\350\251\246\343\200\202" };
 static const char* const lang_zh_TW_f917[] = { "\344\270\213\350\274\211\344\270\215\345\256\214\346\225\264%s\343\200\202\350\253\213\351\207\215\350\251\246\343\200\202" };
 static const char* const lang_zh_TW_f918[] = { "\344\275\240\347\232\204 Xbox \351\201\212\346\210\262\357\274\210.xiso \346\210\226 .iso\357\274\211\346\211\200\345\234\250\347\232\204\350\263\207\346\226\231\345\244\276\343\200\202RetroDS \346\212\212\345\256\203\344\272\244\347\265\246 RetroDX\357\274\214\347\224\261 RetroDX \350\250\255\345\256\232\344\270\246\345\225\237\345\213\225 NFL 2K5\343\200\202" };
-static const char* const lang_zh_TW_f919[] = { "\344\275\240\347\232\204\351\201\212\346\210\262\346\211\200\345\234\250\347\232\204\350\263\207\346\226\231\345\244\276\343\200\202\350\266\205\347\264\232\344\273\273\345\244\251\345\240\202\351\201\212\346\210\262\357\274\232.sfc \346\210\226 .smc\343\200\202PlayStation \351\201\212\346\210\262\357\274\232.cue \345\222\214 .bin\343\200\201.chd \346\210\226 .pbp\343\200\202Xbox \351\201\212\346\210\262\357\274\232.xiso \346\210\226 .iso\343\200\202" };
+static const char* const lang_zh_TW_f919[] = { "\344\275\240\347\232\204\351\201\212\346\210\262\346\211\200\345\234\250\347\232\204\350\263\207\346\226\231\345\244\276\343\200\202\350\266\205\347\264\232\344\273\273\345\244\251\345\240\202\351\201\212\346\210\262\357\274\232.sfc \346\210\226 .smc\343\200\202PlayStation \351\201\212\346\210\262\357\274\232.cue \345\222\214 .bin\343\200\201.chd \346\210\226 .pbp\343\200\202Dreamcast \351\201\212\346\210\262\357\274\232.gdi \346\210\226 .chd\343\200\202Xbox \351\201\212\346\210\262\357\274\232.xiso \346\210\226 .iso\343\200\202" };
 static const char* const lang_zh_TW_f920[] = { "\351\201\212\346\210\262" };
 static const char* const lang_zh_TW_f921[] = { "\351\201\212\346\210\262\346\270\205\345\226\256" };
 static const char* const lang_zh_TW_f922[] = { "\351\201\212\346\210\262\346\250\231\350\252\214\345\234\250\344\270\212\345\261\217\347\232\204\345\234\226\347\211\207\344\270\212\350\274\225\350\274\225\346\231\203\345\213\225\343\200\202" };
@@ -19092,7 +19092,7 @@ static const I18nEntry lang_zh_TW_entries[] = {
 	{ "Choose it again to replace it: Undo brings it back", lang_zh_TW_f210, 1 },
 	{ "Choose it again to restart: unsaved progress is lost", lang_zh_TW_f211, 1 },
 	{ "Choose the driver file first, or another driver.", lang_zh_TW_f212, 1 },
-	{ "Choose the folders your games are in. Super Nintendo games: .sfc or .smc. PlayStation games: .cue and .bin, .chd or .pbp. Xbox games: .xiso or .iso.", lang_zh_TW_f213, 1 },
+	{ "Choose the folders your games are in. Super Nintendo games: .sfc or .smc. PlayStation games: .cue and .bin, .chd or .pbp. Dreamcast games: .gdi or .chd. Xbox games: .xiso or .iso.", lang_zh_TW_f213, 1 },
 	{ "Choose the game: its art is looked up again.", lang_zh_TW_f214, 1 },
 	{ "Choose where to look.", lang_zh_TW_f215, 1 },
 	{ "Chosen folder is inside RetroDS's own, files not moved: %s", lang_zh_TW_f216, 1 },
@@ -19798,7 +19798,7 @@ static const I18nEntry lang_zh_TW_entries[] = {
 	{ "The download was damaged%s. Try again.", lang_zh_TW_f916, 1 },
 	{ "The download was incomplete%s. Try again.", lang_zh_TW_f917, 1 },
 	{ "The folder your Xbox games (.xiso or .iso) are in. RetroDS passes it to RetroDX, which sets up and starts NFL 2K5.", lang_zh_TW_f918, 1 },
-	{ "The folders your games are in. Super Nintendo games: .sfc or .smc. PlayStation games: .cue and .bin, .chd or .pbp. Xbox games: .xiso or .iso.", lang_zh_TW_f919, 1 },
+	{ "The folders your games are in. Super Nintendo games: .sfc or .smc. PlayStation games: .cue and .bin, .chd or .pbp. Dreamcast games: .gdi or .chd. Xbox games: .xiso or .iso.", lang_zh_TW_f919, 1 },
 	{ "The game", lang_zh_TW_f920, 1 },
 	{ "The game list", lang_zh_TW_f921, 1 },
 	{ "The game's logo bobs gently over the art on the top screen.", lang_zh_TW_f922, 1 },

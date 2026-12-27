@@ -5891,10 +5891,11 @@ static bool open_art_picker(const Config* cfg, int sel) {
  * the picture fades; Done ends with the band across both screens. */
 enum { SU_FILES, SU_WELCOME, SU_THEME, SU_GAMES, SU_SCREEN, SU_SUPPORTED, SU_PAUSE, SU_CLIPS, SU_SGDB, SU_RA, SU_UPDATES, SU_DONE, SU_COUNT };
 enum { SUP_ICON, SUP_SCREENS, SUP_PAUSE };
+enum { SU_ROWS = 5 }; /* the most rows a step has (Your games) */
 typedef struct {
 	const char* title;
 	const char* text;    /* what it's for */
-	const char* keys[4]; /* its rows: settings, or actions "@..." */
+	const char* keys[SU_ROWS]; /* its rows: settings, or actions "@..." */
 	const char* after;   /* under the rows: where it is later */
 	int pic;             /* the other screen's picture: the icon on a key, or the step's own */
 	int icon;            /* game_page_icon's (-1: the RetroDS logo) */
@@ -5911,11 +5912,11 @@ static const SetupStep setupSteps[SU_COUNT] = {
 	  { "theme", "accent" }, N_("Later: Settings > Look and Feel > Theme."), SUP_ICON, 2 },
 	{ N_("Your games"),
 #ifdef __ANDROID__
-	  N_("Choose the folders your games are in. Super Nintendo games: .sfc or .smc. PlayStation games: .cue and .bin, .chd or .pbp. Xbox games: .xiso or .iso."),
-	  { "@su_snes", "@su_psx", "rom_dir_xbox", "@su_bios" }, N_("Later: Settings > System > Folders."), SUP_ICON, 0 },
+	  N_("Choose the folders your games are in. Super Nintendo games: .sfc or .smc. PlayStation games: .cue and .bin, .chd or .pbp. Dreamcast games: .gdi or .chd. Xbox games: .xiso or .iso."),
+	  { "@su_snes", "@su_psx", "@su_dc", "rom_dir_xbox", "@su_bios" }, N_("Later: Settings > System > Folders."), SUP_ICON, 0 },
 #else
-	  N_("The folders your games are in. Super Nintendo games: .sfc or .smc. PlayStation games: .cue and .bin, .chd or .pbp. Xbox games: .xiso or .iso."),
-	  { "@su_snes", "@su_psx", "rom_dir_xbox", "@su_bios" }, NULL, SUP_ICON, 0 }, /* (no words on where they're set here: the owner, Dec 14, 2026) */
+	  N_("The folders your games are in. Super Nintendo games: .sfc or .smc. PlayStation games: .cue and .bin, .chd or .pbp. Dreamcast games: .gdi or .chd. Xbox games: .xiso or .iso."),
+	  { "@su_snes", "@su_psx", "@su_dc", "rom_dir_xbox", "@su_bios" }, NULL, SUP_ICON, 0 }, /* (no words on where they're set here: the owner, Dec 14, 2026) */
 #endif
 	{ N_("The game's screen"),
 	  N_("RetroDS picked the bottom screen for the game: its picture is biggest there. The second screen goes on the other one."), /* (setup_text: the top, or the player's) */
@@ -6006,7 +6007,7 @@ static const char* setup_text(int step) {
 	return tr(setupSteps[step].text);
 }
 static int setup_rows(int step, const Setting** out, const char** ids) {
-	return keys_rows(setupSteps[step].keys, 4, out, ids);
+	return keys_rows(setupSteps[step].keys, SU_ROWS, out, ids);
 }
 
 /* The PlayStation BIOS RetroDS looks for (scph5501.bin in its bios folder): there, and the
@@ -6036,20 +6037,22 @@ static int setup_bios_check(void) {
 static const char* setup_action_label(const char* id) {
 	if (!strcmp(id, "@su_snes")) return N_("Super Nintendo games");
 	if (!strcmp(id, "@su_psx")) return N_("PlayStation games");
+	if (!strcmp(id, "@su_dc")) return N_("Dreamcast games");
 	if (!strcmp(id, "@su_bios")) return N_("PlayStation BIOS");
 	if (!strcmp(id, "@su_sgdb_site")) return N_("Open steamgriddb.com");
 	if (!strcmp(id, "@su_updates")) return N_("Updates");
 	return NULL;
 }
 static const char* setup_action_value(const char* id) {
-	static char v[2][120];
+	static char v[3][120];
 	const Config* cfg = suCfg;
 	if (!cfg) return NULL;
-	if (!strcmp(id, "@su_snes") || !strcmp(id, "@su_psx")) {
-		const char* d = !strcmp(id, "@su_snes") ? cfg->romDir : cfg->psxDir;
-		if (!d[0]) return !strcmp(id, "@su_psx") ? N_("Beside the Super Nintendo's") : N_("Not chosen");
+	if (!strcmp(id, "@su_snes") || !strcmp(id, "@su_psx") || !strcmp(id, "@su_dc")) {
+		int which = !strcmp(id, "@su_snes") ? 0 : !strcmp(id, "@su_psx") ? 1 : 2;
+		const char* d = which == 0 ? cfg->romDir : which == 1 ? cfg->psxDir : cfg->dcDir;
+		if (!d[0]) return which ? N_("Beside the Super Nintendo's") : N_("Not chosen");
 		const char* t = strrchr(d, '/');
-		char* out = v[!strcmp(id, "@su_psx")];
+		char* out = v[which];
 		snprintf(out, sizeof(v[0]), "%.*s", (int) sizeof(v[0]) - 1, t && t[1] ? t + 1 : d);
 		return out;
 	}
@@ -6059,7 +6062,7 @@ static const char* setup_action_value(const char* id) {
 }
 static const char* setup_action_off(const char* id) {
 #ifndef __ANDROID__
-	if (!strcmp(id, "@su_snes") || !strcmp(id, "@su_psx")) return N_("Can't be changed here");
+	if (!strcmp(id, "@su_snes") || !strcmp(id, "@su_psx") || !strcmp(id, "@su_dc")) return N_("Can't be changed here");
 #endif
 #ifndef RETRODS_UPDATES
 	if (!strcmp(id, "@su_updates")) return N_("Updates come with RetroDS's releases");
@@ -6121,9 +6124,9 @@ static void setup_use(Config* cfg, const Setting* st, const char* id, int dir) {
 	}
 	if (dir < 0 || setup_action_off(id)) return;
 	suMsg[0] = 0;
-	if (!strcmp(id, "@su_snes") || !strcmp(id, "@su_psx")) {
+	if (!strcmp(id, "@su_snes") || !strcmp(id, "@su_psx") || !strcmp(id, "@su_dc")) {
 #ifdef __ANDROID__
-		pick_folder(cfg, !strcmp(id, "@su_snes") ? PICK_ROMS : PICK_PSX, BW_SETUP);
+		pick_folder(cfg, !strcmp(id, "@su_snes") ? PICK_ROMS : !strcmp(id, "@su_psx") ? PICK_PSX : PICK_DC, BW_SETUP);
 #endif
 	} else if (!strcmp(id, "@su_files")) {
 #ifdef __ANDROID__
@@ -6169,8 +6172,51 @@ static SetupGeom setup_geom(int scr) {
 	g.w = p.w - px * 20;
 	return g;
 }
-static SDL_Rect setup_row(const SetupGeom* g, int y0, int i) {
-	return (SDL_Rect) { g->panel.x + g->px * 6, y0 + i * (g->px * 18), g->panel.w - g->px * 12, g->px * 16 };
+/* Your games' lines under its rows: what the BIOS check found, and what the Xbox folder is for */
+static const char* setup_bios_line(void) {
+	return suBios == 1 ? tr("PlayStation BIOS found: scph5501.bin, the right one.")
+	     : suBios == 2 ? tr("A scph5501.bin is there, but not the dump RetroDS is tested with: games may not start.")
+	                   : tr("PlayStation games need their BIOS: put scph5501.bin in RetroDS/bios.");
+}
+static const char* setup_xbox_line(void) {
+	return tr(N_("Xbox: RetroDS passes the folder to RetroDX, which sets up and starts NFL 2K5."));
+}
+/* The room kept under a step's rows for what's said there, as tall as this language sets it:
+ * where it's set later, and on Your games the BIOS's line and the Xbox folder's (kept whichever
+ * row is chosen: the rows shown don't change with the selection). What a row just did has no
+ * room of its own: "Later" gives way to it where both don't fit (draw_setup). */
+static int setup_notes_h(const SetupGeom* g, int step) {
+	int px = g->px, cap = px * 4;
+	int h = 0;
+	if (step == SU_GAMES) {
+		h += ui_font_wrap_height(TF_BODY, g->w, cap, setup_bios_line()) + px * 3;
+		/* (the Xbox folder's line only where its row can be chosen: not on the PC) */
+		if (suCfg && !set_row_off(suCfg, "rom_dir_xbox")) h += ui_font_wrap_height(TF_BODY, g->w, cap, setup_xbox_line()) + px * 3;
+	}
+	if (setupSteps[step].after) h += ui_font_wrap_height(TF_BODY, g->w, cap, tr(setupSteps[step].after));
+	return h;
+}
+/* the s-th row shown, from y0: 16 tall and 2 apart */
+static SDL_Rect setup_row(const SetupGeom* g, int y0, int s) {
+	return (SDL_Rect) { g->panel.x + g->px * 6, y0 + s * (g->px * 18), g->panel.w - g->px * 12, g->px * 16 };
+}
+/* Where a step's rows don't all fit over their notes, they scroll, as Settings' (the owner,
+ * Dec 27, 2026, #196: Your games' five on the Duo's bottom screen) */
+static int suTop, suFromTop; /* the first row shown (and the step left's, while the page slides) */
+static int suDragY;          /* where a finger last moved the rows from */
+static int suPressRow = -1;  /* the row a finger came down on, used when it's let go there (a drag scrolls instead) */
+/* the rows shown at once */
+static int setup_nvis(const SetupGeom* g, int y0, int n) {
+	int px = g->px, room = g->back.y - px * 3 - setup_notes_h(g, setupStep) - px * 4 - y0 + px * 2;
+	return SDL_min(n, SDL_max(1, room / (px * 18)));
+}
+/* the chosen row kept on screen (a button, after the rows, needs none) */
+static void setup_scroll(int n, int nv) {
+	int was = suTop;
+	if (setupSel < n && setupSel < suTop) suTop = setupSel;
+	if (setupSel < n && setupSel >= suTop + nv) suTop = setupSel - nv + 1;
+	suTop = SDL_clamp(suTop, 0, SDL_max(0, n - nv));
+	if (suTop != was) fprintf(stderr, "setup: rows %d to %d of %d shown\n", suTop + 1, suTop + nv, n);
 }
 /* where the rows start: under the words */
 static int setup_rows_y(const SetupGeom* g, int step) {
@@ -6206,28 +6252,35 @@ static void draw_setup(const Config* cfg, int scr) {
 	draw_set_heading(scr, p, tr(s->title), -1);
 	draw_setup_dots(scr, p.x + p.w / 2, p.y + px * 20, setupStep, px, true);
 	ui_font_wrap(scr, TF_BODY, g.x, g.textY, g.w, px * 9 / 2, setup_text(setupStep), C_TEXT);
-	const Setting* rows[4];
-	const char* ids[4];
-	int n = setup_rows(setupStep, rows, ids), y0 = setup_rows_y(&g, setupStep);
-	for (int i = 0; i < n; ++i) {
-		SDL_Rect r = setup_row(&g, y0, i);
+	const Setting* rows[SU_ROWS];
+	const char* ids[SU_ROWS];
+	int n = setup_rows(setupStep, rows, ids), y0 = setup_rows_y(&g, setupStep), nv = setup_nvis(&g, y0, n);
+	suTop = SDL_clamp(suTop, 0, SDL_max(0, n - nv));
+	for (int s = 0; s < nv; ++s) {
+		int i = suTop + s;
+		SDL_Rect r = setup_row(&g, y0, s);
 		bool sel = setupSel == i;
-		if (i + 1 < n && !sel && setupSel != i + 1) ui_group_line(scr, r.x + px * 6, r.y + r.h + px, r.w - px * 12);
+		if (s + 1 < nv && !sel && setupSel != i + 1) ui_group_line(scr, r.x + px * 6, r.y + r.h + px, r.w - px * 12);
 		if (sel) ui_key(scr, r, px * 3, KEY_SEL);
 		draw_set_row(cfg, scr, r, rows[i], ids[i], sel);
 	}
-	int y = n ? setup_row(&g, y0, n - 1).y + px * 22 : y0;
+	if (n > nv) {
+		/* more rows than fit: a bar down the panel's right edge, as Settings' */
+		SDL_Rect a = setup_row(&g, y0, 0), z = setup_row(&g, y0, nv - 1);
+		int bw = px * 2, bx = p.x + p.w - px * 4, th = z.y + z.h - a.y;
+		ui_fill_round(scr, (SDL_Rect) { bx, a.y, bw, th }, (SDL_Color) { 60, 56, 84, 255 }, px);
+		int bh = SDL_max(bw * 3, th * nv / n), by = a.y + (th - bh) * suTop / SDL_max(1, n - nv);
+		ui_fill_round(scr, (SDL_Rect) { bx, by, bw, bh }, ui_value_color(false), px);
+	}
+	int y = n ? setup_row(&g, y0, nv - 1).y + px * 22 : y0;
 	/* under the rows: the BIOS (Your games), what a row just did, the chosen row's own note
 	 * (the key's, the sign-in's), then where it is later */
 	if (setupStep == SU_GAMES) {
-		const char* line = suBios == 1 ? tr("PlayStation BIOS found: scph5501.bin, the right one.")
-		                 : suBios == 2 ? tr("A scph5501.bin is there, but not the dump RetroDS is tested with: games may not start.")
-		                               : tr("PlayStation games need their BIOS: put scph5501.bin in RetroDS/bios.");
-		y = ui_font_wrap(scr, TF_BODY, g.x, y, g.w, px * 4, line, suBios == 1 ? C_GOLD : C_TEXT) + px * 3;
+		y = ui_font_wrap(scr, TF_BODY, g.x, y, g.w, px * 4, setup_bios_line(), suBios == 1 ? C_GOLD : C_TEXT) + px * 3;
 		/* the Xbox folder (Beta): what it's for, in one line, no date (the owner, Dec 13, 2026, #128),
 		 * while its row is the one chosen (the owner, Dec 14, 2026) */
 		if (setupSel < n && rows[setupSel] && !strcmp(rows[setupSel]->key, "rom_dir_xbox"))
-			y = ui_font_wrap(scr, TF_BODY, g.x, y, g.w, px * 4, tr(N_("Xbox: RetroDS passes the folder to RetroDX, which sets up and starts NFL 2K5.")), C_DIM) + px * 3;
+			y = ui_font_wrap(scr, TF_BODY, g.x, y, g.w, px * 4, setup_xbox_line(), C_DIM) + px * 3;
 	}
 	if (setupSel < n && !rows[setupSel]) {
 		const char* t1 = NULL, * t2 = NULL;
@@ -6288,7 +6341,9 @@ static void draw_setup(const Config* cfg, int scr) {
 #else
 		bool warn = false;
 #endif
-		ui_font_wrap(scr, TF_BODY, g.x, y, g.w, px * 4, tr(s->after), warn ? C_GOLD : C_DIM);
+		/* (left out where a row's message has taken its room above the buttons) */
+		if (warn || y + ui_font_wrap_height(TF_BODY, g.w, px * 4, tr(s->after)) <= g.back.y - px * 2)
+			ui_font_wrap(scr, TF_BODY, g.x, y, g.w, px * 4, tr(s->after), warn ? C_GOLD : C_DIM);
 	}
 	/* the buttons: Back (bottom left, as on every page: #107), Skip setup, Next */
 	int at = 0, shown = setup_shown(setupStep, &at);
@@ -6471,15 +6526,16 @@ static void setup_go(const Config* cfg, int step) {
 		fprintf(stderr, "setup: opened\n");
 	} else if (step != setupStep) {
 		setup_anim_free();
-		suFrom = setupStep, suFromSel = setupSel, suDir = step > setupStep ? 1 : -1;
+		suFrom = setupStep, suFromSel = setupSel, suFromTop = suTop, suDir = step > setupStep ? 1 : -1;
 		suMsg[0] = 0, raMsg[0] = 0, keyMsg[0] = 0;
 	}
+	if (!setupOpen || step != setupStep) suTop = 0, suPressRow = -1;
 	setupOpen = true;
 	setupStep = SDL_clamp(step, 0, SU_COUNT - 1);
 	if (!setup_step_shown(setupStep)) setupStep = setup_step_from(setupStep, 1); /* (asked for one this device hasn't) */
 	if (setupStep == SU_GAMES && suBios < 0) suBios = setup_bios_check();
-	const Setting* rows[4];
-	const char* ids[4];
+	const Setting* rows[SU_ROWS];
+	const char* ids[SU_ROWS];
 	setupSel = setup_rows(setupStep, rows, ids); /* (Next) */
 	fprintf(stderr, "setup: %s\n", setupSteps[setupStep].title);
 }
@@ -6520,9 +6576,11 @@ static bool setup_input(Config* cfg, int ls) {
 	sgdb_key_poll();
 	ra_dialog_poll();
 	if (typing) return true; /* (SteamGridDB's key or the sign-in typed here: the keyboard's, until Enter or Esc) */
-	const Setting* rows[4];
-	const char* ids[4];
+	const Setting* rows[SU_ROWS];
+	const char* ids[SU_ROWS];
 	int n = setup_rows(setupStep, rows, ids), b = setupSel - n;
+	SetupGeom g = setup_geom(ls);
+	int y0 = setup_rows_y(&g, setupStep), nv = setup_nvis(&g, y0, n);
 	int at = 0, shown = setup_shown(setupStep, &at);
 	bool first = at == 0, last = at == shown - 1;
 	int next = setup_step_from(setupStep, 1), prev = setup_step_from(setupStep, -1);
@@ -6537,6 +6595,7 @@ static bool setup_input(Config* cfg, int ls) {
 		while (k >= 0 && setup_row_off(cfg, rows[k], ids[k])) --k;
 		if (k >= 0) setupSel = k;
 	}
+	if (btn_pressed(B_UP) || btn_pressed(B_DOWN)) setup_scroll(n, nv);
 	if (setupSel >= n && (btn_pressed(B_LEFT) || btn_pressed(B_RIGHT))) {
 		/* along the bottom, left to right: Back, Skip setup, Next (Back not on the first step, Skip not on the last) */
 		int order[3], k = 0;
@@ -6563,9 +6622,31 @@ static bool setup_input(Config* cfg, int ls) {
 	if ((btn_pressed(B_B) || btn_released(B_HOME)) && !first) setup_go(cfg, prev);
 	Pointer pt;
 	while (ui_next_pointer(&pt)) {
-		if (pt.screen != ls || pt.kind != 1) continue;
-		SetupGeom g = setup_geom(ls);
 		SDL_Point q = { pt.x, pt.y };
+		if (pt.screen == ls && pt.kind == 3 && n > nv) {
+			/* a finger dragged up or down moves the rows one at a time, as Settings' */
+			if (abs(pt.y - suDragY) >= g.px * 18) {
+				int was = suTop;
+				suTop = SDL_clamp(suTop + (pt.y < suDragY ? 1 : -1), 0, n - nv), suDragY = pt.y, suPressRow = -1;
+				if (suTop != was) fprintf(stderr, "setup: rows %d to %d of %d shown (dragged)\n", suTop + 1, suTop + nv, n);
+			}
+			continue;
+		}
+		if (pt.screen == ls && pt.kind == 2 && suPressRow >= 0) {
+			/* let go on the row it came down on, with no drag between: the row is used */
+			int i = suPressRow;
+			SDL_Rect r = setup_row(&g, y0, i - suTop);
+			suPressRow = -1;
+			if (i >= suTop && i < suTop + nv && SDL_PointInRect(&q, &r)) {
+				setupSel = i;
+				/* the left part of the value steps back, the rest forward (as Settings' rows) */
+				int d = rows[i] && q.x > r.x + r.w * 62 / 100 && q.x < r.x + r.w * 75 / 100 ? -1 : 1;
+				setup_use(cfg, rows[i], ids[i], d);
+			}
+			continue;
+		}
+		if (pt.screen != ls || pt.kind != 1) continue;
+		suDragY = pt.y, suPressRow = -1;
 		if (setup_files_b() && SDL_PointInRect(&q, &g.next)) {
 			setup_use(cfg, NULL, "@su_files", 1);
 			return true;
@@ -6584,10 +6665,14 @@ static bool setup_input(Config* cfg, int ls) {
 			setup_go(cfg, prev);
 			return true;
 		}
-		int y0 = setup_rows_y(&g, setupStep);
-		for (int i = 0; i < n; ++i) {
-			SDL_Rect r = setup_row(&g, y0, i);
+		for (int s = 0; s < nv; ++s) {
+			int i = suTop + s;
+			SDL_Rect r = setup_row(&g, y0, s);
 			if (!SDL_PointInRect(&q, &r) || setup_row_off(cfg, rows[i], ids[i])) continue;
+			if (n > nv) {
+				suPressRow = i; /* (rows that scroll: used when the finger is let go, so a drag from a row scrolls and opens nothing) */
+				continue;
+			}
 			setupSel = i;
 			/* the left part of the value steps back, the rest forward (as Settings' rows) */
 			int d = rows[i] && q.x > r.x + r.w * 62 / 100 && q.x < r.x + r.w * 75 / 100 ? -1 : 1;
@@ -6629,11 +6714,11 @@ static void setup_draw(Config* cfg, int ls, int sel, int scroll) {
 	}
 	if (!suSnapped) {
 		/* the step left and the step come, each drawn once and kept */
-		int keep = setupStep, keepSel = setupSel;
-		setupStep = suFrom, setupSel = suFromSel;
+		int keep = setupStep, keepSel = setupSel, keepTop = suTop;
+		setupStep = suFrom, setupSel = suFromSel, suTop = suFromTop;
 		setup_frame(cfg, ls, sel, scroll);
 		for (int sc = 0; sc < nScreens && sc < 2; ++sc) ui_snapshot_screen(sc, suSnap[0][sc], &suSnapW[0][sc], &suSnapH[0][sc]);
-		setupStep = keep, setupSel = keepSel;
+		setupStep = keep, setupSel = keepSel, suTop = keepTop;
 		ui_clear();
 		setup_frame(cfg, ls, sel, scroll);
 		for (int sc = 0; sc < nScreens && sc < 2; ++sc) ui_snapshot_screen(sc, suSnap[1][sc], &suSnapW[1][sc], &suSnapH[1][sc]);

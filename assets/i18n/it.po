@@ -3615,8 +3615,8 @@ msgstr "Le modifiche qui valgono per tutti i giochi"
 msgid "Changes here are saved for this game only"
 msgstr "Le modifiche qui valgono solo per questo gioco"
 
-msgid "Choose the folders your games are in. Super Nintendo games: .sfc or .smc. PlayStation games: .cue and .bin, .chd or .pbp. Xbox games: .xiso or .iso."
-msgstr "Scegli le cartelle in cui sono i tuoi giochi. Giochi Super Nintendo: .sfc o .smc. Giochi PlayStation: .cue e .bin, .chd o .pbp. Giochi Xbox: .xiso o .iso."
+msgid "Choose the folders your games are in. Super Nintendo games: .sfc or .smc. PlayStation games: .cue and .bin, .chd or .pbp. Dreamcast games: .gdi or .chd. Xbox games: .xiso or .iso."
+msgstr "Scegli le cartelle in cui sono i tuoi giochi. Giochi Super Nintendo: .sfc o .smc. Giochi PlayStation: .cue e .bin, .chd o .pbp. Giochi Dreamcast: .gdi o .chd. Giochi Xbox: .xiso o .iso."
 
 msgid "Couldn't open Android's settings: allow All files access for RetroDS there."
 msgstr "Impossibile aprire le impostazioni di Android: consenti lì l'accesso a tutti i file per RetroDS."
@@ -3810,8 +3810,8 @@ msgstr "I giochi supportati hanno un secondo schermo disegnato con le immagini d
 msgid "The folder your Xbox games (.xiso or .iso) are in. RetroDS passes it to RetroDX, which sets up and starts NFL 2K5."
 msgstr "La cartella dei tuoi giochi Xbox (.xiso o .iso). RetroDS la passa a RetroDX, che prepara e avvia NFL 2K5."
 
-msgid "The folders your games are in. Super Nintendo games: .sfc or .smc. PlayStation games: .cue and .bin, .chd or .pbp. Xbox games: .xiso or .iso."
-msgstr "Le cartelle dei tuoi giochi. Giochi Super Nintendo: .sfc o .smc. Giochi PlayStation: .cue e .bin, .chd o .pbp. Giochi Xbox: .xiso o .iso."
+msgid "The folders your games are in. Super Nintendo games: .sfc or .smc. PlayStation games: .cue and .bin, .chd or .pbp. Dreamcast games: .gdi or .chd. Xbox games: .xiso or .iso."
+msgstr "Le cartelle dei tuoi giochi. Giochi Super Nintendo: .sfc o .smc. Giochi PlayStation: .cue e .bin, .chd o .pbp. Giochi Dreamcast: .gdi o .chd. Giochi Xbox: .xiso o .iso."
 
 msgid "The game"
 msgstr "Il gioco"

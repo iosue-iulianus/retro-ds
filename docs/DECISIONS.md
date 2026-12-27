@@ -512,7 +512,13 @@ The menus as they are today are `docs/MENUS.md`; this is why.
   owner's sibling app, handed one folder, as Cocoon FE and ES-DE are
   worked with. The page says so in one line, with no date. Folders became
   a page in the setup's design (Dec 13: "getting too large for those big
-  buttons").
+  buttons"). A **Dreamcast folder** after the PlayStation's, in its
+  pattern and wording (Dec 27, 2026, #196). With it Your games has five
+  rows, one more than the Duo's bottom screen holds over their notes: the
+  rows scroll ("the normal thing to do here would be to scroll the
+  list"), as Settings' do. Offered and not taken: the rows closer
+  together, the BIOS as a line without a row, the file types left out of
+  the words.
 - **Xbox controller style for RetroDX: a banner, not a switch** (Dec 14,
   2026, #128). On the Duo the controller style (XBox or Retro) is a
   system setting no app may change, so NFL 2K5's one-time setup shows,

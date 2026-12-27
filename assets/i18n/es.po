@@ -3614,8 +3614,8 @@ msgstr "Los cambios aquí se guardan para todos los juegos"
 msgid "Changes here are saved for this game only"
 msgstr "Los cambios aquí se guardan solo para este juego"
 
-msgid "Choose the folders your games are in. Super Nintendo games: .sfc or .smc. PlayStation games: .cue and .bin, .chd or .pbp. Xbox games: .xiso or .iso."
-msgstr "Elige las carpetas donde están tus juegos. Juegos de Super Nintendo: .sfc o .smc. Juegos de PlayStation: .cue y .bin, .chd o .pbp. Juegos de Xbox: .xiso o .iso."
+msgid "Choose the folders your games are in. Super Nintendo games: .sfc or .smc. PlayStation games: .cue and .bin, .chd or .pbp. Dreamcast games: .gdi or .chd. Xbox games: .xiso or .iso."
+msgstr "Elige las carpetas donde están tus juegos. Juegos de Super Nintendo: .sfc o .smc. Juegos de PlayStation: .cue y .bin, .chd o .pbp. Juegos de Dreamcast: .gdi o .chd. Juegos de Xbox: .xiso o .iso."
 
 msgid "Couldn't open Android's settings: allow All files access for RetroDS there."
 msgstr "No se pudieron abrir los ajustes de Android: permite allí el acceso a todos los archivos para RetroDS."
@@ -3809,8 +3809,8 @@ msgstr "Los juegos compatibles tienen una segunda pantalla dibujada con el propi
 msgid "The folder your Xbox games (.xiso or .iso) are in. RetroDS passes it to RetroDX, which sets up and starts NFL 2K5."
 msgstr "La carpeta con tus juegos de Xbox (.xiso o .iso). RetroDS se la pasa a RetroDX, que prepara e inicia NFL 2K5."
 
-msgid "The folders your games are in. Super Nintendo games: .sfc or .smc. PlayStation games: .cue and .bin, .chd or .pbp. Xbox games: .xiso or .iso."
-msgstr "Las carpetas de tus juegos. Juegos de Super Nintendo: .sfc o .smc. Juegos de PlayStation: .cue y .bin, .chd o .pbp. Juegos de Xbox: .xiso o .iso."
+msgid "The folders your games are in. Super Nintendo games: .sfc or .smc. PlayStation games: .cue and .bin, .chd or .pbp. Dreamcast games: .gdi or .chd. Xbox games: .xiso or .iso."
+msgstr "Las carpetas de tus juegos. Juegos de Super Nintendo: .sfc o .smc. Juegos de PlayStation: .cue y .bin, .chd o .pbp. Juegos de Dreamcast: .gdi o .chd. Juegos de Xbox: .xiso o .iso."
 
 msgid "The game"
 msgstr "El juego"

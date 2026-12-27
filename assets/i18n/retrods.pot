@@ -1083,7 +1083,7 @@ msgid "Choose the driver file first, or another driver."
 msgstr ""
 
 #: src/library.c
-msgid "Choose the folders your games are in. Super Nintendo games: .sfc or .smc. PlayStation games: .cue and .bin, .chd or .pbp. Xbox games: .xiso or .iso."
+msgid "Choose the folders your games are in. Super Nintendo games: .sfc or .smc. PlayStation games: .cue and .bin, .chd or .pbp. Dreamcast games: .gdi or .chd. Xbox games: .xiso or .iso."
 msgstr ""
 
 #: src/sgdb_ui.c
@@ -4435,7 +4435,7 @@ msgid "The folder your Xbox games (.xiso or .iso) are in. RetroDS passes it to R
 msgstr ""
 
 #: src/library.c
-msgid "The folders your games are in. Super Nintendo games: .sfc or .smc. PlayStation games: .cue and .bin, .chd or .pbp. Xbox games: .xiso or .iso."
+msgid "The folders your games are in. Super Nintendo games: .sfc or .smc. PlayStation games: .cue and .bin, .chd or .pbp. Dreamcast games: .gdi or .chd. Xbox games: .xiso or .iso."
 msgstr ""
 
 #: src/library.c

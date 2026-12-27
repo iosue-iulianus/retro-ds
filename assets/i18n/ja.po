@@ -3611,8 +3611,8 @@ msgstr "ここでの変更はすべてのゲームに保存されます"
 msgid "Changes here are saved for this game only"
 msgstr "ここでの変更はこのゲームだけに保存されます"
 
-msgid "Choose the folders your games are in. Super Nintendo games: .sfc or .smc. PlayStation games: .cue and .bin, .chd or .pbp. Xbox games: .xiso or .iso."
-msgstr "ゲームのあるフォルダを選んでください。スーパーファミコン：.sfc か .smc。PlayStation：.cue と .bin、.chd、.pbp。Xbox：.xiso か .iso。"
+msgid "Choose the folders your games are in. Super Nintendo games: .sfc or .smc. PlayStation games: .cue and .bin, .chd or .pbp. Dreamcast games: .gdi or .chd. Xbox games: .xiso or .iso."
+msgstr "ゲームのあるフォルダを選んでください。スーパーファミコン：.sfc か .smc。PlayStation：.cue と .bin、.chd、.pbp。Dreamcast：.gdi か .chd。Xbox：.xiso か .iso。"
 
 msgid "Couldn't open Android's settings: allow All files access for RetroDS there."
 msgstr "Android の設定を開けませんでした。そこで RetroDS にすべてのファイルへのアクセスを許可してください。"
@@ -3806,8 +3806,8 @@ msgstr "対応ゲームには、そのゲーム自身のアートで描いた 2 
 msgid "The folder your Xbox games (.xiso or .iso) are in. RetroDS passes it to RetroDX, which sets up and starts NFL 2K5."
 msgstr "Xbox ゲーム（.xiso か .iso）のあるフォルダ。RetroDS はこれを RetroDX に渡し、RetroDX が NFL 2K5 を準備して起動します。"
 
-msgid "The folders your games are in. Super Nintendo games: .sfc or .smc. PlayStation games: .cue and .bin, .chd or .pbp. Xbox games: .xiso or .iso."
-msgstr "ゲームのあるフォルダ。スーパーファミコン：.sfc か .smc。PlayStation：.cue と .bin、.chd、.pbp。Xbox：.xiso か .iso。"
+msgid "The folders your games are in. Super Nintendo games: .sfc or .smc. PlayStation games: .cue and .bin, .chd or .pbp. Dreamcast games: .gdi or .chd. Xbox games: .xiso or .iso."
+msgstr "ゲームのあるフォルダ。スーパーファミコン：.sfc か .smc。PlayStation：.cue と .bin、.chd、.pbp。Dreamcast：.gdi か .chd。Xbox：.xiso か .iso。"
 
 msgid "The game"
 msgstr "ゲーム"
