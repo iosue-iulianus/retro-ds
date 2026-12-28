@@ -573,7 +573,8 @@ The menus as they are today are `docs/MENUS.md`; this is why.
   player (picked of three). Only blowing: no scratched disc ("doesn't make too
   much sense"), no wiping, no cotton swab. It lies flat before you blow, not at the blow
   (tried on the Duo: "you blow on the cart while it's still face up"), then
-  moves from left to right, "just a little waggle", instead of shaking. It waits 15 seconds (6 at first). The switch is
+  moves from left to right, "just a little waggle", instead of shaking. It waits 15 seconds (6 at first).
+  It comes at one start in 20 (40 at first), once a day at most. The switch is
   **Easter Eggs**, on by default, and Up Up Down Down Left Right Left Right B A
   START on a game's page brings it on purpose, however slowly it's pressed.
 - **The microphone's four rules** (Dec 28, 2026, #268), "we absolutely must get

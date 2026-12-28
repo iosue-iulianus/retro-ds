@@ -20,7 +20,7 @@
 #include <string.h>
 #include <time.h>
 
-#define ONE_IN 40
+#define ONE_IN 20
 #define TV 0.95        /* the television, then the cartridge comes up */
 #define WORDS 0.35     /* after it, the words, in as long again */
 #define READ 1.5       /* once they're there: Android's question, the first time; then it lies flat */

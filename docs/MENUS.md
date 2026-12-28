@@ -602,7 +602,7 @@ what everyone did. On the top screen, black on the other:
 
 | When | |
 |---|---|
-| By itself | one start in 40; never twice in a day, a game's first start, a game a frontend sent, or a PlayStation or Dreamcast game; never with Wipe or Off, or where 3D can't be drawn |
+| By itself | one start in 20; never twice in a day, a game's first start, a game a frontend sent, or a PlayStation or Dreamcast game; never with Wipe or Off, or where 3D can't be drawn |
 | On purpose | **Up Up Down Down Left Right Left Right B A START** on a Super Nintendo game's page: it starts as the page's first key does, and the scene comes whatever the odds. With Wipe or Off the cartridge comes alone, this once |
 | Never | with **Easter Eggs** off (Look and Feel > Menus, on by default): the code does nothing then either |
 
