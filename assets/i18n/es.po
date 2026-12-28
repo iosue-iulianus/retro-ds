@@ -1690,6 +1690,15 @@ msgstr "Solo una pantalla: se juega con normalidad"
 msgid "Skip"
 msgstr "Omitir"
 
+msgid "The game won't start. Blow on the cartridge"
+msgstr "El juego no arranca. Sopla el cartucho"
+
+msgid "Easter Eggs"
+msgstr "Easter Eggs"
+
+msgid "Small surprises, once in a while."
+msgstr "Pequeñas sorpresas, de vez en cuando."
+
 msgid "Skip this version"
 msgstr "Omitir esta versión"
 

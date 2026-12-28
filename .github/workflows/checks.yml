@@ -28,6 +28,11 @@ jobs:
           bash scripts/ci/needed.sh test
           bash scripts/issue-names.sh test
           bash scripts/pr-check.sh test
+      # only src/mic.c may open a microphone, and nothing it hears can leave it (#268)
+      - name: The microphone's rules
+        run: |
+          python3 tools/mic_check.py test
+          python3 tools/mic_check.py
       - name: No game data in the pull request
         env:
           EVENT: ${{ github.event_name }}

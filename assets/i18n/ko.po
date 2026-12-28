@@ -1690,6 +1690,15 @@ msgstr "한 화면만: 평소처럼 플레이합니다"
 msgid "Skip"
 msgstr "건너뛰기"
 
+msgid "The game won't start. Blow on the cartridge"
+msgstr "게임이 시작되지 않습니다. 카트리지를 불어 주세요"
+
+msgid "Easter Eggs"
+msgstr "이스터 에그"
+
+msgid "Small surprises, once in a while."
+msgstr "가끔 나타나는 작은 재미입니다."
+
 msgid "Skip this version"
 msgstr "이 버전 건너뛰기"
 

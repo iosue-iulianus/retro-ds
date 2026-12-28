@@ -1687,6 +1687,15 @@ msgstr "仅单屏：正常游玩"
 msgid "Skip"
 msgstr "跳过"
 
+msgid "The game won't start. Blow on the cartridge"
+msgstr "游戏无法启动。请对着卡带吹气"
+
+msgid "Easter Eggs"
+msgstr "彩蛋"
+
+msgid "Small surprises, once in a while."
+msgstr "有时会有意外的内容。"
+
 msgid "Skip this version"
 msgstr "跳过这个版本"
 
