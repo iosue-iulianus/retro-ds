@@ -139,6 +139,7 @@ typedef struct Config {
 	bool lightTheme;      /* the light theme for the menus' buttons (theme = light) */
 	char startAnim[8];    /* game_start_animation (#95): console | disc | wipe | random | none (Off): what plays when a game starts or closes */
 	bool startAnimTest;   /* game_start_animation_test: the animation in a scripted run too (look, duo-run; off otherwise) */
+	bool easterEggs;      /* easter_eggs (#268): once in a while a Super Nintendo game wants its cartridge blown on (blow.h) */
 	bool setupDone;       /* setup_done: the setup (#81) was finished or skipped, or RetroDS was here before it (prefs.cfg) */
 	bool setupShow;       /* setup_show: the setup opens with the game list anyway (the tests; not kept) */
 	int setupStep;        /* setup_step: the step it opens at, with setup_show (the tests' pictures of each) */

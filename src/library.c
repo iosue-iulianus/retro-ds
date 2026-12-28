@@ -31,6 +31,7 @@
 #include "sound.h"
 #include "discpick.h"
 #include "startvoice.h"
+#include "blow.h"
 #include "update.h"
 #include "clocks.h"
 #include "game.h"
@@ -1994,6 +1995,17 @@ static void draw_glass(int scr, SDL_Rect a) {
 	ui_dark_layer(scr, a); /* (dark in both themes: its text stays light) */
 }
 
+static void draw_glass_much(int scr, SDL_Rect a, float much) {
+	int g = glass_pill(a.w, a.h);
+	if (g < 0) return;
+	float px = ui_px(scr);
+	int pad = glass[g].pad, drop = (int) (px * 1.5f);
+	SDL_Rect sr = { a.x - pad, a.y - pad + drop, a.w + pad * 2, a.h + pad * 2 };
+	ui_image_alpha(scr, glass[g].shadow, glass[g].sw, glass[g].sh, "stretch", &sr, (Uint8) (150 * much));
+	ui_image_alpha(scr, glass[g].tex, a.w, a.h, "stretch", &a, (Uint8) (255 * much));
+	ui_dark_layer(scr, a);
+}
+
 /* the pills' top: the art screen keeps what it shows above it */
 static int glass_bar_top(int scr) {
 	float px = ui_px(scr);
@@ -2186,6 +2198,29 @@ static SDL_Rect draw_hint_pill(const Config* cfg, int scr) {
 	hints_draw(scr, &hintPill.now, r.w - m - nowW + in, cy, (int) (slide * (1 - into)), into, true, hintPill.rect);
 	ui_clip(scr, NULL);
 	return pill;
+}
+
+void library_glass_words(int scr, const char* words, const char* hintA, float much) {
+	load_brand();
+	SDL_Rect r = screens[scr].rect;
+	float px = ui_px(scr);
+	int cap = px * 6, m = px * 6, in = px * 10;
+	while (cap > 4 && ui_font_width(TF_BOLD, cap, words) + in * 2 > r.w - m * 2) --cap; /* (a longer language) */
+	int w = ui_font_width(TF_BOLD, cap, words) + in * 2, h = px * 18;
+	SDL_Rect p = { (r.w - w) / 2, (int) (px * 17), w, h };
+	SDL_Color text = C_TEXT;
+	text.a = alpha_of(much);
+	draw_glass_much(scr, p, much);
+	ui_font_text(scr, TF_BOLD, r.w / 2, p.y + p.h / 2, cap, words, text, 0);
+	const HintSet skip = { { { HK_A, hintA } }, 1 };
+	int ph = px * 15, side = px * 5, hw = hints_draw(scr, &skip, 0, 0, 0, 1, false, NULL) + side * 2;
+	SDL_Rect hp = { r.w - m - hw, glass_bar_top(scr), hw, ph };
+	draw_glass_much(scr, hp, much);
+	hints_draw(scr, &skip, hp.x + side, hp.y + ph / 2, 0, much, true, NULL);
+}
+void library_glass_words_end(void) {
+	free_glass();
+	for (int i = 0; i < BRAND_COUNT; ++i) ui_free_image(brandTex[i]);
 }
 
 /* a tap on one of the pill's hints: its key (HK_*), or -1 */
@@ -3985,7 +4020,7 @@ static const PaneGroup integrations[] = {
  * and RetroAchievements' look in a group of its own (#84). */
 static const PaneGroup appearanceGroups[] = {
 	{ N_("Theme"), { "theme", "accent" } },
-	{ N_("Menus"), { "quick_bar_hint", "pause_menu", "name_tags", "game_start_animation", "haptics" }, NULL, 0, PICS_PAUSE },
+	{ N_("Menus"), { "quick_bar_hint", "pause_menu", "name_tags", "game_start_animation", "easter_eggs", "haptics" }, NULL, 0, PICS_PAUSE },
 	{ N_("Library Art"), { "steamgriddb_layout", "steamgriddb_tiles", "steamgriddb_save" } },
 	{ N_("Library Logos"), { "steamgriddb_logo", "steamgriddb_logo_size", "steamgriddb_bounce", "steamgriddb_brand", "steamgriddb_brand_size" } },
 	{ N_("Achievements"), { "ra_banner_style", "ra_banner_position", "ra_unlock_sound_common", "ra_unlock_sound_rare", "ra_page" }, NULL, 0, PICS_RA },
@@ -7737,6 +7772,34 @@ static bool ask_discs(Config* cfg, int game, int scroll) {
  * to exist"; it starts a game from the list). In the gallery: the D-pad moves, A shares the one
  * chosen (Android's share sheet), X deletes it once asked again, B back to the page. In the
  * achievements: Up and Down a row (held, it repeats), L1 / R1 a screenful, B back. */
+/* The code (#268, blow.h): Up Up Down Down Left Right Left Right B A START on a
+ * Super Nintendo game's page starts it, with the cartridge to blow on. The arrows
+ * go on moving; after them that one B, and then that one A, are held back until
+ * it's clear they're the code's: another button, or a second without the next,
+ * and a held B closes the page after all. */
+enum { CODE_NO, CODE_HOLD /* this press isn't the page's */, CODE_BACK /* a held B's turn */, CODE_GO };
+static int codeAt;
+static Uint32 codeWhen;
+static int page_code(const Config* cfg) {
+	static const int code[] = { B_UP, B_UP, B_DOWN, B_DOWN, B_LEFT, B_RIGHT, B_LEFT, B_RIGHT, B_B, B_A, B_START };
+	const System* s = pageGame >= 0 && pageGame < nGames ? system_for_path(games[pageGame].path) : NULL;
+	if (!cfg->easterEggs || !s || s->id != SYS_SNES) return codeAt = 0, CODE_NO;
+	int b = -1, n = 0, was = codeAt;
+	for (int i = 0; i < B_COUNT; ++i)
+		if (btn_pressed(i)) b = i, ++n;
+	Uint32 now = ui_clock_ms();
+	if (!n && (!was || now - codeWhen <= 1000)) return CODE_NO;
+	if (n == 1 && b == code[was]) {
+		codeWhen = now;
+		if (++codeAt < (int) SDL_arraysize(code)) return codeAt > 8 ? CODE_HOLD : CODE_NO;
+		codeAt = 0;
+		return CODE_GO;
+	}
+	codeWhen = now;
+	codeAt = n == 1 && b == B_UP ? (was == 2 ? 2 : 1) : 0; /* (the start of another) */
+	return was > 8 ? CODE_BACK : CODE_NO;
+}
+
 static bool galleryAsk; /* X pressed once on the one chosen: "Delete?" */
 static bool page_input(Config* cfg, int ls, int sel, int scroll) {
 	Pointer p;
@@ -7824,9 +7887,20 @@ static bool page_input(Config* cfg, int ls, int sel, int scroll) {
 		if (back) galleryAsk = false, gamepage_gallery(false, 0), gamepage_select(GP_GALLERY), haptics_tick();
 		return false;
 	}
-	if (dx || dy) gamepage_move(dx, dy);
 	bool start = false;
-	if (btn_pressed(B_A)) start = page_use(cfg, gamepage_sel());
+	int secret = page_code(cfg);
+	if (secret == CODE_GO) {
+		fprintf(stderr, "game page: the code\n");
+		blow_ask_for();
+		return page_use(cfg, GP_CONTINUE); /* (as the page's first key: Continue, or Start) */
+	}
+	if (secret == CODE_BACK) {
+		page_toggle(cfg, ls, sel, scroll);
+		return false;
+	}
+	if (dx || dy) gamepage_move(dx, dy);
+	if (secret == CODE_HOLD) back = btn_released(B_HOME);
+	else if (btn_pressed(B_A)) start = page_use(cfg, gamepage_sel());
 	while (ui_next_pointer(&p)) {
 		if (p.kind != 1) continue;
 		int hk = hint_tapped(&p);

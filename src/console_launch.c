@@ -20,6 +20,7 @@ SDL_Surface* image_load(const char* path); /* image.c */
 static int kind = -1;
 static bool alone;  /* the disc or cartridge, without its console (#273) */
 static bool picked; /* Random's: alone, kept for the game's closing */
+static bool once;   /* alone this once, with Wipe or Off too */
 static bool reading;
 static pthread_t reader;
 static SDL_Texture* logoTex[2];
@@ -37,12 +38,13 @@ static int kind_of(const char* rom) {
 
 /* Off, Wipe, or a device that can't draw it: not this */
 static bool wanted(const Config* c, const char* rom) {
-	if (!strcmp(c->startAnim, "none") || !strcmp(c->startAnim, "wipe") || (ui_scripted() && !c->startAnimTest) || nScreens < 1) return false;
+	if ((!once && (!strcmp(c->startAnim, "none") || !strcmp(c->startAnim, "wipe"))) || (ui_scripted() && !c->startAnimTest) || nScreens < 1) return false;
 	return kind_of(rom) >= 0 && ui_con3d_can(0);
 }
 /* the console or its disc alone: the setting's, or Random's (at a start; a
  * test says which with RETRODS_START_PICK=console or disc) */
 static bool pick_alone(const Config* c, bool closing) {
+	if (once) return true;
 	if (strcmp(c->startAnim, "random")) return !strcmp(c->startAnim, "disc");
 	if (closing) return picked;
 	const char* t = getenv("RETRODS_START_PICK");
@@ -99,8 +101,14 @@ static bool begin(const Config* c, const char* rom, const char* code, bool closi
 	return true;
 }
 
+void console_launch_alone_once(void) {
+	once = true;
+}
+
 bool console_launch_begin(const Config* c, const char* rom, const char* code, bool fromList) {
-	if (!begin(c, rom, code, false, !fromList)) return false;
+	bool ok = begin(c, rom, code, false, !fromList);
+	once = false;
+	if (!ok) return false;
 	if (!fromList) fromScr = -1;
 	if (!alone && fromScr >= 0 && logoPath[0]) {
 		SDL_Surface* s = image_load(logoPath);

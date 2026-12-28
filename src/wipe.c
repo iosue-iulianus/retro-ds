@@ -5,6 +5,7 @@
  * the left edge, or turns to the band's slant as it falls, then stretches
  * into it; picked at random each time. */
 #include "wipe.h"
+#include "blow.h"
 #include "console_launch.h"
 #include "consoles.h"
 #include "startvoice.h"
@@ -340,6 +341,7 @@ static void logo_over_console(Uint8 alpha) {
 static void finish(void) {
 	anim_sync(false);
 	kind = W_IDLE;
+	blow_end();
 	if (console) console_launch_end(), console_logos_free();
 	console = false;
 	keyScr = -1;
@@ -383,10 +385,11 @@ void wipe_start_code(Config* c, const char* rom, const char* code, bool list) {
 	pressReal = SDL_GetPerformanceCounter();
 	timed = true;
 	openMs = 0;
-	animate = strcmp(c->startAnim, "none") && !scripted_off(c) && nScreens >= 1;
+	turning = pick_turning(c);
+	bool blows = blow_begin(c, rom, list); /* (#268: with Off too, asked for by its code) */
+	animate = (strcmp(c->startAnim, "none") || blows) && !scripted_off(c) && nScreens >= 1;
 	kind = W_START;
 	wipeAt = -1, warmed = pulsing = false;
-	turning = pick_turning(c);
 	keyScr = list ? keyNext : -1, keyNext = -1; /* (the key it was started with, said just before) */
 	plane_update();
 	lengths(true);
@@ -397,6 +400,7 @@ void wipe_start_code(Config* c, const char* rom, const char* code, bool list) {
 		fprintf(stderr, "start: %s, %.2f s, then the band\n", console_launch_glides() ? "the game's console" : "the game's disc or cartridge", pre);
 		return;
 	}
+	blow_end();
 	if (animate && !list) {
 		/* from a frontend: black, the logo at the top left (always: the owner,
 		 * Dec 11, 2026) at Settings' size (Off: none) */
@@ -470,6 +474,11 @@ void wipe_draw_full(void) {
 		static char at[48];
 		snprintf(at, sizeof at, "the console at %.2f s", t);
 		fsWhere = at;
+		if (blow_on()) {
+			blow_draw(NULL);
+			logo_over_console((Uint8) (255 * blow_logo()));
+			return;
+		}
 		console_launch_draw(t, NULL);
 		logo_over_console(255);
 		return;
@@ -499,8 +508,8 @@ void wipe_draw_full(void) {
 static void frame_ticked(bool tick) {
 	Pointer p;
 	if (!ui_events()) uiQuit = 1;
-	while (ui_next_pointer(&p)) {
-	}
+	while (ui_next_pointer(&p))
+		if (p.kind == 1) blow_touched();
 	if (tick && ui_scripted()) ui_tick();
 	ui_clear();
 	wipe_draw_full();
@@ -647,7 +656,7 @@ void wipe_wait_band(void) {
 	do { /* (one at least: what's before it and the game's first frame aren't one long stop) */
 		frame();
 		frame_wait(&last);
-	} while ((now_s() < fade + pre || startvoice_holds(wipeLen)) && !uiQuit);
+	} while ((now_s() < fade + pre || startvoice_holds(wipeLen) || blow_holds()) && !uiQuit);
 }
 
 /* the console, or its disc alone, going on right of the band (a still picture of it
@@ -657,13 +666,14 @@ static void console_beside(double t, SDL_FPoint top, SDL_FPoint bottom) {
 	SDL_FPoint a = to_screen(0, top), b = to_screen(0, bottom);
 	float per = (b.x - a.x) / (b.y - a.y), x0 = a.x - a.y * per; /* the edge at the screen's top */
 	const float cut[2] = { x0 / r.w, (x0 + r.h * per) / r.w };
-	console_launch_draw(t, cut);
+	if (blow_on()) blow_draw(cut);
+	else console_launch_draw(t, cut);
 	SDL_Rect at = console_logo_rect(console_of(gameRom, gameCode), brandScr == 0 ? brandRect : logo_place(wcfg, 0));
 	for (int y = at.y; y < at.y + at.h; y += STRIP) {
 		int x = SDL_max(0, (int) (x0 + (y + STRIP) * per));
 		if (x >= at.x + at.w) continue;
 		ui_clip(0, &(SDL_Rect) { x, y, r.w - x, SDL_min(STRIP, at.y + at.h - y) });
-		logo_over_console(255);
+		logo_over_console(blow_on() ? (Uint8) (255 * blow_logo()) : 255);
 	}
 	ui_clip(0, NULL);
 }
