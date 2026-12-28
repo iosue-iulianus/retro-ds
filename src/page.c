@@ -273,7 +273,8 @@ int page_ask(const PageAsk* a, void (*behind)(int scr), void (*other)(int scr)) 
 		if (behind) behind(scr);
 		else ui_fill(scr, (SDL_Rect) { 0, 0, screens[scr].rect.w, screens[scr].rect.h }, (SDL_Color) { 0, 0, 0, 255 });
 		ui_inactive(false);
-		ask_draw(scr, a, sel);
+		if (a->draw) a->draw(scr, a, sel, askKey);
+		else ask_draw(scr, a, sel);
 		if (nScreens > 1 && other) other(ui_other_screen());
 		page_present();
 		SDL_Delay(15);

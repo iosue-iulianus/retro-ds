@@ -23,6 +23,7 @@ typedef struct {
 	/* Two games under one number, each disc started by itself, with states
 	 * of its own (Resident Evil 2, DC-19): each disc's name; NULL for a set */
 	const char* const* names;
+	const char* title; /* and what's printed on both; NULL for a set */
 } DiscSet;
 
 /* The sets the game list found (its scan begins them again, adds each), and
@@ -44,6 +45,8 @@ const char* discset_lead(const DiscSet* s);
 int discset_there(const DiscSet* s);
 /* the discs' names for the player: "Disc 2", "Claire" */
 const char* discset_name(const DiscSet* s, int disc, char* out, size_t n);
+/* what the games under one number are called together: "Resident Evil 2" */
+const char* discset_title(const DiscSet* s);
 /* a disc's own code ("T1204N", "T1204N-2"): its picture is kept by it (gamepic.h) */
 const char* discset_code(const DiscSet* s, int disc, char out[16]);
 /* the checksum a state saved with this disc in carries (emu.c's: of its code) */
@@ -86,6 +89,10 @@ int discset_adopt(const Config* cfg, const DiscSet* s);
 /* what starting this file goes on from: the quit save, or with Save on
  * quit off the newest slot; false when there's none. when: its time */
 bool discset_continue(const Config* cfg, const char* path, char* state, size_t n, time_t* when);
+
+/* When this file was last played: as kept since 2.0, else its newest state's
+ * time; false: never, that RetroDS knows of */
+bool discset_played(const Config* cfg, const char* path, time_t* when);
 
 /* A game's VMU card copied to the sync's backups before a state's takes
  * its place (DC-20), unless a copy is there. date: the disc's (disc_dc_date) */

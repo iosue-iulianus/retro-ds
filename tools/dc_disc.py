@@ -9,6 +9,7 @@ each, "GD-ROM1/2" and "GD-ROM2/2" in their headers as a real set's, and a
 small program of our own that asks the console's drive what's in it, over and
 over, and reads the header of a disc that's put in: what a game does while it
 waits for its second disc. It keeps what it found at DRIVE."""
+import math
 import os
 import struct
 import subprocess
@@ -177,8 +178,41 @@ def program():
     return struct.pack("<%dH" % len(code), *code) + struct.pack("<%dI" % len(table), *table)
 
 
-def data_track(i, disc, of):
-    """a disc's third track: its header and the program, and the one file the console looks for before it starts it"""
+# ---- a voice of our own, as Resident Evil 2 keeps its (#263) ----
+
+VOICE = "COMMON/SOUND/CORE/CORE17.SAP"
+GROW = (230, 230, 230, 230, 307, 409, 512, 614)
+
+
+def adpcm(samples):
+    """samples as Yamaha's 4-bit ADPCM, the low half of each byte first; and what they come back as"""
+    at, step, half, back = 0, 127, [], []
+    for s in samples:
+        d = s - at
+        size = min(7, abs(d) * 4 // step)
+        at = max(-32768, min(32767, at + (-1 if d < 0 else 1) * (step * (2 * size + 1) // 8)))
+        step = max(127, min(24576, step * GROW[size] >> 8))
+        half.append(size | (8 if d < 0 else 0))
+        back.append(at)
+    return bytes(a | b << 4 for a, b in zip(half[::2], half[1::2])), back
+
+
+def voice(seconds=4.2, rate=22050):
+    """(the file, what it's decoded to: left, right): two tones that swell and fade, a different one on each side"""
+    n = int(seconds * rate) // 2 * 2
+    file, sides = struct.pack("<II", 3, 0), []
+    for hz in (220, 330):
+        data, back = adpcm([int(9000 * math.sin(math.pi * k / n) * math.sin(2 * math.pi * hz * k / rate)) for k in range(n)])
+        fmt = struct.pack("<HHIIHHHH", 0x20, 1, rate, rate // 2, 1, 4, 2, 0)
+        body = b"WAVEfmt " + struct.pack("<I", len(fmt)) + fmt + b"data" + struct.pack("<I", len(data)) + data + b"\0" * (len(data) % 2)
+        file += b"RIFF" + struct.pack("<I", len(body)) + body
+        sides.append(back)
+    return file, sides
+
+
+def data_track(i, disc, of, far=None):
+    """a disc's third track: its header and the program, and the one file the console looks for before it starts it
+    (far: (sector, size) of the voice's file, on a later track, in folders as the real one's)"""
     def rec(name, lba, size, flags):
         r = bytearray(33 + len(name) + (len(name) % 2 == 0))
         r[0], r[25], r[28], r[32] = len(r), flags, 1, len(name)
@@ -194,26 +228,40 @@ def data_track(i, disc, of):
     table[0:7] = b"\x01CD001\x01"
     table[156:190] = rec(b"\0", first + 18, 2048, 2)
     files = rec(b"\0", first + 18, 2048, 2) + rec(b"\1", first + 18, 2048, 2) + rec(b"1ST_READ.BIN;1", first + 19, 2048, 0)
-    all_ = start + bytes(table) + b"\xffCD001\x01".ljust(2048, b"\0") + files.ljust(2048, b"\0") + b"\0" * 2048 * 5
+    folders = b"\0" * 2048 * 4
+    if far:
+        parts = VOICE.split("/")
+        files += rec(parts[0].encode(), first + 20, 2048, 2)
+        inside = [rec(p.encode(), first + 21 + k, 2048, 2) for k, p in enumerate(parts[1:-1])] + [rec(parts[-1].encode() + b";1", far[0], far[1], 0)]
+        folders = b"".join((rec(b"\0", first + 20 + k, 2048, 2) + rec(b"\1", first + 18, 2048, 2) + r).ljust(2048, b"\0") for k, r in enumerate(inside)).ljust(2048 * 4, b"\0")
+    all_ = start + bytes(table) + b"\xffCD001\x01".ljust(2048, b"\0") + files.ljust(2048, b"\0") + b"\0" * 2048 + folders
     return b"".join(sector(all_[k:k + 2048]) for k in range(0, len(all_), 2048))
 
 
-def set_disc(folder, name, i, disc, of, form="gdi"):
-    """disc `disc` of `of` of made-up game i (a number, or a product number of its own, "T1205N"), as folder/name.gdi (its tracks named after it, so a set's can share a folder) or .chd"""
+def set_disc(folder, name, i, disc, of, form="gdi", says=None):
+    """disc `disc` of `of` of made-up game i (a number, or a product number of its own, "T1205N"), as folder/name.gdi (its tracks named after it, so a set's can share a folder) or .chd;
+    says: a voice's file, on a fifth track after one of sound, as the real disc has it on a later one"""
     os.makedirs(folder, exist_ok=True)
     if form == "chd":
         with tempfile.TemporaryDirectory() as tmp:
-            sheet = set_disc(tmp, name, i, disc, of)
+            sheet = set_disc(tmp, name, i, disc, of, says=says)
             out = os.path.join(folder, name + ".chd")
             subprocess.run(["chdman", "createcd", "-np", "1", "-i", sheet, "-o", out], check=True, capture_output=True)
             return out
-    tracks = (("track01.bin", sector(b"") * 300), ("track02.raw", b"\0" * 2352 * 300), ("track03.bin", data_track(i, disc, of)))
+    third = len(data_track(i, disc, of)) // 2352
+    fourth, fifth = 45000 + third, 45000 + third + 301   # (a length that isn't a multiple of 4, as real ones)
+    tracks = [("track01.bin", sector(b"") * 300), ("track02.raw", b"\0" * 2352 * 300), ("track03.bin", data_track(i, disc, of, (fifth + 7, len(says)) if says else None))]
+    if says:
+        tracks += [("track04.raw", b"\0" * 2352 * 301), ("track05.bin", b"".join(sector(d) for d in [b""] * 7 + [says[k:k + 2048] for k in range(0, len(says), 2048)]))]
     for f, data in tracks:
         with open(os.path.join(folder, "%s %s" % (name, f)), "wb") as out:
             out.write(data)
     sheet = os.path.join(folder, name + ".gdi")
     with open(sheet, "w") as out:
-        out.write('3\n1 0 4 2352 "%s track01.bin" 0\n2 450 0 2352 "%s track02.raw" 0\n3 45000 4 2352 "%s track03.bin" 0\n' % (name, name, name))
+        out.write('%d\n' % len(tracks))
+        out.write('1 0 4 2352 "%s track01.bin" 0\n2 450 0 2352 "%s track02.raw" 0\n3 45000 4 2352 "%s track03.bin" 0\n' % (name, name, name))
+        if says:
+            out.write('4 %d 0 2352 "%s track04.raw" 0\n5 %d 4 2352 "%s track05.bin" 0\n' % (fourth, name, fifth, name))
     return sheet
 
 
@@ -259,7 +307,7 @@ def make_sets(folder, sets, states):
     "form", "where": "each" a folder of its own or "one" for all, "cards": {"1": how many saves disc 1's folder has on its
     card}, "states": {"2": ["slot3", "auto"]}: made-up files under that disc's own name in states, the later the newer,
     "settings": {"2": "shader = 1"}: that disc's own settings file, "colors": {"1": [220, 30, 30]}: its picture for the
-    console's start (#267), a plain disc of that color}.
+    console's start (#267), a plain disc of that color, "voice": 4.2: a voice of that many seconds on each (#263)}.
     Left as they are when they're there (a case's second start)."""
     if os.path.isdir(folder):
         return
@@ -269,7 +317,7 @@ def make_sets(folder, sets, states):
     for s in sets:
         for d in s["discs"]:
             into = set_folder(folder, s, d)
-            set_disc(into, set_name(s, d), s["i"], d, s["of"], s.get("form", "gdi"))
+            set_disc(into, set_name(s, d), s["i"], d, s["of"], s.get("form", "gdi"), voice(s["voice"])[0] if s.get("voice") else None)
             if str(d) in s.get("cards", {}):
                 with open(os.path.join(into, product(s) + ".A1.bin"), "wb") as f:
                     f.write(card(s["cards"][str(d)]))
