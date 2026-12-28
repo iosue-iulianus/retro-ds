@@ -38,6 +38,8 @@ typedef struct {
 	float cover;             /* how much of it there is: 0 to 1, what's behind hidden as much */
 	float back[3];           /* the light behind: its middle's height, half its width and height */
 	float cut[2];            /* nothing left of a slanted line: its place at the picture's top and bottom, 0 to 1 across (the wipe's band) */
+	int wait;                /* not 0: a console that isn't ready isn't drawn, a little more of it is got ready instead
+	                          * (con3d_want; another number each frame, so the frame counts as a new one) */
 } Con3DPose;
 
 /* the console's color (its glow, the wipe's band), 0 to 1 in linear light; its power light's */
@@ -52,6 +54,10 @@ void con3d_read(int kind);
  * NULL: none, plain grey), and for a cartridge the row of colors its label
  * folds over the top with (RGBA32, one row) */
 void con3d_picture(const SDL_Surface* face, const SDL_Surface* fold);
+/* The console menu's (#269), a bit each: got ready a step a frame, while a moment
+ * with `wait` is drawn, so moving from one to the next never holds a frame up. */
+void con3d_want(unsigned kinds);
+bool con3d_ready(int kind);
 /* Draws a moment into dst (the renderer's coordinates, its viewport's), added
  * to what's there: on black it's the picture itself (a disc or cartridge alone
  * covers what's there). False: nothing drawn. */
