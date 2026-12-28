@@ -393,11 +393,11 @@ static const char fragmentFlat[] =
 /* the finished picture onto the screen, with a little noise in it: dark steps don't show */
 static const char vertexShow[] = "attribute vec3 aPos; varying highp vec2 vUv; void main() { vUv = aPos.xy * 0.5 + 0.5; gl_Position = vec4(aPos.xy, 0.0, 1.0); }\n";
 static const char fragmentShow[] =
-    "precision highp float; varying vec2 vUv; uniform sampler2D uBase;\n"
+    "precision highp float; varying vec2 vUv; uniform sampler2D uBase; uniform vec4 uColor;\n" /* (x: how much of it; y: and of what it covers) */
     "void main() {\n"
-    "  vec3 c = texture2D(uBase, vUv).rgb;\n"
+    "  vec4 at = texture2D(uBase, vUv); vec3 c = at.rgb * uColor.x;\n"
     "  float n = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) - 0.5;\n"
-    "  gl_FragColor = vec4(c + step(0.002, c) * n * 1.6 / 255.0, 0.0);\n"
+    "  gl_FragColor = vec4(c + step(0.002, c) * n * 1.6 / 255.0, at.a * uColor.y);\n"
     "}\n";
 
 static GLuint compile(GLenum type, const char* src, const char* what) {
@@ -616,10 +616,12 @@ static Mat part_in(const Model* m, int part, const Con3DPose* p) {
 	return move(x, y, z);
 }
 static Mat part_at(const Model* m, int part, const Con3DPose* p) {
+	if (p->alone) return mul(mul(move(p->at[0], p->at[1], p->at[2]), mul(turn(1, p->turn), turn(0, p->lean))), mul(scale(p->grow), turn(1, part == m->disc ? p->discSpin : 0)));
 	Mat at = part_in(m, part, p);
 	return p->turn != 0 ? mul(turn(1, p->turn), at) : at;
 }
 static bool part_shown(const Model* m, int part, const Con3DPose* p) {
+	if (p->alone) return part == m->disc || part == m->cart;
 	return (part != m->disc || p->disc) && (part != m->cart || p->cart);
 }
 
@@ -650,6 +652,10 @@ static void soft_light(const Mat* view, const float at[4][3], const float color[
 	gl.glUniform4fv(g.flat.color, 1, c), gl.glUniform1f(g.flat.exposure, exposure);
 	gl.glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
 }
+
+/* the light on the ground, or behind what's alone. (Each the color of its band; purer and brighter
+ * than the glow on the console, or it's dark and the Dreamcast's brown: the owner, Dec 27, 2026) */
+static const float con3dBelow[CON_COUNT][3] = { { 1.2f, 0.103f, 0 }, { 0.0284f, 0.1529f, 1.f }, { 0.7454f, 0.0052f, 0.0137f } };
 
 static void draw_scene(const Con3DPose* p, float aspect) {
 	const Model* m = &models[p->kind];
@@ -700,11 +706,14 @@ static void draw_scene(const Con3DPose* p, float aspect) {
 			float color[4] = { a->color[0], a->color[1], a->color[2], 1 }, emit[3] = { 0, 0, 0 };
 			if (a->kind == K_LIGHT)
 				for (int c = 0; c < 3; ++c) color[c] *= 1 - 0.97f * p->light, emit[c] = 1.5f * p->light * con3dLight[p->kind][c];
+			/* (a disc alone turns its back: a PlayStation's black, a Dreamcast's a mirror) */
+			bool under = p->alone && a->kind == K_PLAIN && (int) d->part == m->disc;
+			if (under) memcpy(color, p->kind == CON_PLAYSTATION ? (const float[]) { 0.13f, 0.13f, 0.2f } : (const float[]) { 0.55f, 0.53f, 0.62f }, 12);
 			GLuint base = a->base >= 0 ? g.pic[p->kind][a->base] : 0;
 			if (a->kind == K_PICTURE) base = g.face;
 			if (a->kind == K_FOLD) base = g.fold;
 			if (a->kind == K_PICTURE || a->kind == K_FOLD) color[0] = color[1] = color[2] = base ? 1 : 0.45f;
-			const float surface[4] = { a->rough, a->metal, a->coat, a->coatRough }, surface2[4] = { a->specular, a->shade, 0, 0 };
+			const float surface[4] = { under ? 0.22f : a->rough, under ? 1 : a->metal, a->coat, a->coatRough }, surface2[4] = { a->specular, a->shade, 0, 0 };
 			const float has[4] = { base != 0, a->orm >= 0, a->normal >= 0, 0 };
 			gl.glUniform4fv(g.shade.color, 1, color), gl.glUniform4fv(g.shade.surface, 1, surface), gl.glUniform4fv(g.shade.surface2, 1, surface2);
 			gl.glUniform3fv(g.shade.emit, 1, emit), gl.glUniform4fv(g.shade.has, 1, has);
@@ -714,15 +723,24 @@ static void draw_scene(const Con3DPose* p, float aspect) {
 	}
 	gl.glDisableVertexAttribArray(A_NORMAL), gl.glDisableVertexAttribArray(A_TANGENT);
 
+	if (p->alone) {
+		/* the light behind it: wide, and a smaller one on it */
+		gl.glDepthMask(GL_FALSE);
+		gl.glBlendFuncSeparate(GL_ONE, GL_ONE, GL_ZERO, GL_ONE);
+		for (int i = 0; i < 2; ++i) {
+			const float k = i ? 0.5f : 1, x = p->back[1] * k, h = p->back[2] * k, y = p->back[0], z = -1.2f;
+			const float wall[4][3] = { { -x, y - h, z }, { x, y - h, z }, { -x, y + h, z }, { x, y + h, z } };
+			soft_light(&view, wall, con3dBelow[p->kind], p->floor * (i ? 0.7f : 1.6f), p->exposure);
+		}
+		return;
+	}
+
 	/* the glow on the ground, and round the power light */
 	static const float under[CON_COUNT] = { -0.7225f, -0.215f, -0.285f };
 	gl.glDepthMask(GL_FALSE);
 	gl.glBlendFuncSeparate(GL_ONE, GL_ONE, GL_ZERO, GL_ONE);
 	const float y = under[p->kind], s = 4.2f, ground[4][3] = { { -s, y, s }, { s, y, s }, { -s, y, -s }, { s, y, -s } };
-	/* (each the color of its band; purer and brighter than the glow on the console, or it's dark
-	 * and the Dreamcast's brown: the owner, Dec 27, 2026) */
-	static const float below[CON_COUNT][3] = { { 1.2f, 0.103f, 0 }, { 0.0284f, 0.1529f, 1.f }, { 0.7454f, 0.0052f, 0.0137f } };
-	soft_light(&view, ground, below[p->kind], p->floor * 2.3f, p->exposure);
+	soft_light(&view, ground, con3dBelow[p->kind], p->floor * 2.3f, p->exposure);
 	gl.glDisable(GL_DEPTH_TEST);
 	const float* c = m->lightTop;
 	float ring[4][3];
@@ -797,9 +815,11 @@ bool con3d_draw(SDL_Renderer* ren, SDL_Rect dst, const Con3DPose* p) {
 		gl.glBindBuffer(GL_ARRAY_BUFFER, g.quad), gl.glBufferData(GL_ARRAY_BUFFER, sizeof full, full, GL_DYNAMIC_DRAW);
 		gl.glVertexAttribPointer(A_POS, 3, GL_FLOAT, GL_FALSE, 12, (void*) 0), gl.glEnableVertexAttribArray(A_POS);
 		gl.glDisableVertexAttribArray(A_UV);
-		gl.glDisable(GL_DEPTH_TEST), gl.glEnable(GL_BLEND), gl.glBlendFuncSeparate(GL_ONE, GL_ONE, GL_ZERO, GL_ONE);
+		gl.glDisable(GL_DEPTH_TEST), gl.glEnable(GL_BLEND), gl.glBlendFuncSeparate(GL_ONE, GL_ONE_MINUS_SRC_ALPHA, GL_ZERO, GL_ONE);
 		bind(U_BASE, g.sceneTex);
 		gl.glUseProgram(g.show.id);
+		const float much[4] = { p->alone ? p->cover : 1, p->alone ? p->cover : 0, 0, 0 };
+		gl.glUniform4fv(g.show.color, 1, much);
 		gl.glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
 		gl.glDisableVertexAttribArray(A_POS);
 	}

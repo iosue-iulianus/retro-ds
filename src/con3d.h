@@ -1,4 +1,4 @@
-/* The 3D consoles (#267, #269): the models tools/make_consoles.py bakes
+/* The 3D consoles, and their discs and cartridge alone (#267, #269, #273): the models tools/make_consoles.py bakes
  * (assets/consoles), drawn live with a game's own disc or cartridge label on
  * them, by SDL's OpenGL ES 2 renderer, as the CRT shaders are (crt.h).
  * What moves is worked out by the caller (console_launch.c): a Con3DPose is
@@ -28,6 +28,12 @@ typedef struct {
 	float light, halo;     /* the power light, and what's round it: 0 to 1 */
 	float glow, glowAt[3]; /* the lamp in the console's color */
 	float floor;           /* the glow on the ground under it: 0 to 1 */
+	/* the disc or the cartridge alone, large (#273): no console, the light behind it.
+	 * Turned by turn, a disc also by discSpin; the rest above is the console's */
+	bool alone;
+	float at[3], lean, grow; /* its middle, how far its top comes to the player (a disc lies flat at 0), its size */
+	float cover;             /* how much of it there is: 0 to 1, what's behind hidden as much */
+	float back[3];           /* the light behind: its middle's height, half its width and height */
 } Con3DPose;
 
 /* the console's color (its glow, the wipe's band), 0 to 1 in linear light; its power light's */
@@ -43,7 +49,8 @@ void con3d_read(int kind);
  * folds over the top with (RGBA32, one row) */
 void con3d_picture(const SDL_Surface* face, const SDL_Surface* fold);
 /* Draws a moment into dst (the renderer's coordinates, its viewport's), added
- * to what's there: on black it's the picture itself. False: nothing drawn. */
+ * to what's there: on black it's the picture itself (a disc or cartridge alone
+ * covers what's there). False: nothing drawn. */
 bool con3d_draw(SDL_Renderer* ren, SDL_Rect dst, const Con3DPose* p);
 /* how long the last con3d_draw's own work took, ms (the log) */
 double con3d_ms(void);

@@ -11,13 +11,16 @@
 
 /* when the console comes up out of the game's logo, and when the wipe may begin */
 #define CONSOLE_IN 0.3
-double console_wipe_at(int kind);
-Con3DPose console_pose(int kind, double t);
+/* alone: the disc or cartridge without its console (#273; the approved
+ * ui-mockups/disc-start-267/disc-start-mockup-2.mp4, spin.py) */
+double console_wipe_at(int kind, bool alone);
+Con3DPose console_pose(int kind, bool alone, double t);
 
 /* Closing a game, the same backwards (the owner, Dec 27, 2026: "wipe back,
  * power off, remove cartridge or disc, spin the console and fade away"):
- * seconds since the band began to go back; how long until it's all gone. */
-double console_close_len(int kind);
-Con3DPose console_pose_close(int kind, double t);
+ * seconds since the band began to go back; how long until it's all gone.
+ * Alone: it comes back up, spins clockwise and fades. */
+double console_close_len(int kind, bool alone);
+Con3DPose console_pose_close(int kind, bool alone, double t);
 
 #endif

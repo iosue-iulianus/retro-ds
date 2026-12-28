@@ -1,7 +1,8 @@
 /* The 3D consoles' pictures, from the app's own drawing (con3d.c,
  * console_pose.c) without the app, for a look at one moment (make tools).
  *   con3d-check OUTFOLDER W H KIND PICTURE FOLD T...   (PICTURE, FOLD: a file, or -;
- *   T: seconds from the press, or c and the seconds from a game's closing) */
+ *   T: seconds from the press, or c and the seconds from a game's closing;
+ *   either after an a: the disc or cartridge alone) */
 #include "../src/con3d.h"
 #include "../src/console_pose.h"
 #include <stdio.h>
@@ -24,7 +25,10 @@ int main(int argc, char** argv) {
 	SDL_Surface* s = SDL_CreateRGBSurfaceWithFormat(0, w, h, 32, SDL_PIXELFORMAT_RGBA32);
 	int bad = 0;
 	for (int i = 7; i < argc; ++i) {
-		Con3DPose p = argv[i][0] == 'c' ? console_pose_close(kind, atof(argv[i] + 1)) : console_pose(kind, atof(argv[i]));
+		const char* t = argv[i];
+		bool alone = *t == 'a';
+		if (alone) ++t;
+		Con3DPose p = *t == 'c' ? console_pose_close(kind, alone, atof(t + 1)) : console_pose(kind, alone, atof(t));
 		SDL_SetRenderDrawColor(ren, 0, 0, 0, 255);
 		SDL_RenderClear(ren);
 		if (!con3d_draw(ren, (SDL_Rect) { 0, 0, w, h }, &p)) ++bad;
