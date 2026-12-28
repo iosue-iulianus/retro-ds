@@ -137,7 +137,7 @@ typedef struct Config {
 	bool showAll;         /* library lists games without a map profile too */
 	char accent[16];      /* the menus' colour: red | purple | blue | teal | green | orange | pink (accent) */
 	bool lightTheme;      /* the light theme for the menus' buttons (theme = light) */
-	char startAnim[8];    /* game_start_animation (#95): paced | 1.5 | 1 | 0.5 | off: the band's wipe when a game starts or closes */
+	char startAnim[8];    /* game_start_animation (#95): console | disc | wipe | random | off: what plays when a game starts or closes */
 	bool startAnimTest;   /* game_start_animation_test: the animation in a scripted run too (look, duo-run; off otherwise) */
 	bool setupDone;       /* setup_done: the setup (#81) was finished or skipped, or RetroDS was here before it (prefs.cfg) */
 	bool setupShow;       /* setup_show: the setup opens with the game list anyway (the tests; not kept) */

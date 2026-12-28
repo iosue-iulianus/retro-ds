@@ -269,7 +269,7 @@
    "rules": [],
    "state": "list",
    "settings": {
-    "game_start_animation": "paced",
+    "game_start_animation": "wipe",
     "game_start_animation_test": 1
    },
    "env": {
@@ -278,9 +278,9 @@
    "script": [
     "30 X",
     "+1 -",
-    "50 SHOT:falling",
-    "70 SHOT:band",
-    "90 SHOT:wiping"
+    "47 SHOT:falling",
+    "67 SHOT:band",
+    "80 SHOT:wiping"
    ],
    "expect": "#95 and #170, a game started from the list with X: the band grows out of the key it was started with, the game's tile. At falling, the tile's key is gone from the list and a red block the tile's size is on its way to the left edge, growing taller; RetroDS's logo at the top left keeps its underline. At band, a tall red band leaning right (its top to the right) at the left edge, the list as it was behind it; at wiping, the band partway across both screens, the game (its first frames, black) left of it and the list still right of it.",
    "checks": [
@@ -307,16 +307,16 @@
    "rules": [],
    "state": "fresh",
    "settings": {
-    "game_start_animation": "paced",
+    "game_start_animation": "wipe",
     "game_start_animation_test": 1
    },
    "env": {
     "RETRODS_WIPE_WAY": "turn"
    },
    "script": [
-    "8 SHOT:logo",
-    "30 SHOT:turning",
-    "72 SHOT:wiping"
+    "7 SHOT:logo",
+    "26 SHOT:turning",
+    "60 SHOT:wiping"
    ],
    "expect": "#95, a game sent by a frontend (no list), the turning way: at logo, both screens black and RetroDS's logo fading in at the top left of the top screen (always there: the owner, Dec 11, 2026); at turning, the underline out of the logo, turned partway to the band's slant, on its way down and to the left; at wiping, the tall red band partway across both screens, the game left of it, black right of it.",
    "checks": [
@@ -331,7 +331,7 @@
   {
    "id": "app-start-wipe-default",
    "rules": [],
-   "expect": "#95: Game start animation is 1 s unless the player sets another (the owner, Dec 13, 2026; Paced to loading until then): a game started from the list with nothing set takes 1 s from the press to the band's end, 0.62 s to the band and 0.38 s wiping, not paced to the game's last load. Paced to loading set (the cases beside this one): 0.75 s and 0.45 s when no load has been timed yet.",
+   "expect": "#273: Game start animation as it is unless the player sets another (Console) on a device that can't draw in 3D (this run's renderer): Wipe plays, the color band alone, 1 s from the press to its end, 0.62 s to the band and 0.38 s wiping.",
    "state": "list",
    "settings": {
     "game_start_animation_test": 1
@@ -348,7 +348,7 @@
    "checks": [
     {
      "type": "log",
-     "what": "1 s in all, and not paced",
+     "what": "the band, 1 s in all",
      "match": "start: the band, from the key pressed, 0\\.62 s to the band and 0\\.38 s wiping$"
     }
    ],
@@ -359,14 +359,13 @@
    "rules": [],
    "state": "list",
    "settings": {
-    "game_start_animation": "paced",
     "game_start_animation_test": 1
    },
    "script": [
     "30 B",
     "+1 -",
-    "+7 SHOT:entering",
-    "+15 SHOT:wiping"
+    "+6 SHOT:entering",
+    "+11 SHOT:wiping"
    ],
    "expect": "#95, closing RetroDS from the list (B), the owner's way (Dec 11, 2026: no CRT switch-off): at entering, the tall red band leaning right has come in from the right edge, the list still left of it and black right of it; at wiping, the band further left (across the bottom screen's left half), the list's left part left of it, black everywhere right of it.",
    "checks": [
@@ -491,6 +490,196 @@
    "check": "discpics",
    "expect": "#267: a scan of a cartridge has its label cut out straight, unstretched and to its own edges, also from a photo with wide edges; a tilted one or another shape is refused; a disc is cut to its edge, its middle in the middle. A file's name finds the same picture in the app as in tools/make_launchbox.py: The at the end, a version, tags, the European release's own, a second disc's own; a name that's no game finds none.",
    "never_log": []
+  },
+  {
+   "id": "app-disc-start",
+   "rules": [],
+   "state": "list",
+   "settings": {
+    "game_start_animation": "disc",
+    "game_start_animation_test": 1
+   },
+   "env": {
+    "SDL_RENDER_DRIVER": "opengles2"
+   },
+   "golden": [],
+   "script": [
+    "30 X",
+    "+1 -",
+    "45 SHOT:coming",
+    "62 SHOT:whole",
+    "100 SHOT:down",
+    "135 SHOT:wiping",
+    "190 SHOT:game"
+   ],
+   "expect": "#273, Disc or cartridge: a Super Nintendo game started from the list, its cartridge alone on the top screen, no console. At coming, the cartridge large in the middle, turned a little, over the list's art nearly gone; at whole, facing the player, a dim red light under it; at down, pushed down past the top screen's bottom edge, red light behind it to the bottom corners; at wiping, the red band, the game left of it. RetroDS's logo stays at the top left. On the bottom screen the list fades out slowly, still there at coming and black by down.",
+   "checks": [
+    {
+     "type": "log",
+     "what": "the cartridge alone, then the band",
+     "match": "start: the game's disc or cartridge, 1\\.30 s, then the band"
+    },
+    {
+     "type": "log",
+     "what": "the game starts after it",
+     "match": "frames: the start's wipe"
+    }
+   ],
+   "never_log": [
+    "console: .*(couldn't|didn't|not drawn)"
+   ]
+  },
+  {
+   "id": "app-disc-close",
+   "rules": [],
+   "state": "list",
+   "settings": {
+    "game_start_animation": "random",
+    "game_start_animation_test": 1,
+    "swap": 1
+   },
+   "env": {
+    "SDL_RENDER_DRIVER": "opengles2",
+    "RETRODS_START_PICK": "disc"
+   },
+   "golden": [],
+   "script": [
+    "30 X",
+    "+1 -",
+    "+400 HOME",
+    "+6 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 DOWN",
+    "+4 -",
+    "+14 A",
+    "+4 -",
+    "+10 A",
+    "+2 -",
+    "+22 SHOT:band",
+    "+30 SHOT:up",
+    "+22 SHOT:turning",
+    "+90 SHOT:list"
+   ],
+   "expect": "#273, Random, which picked the disc or cartridge: the game closed gets the same one it started with, not a second pick. At band, the red band on its way back over the cartridge, down and lit, the game left of it; at up, the cartridge back in the middle facing the player, its light gone; at turning, it turns round clockwise; at list, the list as it was, on both screens. RetroDS's logo is there all the while, and the list on the bottom screen from the band on.",
+   "checks": [
+    {
+     "type": "log",
+     "what": "one pick, for the start and the closing",
+     "match": "start: at random, the disc or cartridge(.|\\n)*start: the game's disc or cartridge(.|\\n)*close: the band back to the game's disc or cartridge"
+    },
+    {
+     "type": "no_log",
+     "what": "not picked again",
+     "match": "at random(.|\\n)*at random"
+    },
+    {
+     "type": "log",
+     "what": "it's played to its end",
+     "match": "frames: closing a game"
+    }
+   ],
+   "never_log": [
+    "console: .*(couldn't|didn't|not drawn)"
+   ]
+  },
+  {
+   "id": "app-start-old-length",
+   "rules": [],
+   "state": "list",
+   "settings": {
+    "game_start_animation": "0.5",
+    "game_start_animation_test": 1
+   },
+   "env": {
+    "SDL_RENDER_DRIVER": "opengles2"
+   },
+   "golden": [],
+   "script": [
+    "30 X",
+    "+1 -",
+    "150 SHOT:lit"
+   ],
+   "expect": "#273: a length kept from before (0.5 s; Paced to loading, 1.5 s and 1 s the same) is Console now: the cartridge in the Super Nintendo, lit.",
+   "checks": [
+    {
+     "type": "log",
+     "what": "the console",
+     "match": "start: the game's console, 2\\.22 s, then the band"
+    }
+   ],
+   "never_log": []
+  },
+  {
+   "id": "app-start-off",
+   "rules": [],
+   "state": "list",
+   "settings": {
+    "game_start_animation": "off",
+    "game_start_animation_test": 1
+   },
+   "env": {
+    "SDL_RENDER_DRIVER": "opengles2"
+   },
+   "golden": [],
+   "script": [
+    "30 X",
+    "+1 -",
+    "40 SHOT:game"
+   ],
+   "expect": "#273: Off, kept from before too: straight into the game, no console and no band.",
+   "checks": [
+    {
+     "type": "no_log",
+     "what": "nothing plays",
+     "match": "start: the (band|game's)"
+    },
+    {
+     "type": "log",
+     "what": "the game starts",
+     "match": "start: .* loaded \\d+ ms after it was chosen"
+    }
+   ],
+   "never_log": []
+  },
+  {
+   "id": "app-console-start-frontend",
+   "rules": [],
+   "state": "fresh",
+   "settings": {
+    "game_start_animation_test": 1
+   },
+   "env": {
+    "SDL_RENDER_DRIVER": "opengles2"
+   },
+   "golden": [],
+   "script": [
+    "60 SHOT:cartridge",
+    "120 SHOT:lit"
+   ],
+   "expect": "#273, a game a frontend sends (no list): black, RetroDS's logo at the top left, and the game's console as from the list. Its code is read from the ROM, so the label is its own: here, with no picture fetched in a test, its logo on a dark label, not a plain gray one.",
+   "checks": [
+    {
+     "type": "log",
+     "what": "the game's code found",
+     "match": "console: from a frontend, the game is B19ED489"
+    },
+    {
+     "type": "log",
+     "what": "its console",
+     "match": "start: the game's console, 2\\.22 s, then the band"
+    },
+    {
+     "type": "log",
+     "what": "its label",
+     "match": "console: the game's picture: made of its logo"
+    }
+   ],
+   "never_log": [
+    "console: .*(couldn't|didn't|not drawn)"
+   ]
   },
   {
    "id": "app-start-no-animation-in-scripts",

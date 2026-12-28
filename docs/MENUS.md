@@ -486,13 +486,20 @@ it, over a black game screen, `assets/menus/` embedded by
 `tools/embed_menus.py`. SteamGridDB's art switch and
 key are on Integrations (#90); RetroAchievements' look is its own group,
 **Achievements** (#84): Banner style, Banner position, Achievements page
-(the pause menu's Achievements, above). **Game start animation** (#95): Paced to loading (as long
-as the game's last load took, 1.2 s at least and about 2.5 s at most),
-1.5 s, 1 s (the default: the owner, Dec 13, 2026; Paced to loading until
-then), 0.5 s, Off (no band when a game starts or
-closes, or when RetroDS closes). On a device that can draw it (OpenGL ES 2)
-a Super Nintendo, PlayStation or Dreamcast game starts in its console
-instead, whatever the length chosen, and Off means none (#267, below). Y on the game
+(the pause menu's Achievements, above). **Game start animation** (#95, #273):
+
+| | A game starting | A game closing |
+|---|---|---|
+| **Console** (the default) | its console, the disc or cartridge going in (below) | the same undone |
+| **Disc or cartridge** | that alone, large, without the console | the band back to it, then it turns round and fades |
+| **Wipe** | the color band alone, 1 s, from the key the game was started with | the band back |
+| **Random** | Console, or Disc or cartridge | the one it started with |
+| **Off** | straight into the game | straight to the list |
+
+Where the device can't draw in 3D (no OpenGL ES 2), Wipe plays, but for Off.
+The lengths it had until 2.1 (Paced to loading, 1.5 s, 1 s, 0.5 s) read as
+Console; Off stays Off. RetroDS closing is the band, whatever plays for
+games, and nothing with Off. Y on the game
 list with SteamGridDB on and no key opens it at the key's row.
 
 **Integrations** (#53): the apps RetroDS works with, a group each
@@ -516,7 +523,21 @@ console, power off, the open or eject button (the Super Nintendo's a lever,
 turning on a bar at its top), the disc or cartridge out by the top, and the
 console spins away clockwise, 2.5 to 2.9 s; the list on the other screen is
 there from the band on, and a button pressed cuts the rest short. The console
-stays on the GPU while its game is played.
+stays on the GPU while its game is played. On the screen without the console
+the list fades out slowly as the disc or cartridge goes in, gone as the wipe
+begins.
+
+**The disc or cartridge alone** (#273, the same files; the owner's approved
+mockup, Dec 27, 2026): it comes up large in the middle, facing the player. A
+disc lies back and spins up over a light in the console's color, the wipe from
+1.85 s; a cartridge is lifted a little, then pushed down past the screen's
+edge, its light reaching the bottom corners, the wipe from 1.3 s. Closing, 1.9 s
+and the list's fade: the band goes back over it, its light goes as it comes up
+to the middle (the disc slowing, its label upright as it stops), and it turns
+round clockwise, faster and faster, and is gone.
+
+**From a frontend** the list wasn't there: the game's code is read as it
+starts, so its own disc or label goes in, of a set the disc that was sent.
 
 **The disc's or cartridge's picture** (`gamepic.c`): `RetroDS/art/<system>/<CODE>/`
 (`snes`, `psx`, `dreamcast`), `disc.png` or a cartridge's `label.png` (the
@@ -721,7 +742,7 @@ The steps, in order (`setupSteps` in `library.c`):
 | **Supported Games** | Games shown | the owner's words (Dec 13, 2026): what a second screen is and where the list is (Help, Supported Games); under the row, the supported games listed, as Help's list has them |
 | **The pause menu** | Pause menu | how to open it; its picture (Look and Feel's), Compact or Gallery |
 | **Video clips** | Video clips, Clip frame rate | Android with an encoder only (`clip_available`) |
-| **Game art** | SteamGridDB art, Open steamgriddb.com (the browser, at the API page), SteamGridDB key | where the key is |
+| **Game art** | SteamGridDB art, Open steamgriddb.com (the browser, at the API page), SteamGridDB key, Disc and cartridge art (LaunchBox's, #273) | where the key is; LaunchBox needs none |
 | **Achievements** | Sign in | casual mode (hardcore isn't offered) |
 | **Updates** | Updates (the Updates page; release builds only) | saves and states stay; never uninstall to fix something |
 | **All set** | none | Help is SELECT, Settings is START |

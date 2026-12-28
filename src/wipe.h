@@ -11,7 +11,9 @@
  * edge pulsing, until the game's first frame is there. Its colour is the
  * player's Color (red, the logo's, by default).
  *
- * Setting: game_start_animation (paced | 1.5 | 1 | 0.5 | off). In a
+ * With a console, or a disc or cartridge alone, before the band: #267 and
+ * #273, console_launch.h (Wipe, or a device that can't draw them: the band).
+ * Setting: game_start_animation (console | disc | wipe | random | off). In a
  * scripted run it's off unless game_start_animation_test is on (look and
  * duo-run pictures of it); then the scripts' ticks go on through it. */
 #ifndef RETRODS_WIPE_H
@@ -38,8 +40,7 @@ SDL_Surface* wipe_bare_logo(bool light);
 float wipe_ease(float t);
 
 /* A game was chosen (on the list: fromList; or sent by a frontend). The
- * time of the press is the load's start (the log's "start:" line and, for
- * Paced to loading, the next start's length). On the list, call it before
+ * time of the press is the load's start (the log's "start:" line). On the list, call it before
  * the frame that's drawn next: that frame is drawn with the bare logo and
  * kept as the picture the band wipes away (wipe_snapshot_due). */
 void wipe_start(Config* c, const char* rom, bool fromList);

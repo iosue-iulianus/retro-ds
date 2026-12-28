@@ -28,11 +28,10 @@ SDL_Surface* image_load_mem(const unsigned char* data, size_t size); /* image.c 
 #define LOGO_H 734.f
 static const SDL_FPoint underline[4] = { { 18, 563 }, { 1175, 563 }, { 1165, 620 }, { 8, 620 } };
 
-/* the shortest form (seconds): the fall and the change into the band, the wipe */
-#define PRE_MIN 0.75
-#define WIPE_LEN 0.45
-#define PRE_MAX 2.05 /* (paced: with the wipe, about 2.5 s at most) */
-#define FADE_LEN 0.25 /* from a frontend: the logo fading in first */
+/* 1 s in all: the fall and the change into the band, the wipe */
+#define PRE_LEN 0.625
+#define WIPE_LEN 0.375
+#define FADE_LEN 0.21 /* from a frontend: the logo fading in first */
 
 enum { W_IDLE, W_START, W_CLOSE };
 static int kind = W_IDLE;
@@ -41,7 +40,7 @@ static bool animate;     /* drawn (the setting isn't Off) */
 static bool turning;     /* drop and turn (else drop, then skew) */
 static bool fromList;
 static Uint64 t0;        /* the press (ui_clock) */
-static Uint64 pressReal; /* the press (the real clock: the load's length) */
+static Uint64 pressReal; /* the press (the real clock: the load's length, for the log) */
 static double pre, wipeLen, fade;
 static double wipeAt = -1; /* when the wipe began (seconds from t0); -1 not yet */
 static bool warmed;      /* the wipe's first frame drawn, the band still: the clock starts after it */
@@ -304,48 +303,6 @@ bool wipe_brand_bare(void) {
 	return kind == W_CLOSE && animate && !console;
 }
 
-/* ---- each game's last load (Paced to loading): <state_dir>/load-times.cfg */
-static void load_times_path(char* out, size_t n) {
-	snprintf(out, n, "%s/load-times.cfg", wcfg->stateDir);
-}
-static double last_load(void) {
-	char path[1100], line[400];
-	load_times_path(path, sizeof path);
-	FILE* f = fopen(path, "r");
-	double ms = 0;
-	while (f && fgets(line, sizeof line, f)) {
-		char* tab = strchr(line, '\t');
-		if (!tab) continue;
-		tab[strcspn(tab, "\r\n")] = 0;
-		if (!strcmp(tab + 1, romName)) ms = atof(line);
-	}
-	if (f) fclose(f);
-	return ms / 1000.0;
-}
-static void save_load(double ms) {
-	char path[1100], tmp[1110], line[400];
-	load_times_path(path, sizeof path);
-	snprintf(tmp, sizeof tmp, "%s.new", path);
-	FILE* in = fopen(path, "r");
-	FILE* out = fopen(tmp, "w");
-	if (!out) {
-		if (in) fclose(in);
-		return;
-	}
-	while (in && fgets(line, sizeof line, in)) {
-		char* tab = strchr(line, '\t');
-		if (!tab) continue;
-		char name[300];
-		snprintf(name, sizeof name, "%s", tab + 1);
-		name[strcspn(name, "\r\n")] = 0;
-		if (strcmp(name, romName)) fputs(line, out);
-	}
-	if (in) fclose(in);
-	fprintf(out, "%.0f\t%s\n", ms, romName);
-	fclose(out);
-	rename(tmp, path);
-}
-
 /* ---- frame times (the log's "frames:" lines, device runs): each frame
  * drawn, the time since the one before; late, half a refresh over */
 typedef struct {
@@ -410,19 +367,9 @@ static void finish(void) {
 	brandBare = false;
 }
 
-/* the lengths: the setting's, or paced to the game's last load */
 static void lengths(bool start) {
-	const char* v = wcfg->startAnim;
-	double k = 1;
-	if (!strcmp(v, "1.5")) k = 1.5 / (PRE_MIN + WIPE_LEN);
-	else if (!strcmp(v, "1")) k = 1.0 / (PRE_MIN + WIPE_LEN);
-	else if (!strcmp(v, "0.5")) k = 0.5 / (PRE_MIN + WIPE_LEN);
-	pre = PRE_MIN * k, wipeLen = WIPE_LEN * k;
-	fade = start && !fromList ? FADE_LEN * k : 0;
-	if (start && !strcmp(v, "paced")) {
-		double last = last_load();
-		pre = SDL_clamp(last - fade, PRE_MIN, PRE_MAX);
-	}
+	pre = PRE_LEN, wipeLen = WIPE_LEN;
+	fade = start && !fromList ? FADE_LEN : 0;
 }
 
 /* which way this time: at random (a test picks with RETRODS_WIPE_WAY=turn or drop) */
@@ -439,7 +386,7 @@ static bool scripted_off(Config* c) {
 }
 
 bool wipe_logo_out(void) {
-	return console && kind == W_START && snapDue;
+	return console && kind == W_START && snapDue && console_launch_glides();
 }
 void wipe_start(Config* c, const char* rom, bool list) {
 	wipe_start_code(c, rom, NULL, list);
@@ -465,9 +412,9 @@ void wipe_start_code(Config* c, const char* rom, const char* code, bool list) {
 	lengths(true);
 	snapDue = animate && list;
 	barScr = -1;
-	if (animate && console_launch_begin(c, rom, code)) {
+	if (animate && console_launch_begin(c, rom, code, list)) {
 		console = true, keyScr = -1, fade = 0, pre = console_launch_wipe_at(), wipeLen = 0.7;
-		fprintf(stderr, "start: the game's console, %.2f s, then the band\n", pre);
+		fprintf(stderr, "start: %s, %.2f s, then the band\n", console_launch_glides() ? "the game's console" : "the game's disc or cartridge", pre);
 		return;
 	}
 	if (animate && !list) {
@@ -491,8 +438,7 @@ void wipe_start_code(Config* c, const char* rom, const char* code, bool list) {
 		}
 		if (s) SDL_FreeSurface(s);
 	}
-	if (animate) fprintf(stderr, "start: the band, %s, %.2f s to the band and %.2f s wiping%s\n", keyScr >= 0 ? "from the key pressed" : turning ? "drop and turn" : "drop, then skew", pre, wipeLen,
-	                     !strcmp(c->startAnim, "paced") ? " (paced to the last load)" : "");
+	if (animate) fprintf(stderr, "start: the band, %s, %.2f s to the band and %.2f s wiping\n", keyScr >= 0 ? "from the key pressed" : turning ? "drop and turn" : "drop, then skew", pre, wipeLen);
 }
 
 bool wipe_snapshot_due(void) {
@@ -531,7 +477,9 @@ void wipe_draw_full(void) {
 	for (int s = 0; s < nScreens && s < 2; ++s) {
 		SDL_Rect r = screens[s].rect;
 		ui_fill(s, (SDL_Rect) { 0, 0, r.w, r.h }, (SDL_Color) { 0, 0, 0, 255 });
-		if (snap[s][0] || snap[s][1]) ui_image_alpha(s, snap[s], snapW[s], snapH[s], "stretch", &(SDL_Rect) { 0, 0, r.w, r.h }, a);
+		/* (the screen without the console: the list fades out slowly, or it's black for seconds) */
+		Uint8 k = console && s ? (Uint8) (255 * console_launch_below(t)) : a;
+		if (snap[s][0] || snap[s][1]) ui_image_alpha(s, snap[s], snapW[s], snapH[s], "stretch", &(SDL_Rect) { 0, 0, r.w, r.h }, k);
 	}
 	if (console) {
 		static char at[48];
@@ -675,11 +623,10 @@ void wipe_wait_band(void) {
 	if (kind != W_START) return;
 	if (timed) {
 		/* the game is loaded (its first frame next): the load's length from
-		 * the press, the band's wait not in it (Paced to loading) */
+		 * the press, the band's wait not in it */
 		timed = false;
 		double ms = (double) (SDL_GetPerformanceCounter() - pressReal) * 1000.0 / SDL_GetPerformanceFrequency();
 		fprintf(stderr, "start: %s loaded %.0f ms after it was chosen (the core opened in %.0f ms)\n", romName, ms, openMs);
-		if (!ui_scripted()) save_load(ms);
 	}
 	if (!animate) return;
 	Uint64 last = 0;
@@ -776,7 +723,7 @@ void wipe_close(Config* c) {
 	drawnSince = 0, rushAt = -1;
 	if (console_launch_close(c, gameRom, gameCode)) {
 		console = true, wipeLen = CONSOLE_WIPE;
-		fprintf(stderr, "close: the band back to the game's console, %.2f s in all\n", console_launch_close_len());
+		fprintf(stderr, "close: the band back to %s, %.2f s in all\n", console_launch_glides() ? "the game's console" : "the game's disc or cartridge", console_launch_close_len());
 		return;
 	}
 	fprintf(stderr, "close: the band back, %s\n", turning ? "turning" : "skewing");

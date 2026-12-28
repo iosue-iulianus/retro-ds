@@ -3,8 +3,8 @@
   "after": "b4da9426848b9aa33d11075888c120409d3c1fae9cef702ba60a6567685824cb"
  },
  "app-close-retrods": {
-  "entering": "99c86a5abd346d442806e6b7a17bd2c5584302ff7bd5446b92241e3f9de77cfe",
-  "wiping": "2b3e8eec929df305b30df16815f8e17fc262b79f3646c8e83501f451bbea95e1"
+  "entering": "71a6f4c60303feded40c3ee5250815ce55f7244dd44cdeaff8d184978938e1f1",
+  "wiping": "b35eafdd7d9bc2c8059c792a98e83ee352a6c4279f85f3bf72a47baa966afa6a"
  },
  "app-gap-automatic": {
   "screens": "e729c09ab74606281f088c00b2acd58a41208ec4d04cc25d47a80d97de42e504"
@@ -104,14 +104,14 @@
   "games": "19ea6be8c4c67259e7564f96bf6d29774c45d945450dc7632c3f891b4b851a76"
  },
  "app-start-wipe-drop": {
-  "band": "c7b74470fd331d5f15dc2f867287f18212b699bcd42fffc6cbd5d05f60d853e7",
-  "falling": "4288ed1fdbe75312a441720b2c043b2527e5ffc6cc46abb87649d15f12c9d1b9",
-  "wiping": "8b99543e91098c0c3fca9cb2de95a0f72ecf7b981b23fa96973da11571c4912d"
+  "band": "2cade4db4d23bdb20a0c7bafaac9ac0a33026a6045d2cc9066222eb08b020fee",
+  "falling": "c4836b512b621bc9caa1a3817c6198bc45d0fa80e36d7bdf943f488f442122f5",
+  "wiping": "2f65c1772028ca47d1bdd220268b978fa563a6373549002ec556a2d185670c5f"
  },
  "app-start-wipe-turn-frontend": {
-  "logo": "916482929729af11371bdbcd6c7df3f1654147fbc53689c9eb2cb3873c914403",
-  "turning": "0163040a0bde7956abf1d9f7e968d258a105630075238bdad4779c6ce3108a45",
-  "wiping": "c890c2be4f0eb4f4e731d03593f6b181a987fde532cec4261bdbe5c0b52f7fea"
+  "logo": "eb2ef4e928b5882f3f164696b16d4e931dd48eba4bdf159244ab134bbd098ae9",
+  "turning": "6b46cfba633aa5337dc9a460c247644e753456ecfe00a2c8f30d9bcfbd28fd8a",
+  "wiping": "8f6066bcfa54c0decce801f5aa4d61dc39a27d841684fe8e816b9822f8451f2b"
  },
  "app-unknown-snes-name": {
   "name": "6f7d51f3d9474f7aea315a445d845fce7647ec48d23c80bcb0fb1e52f7e3ffc6"

@@ -4141,7 +4141,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 	enum GameExit notOpened = fromLibrary ? GAME_TO_LIBRARY : GAME_NOT_OPENED;
 	const char* name = strrchr(rom, '/') ? strrchr(rom, '/') + 1 : rom;
 	if (!disc_card()) return notOpened;
-	if (!fromLibrary) wipe_start(cfg, rom, false); /* #95: from a frontend, the logo on black, then the band */
+	if (!fromLibrary) wipe_start(cfg, discStart, false); /* #95: from a frontend: the logo on black, then the band, or its console */
 	struct stat romSt;
 	if (stat(rom, &romSt) != 0) {
 		/* (a frontend's list from before the file was renamed or moved: Cocoon FE sent one) */

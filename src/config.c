@@ -22,7 +22,7 @@ void config_defaults(Config* c) {
 	strcpy(c->scale, "4:3");
 	strcpy(c->mapScale, "fit"); /* (the owner, Dec 7, 2026) */
 	strcpy(c->accent, "red");
-	strcpy(c->startAnim, "1"); /* (1 s: the owner, Dec 13, 2026; Paced to loading until then) */
+	strcpy(c->startAnim, "console"); /* (the owner, Dec 27, 2026: "they are too good") */
 	strcpy(c->raBannerStyle, "corner"); /* (the owner's defaults, Dec 12, 2026, #84) */
 	strcpy(c->raBannerPos, "top_right");
 	strcpy(c->raPage, "list");
@@ -338,7 +338,12 @@ static bool set_option(Config* c, const char* key, const char* val) {
 	BOOL("show_all", showAll)
 	BOOL("left_stick_dpad", leftStickDpad)
 	STR("accent", accent)
-	STR("game_start_animation", startAnim)
+	if (!strcmp(key, "game_start_animation")) {
+		/* (lengths until #273: paced, 1.5, 1, 0.5: Console now. Off stays off) */
+		bool old = !strcmp(val, "paced") || isdigit((unsigned char) val[0]);
+		snprintf(c->startAnim, sizeof(c->startAnim), "%s", old ? "console" : val);
+		return true;
+	}
 	BOOL("game_start_animation_test", startAnimTest)
 	BOOL("setup_done", setupDone)
 	BOOL("setup_show", setupShow)
@@ -585,7 +590,7 @@ static const SettingChoice chTheme[] = { { "dark", "Dark", 0 }, { "light", "Ligh
 static const SettingChoice chAccent[] = {
 	{ "red", "Red", 0 }, { "purple", "Purple", 0 }, { "blue", "Blue", 0 }, { "teal", "Teal", 0 }, { "green", "Green", 0 }, { "orange", "Orange", 0 }, { "pink", "Pink", 0 },
 };
-static const SettingChoice chStartAnim[] = { { "paced", "Paced to loading", 0 }, { "1.5", "1.5 s", 0 }, { "1", "1 s", 0 }, { "0.5", "0.5 s", 0 }, { "off", "Off", 0 } };
+static const SettingChoice chStartAnim[] = { { "console", "Console", 0 }, { "disc", "Disc or cartridge", 0 }, { "wipe", "Wipe", 0 }, { "random", "Random", 0 }, { "off", "Off", 0 } };
 static const SettingChoice chRaBanner[] = { { "card", "Card", 0 }, { "pill", "Pill", 0 }, { "corner", "Corner card", 0 } };
 static const SettingChoice chRaBannerPos[] = { { "top_left", "Top left", 0 },       { "top_center", "Top center", 0 },       { "top_right", "Top right", 0 },
                                                { "bottom_left", "Bottom left", 0 }, { "bottom_center", "Bottom center", 0 }, { "bottom_right", "Bottom right", 0 } };
@@ -650,7 +655,7 @@ static const Setting settingsTable[] = {
 	{ "auto_load", "Auto-load", SF_BOOL, OFFB(autoLoad), ARR(chOnOff), 0, 0, 0, NULL, "Starting a game picks up where you closed it (Save on quit off: from your newest slot)." },
 	{ "quick_bar_hint", "Menu hint", SF_BOOL, OFFB(barHint), ARR(chOnOff), 0, 0, 0, NULL, "\"Tap the screen to open the menu\" at a game's start." },
 	{ "steamgriddb", "SteamGridDB art", SF_BOOL, OFFB(sgdbOn), ARR(chOnOff), 0, 0, 0, NULL, "Art from steamgriddb.com, with your own API key. Y on the game list picks a game's art." },
-	{ "launchbox", "Disc and cartridge art", SF_BOOL, OFFB(launchbox), ARR(chOnOff), 0, 0, 0, NULL, "The printed disc or cartridge label of each of your games, for the console it starts in. From the LaunchBox Games Database: each is downloaded once and kept." },
+	{ "launchbox", "Disc and cartridge art", SF_BOOL, OFFB(launchbox), ARR(chOnOff), 0, 0, 0, NULL, "The printed disc or cartridge label of each of your games, for its start animation. From the LaunchBox Games Database: each is downloaded once and kept." },
 	{ "haptics", "Haptics", SF_BOOL, OFFB(haptics), ARR(chOnOff), 0, 0, 0, NULL, "A light tick as you move through the menus." },
 	{ "pause_menu", "Pause menu", SF_STR, OFFB(pauseMenu), ARR(chPauseMenu), 0, 0, 0, NULL, "Compact: one slot's picture and lists. Gallery: a strip of every slot's picture." },
 	{ "steamgriddb_layout", "Top screen art", SF_STR, OFFB(sgdbLayout), ARR(chSgdbLayout), 0, 0, 0, NULL, "Fill: the art covers the top screen, sides cut off. Banner: all of it across the top. Only on games with a SteamGridDB hero." },
@@ -697,7 +702,7 @@ static const Setting settingsTable[] = {
 	{ "theme", "Light/dark mode", SF_BOOL, OFFB(lightTheme), ARR(chTheme), 0, 0, 0, NULL, "Dark or light menus and game list." },
 	{ "accent", "Color", SF_STR, OFFB(accent), ARR(chAccent), 0, 0, 0, NULL, "The menus' color for what's selected." },
 	{ "game_start_animation", "Game start animation", SF_STR, OFFB(startAnim), ARR(chStartAnim), 0, 0, 0, NULL,
-	  "The slanted band that wipes from the game list to a game and back, in your Color. Paced to loading: as long as the game takes to load." },
+	  "What you see when a game starts and closes. Console: its disc or cartridge goes into its console. Wipe: a band of color. Random: Console, or Disc or cartridge." },
 	{ "ra_banner_style", "Banner style", SF_STR, OFFB(raBannerStyle), ARR(chRaBanner), 0, 0, 0, NULL,
 	  "How RetroAchievements' notices look. Card: the badge, the title and the description. Pill: one line. Corner card: larger, with the set's progress." },
 	{ "ra_banner_position", "Banner position", SF_STR, OFFB(raBannerPos), ARR(chRaBannerPos), 0, 0, 0, NULL,
