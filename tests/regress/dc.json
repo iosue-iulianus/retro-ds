@@ -261,18 +261,22 @@
    "settings": {
     "game_start_animation_test": 1
    },
-   "expect": "X on Code: Veronica in the list: RetroDC's start animation on the top screen for 6.6 s, with no sound, then the game on the top screen and its VMU below.",
+   "env": {
+    "SDL_RENDER_DRIVER": "opengles2"
+   },
+   "expect": "X on Code: Veronica in the list: its disc goes into a Dreamcast on the top screen, with no sound, then the game on the top screen and its VMU below.",
+   "golden": [],
    "script": [
     "150 X",
     "154 -",
-    "420 SHOT:animation",
+    "300 SHOT:animation",
     "900 SHOT:game"
    ],
    "checks": [
     {
      "type": "log",
-     "what": "the animation, then the game",
-     "match": "retrodc: the start animation for Resident Evil - Code Veronica\\n(.*\\n)*retrodc: the start animation is over"
+     "what": "the console, then the band to the game",
+     "match": "start: the game's console, 3\\.18 s, then the band\\n(.*\\n)*frames: the start's wipe"
     },
     {
      "type": "no_log",

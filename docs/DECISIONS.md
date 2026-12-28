@@ -358,7 +358,10 @@ are any.
   game start altogther, it was a bad idea".
 - **The controller's Start is a whole triangle,** its point down, not one
   with a flat foot (Dec 19, 2026).
-- **The start animation is built** (Dec 19, 2026, `src/retrodc_launch.c`):
+- **RetroDC's start animation is gone** (Dec 28, 2026, #273): a Dreamcast
+  game starts in its console as the others do (#267), and the older
+  animation played nowhere any more. The logo stays. As it was built:
+- **The start animation is built** (Dec 19, 2026):
   as RetroDX's, drawn in the game list on the screen the game will have,
   then the game with no band. D, C and "beta" are wiped in from the left
   (the mockup's clip drew their outlines first).
