@@ -377,14 +377,14 @@ RUNS = [
         "name": "retrodx-integrations", "game": "smw", "state": "list", "settings": {"rom_dir_xbox": "{xbox}"}, "fixed_accent": "retrodx",
         "env": {"RETRODS_DEVICE": "Moorechip|Retroid Pocket Duo|CQ7790S", "RETRODS_TEST_RETRODX": "1 1000"},
         "pages": [("retrodx-integrations", "Settings > Integrations, RetroDX (Beta) chosen: its rows, Resolution selected")],
-        "script": ["60 START", "+4 -"] + press("DOWN") + press("DOWN") + press("RIGHT") + press("A") + press("DOWN") + press("DOWN") +
-                  press("DOWN") + press("DOWN") + press("RIGHT") + press("DOWN") + ["+16 SHOT:retrodx-integrations"],
+        "script": ["60 START", "+4 -"] + press("DOWN") + press("DOWN") + press("RIGHT") + press("A") + press("DOWN") * 5 +
+                  press("RIGHT") + press("DOWN") + ["+16 SHOT:retrodx-integrations"],
     },
     {
         # Settings > Integrations > VMU Pro (#175): its two rows, VMU cards selected
         "name": "vmupro-integrations", "game": "smw", "state": "list",
         "pages": [("vmupro-integrations", "Settings > Integrations, VMU Pro chosen: VMU cards and the VMU Pro's address")],
-        "script": ["60 START", "+4 -"] + press("DOWN") + press("DOWN") + press("RIGHT") + press("A") + press("DOWN") * 5 + press("RIGHT") +
+        "script": ["60 START", "+4 -"] + press("DOWN") + press("DOWN") + press("RIGHT") + press("A") + press("DOWN") * 6 + press("RIGHT") +
                   ["+16 SHOT:vmupro-integrations"],
     },
     {
