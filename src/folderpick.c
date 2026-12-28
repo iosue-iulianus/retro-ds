@@ -2,6 +2,7 @@
 #include "haptics.h"
 #include "i18n.h"
 #include "page.h"
+#include "scroll.h"
 #include "system.h"
 
 #include "ui.h"
@@ -30,10 +31,16 @@ typedef struct {
 	int n;                    /* folders in it (or storages) */
 	char storage[MAX_STORAGES][256]; /* the storages' own folders, at the storages */
 	bool up;                  /* the first row goes up a folder */
-	int counted;              /* files counted in it */
+	/* the count of what it holds, a little each frame (count_some, #260) */
+	int counted;              /* the files of the kind asked, so far */
+	struct { char* path; int depth; }* todo; /* the folders to read: it, then the ones in it */
+	int nTodo, capTodo, at;   /* (at: the one being read) */
+	DIR* reading;
+	int looked, turns;        /* files and folders looked at, and the frames it took (the log) */
 	int sel;                  /* a list row, or -1: the buttons */
 	int btn;                  /* the button picked when sel is -1 */
-	int top;                  /* the first row shown */
+	Scroll scroll;
+	int press;                /* the row a finger came down on (-1: none), opened when it's let go there */
 	char note[200];
 } View_;
 
@@ -55,6 +62,43 @@ static void clear(View_* v) {
 	v->n = 0;
 }
 
+/* a folder's entry that's a folder: as its listing says, asked only when that doesn't (a link; some drives) */
+static bool entry_is_dir(const struct dirent* e, const char* full) {
+#ifdef DT_DIR
+	if (e->d_type == DT_DIR) return true;
+	if (e->d_type != DT_UNKNOWN && e->d_type != DT_LNK) return false;
+#endif
+	return is_dir(full);
+}
+
+static void count_stop(View_* v) {
+	if (v->reading) closedir(v->reading);
+	v->reading = NULL;
+	for (int i = 0; i < v->nTodo; ++i) free(v->todo[i].path);
+	free(v->todo);
+	v->todo = NULL;
+	v->nTodo = v->capTodo = v->at = 0;
+}
+static void count_folder(View_* v, const char* path, int depth) {
+	if (v->nTodo == v->capTodo) {
+		int cap = v->capTodo ? v->capTodo * 2 : 32;
+		void* t = realloc(v->todo, sizeof(*v->todo) * (size_t) cap);
+		if (!t) return;
+		v->todo = t, v->capTodo = cap;
+	}
+	v->todo[v->nTodo].path = strdup(path);
+	v->todo[v->nTodo++].depth = depth;
+}
+/* the folder just opened: its count from nothing */
+static void count_start(View_* v) {
+	count_stop(v);
+	v->counted = v->looked = v->turns = 0;
+	if (v->ask->count != FC_NONE) count_folder(v, v->path, 0);
+}
+static bool counting(const View_* v) {
+	return v->at < v->nTodo;
+}
+
 /* where the rows go: under the folder's path, down to the note over the buttons */
 static void rows_area(int scr, int* top, int* bottom) {
 	SDL_Rect p = page_panel(scr);
@@ -70,10 +114,19 @@ static int vis(void) {
 }
 #define VIS vis()
 
-static void keep_in_view(View_* v) {
-	if (v->sel < 0) return;
-	if (v->sel < v->top) v->top = v->sel;
-	if (v->sel >= v->top + VIS) v->top = v->sel - VIS + 1;
+/* the rows' places, where the list is scrolled to */
+static ScrollRows places(View_* v) {
+	int scr = ui_touch_screen(), top, bottom, step = (int) ui_px(scr) * 18, n = VIS;
+	rows_area(scr, &top, &bottom);
+	ScrollRows r = { scr, page_row_rect(scr, top, top + n * step, n, 0), step, rows(v), SDL_min(n, SDL_max(1, rows(v))) };
+	scroll_rows(&v->scroll, &r);
+	return r;
+}
+/* the chosen row in view: at once as a folder opens, else gliding */
+static void keep_in_view(View_* v, bool glide) {
+	ScrollRows r = places(v);
+	scroll_row_show(&v->scroll, &r, v->sel);
+	if (!glide) scroll_set(&v->scroll, scroll_target(&v->scroll));
 }
 
 /* the storages (Android): internal storage, then each SD card or drive in /storage
@@ -94,7 +147,9 @@ static bool storage_top(const View_* v) {
 }
 static void load_storages(View_* v, const char* select) {
 	clear(v);
-	v->path[0] = 0, v->up = false, v->counted = 0, v->sel = 0, v->top = 0;
+	count_stop(v);
+	v->path[0] = 0, v->up = false, v->counted = 0, v->sel = 0, v->press = -1;
+	scroll_set(&v->scroll, 0);
 	snprintf(v->storage[0], sizeof(v->storage[0]), "%s", INTERNAL);
 	v->names[v->n++] = strdup(tr("Internal storage"));
 	DIR* d = opendir("/storage");
@@ -128,14 +183,57 @@ static bool counted(FolderCount c, const char* name, const char* full) {
 	return s->id == (c == FC_SNES ? SYS_SNES : c == FC_PSX ? SYS_PSX : SYS_DC);
 }
 
-/* the folders in path (and how many files of the kind asked); the row of the folder named
+/* how many folders deep the count goes, as deep as what reads that folder does: the game list's
+ * scan (library.c's scan_dir), RetroDX's games (retrodx.c's); RetroArch's states are read from
+ * the folder itself */
+static int count_depth(FolderCount c) {
+	return c == FC_STATES ? 0 : c == FC_XBOX ? 2 : 3;
+}
+
+/* A little more of the count: a few milliseconds of it a frame, so a folder of thousands of
+ * files, or one on a slow card, never holds the page up (#260) */
+#define COUNT_MS 4
+#define COUNT_ENTRIES 500
+static void count_some(View_* v) {
+	if (!counting(v)) return;
+	FolderCount c = v->ask->count;
+	const char* sync = getenv("RETRODS_SYNC"); /* (tests: the same frames every time, by entries alone) */
+	bool timed = !(sync && atoi(sync));
+	Uint32 t0 = SDL_GetTicks();
+	++v->turns;
+	for (int i = 0; i < COUNT_ENTRIES && counting(v) && !(timed && SDL_GetTicks() - t0 >= COUNT_MS); ++i) {
+		const char* path = v->todo[v->at].path;
+		int depth = v->todo[v->at].depth;
+		if (!v->reading) v->reading = opendir(path);
+		struct dirent* e = v->reading ? readdir(v->reading) : NULL;
+		if (!e) {
+			if (v->reading) closedir(v->reading);
+			v->reading = NULL;
+			++v->at;
+			continue;
+		}
+		if (e->d_name[0] == '.') continue;
+		++v->looked;
+		char full[2048];
+		snprintf(full, sizeof(full), "%s/%s", strcmp(path, "/") ? path : "", e->d_name);
+		if (!entry_is_dir(e, full)) {
+			v->counted += counted(c, e->d_name, full);
+		} else if (depth < count_depth(c) && (c == FC_XBOX || (strcasecmp(e->d_name, "images") && strcasecmp(e->d_name, "videos") && strcasecmp(e->d_name, "manuals")))) {
+			count_folder(v, full, depth + 1); /* (path isn't read after this: the list may have moved) */
+		}
+	}
+	if (!counting(v)) fprintf(stderr, "folder picker: %d counted in %s, %d files and folders looked at in %d frames\n", v->counted, v->path, v->looked, v->turns);
+}
+
+/* the folders in path; the row of the folder named
  * select picked, if given */
 static void load(View_* v, const char* path, const char* select) {
 	clear(v);
 	snprintf(v->path, sizeof(v->path), "%s", path);
 	v->up = strcmp(path, "/") != 0;
-	v->counted = 0;
-	v->sel = 0, v->top = 0;
+	v->sel = 0, v->press = -1;
+	scroll_set(&v->scroll, 0);
+	count_start(v);
 	DIR* d = opendir(path);
 	if (!d) {
 		snprintf(v->note, sizeof(v->note), "%s", tr("This folder can't be opened"));
@@ -146,11 +244,7 @@ static void load(View_* v, const char* path, const char* select) {
 	while ((e = readdir(d)) != NULL) {
 		if (e->d_name[0] == '.') continue; /* (., .. and hidden folders) */
 		snprintf(full, sizeof(full), "%s/%s", strcmp(path, "/") ? path : "", e->d_name);
-		if (is_dir(full)) {
-			if (v->n < MAX_DIRS) v->names[v->n++] = strdup(e->d_name);
-		} else if (counted(v->ask->count, e->d_name, full)) {
-			++v->counted;
-		}
+		if (v->n < MAX_DIRS && entry_is_dir(e, full)) v->names[v->n++] = strdup(e->d_name);
 	}
 	closedir(d);
 	qsort(v->names, (size_t) v->n, sizeof(v->names[0]), cmp_names);
@@ -158,7 +252,7 @@ static void load(View_* v, const char* path, const char* select) {
 	for (int i = 0; select && i < v->n; ++i) {
 		if (!strcmp(v->names[i], select)) v->sel = i + (v->up ? 1 : 0);
 	}
-	keep_in_view(v);
+	keep_in_view(v, false);
 }
 
 static void go_up(View_* v) {
@@ -196,13 +290,6 @@ static void open_row(View_* v, int row) {
 
 /* ---------------------------------------------------------------- the screen */
 
-static SDL_Rect row_rect(int scr, int row) {
-	int top, bottom, px = (int) ui_px(scr);
-	rows_area(scr, &top, &bottom);
-	int n = SDL_max(1, (bottom - top) / (px * 18));
-	return page_row_rect(scr, top, top + n * px * 18, n, row);
-}
-
 static SDL_Rect btn_rect(int scr, int b) {
 	PageButtons pb = page_buttons(scr);
 	if (b == BTN_CANCEL) return pb.back;
@@ -228,9 +315,19 @@ static void shown_path(const View_* v, char* out, size_t n) {
 	}
 }
 
-/* the line over the buttons: what was refused, or what the folder holds */
+/* the line over the buttons: what was refused, or what the folder and the ones in it hold. Until
+ * it's all counted, "12+ PlayStation games here", and nothing while none is found: never "No games"
+ * before that's known */
 static void foot_text(const View_* v, char* out, size_t n) {
 	int c = v->counted;
+	if (at_storages(v)) {
+		snprintf(out, n, "%s", tr("Choose where to look."));
+		return;
+	}
+	if (!c && counting(v)) {
+		out[0] = 0;
+		return;
+	}
 	switch (v->ask->count) {
 	case FC_STATES: snprintf(out, n, c ? trn("%d RetroArch state here", "%d RetroArch states here", c) : tr("No RetroArch states here"), c); break;
 	case FC_SNES: snprintf(out, n, c ? trn("%d Super Nintendo game here", "%d Super Nintendo games here", c) : tr("No Super Nintendo games here"), c); break;
@@ -239,10 +336,18 @@ static void foot_text(const View_* v, char* out, size_t n) {
 	case FC_XBOX: snprintf(out, n, c ? trn("%d Xbox game here", "%d Xbox games here", c) : tr("No Xbox games here"), c); break;
 	default: out[0] = 0;
 	}
-	if (at_storages(v)) snprintf(out, n, "%s", tr("Choose where to look."));
+	char num[16];
+	snprintf(num, sizeof(num), "%d", c);
+	char* at = counting(v) ? strstr(out, num) : NULL;
+	size_t l = strlen(out);
+	if (at && l + 2 <= n) {
+		at += strlen(num);
+		memmove(at + 1, at, strlen(at) + 1);
+		*at = '+';
+	}
 }
 
-static void draw(int scr, const View_* v) {
+static void draw(int scr, View_* v) {
 	int px = (int) ui_px(scr);
 	page_begin(scr, v->ask->title, 100 /* (GAME_ICON_SYSTEM) */);
 	SDL_Rect p = page_panel(scr);
@@ -256,11 +361,13 @@ static void draw(int scr, const View_* v) {
 	snprintf(shown, sizeof(shown), "%s%s", path != whole ? "\xe2\x80\xa6" : "", path);
 	ui_font_text(scr, TF_BOLD, p.x + px * 10, p.y + page_head_h(scr) + px * 7, px * 9 / 2, shown, C_GOLD, -1);
 
-	int nr = rows(v), nv = VIS;
-	for (int i = v->top; i < nr && i < v->top + nv; ++i) {
-		SDL_Rect b = row_rect(scr, i - v->top);
+	ScrollRows sr = places(v);
+	scroll_rows_clip(&v->scroll, &sr, true);
+	for (int i = 0; i < sr.n; ++i) {
+		if (!scroll_row_seen(&v->scroll, &sr, i)) continue;
+		SDL_Rect b = scroll_row(&v->scroll, &sr, i);
 		bool on = i == v->sel;
-		if (i + 1 < nr && i + 1 < v->top + nv && !on && v->sel != i + 1) page_row_line(scr, b);
+		if (scroll_row_seen(&v->scroll, &sr, i + 1) && !on && v->sel != i + 1) page_row_line(scr, b);
 		SDL_Rect clip = { b.x + screens[scr].rect.x, b.y + screens[scr].rect.y, b.w, b.h }; /* (ui_clip: the window's coordinates) */
 		if (v->up && i == 0) {
 			char up[300];
@@ -277,14 +384,19 @@ static void draw(int scr, const View_* v) {
 			page_row(scr, b, up, NULL, (SDL_Color) { 0 }, on, 0);
 		} else {
 			if (on) ui_key(scr, b, px * 3, KEY_SEL);
+			/* (a long name cut at its row's end, and with the row while that's cut too) */
+			int listTop = screens[scr].rect.y + sr.first.y - px * 2, listEnd = listTop + sr.shown * sr.pitch + px * 2;
+			clip.h = SDL_min(clip.y + clip.h, listEnd), clip.y = SDL_max(clip.y, listTop), clip.h = SDL_max(1, clip.h - clip.y);
 			ui_clip(scr, &clip);
 			ui_font_text(scr, TF_BOLD, b.x + px * 6, b.y + b.h / 2, px * 5, v->names[i - (v->up ? 1 : 0)], PAGE_TEXT, -1);
 			ui_clip(scr, NULL);
+			scroll_rows_clip(&v->scroll, &sr, true);
 			ui_font_text(scr, TF_BOLD, b.x + b.w - px * 6, b.y + b.h / 2, px * 6, "›", on ? PAGE_TEXT : PAGE_DIM, 1);
 		}
 	}
-	if (!v->n) ui_font_text(scr, TF_BODY, p.x + p.w / 2, row_rect(scr, v->up ? 1 : 0).y + px * 8, px * 4, "No folders in this one", PAGE_DIM, 0);
-	if (nr > nv) page_scrollbar(scr, row_rect(scr, 0), row_rect(scr, nv - 1), v->top, nr, nv);
+	scroll_rows_clip(&v->scroll, &sr, false);
+	if (!v->n) ui_font_text(scr, TF_BODY, p.x + p.w / 2, sr.first.y + (v->up ? sr.pitch : 0) + px * 8, px * 4, "No folders in this one", PAGE_DIM, 0);
+	scroll_rows_bar(&v->scroll, &sr, p.x + p.w - px * 4, px * 2);
 
 	char foot[220];
 	if (v->note[0]) snprintf(foot, sizeof(foot), "%s", v->note);
@@ -306,7 +418,13 @@ static bool all_released(void) {
 FolderPick folder_pick(const FolderAsk* ask, char* out, size_t n) {
 	View_* v = calloc(1, sizeof(View_));
 	if (!v) return FOLDER_CANCEL;
+	/* (RETRODS_TEST_FOLDER_COUNT, the tests: another system's folder; the desktop's picker is only for RetroArch's states) */
+	FolderAsk asked = *ask;
+	const char* kind = getenv("RETRODS_TEST_FOLDER_COUNT");
+	if (kind) asked.count = !strcmp(kind, "snes") ? FC_SNES : !strcmp(kind, "psx") ? FC_PSX : !strcmp(kind, "dc") ? FC_DC : !strcmp(kind, "xbox") ? FC_XBOX : ask->count;
+	ask = &asked;
 	v->ask = ask;
+	v->scroll.name = "the folders", v->press = -1;
 	v->btn = BTN_USE;
 	/* the nearest folder of start that's there, else home (on Android, internal storage) */
 	char at[1024];
@@ -330,9 +448,6 @@ FolderPick folder_pick(const FolderAsk* ask, char* out, size_t n) {
 	bool waitRelease = true, finished = false;
 	Uint32 releasedAt = 0;
 	int held[2] = { 0, 0 };
-	/* touch: a tap on a row opens it, a drag scrolls the list */
-	int downScr = -1, downY = 0, downTop = 0;
-	bool dragged = false;
 
 	while (!finished) {
 		if (!ui_events()) break;
@@ -343,22 +458,18 @@ FolderPick folder_pick(const FolderAsk* ask, char* out, size_t n) {
 		Pointer p;
 		while (ui_next_pointer(&p)) {
 			if (p.screen != ui_touch_screen()) continue;
-			float px = ui_px(p.screen);
+			/* a tap on a row opens it, a drag scrolls the list */
 			SDL_Point pt = { p.x, p.y };
+			ScrollRows sr = places(v);
 			if (p.kind == 1) {
-				downScr = p.screen, downY = p.y, downTop = v->top, dragged = false;
-			} else if (p.kind == 3 && downScr >= 0) {
-				int moved = (downY - p.y) / (int) (px * 18); /* (a row for each 18 dragged: page_row_rect's step) */
-				if (abs(downY - p.y) > px * 6) dragged = true;
-				int maxTop = rows(v) > VIS ? rows(v) - VIS : 0, t = downTop + moved;
-				v->top = t < 0 ? 0 : t > maxTop ? maxTop : t;
-			} else if (p.kind == 2 && downScr >= 0) {
-				downScr = -1;
-				if (dragged) continue;
-				for (int i = 0; i < VIS && v->top + i < rows(v); ++i) {
-					SDL_Rect b = row_rect(p.screen, i);
-					if (SDL_PointInRect(&pt, &b)) v->sel = v->top + i, act = v->sel;
-				}
+				scroll_down(&v->scroll, p.y);
+				v->press = scroll_row_hit(&v->scroll, &sr, p.x, p.y);
+			} else if (p.kind == 3) {
+				scroll_move(&v->scroll, p.y);
+			} else if (p.kind == 2 && v->scroll.down) {
+				if (scroll_up(&v->scroll, p.y)) continue;
+				int hit = scroll_row_hit(&v->scroll, &sr, p.x, p.y);
+				if (hit >= 0 && hit == v->press) v->sel = hit, act = v->sel;
 				for (int b = 0; b < N_BTNS; ++b) {
 					SDL_Rect br = btn_rect(p.screen, b);
 					if ((b != BTN_AUTO || ask->autoLabel) && SDL_PointInRect(&pt, &br)) v->sel = -1, v->btn = b, act = -10 - b;
@@ -377,7 +488,7 @@ FolderPick folder_pick(const FolderAsk* ask, char* out, size_t n) {
 				if (held[k] == 1 || (held[k] > 20 && held[k] % 3 == 0)) {
 					if (k) v->sel = v->sel < 0 ? v->sel : v->sel + 1 >= nr ? -1 : v->sel + 1;
 					else v->sel = v->sel < 0 ? nr - 1 : v->sel > 0 ? v->sel - 1 : v->sel;
-					keep_in_view(v);
+					keep_in_view(v, true);
 				}
 			}
 			/* L1 / R1: a screenful at a time */
@@ -385,7 +496,7 @@ FolderPick folder_pick(const FolderAsk* ask, char* out, size_t n) {
 				int s = v->sel < 0 ? nr - 1 : v->sel;
 				s += btn_pressed(B_R) ? VIS : -VIS;
 				v->sel = s < 0 ? 0 : s >= nr ? nr - 1 : s;
-				keep_in_view(v);
+				keep_in_view(v, true);
 			}
 			if (v->sel < 0 && (btn_pressed(B_LEFT) || btn_pressed(B_RIGHT))) {
 				int d = btn_pressed(B_RIGHT) ? 1 : N_BTNS - 1;
@@ -415,6 +526,7 @@ FolderPick folder_pick(const FolderAsk* ask, char* out, size_t n) {
 			}
 		}
 
+		count_some(v);
 		haptics_menu(HP_FOLDER_PICKER, v->sel, v->sel < 0 ? v->btn : 0); /* (#109: a folder's row, or a button under them) */
 		ui_clear();
 		/* on the game list's screen; the other one keeps what it shows, the hint pill saying the controls */
@@ -426,6 +538,7 @@ FolderPick folder_pick(const FolderAsk* ask, char* out, size_t n) {
 		SDL_Delay(15);
 	}
 	clear(v);
+	count_stop(v);
 	free(v);
 	/* the press that closed it shouldn't do anything in the game list */
 	ui_read_buttons();

@@ -8,6 +8,7 @@
  * end of the tabs, #107) or a tap switch tabs, the D-pad moves (and on
  * Layout, left and right change), A or a tap chooses, B or Back (bottom
  * left) closes. */
+#include "scroll.h"
 #include "sgdb.h"
 #include "haptics.h"
 
@@ -44,9 +45,8 @@ static struct {
 	char code[16], name[160], query[256];
 	int tab;
 	int sel;        /* the tile, or on Search: 0 the search key, 1.. the results */
-	int scroll;     /* the content's, in pixels */
-	bool pressed, dragging;
-	int pressY, pressScroll;
+	Scroll scroll;
+	bool pressed;
 	SgdbArt art[SGDB_KINDS][50];
 	int nArt[SGDB_KINDS], artState[SGDB_KINDS];
 	Thumb thumbs[SGDB_KINDS][50];
@@ -108,13 +108,14 @@ static void refresh(void) {
 static void start_search(const char* term) {
 	snprintf(P.term, sizeof(P.term), "%s", term);
 	if (term[0]) sgdb_search(term);
-	P.sel = 1, P.scroll = 0;
+	P.sel = 1, scroll_set(&P.scroll, 0);
 }
 
 void sgdb_picker_open(const Config* cfg, const char* code, const char* gameName, const char* query) {
 	free_thumbs();
 	memset(&P, 0, sizeof(P));
 	P.open = true;
+	P.scroll.name = "the art";
 	P.cfg = cfg;
 	snprintf(P.code, sizeof(P.code), "%s", code);
 	snprintf(P.name, sizeof(P.name), "%s", gameName);
@@ -154,6 +155,7 @@ typedef struct {
 	int px, cols, tileW, tileH, gap, rowH;
 } Geom;
 
+static int count(void);
 static Geom geom(int scr) {
 	Geom g;
 	SDL_Rect r = screens[scr].rect;
@@ -188,6 +190,7 @@ static Geom geom(int scr) {
 		g.tileH = P.tab == TAB_LAYOUT ? px * 13 : px * 15; /* (Layout's six rows fit without scrolling) */
 	}
 	g.rowH = g.tileH + g.gap;
+	scroll_bounds(&P.scroll, scr, (float) ((count() + g.cols - 1) / g.cols * g.rowH - g.gap), (float) g.content.h, 0);
 	return g;
 }
 
@@ -200,26 +203,19 @@ static int count(void) {
 
 static SDL_Rect item_rect(const Geom* g, int i) {
 	int row = i / g->cols, col = i % g->cols;
-	return (SDL_Rect) { g->content.x + col * (g->tileW + g->gap), g->content.y + row * g->rowH - P.scroll, g->tileW, g->tileH };
+	return (SDL_Rect) { g->content.x + col * (g->tileW + g->gap), g->content.y + row * g->rowH - scroll_at(&P.scroll), g->tileW, g->tileH };
 }
 
-static int max_scroll(const Geom* g) {
-	int rows = (count() + g->cols - 1) / g->cols;
-	return SDL_max(0, rows * g->rowH - g->gap - g->content.h);
-}
-
-static void keep_visible(const Geom* g) {
-	SDL_Rect t = item_rect(g, P.sel);
-	if (t.y < g->content.y) P.scroll -= g->content.y - t.y;
-	if (t.y + t.h > g->content.y + g->content.h) P.scroll += t.y + t.h - (g->content.y + g->content.h);
-	P.scroll = SDL_clamp(P.scroll, 0, max_scroll(g));
+static void glide_visible(const Geom* g) {
+	int top = P.sel / g->cols * g->rowH;
+	scroll_show(&P.scroll, (float) top, (float) (top + g->tileH));
 }
 
 /* ---------------------------------------------------------------- actions */
 
 static void set_tab(int t) {
 	P.tab = (t + TABS) % TABS;
-	P.sel = 0, P.scroll = 0;
+	P.sel = 0, scroll_set(&P.scroll, 0);
 	if (P.tab < SGDB_KINDS && P.artState[P.tab] == SGDB_IDLE && sgdb_game_of(P.code, NULL, NULL, 0)) sgdb_list(P.code, P.tab);
 }
 
@@ -270,7 +266,7 @@ static void activate(int i) {
 			sgdb_list(P.code, SGDB_HEROES);
 			sgdb_list(P.code, SGDB_LOGOS);
 			free_thumbs();
-			P.tab = TAB_HEROES, P.sel = 1, P.scroll = 0;
+			P.tab = TAB_HEROES, P.sel = 1, scroll_set(&P.scroll, 0);
 			P.placed[SGDB_HEROES] = P.placed[SGDB_LOGOS] = false;
 		}
 		return;
@@ -331,7 +327,7 @@ bool sgdb_picker_input(int ls) {
 		int chosen = P.chosen[P.tab];
 		for (int i = 0; i < P.nArt[P.tab]; ++i)
 			if (P.art[P.tab][i].id == chosen) P.sel = i + 1;
-		keep_visible(&g);
+		glide_visible(&g), scroll_set(&P.scroll, scroll_target(&P.scroll));
 	}
 	int dir = 0;
 	if (P.tab == TAB_LAYOUT && (btn_pressed(B_RIGHT) || btn_pressed(B_LEFT))) {
@@ -344,7 +340,7 @@ bool sgdb_picker_input(int ls) {
 	if (btn_pressed(B_UP)) dir = -g.cols;
 	if (dir) {
 		P.sel = SDL_clamp(P.sel + dir, 0, n - 1);
-		keep_visible(&g);
+		glide_visible(&g);
 	}
 	if (btn_pressed(B_A) || btn_pressed(B_START)) activate(P.sel);
 	Pointer p;
@@ -358,13 +354,12 @@ bool sgdb_picker_input(int ls) {
 			}
 			for (int t = 0; t < TABS; ++t)
 				if (SDL_PointInRect(&pt, &g.tabs[t])) set_tab(t), g = geom(ls), n = count();
-			if (SDL_PointInRect(&pt, &g.content)) P.pressed = true, P.dragging = false, P.pressY = p.y, P.pressScroll = P.scroll;
+			if (SDL_PointInRect(&pt, &g.content)) P.pressed = true, scroll_down(&P.scroll, p.y);
 		} else if (p.kind == 3 && P.pressed) {
-			if (abs(p.y - P.pressY) > g.px * 4) P.dragging = true;
-			if (P.dragging) P.scroll = SDL_clamp(P.pressScroll - (p.y - P.pressY), 0, max_scroll(&g));
+			scroll_move(&P.scroll, p.y);
 		} else if (p.kind == 2 && P.pressed) {
 			P.pressed = false;
-			if (P.dragging || !SDL_PointInRect(&pt, &g.content)) continue;
+			if (scroll_up(&P.scroll, p.y) || !SDL_PointInRect(&pt, &g.content)) continue;
 			for (int i = 0; i < n; ++i) {
 				SDL_Rect t = item_rect(&g, i);
 				if (!SDL_PointInRect(&pt, &t)) continue;
@@ -396,6 +391,7 @@ static void draw_thumb(int scr, int kind, int i, SDL_Rect a) {
 	Thumb* t = &P.thumbs[kind][i];
 	if (!t->path[0]) return;
 	if (t->state == 0) {
+		if (scroll_fast(&P.scroll)) return; /* (flicked past: those it lands on are loaded, #266) */
 		sgdb_load(t->path, kind == SGDB_HEROES ? 640 : 420, kind == SGDB_HEROES ? 0 : 200);
 		t->state = 1;
 	}

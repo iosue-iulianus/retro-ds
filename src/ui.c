@@ -777,6 +777,7 @@ typedef struct {
 } AuditItem;
 static AuditItem* audit;
 static int nAudit, auditOn = -1, auditInactive;
+static SDL_Rect auditClip; /* (ui_clip's, the window's coordinates; w 0: none) */
 static bool audit_on(void) {
 	if (auditOn < 0) {
 		auditOn = getenv("RETRODS_THEME_AUDIT") != NULL;
@@ -787,6 +788,12 @@ static bool audit_on(void) {
 }
 static void audit_add(char kind, int screen, SDL_Rect r, SDL_Color c, int state, int size, const char* text) {
 	if (!audit_on() || nAudit >= AUDIT_MAX || screen < 0 || screen >= nScreens) return;
+	if (auditClip.w && (kind == 't' || kind == 'l')) {
+		/* (a scrolled list's line cut by the list's edge: what's under the rest of it isn't its background, and it's read whole a scroll later) */
+		SDL_Rect w = { screens[screen].rect.x + r.x, screens[screen].rect.y + r.y, r.w, r.h }, in;
+		if (!SDL_IntersectRect(&w, &auditClip, &in) || in.h < r.h) return;
+		r.x += in.x - w.x, r.w = in.w;
+	}
 	AuditItem* a = &audit[nAudit++];
 	a->kind = kind, a->screen = screen, a->r = r, a->c = c, a->state = state, a->size = size, a->inactive = auditInactive;
 	a->text[0] = 0;
@@ -2142,6 +2149,9 @@ void ui_clip(int screen, const SDL_Rect* clip) {
 		return;
 	}
 	SDL_RenderSetClipRect(views[screens[screen].view].ren, clip);
+#ifndef __ANDROID__
+	auditClip = clip ? *clip : (SDL_Rect) { 0 };
+#endif
 }
 
 static int keyCount[2];
@@ -3222,6 +3232,22 @@ static void extracted_path(const Config* c, const char* code, char* path, size_t
 	else snprintf(path, n, "%s/logos/%s.png", c->stateDir, code);
 }
 
+/* The extracted logo, or NULL. A blank one is taken as missing: versions
+ * before #208 kept one when the title didn't come up, and it showed as black
+ * in place of the game's name. The file is deleted, so it's made again as any
+ * missing one is; never where the player's own logos are kept (asset_dir set
+ * to the states folder), where it could be theirs. */
+static SDL_Surface* extracted_logo(const Config* c, const char* path) {
+	SDL_Surface* s = image_load(path);
+	if (!s || !logo_blank(s->pixels, s->w, s->h)) return s;
+	struct stat own, made;
+	bool shared = stat(c->assetDir, &own) == 0 && stat(c->stateDir, &made) == 0 && own.st_dev == made.st_dev && own.st_ino == made.st_ino;
+	if (shared) return s;
+	SDL_FreeSurface(s);
+	fprintf(stderr, "logo: %s is blank, an older version's: %s\n", path, remove(path) == 0 ? "deleted" : "not used");
+	return NULL;
+}
+
 /* The player's own logo for the game: <asset_dir>/logos/<CODE>.png|.bmp|.jpg|.webp. */
 static bool own_logo(const Config* c, const char* code, char* path, size_t n) {
 	const char* exts[] = { "png", "bmp", "jpg", "jpeg", "webp" };
@@ -3421,7 +3447,7 @@ static SDL_Surface* sized_surface(const Config* c, const char* src, const char* 
 	char ref[1200];
 	extracted_path(c, code, ref, sizeof(ref));
 	int refH = 0;
-	SDL_Surface* r = image_load(ref);
+	SDL_Surface* r = extracted_logo(c, ref);
 	if (r) refH = r->h, SDL_FreeSurface(r);
 	if (scrapedCache.s && !strcmp(scrapedCache.src, src) && scrapedCache.refH == refH && scrapedCache.pixelate == (c->customLogos == CL_PIXELATED)) {
 		*sub = scrapedCache.sub;
@@ -3524,7 +3550,7 @@ SDL_Surface* ui_logo_surface(const Config* c, const char* rom, const char* code,
 		extracted_path(c, code, path, sizeof(path));
 	}
 	*pixelArt = true;
-	return image_load(path);
+	return extracted_logo(c, path);
 }
 
 bool ui_load_logo(const Config* c, const char* rom, const char* code, SDL_Texture* tex[2], int* w, int* h,
@@ -3548,7 +3574,7 @@ bool ui_load_logo(const Config* c, const char* rom, const char* code, SDL_Textur
 	}
 	/* otherwise the one extracted from the game's own title screen */
 	*pixelArt = true;
-	if (ui_load_image(ext, tex, w, h, false)) return true;
+	if (textures_from(extracted_logo(c, ext), tex, w, h, false)) return true;
 	if (rom) logo_request(rom, code, ext);
 	return false;
 }

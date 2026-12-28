@@ -54,6 +54,7 @@ typedef struct {
 	const char* model;        /* Build.MODEL, compared without case, spaces or punctuation */
 	const char* manufacturer; /* Build.MANUFACTURER, when the model alone is too common; NULL: any */
 	const char* soc;          /* Build.SOC_MODEL, found when the model says something else; NULL: none */
+	const char* onlySocs[3];  /* the chips the row is for, when the model comes with others too; none: any */
 	const RetrodxDriver* driver; /* NULL: a driver file or the system driver */
 	int renderScale;          /* 1 to 4; 0: none recommended (1x) */
 	bool xboxStyle;           /* its controller has an Xbox style RetroDS can tell (the banner) */
@@ -65,7 +66,8 @@ const RetrodxDevice* retrodx_device_for(const char* manufacturer, const char* mo
 const RetrodxDevice* retrodx_this_device(void);
 /* The table's entry for a device whose Run-ahead is on by default (#188, the owner, Dec 20, 2026),
  * or NULL: the Duo only by its chip (CQ7790S: the Retroid Pocket Duo Lite's model name starts with
- * the Duo's, and its chip is older), the AYN Thor by its model and maker. */
+ * the Duo's, and its chip is older), the AYN Thor by its model, its maker and the faster of its two
+ * chips (#257: the Thor Lite's is older; one whose chip isn't known starts Off). */
 const RetrodxDevice* retrodx_runs_ahead(const char* manufacturer, const char* model, const char* soc);
 const RetrodxDevice* retrodx_this_device_runs_ahead(void);
 /* This device's maker, model and chip as RetroDS reads them (Android's ro.product.manufacturer,

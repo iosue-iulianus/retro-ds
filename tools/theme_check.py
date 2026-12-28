@@ -92,6 +92,7 @@ MARKS = {
     "settings-appearance-achievements": "Banner position",
     "settings-screens": "Game screen",
     "settings-controls": "Left stick as D-pad",
+    "settings-controls-cut": "Map buttons",
     "settings-speed": "Show FPS",
     "settings-integrations": "Sign in",
     "settings-integrations-sgdb": "SteamGridDB key",
@@ -250,6 +251,7 @@ RUNS = [
             ("settings-appearance-achievements", "Settings > Look and Feel, Achievements chosen (Banner style, Banner position, Achievements page; #84)"),
             ("settings-screens", "Settings > Dual Screens"),
             ("settings-controls", "Settings > Controls"),
+            ("settings-controls-cut", "Controls under a finger between two rows: the ones at its top and bottom cut off (#266)"),
             ("settings-speed", "Settings > Speed and Sound"),
             ("settings-integrations", "Settings > Integrations, RetroAchievements chosen (signed out: Sign in, #90)"),
             ("settings-integrations-sgdb", "Settings > Integrations, SteamGridDB chosen (its switch and key, #90)"),
@@ -257,8 +259,8 @@ RUNS = [
             ("settings-integrations-cocoon", "Settings > Integrations, Cocoon FE chosen (#53)"),
             ("settings-integrations-esde", "Settings > Integrations, ES-DE chosen (not installed here: its row greyed)"),
             ("settings-system", "Settings > System"),
-            ("help", "Help (SELECT): General"),
-            ("help-games", "Help: Supported Games"),
+            ("help-games", "Help (SELECT): Supported Games, scrolled at one size of text (#133)"),
+            ("help", "Help: General"),
         ],
         "script": ["60 SHOT:list-grid"] + VIEW + ["+10 SHOT:list-list"] + press("START") +
                   ["+16 SHOT:settings"] + press("A") + ["+16 SHOT:settings-in-game"] + press("B") +
@@ -267,13 +269,13 @@ RUNS = [
                   press("DOWN") + ["+10 SHOT:settings-appearance-logos"] +
                   press("DOWN") + ["+10 SHOT:settings-appearance-achievements"] + press("B") +
                   press("LEFT") + press("DOWN") + press("A") + ["+16 SHOT:settings-screens"] + press("B") +
-                  press("RIGHT") + press("A") + ["+16 SHOT:settings-controls"] + press("B") +
+                  press("RIGHT") + press("A") + ["+16 SHOT:settings-controls", "+4 PTR:1,1,400,600", "+2 PTR:3,1,400,580", "+2 PTR:3,1,400,530", "+10 SHOT:settings-controls-cut", "+4 PTR:2,1,400,530", "+40 -"] + press("B") +
                   press("LEFT") + press("DOWN") + press("A") + ["+16 SHOT:settings-speed"] + press("B") +
                   press("RIGHT") + press("A") + ["+16 SHOT:settings-integrations"] + press("DOWN") + ["+10 SHOT:settings-integrations-sgdb"] +
                   press("DOWN") + ["+10 SHOT:settings-integrations-launchbox"] +
                   press("DOWN") + ["+10 SHOT:settings-integrations-cocoon"] + press("DOWN") + ["+10 SHOT:settings-integrations-esde"] + press("B") +
                   press("DOWN") + press("A") + ["+16 SHOT:settings-system"] + press("B") + press("B") +
-                  press("SELECT") + ["+20 SHOT:help"] + press("R") + ["+16 SHOT:help-games"],
+                  press("SELECT") + ["+20 SHOT:help-games"] + press("R") + ["+16 SHOT:help"],
     },
     {
         # a game's page (#170): Super Metroid as a first run left it (a quick state, the save made on

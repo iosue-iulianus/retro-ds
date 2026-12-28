@@ -340,7 +340,10 @@ Home button, which goes to its home screen, never to RetroDS.
 own on Android too): Settings > System > Folders' folders and the setup's
 Your games on Android, RetroArch's state folder on Linux. The folder shown
 under the heading, its folders as rows (Up to the one above first), how
-many games of its kind (or RetroArch states) it holds over the buttons:
+many games of its kind (or RetroArch states) it holds over the buttons
+(#260: those in its subfolders too, as deep as the game list looks, since a
+disc is often kept in a folder of its own; counted a little each frame, "12+"
+until it's all counted, and "No PlayStation games here" only then):
 Back at the bottom left, Automatic in the middle (when a folder was chosen
 by hand), **Use this folder** lit at the right (Start too). A opens a
 folder, B goes up, L1 / R1 a screenful, a drag scrolls. On Android it reads
@@ -406,7 +409,7 @@ open on the list's screen (`hint()`, `draw_hint_pill` in `library.c`):
 | Settings' first page, System, Updates, Folders | A Choose, B Back |
 | a page of rows, a two-pane page | A Change on a setting (A Choose on a group, an action or Back), B Back |
 | Look and Feel's Unlock sound rows | A Change, B Back, X Preview |
-| Help | B Back, L1 R1 Tabs (A Choose first on Supported Games) |
+| Help | A Choose, B Back, L1 R1 Tabs (no A Choose on General) |
 | the art picker | A Choose (A Change on Layout), B Back, L1 R1 Tabs |
 | the update screen, a new version | D-pad Scroll (while What's new has more), A Update now, B Later, X Skip |
 | Hotkeys, Map Buttons' list | A Change, B Back (none while a button is awaited) |
@@ -420,12 +423,39 @@ width eases to the new one's. A sample notice along the bottom sits above
 the pill. With one screen there is no pill, and the Unlock sound rows'
 notes end "X plays it."
 
+**Scrolling** (#266, the owner, Dec 27, 2026: *"There is no spring or
+'trackball' nature to it. Once you lift your finger scrolling stops."*):
+every list moves by one scroller, `scroll.c`: the game list, Settings' pages,
+the setup's rows, Help, What's new, the folder picker, the art picker, the
+pause menu's rows, cheats, patches and the achievements. It follows the
+finger, carries on when it lifts and slows down; a flick on a moving list
+adds to its speed. A touch stops a moving list, and that touch chooses
+nothing. Past an end it gives way less and less, then springs back; the bar
+gets shorter meanwhile. Rows come to rest whole. The D-pad's selection moves
+at once and the list glides after it. In a list that scrolls, a row is used
+when the finger is let go on it, so a drag that starts on a row changes
+nothing. The list draws at `scroll_at`, tells `scroll_bounds` how long it
+is, and hands it the finger (`scroll_down`, `scroll_move`, `scroll_up`: true
+when the touch wasn't a tap); a list of rows alike uses `ScrollRows`. Speeds
+are in millimetres, and the place comes from the time, so it's the same on
+every screen and at 60 and 120 Hz. The game list and the art picker load no
+pictures for what's flicked past too fast to see. The games' own pages and
+maps keep each game's design.
+
 **L1 / R1 beside the tabs** (#107, the owner, Dec 11, 2026): Help's tabs
 and the art picker's have the L1 and R1 keys at either end, as the pause
 menu's tab bar does; L1 / R1 switch tabs, going round from the last to
 the first (#123), and a tap on a tab still does. The keys' letters, there
 and in the pill, are in the player's Color, as A and B (the owner, Dec 13,
 2026).
+**Help opens on Supported Games,** its left tab, General on the right (the
+owner, Dec 27, 2026). The games are set at one size, Settings' notes', however
+many there are, and scroll (the owner, Dec 24, 2026, #133: *"we should just
+make this scrollable"*): a finger dragged, or up and down on the D-pad,
+which repeats held; a bar at the right as on Settings' pages. Left and
+right choose Back or the list's switch. Another tab, or Help opened again,
+starts at the top. General's five entries don't scroll: they're set
+smaller until they fit.
 The two-pane pages show none, by their groups or in the pill (the owner,
 Dec 12, 2026: their groups aren't a bar of tabs).
 
@@ -798,12 +828,14 @@ desktop the row is there only in a scripted run; `RETRODS_HAPTICS=0` or
 
 **Run-ahead** (#135; Off, 1 frame or 2; a game can have its own): a press
 shows on the game's screen that many frames sooner. **2 frames by
-default on the Retroid Pocket Duo and the AYN Thor, Off on every other
-device** (the owner, Dec 17, 2026, amended Dec 20, #188: too heavy for
-the Duo Lite's chip, #187). The Duo is known by its chip (`CQ7790S`,
+default on the Retroid Pocket Duo and the AYN Thor with the Snapdragon 8
+Gen 2, Off on every other device** (the owner, Dec 17, 2026, amended Dec
+20, #188: too heavy for the Duo Lite's chip, #187; and Dec 27, #257: the
+Thor Lite has the older Snapdragon 865). The Duo is known by its chip (`CQ7790S`,
 `ro.soc.model`), not its model name, which the Duo Lite's starts with;
-the Thor by its model, "Thor", and maker, "AYN" (`retrodx.c`'s
-`retrodx_runs_ahead`). A value the player set is kept. On any other
+the Thor by its model, "Thor", its maker, "AYN", and its chip (`SM8550` or
+`QCS8550`, the 8 Gen 2's names: a Thor that gives any other, or none,
+starts Off) (`retrodx.c`'s `retrodx_runs_ahead`). A value the player set is kept. On any other
 device the row's note says why it's off: "Less input delay, more work
 for the device. Off by default on this device: it can be too heavy for
 its chip. Try 1 frame first." Each

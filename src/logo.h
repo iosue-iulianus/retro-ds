@@ -15,6 +15,10 @@
  * or the logo couldn't be found. */
 bool logo_extract(const char* romPath, const char* gameCode, const char* outPng);
 
+/* Nothing to see in an RGBA picture: all of it clear, or what's left one
+ * colour (the title didn't come up). */
+bool logo_blank(const uint8_t* rgba, int w, int h);
+
 /* Background queue: extracts outPng if it doesn't exist yet. */
 void logo_request(const char* romPath, const char* gameCode, const char* outPng);
 /* Changes every time a queued logo finishes; compare to know when to reload. */

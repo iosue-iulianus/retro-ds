@@ -238,7 +238,11 @@ are any.
   device by name, the Duo by its chip (CQ7790S: the Duo Lite's model name
   starts with the Duo's) and the Thor by its model and maker
   (`retrodx.c`'s table, `retrodx_runs_ahead`); a player can turn it on on
-  any device, and a value they set themselves is kept. The row's note
+  any device, and a value they set themselves is kept. **Of the Thors, only
+  where the chip is known to be the faster one** (Dec 27, 2026, #257): the
+  Thor Lite has the older Snapdragon 865, and nobody knows yet what it
+  calls itself, so a Thor that doesn't name the Snapdragon 8 Gen 2 starts
+  Off, and RetroDX recommends nothing for it. The row's note
   says why it's off on such a device. **Off, 1 or 2 frames, no more:** *"2 is the
   max run ahead we should strive for"* (the games here answer a press in
   3 or 4 frames of their own, and the Duo doesn't hold 3 on bsnes). **Not
@@ -596,6 +600,13 @@ The menus as they are today are `docs/MENUS.md`; this is why.
   only what is hard to read, text under 3:1 and icons under 2:1, and a
   selected item that can't be told from the rest; not WCAG's 4.5:1.
   "We're splitting hairs: a simple emulator for a few hundred people."
+- **Every list carries on after the finger and springs back at its ends**
+  (Dec 27, 2026, #266): *"In general our scrolling feels like a device from
+  2005. There is no spring or 'trackball' nature to it. Once you lift your
+  finger scrolling stops."* One scroller for all of them (`docs/MENUS.md`,
+  Scrolling), no setting for it, at the usual strength of three tried on
+  the Duo (0.998 of its speed each millisecond); the games' own pages and maps keep each
+  game's design.
 - **Help's General tab asks players to report issues on GitHub** (Dec 7,
   2026).
 - **The older pages in the current design** (Dec 18, 2026, #157; the

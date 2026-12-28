@@ -694,7 +694,8 @@ def run_app(case, args, workdir, res):
                      every_frame=case.get("every_frame", False), home=home, extra_roms=extra,
                      fill_games=case.get("fill_games", 0), paced=case.get("paced", False), folders=case.get("folders"), disc=disc,
                      fill_discs=case.get("fill_discs"),
-                     test_rom=case.get("test_rom"), test_logo=case.get("test_logo"), test_patch=case.get("test_patch"))
+                     test_rom=case.get("test_rom"), test_logo=case.get("test_logo"), test_patch=case.get("test_patch"),
+                     made_files=case.get("made_files"))
     finally:
         if srv:
             srv.terminate()

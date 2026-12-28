@@ -19,6 +19,7 @@
 #include "ra.h"
 #include "sound.h"
 #include "bezel.h"
+#include "scroll.h"
 #include "stb_image_write.h"
 #include <dirent.h>
 #include <limits.h>
@@ -47,11 +48,10 @@ int pages[N_PAGES][PAGE_ITEMS], pageLen[N_PAGES], curPage;
 const char* rowKeys[N_PAGES][ROW_MAX]; /* a settings page's rows: the settings' keys, or "@name" for a button that opens something */
 int rowN[N_PAGES];
 static int rowSel;     /* 0: the This game / All games bar; 1...: the rows */
-static int rowTop;     /* the first row shown (0-based; the rows before it are scrolled off) */
+static Scroll rowScroll = { .name = "the page's rows" };
+static int rowSeen = -1; /* the row last brought into view (scroll_row_follow) */
 static bool scopeAll;  /* the bar: changes go to all games */
 static int rowPressed = -1;
-static int rowDragY;       /* where a finger last moved the list from */
-static bool rowDragged;    /* the finger scrolled the list: not a tap */
 static bool page_is_rows(int p) {
 	return p >= PG_SCREENS;
 }
@@ -365,10 +365,9 @@ bool cheatsOpen;
 static bool achOpen;
 static bool achPressed; /* (a finger down on the page, not the header) */
 static int cheatSel;                 /* row index */
-static int cheatScroll;              /* pixels */
+static Scroll cheatScroll = { .name = "the cheats" };
 static int cheatRows[CHEAT_MAX_FILES + 1024], nCheatRows; /* >= 0 cheat index, < 0 file header (-1 - file) */
-static int cheatPressRow = -1, cheatPressY, cheatPressScroll;
-static bool cheatDragging;
+static int cheatPressRow = -1;
 
 static void build_cheat_rows(void) {
 	nCheatRows = 0;
@@ -400,16 +399,21 @@ static CheatGeom cheat_geom(int scr) {
 	return g;
 }
 
-static int cheat_max_scroll(const CheatGeom* g) {
-	return SDL_max(0, nCheatRows * (g->rowH + g->gap) - g->gap - g->listH);
+/* how long the list is, for its scroller: n rows (the patches' too) */
+static void cheat_bounds(Scroll* s, int scr, const CheatGeom* g, int n) {
+	scroll_bounds(s, scr, (float) (n * (g->rowH + g->gap) - g->gap), (float) g->listH, 0);
+}
+/* its bar, at the screen's edge */
+static void cheat_bar(Scroll* s, int scr, const CheatGeom* g) {
+	float px = g->px;
+	if (s->max > 0) ui_fill_round(scr, scroll_thumb(s, (SDL_Rect) { screens[scr].rect.w - px * 4, g->top, px * 2, g->listH }, px * 6), C_BTN_EDGE, px);
 }
 
 static void cheat_keep_visible(int scr) {
 	CheatGeom g = cheat_geom(scr);
 	int y = cheatSel * (g.rowH + g.gap);
-	if (y < cheatScroll) cheatScroll = y;
-	if (y + g.rowH > cheatScroll + g.listH) cheatScroll = y + g.rowH - g.listH;
-	cheatScroll = SDL_clamp(cheatScroll, 0, cheat_max_scroll(&g));
+	cheat_bounds(&cheatScroll, scr, &g, nCheatRows);
+	scroll_show(&cheatScroll, (float) y, (float) (y + g.rowH));
 }
 
 static void cheat_move(int dir) {
@@ -429,7 +433,7 @@ static void open_cheats(void) {
 	build_cheat_rows();
 	cheatsOpen = true;
 	cheatSel = 0;
-	cheatScroll = 0;
+	scroll_set(&cheatScroll, 0);
 	if (nCheatRows && cheatRows[0] < 0) cheat_move(1);
 	cheatPressRow = -1;
 }
@@ -453,7 +457,8 @@ static void toggle_cheat(int row) {
 static int cheat_row_at(int scr, int x, int y) {
 	CheatGeom g = cheat_geom(scr);
 	if (y < g.top || y >= g.top + g.listH || x < g.x || x >= g.x + g.w) return -1;
-	int ly = y - g.top + cheatScroll;
+	int ly = y - g.top + scroll_at(&cheatScroll);
+	if (ly < 0) return -1;
 	int row = ly / (g.rowH + g.gap);
 	if (ly % (g.rowH + g.gap) >= g.rowH || row >= nCheatRows) return -1;
 	return row;
@@ -474,6 +479,7 @@ static void fit_text(char* out, size_t size, int font, int capPx, const char* s,
 
 static void draw_cheats(int scr) {
 	CheatGeom g = cheat_geom(scr);
+	cheat_bounds(&cheatScroll, scr, &g, nCheatRows);
 	SDL_Rect r = screens[scr].rect;
 	float px = g.px;
 	int rad = menu_geom(scr).rad, cap = menu_geom(scr).cap;
@@ -491,7 +497,7 @@ static void draw_cheats(int scr) {
 	int pillW = ui_label_width(scr, tcap, "Off") + px * 8;
 	int nameW = g.w - pillW - px * 10;
 	for (int i = 0; i < nCheatRows; ++i) {
-		int y = g.top + i * (g.rowH + g.gap) - cheatScroll;
+		int y = g.top + i * (g.rowH + g.gap) - scroll_at(&cheatScroll);
 		if (y + g.rowH <= g.top || y >= g.top + g.listH) continue;
 		char line[300];
 		if (cheatRows[i] < 0) {
@@ -519,13 +525,7 @@ static void draw_cheats(int scr) {
 	}
 	ui_clip(scr, NULL);
 	/* scroll bar */
-	int maxS = cheat_max_scroll(&g);
-	if (maxS > 0) {
-		int total = g.listH + maxS;
-		int bh = SDL_max(px * 6, g.listH * g.listH / total);
-		int by = g.top + (g.listH - bh) * cheatScroll / maxS;
-		ui_fill_round(scr, (SDL_Rect) { r.w - px * 4, by, px * 2, bh }, C_BTN_EDGE, px);
-	}
+	cheat_bar(&cheatScroll, scr, &g);
 	/* footer: the selected cheat's whole name when the row had to cut it */
 	if (cheatSel >= 0 && cheatSel < nCheatRows && cheatRows[cheatSel] >= 0 &&
 	    ui_font_width(TF_BODY, tcap, cheats.items[cheatRows[cheatSel]].desc) > nameW) {
@@ -593,11 +593,11 @@ typedef struct {
 	int chain;      /* (on) 0 applies, 1 applies but shares bytes with one above, 2 fails where it is */
 } PatchRow;
 static PatchRow patchRows[PATCH_ROWS + 8];
-static int nPatchRows, patchSel, patchScroll, patchArmed = -1;
+static int nPatchRows, patchSel, patchArmed = -1;
+static Scroll patchScroll = { .name = "the patches" };
 bool patchesOpen, patchMoving;
 static char patchNote[300];
-static int patchPressRow = -1, patchPressY, patchPressScroll;
-static bool patchDragging;
+static int patchPressRow = -1;
 
 static PatchRow* patch_row_add(int kind, const char* file, const char* label, const char* note, bool usable) {
 	if (nPatchRows >= PATCH_ROWS + 8) return NULL;
@@ -884,7 +884,8 @@ static void open_patches(void) {
 	memset(patchInfo, 0, sizeof(patchInfo));
 	nPatchInfo = 0;
 	nPatchRows = 0;
-	patchSel = patchScroll = 0;
+	patchSel = 0;
+	scroll_set(&patchScroll, 0);
 	patchArmed = -1;
 	patchMoving = false;
 	patchNote[0] = 0;
@@ -936,16 +937,11 @@ static bool patch_row_text_only(int kind) {
 	return kind == PR_HEADER || kind == PR_SUMMARY || kind == PR_EMPTY;
 }
 
-static int patch_max_scroll(const CheatGeom* g) {
-	return SDL_max(0, nPatchRows * (g->rowH + g->gap) - g->gap - g->listH);
-}
-
 static void patch_keep_visible(int scr) {
 	CheatGeom g = cheat_geom(scr);
 	int y = patchSel * (g.rowH + g.gap);
-	if (y < patchScroll) patchScroll = y;
-	if (y + g.rowH > patchScroll + g.listH) patchScroll = y + g.rowH - g.listH;
-	patchScroll = SDL_clamp(patchScroll, 0, patch_max_scroll(&g));
+	cheat_bounds(&patchScroll, scr, &g, nPatchRows);
+	scroll_show(&patchScroll, (float) y, (float) (y + g.rowH));
 }
 
 /* the one picked up (X) a place up or down among the ones on */
@@ -1120,7 +1116,8 @@ static bool patch_on_number(int scr, int row, int x) {
 static int patch_row_at(int scr, int x, int y) {
 	CheatGeom g = cheat_geom(scr);
 	if (y < g.top || y >= g.top + g.listH || x < g.x || x >= g.x + g.w) return -1;
-	int ly = y - g.top + patchScroll;
+	int ly = y - g.top + scroll_at(&patchScroll);
+	if (ly < 0) return -1;
 	int row = ly / (g.rowH + g.gap);
 	if (ly % (g.rowH + g.gap) >= g.rowH || row >= nPatchRows) return -1;
 	return row;
@@ -1128,6 +1125,7 @@ static int patch_row_at(int scr, int x, int y) {
 
 static void draw_patches(int scr) {
 	CheatGeom g = cheat_geom(scr);
+	cheat_bounds(&patchScroll, scr, &g, nPatchRows);
 	SDL_Rect r = screens[scr].rect;
 	float px = g.px;
 	int rad = menu_geom(scr).rad, cap = menu_geom(scr).cap;
@@ -1144,7 +1142,7 @@ static void draw_patches(int scr) {
 	int pillW = ui_label_width(scr, tcap, "Restart") + px * 8;
 	int nameW = g.w - pillW - px * 10;
 	for (int i = 0; i < nPatchRows; ++i) {
-		int y = g.top + i * (g.rowH + g.gap) - patchScroll;
+		int y = g.top + i * (g.rowH + g.gap) - scroll_at(&patchScroll);
 		if (y + g.rowH <= g.top || y >= g.top + g.listH) continue;
 		const PatchRow* pr = &patchRows[i];
 		char line[300];
@@ -1180,13 +1178,7 @@ static void draw_patches(int scr) {
 		         gold ? (SDL_Color) { 20, 16, 36, 255 } : on ? C_TEXT : (SDL_Color) { 160, 156, 184, 255 });
 	}
 	ui_clip(scr, NULL);
-	int maxS = patch_max_scroll(&g);
-	if (maxS > 0) {
-		int total = g.listH + maxS;
-		int bh = SDL_max(px * 6, g.listH * g.listH / total);
-		int by = g.top + (g.listH - bh) * patchScroll / maxS;
-		ui_fill_round(scr, (SDL_Rect) { r.w - px * 4, by, px * 2, bh }, C_BTN_EDGE, px);
-	}
+	cheat_bar(&patchScroll, scr, &g);
 	/* footer: what was just done or asked, else what the selected row is */
 	const char* foot = patchNote[0] ? patchNote : (patchSel >= 0 && patchSel < nPatchRows ? patchRows[patchSel].note : "");
 	if (foot[0]) ui_font_wrap(scr, TF_BODY, px * 6, g.footY - tcap / 2, r.w - px * 12, tcap, foot, C_GOLD);
@@ -1477,7 +1469,7 @@ void set_page(int page) {
 	menuNote[0] = 0;
 	armedItem = -1;
 	rowSel = page_is_rows(page) ? 1 : 0; /* (This game: its first row, there's no bar) */
-	rowTop = 0;
+	scroll_set(&rowScroll, 0), rowSeen = -1;
 	rowPressed = -1;
 }
 
@@ -1938,24 +1930,32 @@ bool game_has(const Setting* st) {
 	return st->field == SF_FF ? game_has_key("fast_forward") || game_has_key("ff_speed") : game_has_key(st->key);
 }
 
+/* the settings' rows (0 the first), where they're scrolled to */
+static ScrollRows srows(int scr) {
+	MenuGeom g = menu_geom(scr);
+	/* the rows, on their panel: in from the screen's sides, a little closer
+	 * together than the buttons, a gap between the bar and the panel (the
+	 * owner, Dec 7, 2026: more room) */
+	int in = (int) (ui_px(scr) * 5), n = rowN[curPage];
+	ScrollRows r = { scr, { g.margin + in, g.top + g.h + g.gap * 2 + g.pad / 2, g.w - in * 2, g.h * 9 / 10 }, (g.h + g.gap) * 9 / 10, n, SDL_min(n, ROW_VIS) };
+	return r;
+}
 /* row i (0 the bar, 1... the settings) on screen; a row scrolled off sits above or below the rows shown */
 static SDL_Rect srow_rect(int scr, int i) {
 	MenuGeom g = menu_geom(scr);
 	if (i == 0) return (SDL_Rect) { g.margin, g.top, g.w, g.h }; /* (the This game / All games bar) */
-	/* the rows, on their panel: in from the screen's sides, a little closer
-	 * together than the buttons, a gap between the bar and the panel (the
-	 * owner, Dec 7, 2026: more room) */
-	int slot = i - rowTop - 1, in = (int) (ui_px(scr) * 5), pitch = (g.h + g.gap) * 9 / 10, h = g.h * 9 / 10;
-	return (SDL_Rect) { g.margin + in, g.top + g.h + g.gap * 2 + g.pad / 2 + slot * pitch, g.w - in * 2, h };
+	ScrollRows r = srows(scr);
+	return scroll_row(&rowScroll, &r, i - 1);
 }
-static bool srow_shown(int i) {
-	return i == 0 || (i > rowTop && i <= rowTop + ROW_VIS);
+static bool srow_shown(int scr, int i) {
+	ScrollRows r = srows(scr);
+	return i == 0 || scroll_row_seen(&rowScroll, &r, i - 1);
 }
-/* the selected row kept on screen */
+/* the selected row kept on screen (the bar needs none) */
 static void rows_scroll_to_sel(void) {
-	if (rowSel >= 1 && rowSel <= rowTop) rowTop = rowSel - 1;
-	if (rowSel > rowTop + ROW_VIS) rowTop = rowSel - ROW_VIS;
-	rowTop = SDL_clamp(rowTop, 0, SDL_max(0, rowN[curPage] - ROW_VIS));
+	ScrollRows r = srows(ui_touch_screen());
+	scroll_rows(&rowScroll, &r);
+	if (rowSel) scroll_row_follow(&rowScroll, &r, rowSel - 1, &rowSeen);
 }
 /* the bar's halves, between the L2 and R2 keys at its ends (#123) */
 static SDL_Rect scope_rect(int scr, int half) {
@@ -2093,18 +2093,18 @@ static void draw_rows_page(int scr, const MenuGeom* mg) {
 	}
 	const char* note = NULL;
 	bool noteGold = false;
-	rowTop = SDL_clamp(rowTop, 0, SDL_max(0, n - ROW_VIS));
+	ScrollRows sr = srows(scr);
+	scroll_rows(&rowScroll, &sr);
 	/* the rows on a glass panel, as text with a faint line between them,
 	 * the selected one a key (as Settings on the game list) */
 	{
-		int first = -1, last = -1;
-		for (int i = 1; i <= n; ++i)
-			if (srow_shown(i)) last = i, first = first < 0 ? i : first;
-		if (first > 0) {
-			SDL_Rect a = srow_rect(scr, first), z = srow_rect(scr, last);
+		if (n > 0) {
+			SDL_Rect a = sr.first;
 			int pad = mg->pad / 2, side = (int) (ui_px(scr) * 3);
-			ui_panel(scr, (SDL_Rect) { a.x - side, a.y - pad, a.w + side * 2, z.y + z.h - a.y + pad * 2 }, rad);
-			for (int i = first; i < last; ++i) {
+			ui_panel(scr, (SDL_Rect) { a.x - side, a.y - pad, a.w + side * 2, (sr.shown - 1) * sr.pitch + a.h + pad * 2 }, rad);
+			scroll_rows_clip(&rowScroll, &sr, true);
+			for (int i = 1; i < n; ++i) {
+				if (!srow_shown(scr, i) || !srow_shown(scr, i + 1)) continue;
 				SDL_Rect r0 = srow_rect(scr, i), r1 = srow_rect(scr, i + 1);
 				if (i != rowSel && i + 1 != rowSel) ui_group_line(scr, r0.x + mg->pad, (r0.y + r0.h + r1.y) / 2, r0.w - mg->pad * 2);
 			}
@@ -2112,7 +2112,7 @@ static void draw_rows_page(int scr, const MenuGeom* mg) {
 	}
 	for (int i = 1; i <= n; ++i) {
 		rowTagOn[i] = false;
-		if (!srow_shown(i)) continue;
+		if (!srow_shown(scr, i)) continue;
 		SDL_Rect r = srow_rect(scr, i);
 		bool sel = i == rowSel;
 		if (sel) ui_key(scr, r, rad, KEY_SEL);
@@ -2175,18 +2175,17 @@ static void draw_rows_page(int scr, const MenuGeom* mg) {
 			}
 		}
 	}
+	scroll_rows_clip(&rowScroll, &sr, false);
 	if (menuNote[0]) note = menuNote, noteGold = true;
 	else if (rowSel == 0) note = scopeAll ? N_("Changes here are saved for all games") : N_("Changes here are saved for this game only");
 	if (n > ROW_VIS) {
 		/* more rows than fit: a bar at the right edge, where the rows are in the list */
-		SDL_Rect a = srow_rect(scr, rowTop + 1), z = srow_rect(scr, rowTop + ROW_VIS);
-		int bw = SDL_max(2, mg->margin / 2), bx = screens[scr].rect.w - mg->margin + (mg->margin - bw) / 2;
-		int th = z.y + z.h - a.y;
-		ui_fill_round(scr, (SDL_Rect) { bx, a.y, bw, th }, (SDL_Color) { 60, 56, 84, 255 }, bw / 2);
-		int bh = SDL_max(bw * 3, th * ROW_VIS / n), by = a.y + (th - bh) * rowTop / SDL_max(1, n - ROW_VIS);
-		ui_fill_round(scr, (SDL_Rect) { bx, by, bw, bh }, ui_value_color(false), bw / 2);
+		int bw = SDL_max(2, mg->margin / 2);
+		scroll_rows_bar(&rowScroll, &sr, screens[scr].rect.w - mg->margin + (mg->margin - bw) / 2, bw);
 	}
-	if (note) draw_row_note(scr, mg, srow_rect(scr, SDL_min(n, rowTop + ROW_VIS)), note, noteGold);
+	SDL_Rect last = sr.first; /* (the last row's place) */
+	last.y += (sr.shown - 1) * sr.pitch;
+	if (note) draw_row_note(scr, mg, last, note, noteGold);
 }
 
 /* The tabs' pictures, drawn from rectangles on a 24 x 24 grid (nothing to
@@ -3139,25 +3138,24 @@ static void rows_input(void) {
  * takes this game's value away, the rest steps forward) */
 static void rows_touch(const Pointer* p) {
 	int n = rowN[curPage];
+	ScrollRows r = srows(p->screen);
+	scroll_rows(&rowScroll, &r);
 	if (p->kind == 1) {
 		ignorePointerUp = false;
 		rowPressed = -1;
 		for (int h = 0; h < 2 && curPage != PG_THISGAME; ++h)
 			if (in_rect(scope_rect(p->screen, h), p->x, p->y)) scopeAll = h == 1, rowSel = 0, menuNote[0] = 0, ignorePointerUp = true;
-		for (int i = 1; i <= n; ++i)
-			if (srow_shown(i) && !row_skipped(i) && in_rect(srow_rect(p->screen, i), p->x, p->y)) rowPressed = i, rowSel = i, rowDragY = p->y, rowDragged = false;
-		if (rowPressed < 0) rowDragY = p->y, rowDragged = false;
-	} else if (p->kind == 3 && n > ROW_VIS) {
-		/* a finger dragged up or down moves the list a row at a time, and no longer counts as a tap */
-		int step = SDL_max(1, srow_rect(p->screen, 2).y - srow_rect(p->screen, 1).y);
-		if (abs(p->y - rowDragY) >= step) {
-			rowTop = SDL_clamp(rowTop + (p->y < rowDragY ? 1 : -1), 0, n - ROW_VIS);
-			rowDragY = p->y, rowDragged = true;
-			ignorePointerUp = true;
-		}
+		if (n > ROW_VIS && !ignorePointerUp) scroll_down(&rowScroll, p->y);
+		rowPressed = scroll_row_hit(&rowScroll, &r, p->x, p->y) + 1;
+		if (rowPressed < 1 || row_skipped(rowPressed)) rowPressed = -1;
+		else if (n <= ROW_VIS) rowSel = rowPressed; /* (rows that scroll: chosen when it's let go, so a drag from one chooses nothing) */
+	} else if (p->kind == 3) {
+		scroll_move(&rowScroll, p->y);
 	} else if (p->kind == 2) {
 		int i = rowPressed;
-		if (!ignorePointerUp && !rowDragged && i >= 1 && srow_shown(i) && in_rect(srow_rect(p->screen, i), p->x, p->y)) {
+		bool dragged = scroll_up(&rowScroll, p->y);
+		if (!ignorePointerUp && !dragged && i >= 1 && scroll_row_hit(&rowScroll, &r, p->x, p->y) + 1 == i) {
+			rowSel = i;
 			const char* key = rowKeys[curPage][i - 1];
 			if (key[0] != '@' && rowTagOn[i] && in_rect(rowTag[i], p->x, p->y)) row_reset(key);
 			else row_change(key, key[0] != '@' && in_rect(rowBack[i], p->x, p->y) ? -1 : 1, scopeAll);
@@ -3476,7 +3474,6 @@ bool menu_touch(Pointer p, enum GameExit* exitTo) {
 		return done;
 	}
 	if (patchesOpen) {
-		float px = ui_px(p.screen);
 		if (p.kind == 1) {
 			if (tab_at(p.screen, p.x, p.y, 2) == 0) {
 				patchesOpen = false; /* Back */
@@ -3484,17 +3481,12 @@ bool menu_touch(Pointer p, enum GameExit* exitTo) {
 				return done;
 			}
 			patchPressRow = patch_row_at(p.screen, p.x, p.y);
-			patchPressY = p.y;
-			patchPressScroll = patchScroll;
-			patchDragging = false;
+			scroll_down(&patchScroll, p.y);
 			ignorePointerUp = false;
 		} else if (p.kind == 3 && patchPressRow != -2) {
-			if (abs(p.y - patchPressY) > px * 4) patchDragging = true;
-			if (patchDragging) {
-				CheatGeom g = cheat_geom(p.screen);
-				patchScroll = SDL_clamp(patchPressScroll - (p.y - patchPressY), 0, patch_max_scroll(&g));
-			}
+			scroll_move(&patchScroll, p.y);
 		} else if (p.kind == 2) {
+			bool patchDragging = scroll_up(&patchScroll, p.y);
 			int row = patch_row_at(p.screen, p.x, p.y);
 			if (!ignorePointerUp && !patchDragging && row >= 0 && row == patchPressRow && patchMoving) {
 				/* moving one: where it goes (another that's on), else put it down */
@@ -3517,7 +3509,6 @@ bool menu_touch(Pointer p, enum GameExit* exitTo) {
 				}
 			}
 			patchPressRow = -2;
-			patchDragging = false;
 			ignorePointerUp = false;
 		}
 		return done;
@@ -3586,7 +3577,6 @@ bool menu_touch(Pointer p, enum GameExit* exitTo) {
 		return done;
 	}
 	if (cheatsOpen) {
-		float px = ui_px(p.screen);
 		if (p.kind == 1) {
 			if (tab_at(p.screen, p.x, p.y, 2) == 0) {
 				cheatsOpen = false; /* Back */
@@ -3594,24 +3584,18 @@ bool menu_touch(Pointer p, enum GameExit* exitTo) {
 				return done;
 			}
 			cheatPressRow = cheat_row_at(p.screen, p.x, p.y);
-			cheatPressY = p.y;
-			cheatPressScroll = cheatScroll;
-			cheatDragging = false;
+			scroll_down(&cheatScroll, p.y);
 			ignorePointerUp = false;
 		} else if (p.kind == 3 && cheatPressRow != -2) {
-			if (abs(p.y - cheatPressY) > px * 4) cheatDragging = true;
-			if (cheatDragging) {
-				CheatGeom g = cheat_geom(p.screen);
-				cheatScroll = SDL_clamp(cheatPressScroll - (p.y - cheatPressY), 0, cheat_max_scroll(&g));
-			}
+			scroll_move(&cheatScroll, p.y);
 		} else if (p.kind == 2) {
+			bool cheatDragging = scroll_up(&cheatScroll, p.y);
 			int row = cheat_row_at(p.screen, p.x, p.y);
 			if (!ignorePointerUp && !cheatDragging && row >= 0 && row == cheatPressRow && cheatRows[row] >= 0) {
 				cheatSel = row;
 				toggle_cheat(row);
 			}
 			cheatPressRow = -2;
-			cheatDragging = false;
 			ignorePointerUp = false;
 		}
 		return done;

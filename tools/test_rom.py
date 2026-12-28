@@ -9,7 +9,7 @@ tell its screen from the other.
 
 The suite makes one for a run, in the run's own folder (a case's
 "test_rom": its file's name; "test_logo": a made-up logo for it too, the
-player's "own" or a "scraped" one; "test_patch": a made-up patch beside a
+player's "own" or a "scraped" one, or a "blank" one of RetroDS's; "test_patch": a made-up patch beside a
 real game's ROM; look.run's options of those names).
 """
 import argparse
@@ -93,6 +93,13 @@ def logo(path, text="STARLIGHT COURIER"):
         d.text((x, 40), word, font=font, fill=(255, 255, 255, 255) if i % 2 == 0 else (255, 120, 64, 255), stroke_width=4, stroke_fill=(32, 48, 128, 255))
         x += int(font.getlength(word)) + 60
     img.save(path)
+    return path
+
+
+def blank_logo(path):
+    """a logo with nothing to see, as RetroDS before #208 kept one when a title didn't come up: all black"""
+    from PIL import Image
+    Image.new("RGBA", (208, 96), (0, 0, 0, 255)).save(path)
     return path
 
 
