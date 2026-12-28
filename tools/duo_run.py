@@ -45,7 +45,7 @@ What a run does:
 --set k=v      a setting for the run (run_ahead is 0 unless given: the pictures and
                frame times are the real frame's; run_ahead=default leaves the app's: 2 on the Duo)
 --env RETRODS_NAME=value   a variable for the run (a .testrun line), as a
-               case's "env" ("RETRODS_TEST_RETRODX=1 1000": NFL 2K5's start with a
+               case's "env" ("RETRODS_TEST_RETRODX=1<tab>1000": NFL 2K5's start with a
                stand-in, never the RetroDX on the Duo, #277)
 --soak MIN     no script: the game's soak (its case in tests/regress, the
                same seeded taps, swipes and presses) for MIN minutes, from
