@@ -43,6 +43,10 @@ float wipe_ease(float t);
  * the frame that's drawn next: that frame is drawn with the bare logo and
  * kept as the picture the band wipes away (wipe_snapshot_due). */
 void wipe_start(Config* c, const char* rom, bool fromList);
+/* the same, with the game's code: its console starts it (#267), where that can be */
+void wipe_start_code(Config* c, const char* rom, const char* code, bool fromList);
+/* the list's frame to keep is to be drawn without the game's logo (it glides from there) */
+bool wipe_logo_out(void);
 /* the list's frame now drawn is the one to keep (call before presenting it) */
 bool wipe_snapshot_due(void);
 void wipe_snapshot(void);
@@ -95,7 +99,8 @@ bool wipe_key_out(void);
 
 /* Closing a game to the list: the game's screens as now drawn (without its
  * menu) are kept, then the list's first frames show the band going back
- * (wipe_draw_over_list, after the list is drawn, before presenting). */
+ * (wipe_draw_over_list, after the list is drawn, before presenting). A game
+ * with a console (#267): the band goes back to it, and the start is undone. */
 void wipe_close(Config* c);
 void wipe_draw_over_list(void);
 

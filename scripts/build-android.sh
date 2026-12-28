@@ -63,6 +63,7 @@ VERSION=$(cat VERSION)
 LIC=android/app/src/main/assets/licenses
 rm -rf "$LIC" && mkdir -p "$LIC"
 cp LICENSE "$LIC/RETRODS-LICENSE.txt"
+cp assets/consoles/CREDITS.md "$LIC/3d-consoles-CC-BY-4.0.txt"
 cp "$CORES/bsnes/GPLv3.txt" "$LIC/bsnes-GPLv3.txt"
 SW="$CORES/swanstation"
 cp "$SW/LICENSE" "$LIC/swanstation-GPLv3.txt"

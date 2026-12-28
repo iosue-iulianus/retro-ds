@@ -100,6 +100,7 @@ typedef struct Config {
 	/* SteamGridDB (issue #37): the game list's art from steamgriddb.com, with
 	 * the player's own API key (sgdb.c); off by default */
 	bool sgdbOn;          /* steamgriddb */
+	bool launchbox;       /* launchbox: each game's printed disc or cartridge label, fetched once (gamepic.h, #267) */
 	char pauseMenu[12];   /* pause_menu: the Game page as "compact" (the slot's picture on a card, the rest as lists) or "gallery" (the slots as a strip of pictures) */
 	char sgdbLayout[8];   /* steamgriddb_layout: fill (the hero covers the top screen) | banner (all of it across the top) */
 	char sgdbLogo[16];    /* steamgriddb_logo: where the game's logo goes over it: left | bottomcentre | bottomright | centre | topleft | topcentre | right (bottom left, top right) */

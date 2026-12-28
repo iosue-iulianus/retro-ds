@@ -1,0 +1,56 @@
+/* The 3D consoles (#267, #269): the models tools/make_consoles.py bakes
+ * (assets/consoles), drawn live with a game's own disc or cartridge label on
+ * them, by SDL's OpenGL ES 2 renderer, as the CRT shaders are (crt.h).
+ * What moves is worked out by the caller (console_launch.c): a Con3DPose is
+ * one moment. Sizes: a console is 2 across, its middle at 0; x right, y up,
+ * z to the player; angles in radians. */
+#ifndef RETRODS_CON3D_H
+#define RETRODS_CON3D_H
+
+#include <SDL.h>
+#include <stdbool.h>
+
+typedef enum { CON_DREAMCAST, CON_PLAYSTATION, CON_SNES_US, CON_COUNT } Con3DKind;
+
+typedef struct {
+	int kind;              /* Con3DKind */
+	float eye[3], look[3]; /* the camera, 30 degrees high */
+	float exposure;        /* 0: black */
+	float lid;             /* how far it's open */
+	bool disc;             /* the disc is there */
+	float discMove[3], discTilt, discTurn, discSpin, discScale;
+	bool cart;             /* the cartridge is there */
+	float cartUp;          /* how far above its place in the slot */
+	float power[3];        /* how far the power button is moved */
+	float open, openTilt;  /* the one that opens the lid moved down; or, the Super Nintendo's, tipped on its bar */
+	float sink;            /* the whole console moved down (the cartridge's push) */
+	float turn;            /* the whole console turned round, under the same light */
+	float light, halo;     /* the power light, and what's round it: 0 to 1 */
+	float glow, glowAt[3]; /* the lamp in the console's color */
+	float floor;           /* the glow on the ground under it: 0 to 1 */
+} Con3DPose;
+
+/* the console's color (its glow, the wipe's band), 0 to 1 in linear light; its power light's */
+extern const float con3dGlow[CON_COUNT][3], con3dLight[CON_COUNT][3];
+
+/* This renderer can draw them (OpenGL ES 2). The log says why not, once. */
+bool con3d_can(SDL_Renderer* ren);
+/* Reads a console's file: slow (its pictures unpacked), no drawing, any thread.
+ * con3d_draw does it itself for one that isn't read yet. */
+void con3d_read(int kind);
+/* The game's own picture on the disc or in the label's slot (RGBA32, copied;
+ * NULL: none, plain grey), and for a cartridge the row of colors its label
+ * folds over the top with (RGBA32, one row) */
+void con3d_picture(const SDL_Surface* face, const SDL_Surface* fold);
+/* Draws a moment into dst (the renderer's coordinates, its viewport's), added
+ * to what's there: on black it's the picture itself. False: nothing drawn. */
+bool con3d_draw(SDL_Renderer* ren, SDL_Rect dst, const Con3DPose* p);
+/* how long the last con3d_draw's own work took, ms (the log) */
+double con3d_ms(void);
+/* the renderer is going, or its context was lost: made again when next used */
+void con3d_drop(void);
+/* Done with them for now. The one of this kind stays on the GPU, for a game's
+ * closing and the next start (-1: none); the rest's memory is given back. */
+void con3d_keep(int kind);
+
+#endif

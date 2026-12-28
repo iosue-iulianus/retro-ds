@@ -1539,6 +1539,10 @@ msgstr ""
 msgid "Deleted the settings of 1 game."
 msgstr ""
 
+#: src/config.c
+msgid "Disc and cartridge art"
+msgstr ""
+
 #: src/library.c src/mapper.c src/pause_menu.c
 msgid "Done"
 msgstr ""
@@ -4557,6 +4561,10 @@ msgstr ""
 
 #: src/config.c
 msgid "The picture of where you left off, in the corner of the art."
+msgstr ""
+
+#: src/config.c
+msgid "The printed disc or cartridge label of each of your games, for the console it starts in. From the LaunchBox Games Database: each is downloaded once and kept."
 msgstr ""
 
 #: src/library.c
