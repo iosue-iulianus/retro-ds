@@ -567,6 +567,1871 @@
      "match": "vmusync: Resident Evil \\- Code Veronica \\(T1204N\\): the Duo's card there"
     }
    ]
+  },
+  {
+   "id": "dc-set-list",
+   "rules": [
+    "DC-15"
+   ],
+   "expect": "#259: games on more than one disc in the list, once each: one with a folder for each disc, one as .chd in one folder, one with only its second disc there. Two with the same number that are disc 1 of 1 (a game and its patched copy) stay two.",
+   "state": "list",
+   "golden": [
+    "list"
+   ],
+   "settings": {
+    "save_dir": "",
+    "game_start_animation": "off"
+   },
+   "env": {
+    "RETRODS_NOW": "1798400000"
+   },
+   "fill_discs": {
+    "sets": [
+     {
+      "name": "A Two Disc Test",
+      "i": 7,
+      "of": 2,
+      "discs": [
+       1,
+       2
+      ]
+     },
+     {
+      "name": "B Two Disc Chd",
+      "i": 8,
+      "of": 2,
+      "discs": [
+       1,
+       2
+      ],
+      "form": "chd",
+      "where": "one"
+     },
+     {
+      "name": "C Later Disc Alone",
+      "i": 9,
+      "of": 2,
+      "discs": [
+       2
+      ]
+     },
+     {
+      "name": "D Same Number",
+      "i": 10,
+      "of": 1,
+      "discs": [
+       1
+      ]
+     },
+     {
+      "name": "E Same Number Patched",
+      "i": 10,
+      "of": 1,
+      "discs": [
+       1
+      ]
+     }
+    ]
+   },
+   "script": [
+    "60 SHOT:list"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "five and Code: Veronica",
+     "match": "^library: 6 game\\(s\\)"
+    },
+    {
+     "type": "log",
+     "what": "a folder for each disc: one game",
+     "match": "^library: A Two Disc Test: a game on 2 discs, 2 there"
+    },
+    {
+     "type": "log",
+     "what": ".chd in one folder: one game",
+     "match": "^library: B Two Disc Chd: a game on 2 discs, 2 there"
+    },
+    {
+     "type": "log",
+     "what": "only a later disc there: the game all the same",
+     "match": "^library: C Later Disc Alone: a game on 2 discs, 1 there"
+    },
+    {
+     "type": "no_log",
+     "what": "the same number, both disc 1 of 1: not a set",
+     "match": "Same Number.*a game on"
+    }
+   ]
+  },
+  {
+   "id": "dc-set-change",
+   "rules": [
+    "DC-16",
+    "DC-17"
+   ],
+   "expect": "#259: Change disc under Restart game names the disc that's in, asks (Put in Disc 2? in amber), and puts it in: the made-up game, which keeps asking the drive, reads disc 2's header. Disc 1's folder gets the one VMU card, disc 2's none. (The menu's time of day, bottom left, is left out of the comparison.)",
+   "state": "list",
+   "golden": [
+    "row",
+    "asks"
+   ],
+   "settings": {
+    "save_dir": "",
+    "game_start_animation": "off"
+   },
+   "env": {
+    "RETRODS_NOW": "1798400000"
+   },
+   "fill_discs": {
+    "sets": [
+     {
+      "name": "A Two Disc Test",
+      "i": 7,
+      "of": 2,
+      "discs": [
+       1,
+       2
+      ]
+     }
+    ]
+   },
+   "script": [
+    "30 X",
+    "+4 -",
+    "+90 PEEK:8C020124,8",
+    "+8 HOME",
+    "+4 -",
+    "+8 DOWN",
+    "+4 -",
+    "+8 DOWN",
+    "+4 -",
+    "+8 SHOT:row",
+    "+8 A",
+    "+4 -",
+    "+8 SHOT:asks",
+    "+8 A",
+    "+4 -",
+    "+30 SHOT:in",
+    "+80 PEEK:8C020124,8"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "disc 1 at first",
+     "match": "^script: peek 8C020124: 20 47 44 2D 52 4F 4D 31"
+    },
+    {
+     "type": "log",
+     "what": "disc 2, read by the game after the change",
+     "match": "^script: peek 8C020124: 20 47 44 2D 52 4F 4D 32"
+    },
+    {
+     "type": "log",
+     "what": "changed as the player asked",
+     "match": "^disc: 2 of 2 in \\(was 1\\), as the player asked"
+    },
+    {
+     "type": "log",
+     "what": "one card, beside disc 1",
+     "match": "^made card: A Two Disc Test, disc 1: new"
+    },
+    {
+     "type": "no_log",
+     "what": "none beside disc 2",
+     "match": "^made card: A Two Disc Test, disc 2"
+    }
+   ],
+   "golden_mask": [
+    [
+     320,
+     1970,
+     460,
+     2040
+    ]
+   ],
+   "sanitize": true
+  },
+  {
+   "id": "dc-set-undo",
+   "rules": [
+    "DC-16"
+   ],
+   "expect": "#259: after a disc change Undo reads Undo disc change, and goes back to the moment before with disc 1 in the drive again. (The menu's time of day, bottom left, is left out of the comparison.)",
+   "state": "list",
+   "golden": [
+    "undo"
+   ],
+   "settings": {
+    "save_dir": "",
+    "game_start_animation": "off"
+   },
+   "env": {
+    "RETRODS_NOW": "1798400000"
+   },
+   "fill_discs": {
+    "sets": [
+     {
+      "name": "A Two Disc Test",
+      "i": 7,
+      "of": 2,
+      "discs": [
+       1,
+       2
+      ]
+     }
+    ]
+   },
+   "script": [
+    "30 X",
+    "+4 -",
+    "+60 -",
+    "+8 HOME",
+    "+4 -",
+    "+8 DOWN",
+    "+4 -",
+    "+8 DOWN",
+    "+4 -",
+    "+8 A",
+    "+4 -",
+    "+8 A",
+    "+4 -",
+    "+90 PEEK:8C020124,8",
+    "+8 HOME",
+    "+4 -",
+    "+8 LEFT",
+    "+4 -",
+    "+8 DOWN",
+    "+4 -",
+    "+8 DOWN",
+    "+4 -",
+    "+8 SHOT:undo",
+    "+8 A",
+    "+4 -",
+    "+90 PEEK:8C020124,8"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "disc 2, then disc 1 again",
+     "match": "^script: peek 8C020124: 20 47 44 2D 52 4F 4D 32(?:.*\\n)*?script: peek 8C020124: 20 47 44 2D 52 4F 4D 31"
+    },
+    {
+     "type": "log",
+     "what": "disc 1 back in for the state",
+     "match": "^disc: 1 of 2 in \\(was 2\\), for a state"
+    }
+   ],
+   "golden_mask": [
+    [
+     320,
+     1970,
+     460,
+     2040
+    ]
+   ]
+  },
+  {
+   "id": "dc-set-continue",
+   "rules": [
+    "DC-18"
+   ],
+   "expect": "#259: the game was closed with disc 2 in; started again, it goes on with disc 2 in.",
+   "state": "list",
+   "golden": [],
+   "settings": {
+    "save_dir": "",
+    "game_start_animation": "off"
+   },
+   "env": {
+    "RETRODS_NOW": "1798400000"
+   },
+   "fill_discs": {
+    "sets": [
+     {
+      "name": "A Two Disc Test",
+      "i": 7,
+      "of": 2,
+      "discs": [
+       1,
+       2
+      ]
+     }
+    ]
+   },
+   "script": [
+    "30 X",
+    "+4 -",
+    "+90 PEEK:8C020124,8"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "its automatic state",
+     "match": "^load state: .*\\.auto\\.state: loaded"
+    },
+    {
+     "type": "log",
+     "what": "disc 2 in",
+     "match": "^script: peek 8C020124: 20 47 44 2D 52 4F 4D 32"
+    },
+    {
+     "type": "no_log",
+     "what": "disc 1",
+     "match": "^script: peek 8C020124: 20 47 44 2D 52 4F 4D 31"
+    }
+   ],
+   "before": {
+    "state": "list",
+    "settings": {
+     "save_dir": "",
+     "game_start_animation": "off"
+    },
+    "script": [
+     "30 X",
+     "+4 -",
+     "+60 -",
+     "+8 HOME",
+     "+4 -",
+     "+8 DOWN",
+     "+4 -",
+     "+8 DOWN",
+     "+4 -",
+     "+8 A",
+     "+4 -",
+     "+8 A",
+     "+4 -",
+     "+90 SHOT:before"
+    ]
+   }
+  },
+  {
+   "id": "dc-set-slot-other-disc",
+   "rules": [
+    "DC-18",
+    "DC-20"
+   ],
+   "expect": "#259: a slot saved on disc 2, loaded with disc 1 in: disc 2 goes in by itself. The VMU card, with saves on it, is copied to the backups before the state's takes its place, once.",
+   "state": "list",
+   "golden": [],
+   "settings": {
+    "save_dir": "",
+    "game_start_animation": "off"
+   },
+   "env": {
+    "RETRODS_NOW": "1798400000"
+   },
+   "fill_discs": {
+    "sets": [
+     {
+      "name": "A Two Disc Test",
+      "i": 7,
+      "of": 2,
+      "discs": [
+       1,
+       2
+      ],
+      "cards": {
+       "1": 2
+      }
+     }
+    ]
+   },
+   "script": [
+    "30 X",
+    "+4 -",
+    "+60 -",
+    "+8 HOME",
+    "+4 -",
+    "+8 DOWN",
+    "+4 -",
+    "+8 DOWN",
+    "+4 -",
+    "+8 A",
+    "+4 -",
+    "+8 A",
+    "+4 -",
+    "+60 -",
+    "+8 HOME",
+    "+4 -",
+    "+8 LEFT",
+    "+4 -",
+    "+8 DOWN",
+    "+4 -",
+    "+8 A",
+    "+4 -",
+    "+30 -",
+    "+8 HOME",
+    "+4 -",
+    "+8 DOWN",
+    "+4 -",
+    "+8 DOWN",
+    "+4 -",
+    "+8 A",
+    "+4 -",
+    "+8 A",
+    "+4 -",
+    "+90 PEEK:8C020124,8",
+    "+8 HOME",
+    "+4 -",
+    "+8 LEFT",
+    "+4 -",
+    "+8 DOWN",
+    "+4 -",
+    "+8 RIGHT",
+    "+4 -",
+    "+8 A",
+    "+4 -",
+    "+8 A",
+    "+4 -",
+    "+90 PEEK:8C020124,8"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "disc 1, then disc 2 for the state",
+     "match": "^script: peek 8C020124: 20 47 44 2D 52 4F 4D 31(?:.*\\n)*?disc: 2 of 2 in \\(was 1\\), for a state(?:.*\\n)*?script: peek 8C020124: 20 47 44 2D 52 4F 4D 32"
+    },
+    {
+     "type": "log",
+     "what": "the card kept",
+     "match": "^vmu: the card before a state's is kept"
+    },
+    {
+     "type": "log",
+     "what": "the card as it was",
+     "match": "^made card: A Two Disc Test, disc 1: as it was"
+    }
+   ],
+   "sanitize": true
+  },
+  {
+   "id": "dc-set-disc-missing",
+   "rules": [
+    "DC-16"
+   ],
+   "expect": "#259: only disc 1 is there: Change disc is grey and says so. (The menu's time of day, bottom left, is left out of the comparison.)",
+   "state": "list",
+   "golden": [
+    "menu"
+   ],
+   "settings": {
+    "save_dir": "",
+    "game_start_animation": "off"
+   },
+   "env": {
+    "RETRODS_NOW": "1798400000"
+   },
+   "fill_discs": {
+    "sets": [
+     {
+      "name": "A Two Disc Test",
+      "i": 7,
+      "of": 2,
+      "discs": [
+       1
+      ]
+     }
+    ]
+   },
+   "script": [
+    "30 X",
+    "+4 -",
+    "+60 -",
+    "+8 HOME",
+    "+4 -",
+    "+8 SHOT:menu"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "one of two",
+     "match": "^disc: 1 of 2 in the drive, 1 there"
+    }
+   ],
+   "golden_mask": [
+    [
+     320,
+     1970,
+     460,
+     2040
+    ]
+   ]
+  },
+  {
+   "id": "dc-set-four",
+   "rules": [
+    "DC-16"
+   ],
+   "expect": "#259: a game on four discs: asking, the row has arrows, and left picks disc 4, which goes in. (The menu's time of day, bottom left, is left out of the comparison.)",
+   "state": "list",
+   "golden": [
+    "asks",
+    "four"
+   ],
+   "settings": {
+    "save_dir": "",
+    "game_start_animation": "off"
+   },
+   "env": {
+    "RETRODS_NOW": "1798400000"
+   },
+   "fill_discs": {
+    "sets": [
+     {
+      "name": "A Four Disc Test",
+      "i": 11,
+      "of": 4,
+      "discs": [
+       1,
+       2,
+       3,
+       4
+      ],
+      "where": "one"
+     }
+    ]
+   },
+   "script": [
+    "30 X",
+    "+4 -",
+    "+60 -",
+    "+8 HOME",
+    "+4 -",
+    "+8 DOWN",
+    "+4 -",
+    "+8 DOWN",
+    "+4 -",
+    "+8 A",
+    "+4 -",
+    "+8 SHOT:asks",
+    "+8 LEFT",
+    "+4 -",
+    "+8 SHOT:four",
+    "+8 A",
+    "+4 -",
+    "+90 PEEK:8C020124,8"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "disc 4 read by the game",
+     "match": "^script: peek 8C020124: 20 47 44 2D 52 4F 4D 34"
+    }
+   ],
+   "golden_mask": [
+    [
+     320,
+     1970,
+     460,
+     2040
+    ]
+   ]
+  },
+  {
+   "id": "dc-set-gallery",
+   "rules": [
+    "DC-16"
+   ],
+   "expect": "#259: Change disc in the Gallery pause menu: the first round button, asking under it. (The menu's time of day, bottom left, is left out of the comparison.)",
+   "state": "list",
+   "golden": [
+    "gallery"
+   ],
+   "settings": {
+    "save_dir": "",
+    "game_start_animation": "off",
+    "pause_menu": "gallery"
+   },
+   "env": {
+    "RETRODS_NOW": "1798400000"
+   },
+   "fill_discs": {
+    "sets": [
+     {
+      "name": "A Two Disc Test",
+      "i": 7,
+      "of": 2,
+      "discs": [
+       1,
+       2
+      ]
+     }
+    ]
+   },
+   "script": [
+    "30 X",
+    "+4 -",
+    "+60 -",
+    "+8 HOME",
+    "+4 -",
+    "+8 DOWN",
+    "+4 -",
+    "+8 DOWN",
+    "+4 -",
+    "+8 DOWN",
+    "+4 -",
+    "+8 LEFT",
+    "+4 -",
+    "+8 LEFT",
+    "+4 -",
+    "+8 LEFT",
+    "+4 -",
+    "+8 LEFT",
+    "+4 -",
+    "+8 A",
+    "+4 -",
+    "+8 SHOT:gallery"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the game",
+     "match": "^disc: 1 of 2 in the drive, 2 there"
+    }
+   ],
+   "golden_mask": [
+    [
+     320,
+     1970,
+     460,
+     2040
+    ]
+   ]
+  },
+  {
+   "id": "dc-set-two-cards",
+   "rules": [
+    "DC-17"
+   ],
+   "expect": "#259: both discs' folders have a VMU card with saves: asked once before the game starts, with how many saves each has and the newest's date. Disc 2's chosen: the game uses it, and both cards are as they were.",
+   "state": "list",
+   "golden": [
+    "asked"
+   ],
+   "settings": {
+    "save_dir": "",
+    "game_start_animation": "off"
+   },
+   "env": {
+    "RETRODS_NOW": "1798400000"
+   },
+   "fill_discs": {
+    "sets": [
+     {
+      "name": "A Two Disc Test",
+      "i": 7,
+      "of": 2,
+      "discs": [
+       1,
+       2
+      ],
+      "cards": {
+       "1": 3,
+       "2": 2
+      }
+     }
+    ]
+   },
+   "script": [
+    "30 X",
+    "+4 -",
+    "+20 SHOT:asked",
+    "+8 RIGHT",
+    "+4 -",
+    "+8 A",
+    "+4 -",
+    "+90 SHOT:play"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "asked",
+     "match": "^asked: A Two Disc Test: Disc 1's card / Disc 2's card / Not now"
+    },
+    {
+     "type": "log",
+     "what": "the card beside disc 2",
+     "match": "^game .*save .*Disc 2 of 2\\)/"
+    },
+    {
+     "type": "log",
+     "what": "disc 1's untouched",
+     "match": "^made card: A Two Disc Test, disc 1: as it was"
+    },
+    {
+     "type": "log",
+     "what": "disc 2's too",
+     "match": "^made card: A Two Disc Test, disc 2: as it was"
+    }
+   ]
+  },
+  {
+   "id": "dc-set-two-cards-later",
+   "rules": [
+    "DC-17"
+   ],
+   "expect": "#259: put off with B, nothing starts and nothing is chosen.",
+   "state": "list",
+   "golden": [],
+   "settings": {
+    "save_dir": "",
+    "game_start_animation": "off"
+   },
+   "env": {
+    "RETRODS_NOW": "1798400000"
+   },
+   "fill_discs": {
+    "sets": [
+     {
+      "name": "A Two Disc Test",
+      "i": 7,
+      "of": 2,
+      "discs": [
+       1,
+       2
+      ],
+      "cards": {
+       "1": 3,
+       "2": 2
+      }
+     }
+    ]
+   },
+   "script": [
+    "30 X",
+    "+4 -",
+    "+20 -",
+    "+8 B",
+    "+4 -",
+    "+20 SHOT:back"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "no answer",
+     "match": "^asked: A Two Disc Test: no answer"
+    },
+    {
+     "type": "no_log",
+     "what": "not started",
+     "match": "^starting "
+    },
+    {
+     "type": "no_log",
+     "what": "no card chosen",
+     "match": "^discs: .* uses the card"
+    }
+   ]
+  },
+  {
+   "id": "dc-set-card-disc-2",
+   "rules": [
+    "DC-17"
+   ],
+   "expect": "#259: only disc 2's folder has a card with saves, disc 1's a blank one: the one with saves is used, nothing is asked.",
+   "state": "list",
+   "golden": [],
+   "settings": {
+    "save_dir": "",
+    "game_start_animation": "off"
+   },
+   "env": {
+    "RETRODS_NOW": "1798400000"
+   },
+   "fill_discs": {
+    "sets": [
+     {
+      "name": "A Two Disc Test",
+      "i": 7,
+      "of": 2,
+      "discs": [
+       1,
+       2
+      ],
+      "cards": {
+       "1": 0,
+       "2": 2
+      }
+     }
+    ]
+   },
+   "script": [
+    "30 X",
+    "+4 -",
+    "+60 SHOT:play"
+   ],
+   "checks": [
+    {
+     "type": "no_log",
+     "what": "not asked",
+     "match": "^asked:"
+    },
+    {
+     "type": "log",
+     "what": "the card beside disc 2",
+     "match": "^game .*save .*Disc 2 of 2\\)/"
+    },
+    {
+     "type": "log",
+     "what": "as it was",
+     "match": "^made card: A Two Disc Test, disc 2: as it was"
+    }
+   ]
+  },
+  {
+   "id": "dc-set-states",
+   "rules": [
+    "DC-18"
+   ],
+   "expect": "#259: states kept under disc 2's own name come into the game's free slots: slot 3 keeps its number, slot 0's is taken so it gets the next free one, the newer quit save is Continue's and the older one gets a slot. None is lost.",
+   "state": "list",
+   "golden": [],
+   "settings": {
+    "save_dir": "",
+    "game_start_animation": "off"
+   },
+   "env": {
+    "RETRODS_NOW": "1798400000"
+   },
+   "fill_discs": {
+    "sets": [
+     {
+      "name": "A Two Disc Test",
+      "i": 7,
+      "of": 2,
+      "discs": [
+       1,
+       2
+      ],
+      "states": {
+       "1": [
+        "slot0",
+        "auto"
+       ],
+       "2": [
+        "slot0",
+        "slot3",
+        "auto"
+       ]
+      }
+     }
+    ]
+   },
+   "script": [
+    "60 SHOT:list"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "disc 1's slot 0 where it was",
+     "match": "^made state: disc 1, slot0 is .*Disc 1 of 2\\)\\.slot0\\.state"
+    },
+    {
+     "type": "log",
+     "what": "disc 2's slot 3",
+     "match": "^made state: disc 2, slot3 is .*Disc 1 of 2\\)\\.slot3\\.state"
+    },
+    {
+     "type": "log",
+     "what": "disc 2's slot 0",
+     "match": "^made state: disc 2, slot0 is .*Disc 1 of 2\\)\\.slot1\\.state"
+    },
+    {
+     "type": "log",
+     "what": "the newer quit save",
+     "match": "^made state: disc 2, auto is .*Disc 1 of 2\\)\\.auto\\.state"
+    },
+    {
+     "type": "log",
+     "what": "the older one in a slot",
+     "match": "^made state: disc 1, auto is .*Disc 1 of 2\\)\\.slot2\\.state"
+    }
+   ],
+   "sanitize": true
+  },
+  {
+   "id": "dc-set-states-full",
+   "rules": [
+    "DC-18"
+   ],
+   "expect": "#259: all ten slots are taken: disc 2's state stays under its own name, and the list says so.",
+   "state": "list",
+   "golden": [
+    "list"
+   ],
+   "settings": {
+    "save_dir": "",
+    "game_start_animation": "off"
+   },
+   "env": {
+    "RETRODS_NOW": "1798400000"
+   },
+   "fill_discs": {
+    "sets": [
+     {
+      "name": "A Two Disc Test",
+      "i": 7,
+      "of": 2,
+      "discs": [
+       1,
+       2
+      ],
+      "states": {
+       "1": [
+        "slot0",
+        "slot1",
+        "slot2",
+        "slot3",
+        "slot4",
+        "slot5",
+        "slot6",
+        "slot7",
+        "slot8",
+        "slot9"
+       ],
+       "2": [
+        "slot5"
+       ]
+      }
+     }
+    ]
+   },
+   "script": [
+    "60 SHOT:list"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "said",
+     "match": "stay as they are: no slot free"
+    },
+    {
+     "type": "log",
+     "what": "left where it was",
+     "match": "^made state: disc 2, slot5 is .*Disc 2 of 2\\)\\.slot5\\.state"
+    },
+    {
+     "type": "log",
+     "what": "disc 1's not replaced",
+     "match": "^made state: disc 1, slot5 is .*Disc 1 of 2\\)\\.slot5\\.state"
+    }
+   ]
+  },
+  {
+   "id": "dc-set-vmu-page",
+   "rules": [
+    "DC-17",
+    "DC-11"
+   ],
+   "expect": "#259: the VMU cards page for a game with a card in each disc's folder: a tab each, disc 1's in use; disc 2's shown, its save's menu with Copy to Disc 1's card and Use this card; used, both files are as they were.",
+   "state": "list",
+   "golden": [
+    "two",
+    "menu",
+    "used"
+   ],
+   "settings": {
+    "save_dir": "",
+    "game_start_animation": "off"
+   },
+   "env": {
+    "RETRODS_NOW": "1798400000",
+    "RETRODS_VMUSYNC_GAME": "T0007N",
+    "RETRODS_VMUSYNC": "pro={out};records={out}/records.txt;data={out};address=192.168.0.53"
+   },
+   "fill_discs": {
+    "sets": [
+     {
+      "name": "A Two Disc Test",
+      "i": 7,
+      "of": 2,
+      "discs": [
+       1,
+       2
+      ],
+      "cards": {
+       "1": 3,
+       "2": 2
+      }
+     }
+    ]
+   },
+   "script": [
+    "60 SHOT:two",
+    "+8 R2",
+    "+4 -",
+    "+8 A",
+    "+4 -",
+    "+8 SHOT:menu",
+    "+8 DOWN",
+    "+4 -",
+    "+8 DOWN",
+    "+4 -",
+    "+8 DOWN",
+    "+4 -",
+    "+8 A",
+    "+4 -",
+    "+8 SHOT:used"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the card found",
+     "match": "^vmusync: A Two Disc Test \\(T0007N\\): the Duo's card there"
+    },
+    {
+     "type": "log",
+     "what": "disc 2's used from now on",
+     "match": "^discs: T0007N uses the card in .*Disc 2 of 2\\)"
+    },
+    {
+     "type": "log",
+     "what": "disc 1's as it was",
+     "match": "^made card: A Two Disc Test, disc 1: as it was"
+    },
+    {
+     "type": "log",
+     "what": "disc 2's too",
+     "match": "^made card: A Two Disc Test, disc 2: as it was"
+    }
+   ],
+   "sanitize": true
+  },
+  {
+   "id": "dc-set-vmu-page-later-disc",
+   "rules": [
+    "DC-17",
+    "DC-11"
+   ],
+   "expect": "#259: only disc 2 is there, its card beside it: the page finds the card by the product number alone.",
+   "state": "list",
+   "golden": [],
+   "settings": {
+    "save_dir": "",
+    "game_start_animation": "off"
+   },
+   "env": {
+    "RETRODS_NOW": "1798400000",
+    "RETRODS_VMUSYNC_GAME": "T0007N",
+    "RETRODS_VMUSYNC": "pro={out};records={out}/records.txt;data={out};address=192.168.0.53"
+   },
+   "fill_discs": {
+    "sets": [
+     {
+      "name": "A Two Disc Test",
+      "i": 7,
+      "of": 2,
+      "discs": [
+       2
+      ],
+      "cards": {
+       "2": 2
+      }
+     }
+    ]
+   },
+   "script": [
+    "60 SHOT:page"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "found, by the game's own number",
+     "match": "^vmusync: A Two Disc Test \\(T0007N\\): the Duo's card there"
+    }
+   ]
+  },
+  {
+   "id": "dc-re2",
+   "rules": [
+    "DC-19"
+   ],
+   "expect": "#259: two games under one number (Resident Evil 2's, on made-up discs): one entry; starting it asks Leon or Claire. Claire was played last (the start before), so she's chosen first, with when she was last saved; Leon has no state yet and starts a new game, on his own disc, with states of his own and no Change disc in his menu. (The menu's time of day, bottom left, is left out of the comparison.)",
+   "state": "list",
+   "golden": [
+    "menu"
+   ],
+   "settings": {
+    "save_dir": "",
+    "game_start_animation": "off"
+   },
+   "env": {
+    "RETRODS_NOW": "1798400000"
+   },
+   "fill_discs": {
+    "sets": [
+     {
+      "name": "A Resident Evil 2 Test",
+      "i": "T1205N",
+      "of": 2,
+      "discs": [
+       1,
+       2
+      ]
+     }
+    ]
+   },
+   "script": [
+    "30 X",
+    "+4 -",
+    "+20 SHOT:asked",
+    "+8 LEFT",
+    "+4 -",
+    "+8 A",
+    "+4 -",
+    "+90 PEEK:8C020124,8",
+    "+8 HOME",
+    "+4 -",
+    "+8 SHOT:menu"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "Claire first",
+     "match": "^asked: A Resident Evil 2 Test: Leon / Claire, Claire chosen first"
+    },
+    {
+     "type": "log",
+     "what": "Leon's disc",
+     "match": "^script: peek 8C020124: 20 47 44 2D 52 4F 4D 31"
+    },
+    {
+     "type": "no_log",
+     "what": "no state of Claire's",
+     "match": "^load state: .*loaded"
+    },
+    {
+     "type": "log",
+     "what": "the one card beside disc 1",
+     "match": "^made card: A Resident Evil 2 Test, disc 1: new"
+    },
+    {
+     "type": "no_log",
+     "what": "none beside disc 2",
+     "match": "^made card: A Resident Evil 2 Test, disc 2"
+    }
+   ],
+   "before": {
+    "state": "list",
+    "settings": {
+     "save_dir": "",
+     "game_start_animation": "off"
+    },
+    "script": [
+     "30 X",
+     "+4 -",
+     "+20 -",
+     "+8 RIGHT",
+     "+4 -",
+     "+8 A",
+     "+4 -",
+     "+90 SHOT:before"
+    ]
+   },
+   "golden_mask": [
+    [
+     320,
+     1970,
+     460,
+     2040
+    ]
+   ]
+  },
+  {
+   "id": "dc-set-settings",
+   "rules": [
+    "DC-18"
+   ],
+   "expect": "#259: disc 1 and disc 2 each had settings of their own: disc 1's count (VMU size), disc 2's fill in what disc 1 never set (Widescreen), and the game starts with both.",
+   "state": "list",
+   "golden": [],
+   "settings": {
+    "save_dir": "",
+    "game_start_animation": "off"
+   },
+   "env": {
+    "RETRODS_NOW": "1798400000"
+   },
+   "fill_discs": {
+    "sets": [
+     {
+      "name": "A Two Disc Test",
+      "i": 7,
+      "of": 2,
+      "discs": [
+       1,
+       2
+      ],
+      "settings": {
+       "1": "dc_vmu_size = 2",
+       "2": "dc_vmu_size = 0\ndc_widescreen = 1"
+      }
+     }
+    ]
+   },
+   "script": [
+    "30 X",
+    "+4 -",
+    "+60 SHOT:play"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "one taken from disc 2's",
+     "match": "^discs: 1 setting\\(s\\) from .*Disc 2 of 2\\)\\.cfg"
+    },
+    {
+     "type": "log",
+     "what": "two for the game",
+     "match": "^game settings: 2 from .*Disc 1 of 2\\)\\.cfg"
+    }
+   ]
+  },
+  {
+   "id": "dc-re2-settings",
+   "rules": [
+    "DC-19"
+   ],
+   "expect": "#259: Claire's game started: the settings are the ones both share, kept under Leon's disc's name.",
+   "state": "list",
+   "golden": [],
+   "settings": {
+    "save_dir": "",
+    "game_start_animation": "off"
+   },
+   "env": {
+    "RETRODS_NOW": "1798400000"
+   },
+   "fill_discs": {
+    "sets": [
+     {
+      "name": "A Resident Evil 2 Test",
+      "i": "T1205N",
+      "of": 2,
+      "discs": [
+       1,
+       2
+      ],
+      "settings": {
+       "1": "dc_vmu_size = 2"
+      }
+     }
+    ]
+   },
+   "script": [
+    "30 X",
+    "+4 -",
+    "+20 -",
+    "+8 RIGHT",
+    "+4 -",
+    "+8 A",
+    "+4 -",
+    "+60 SHOT:play"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "Claire",
+     "match": "^asked: .*: Claire"
+    },
+    {
+     "type": "log",
+     "what": "the shared settings",
+     "match": "^game settings: 1 from .*Disc 1 of 2\\)\\.cfg"
+    }
+   ]
+  },
+  {
+   "id": "dc-set-picture",
+   "rules": [
+    "DC-21"
+   ],
+   "expect": "#259, #267: a game on two discs, each with a picture of its own (disc 1's plain red, disc 2's blue): disc 1 goes into the Dreamcast at the start; after Change disc the game is closed and disc 2 comes out; started again, disc 2 goes in, the one the game goes on from.",
+   "fill_discs": {
+    "sets": [
+     {
+      "name": "A Two Disc Test",
+      "i": 7,
+      "of": 2,
+      "discs": [
+       1,
+       2
+      ],
+      "colors": {
+       "1": [
+        230,
+        30,
+        30
+       ],
+       "2": [
+        30,
+        90,
+        230
+       ]
+      }
+     }
+    ]
+   },
+   "script": [
+    "30 X",
+    "+1 -",
+    "130 SHOT:start",
+    "+300 UNTIL:8C020000=01,max=9000",
+    "+10 SHOT:game",
+    "+120 -",
+    "+8 HOME",
+    "+4 -",
+    "+8 DOWN",
+    "+4 -",
+    "+8 DOWN",
+    "+4 -",
+    "+8 A",
+    "+4 -",
+    "+8 A",
+    "+4 -",
+    "+60 -",
+    "+8 HOME",
+    "+4 -",
+    "+8 DOWN",
+    "+4 -",
+    "+8 DOWN",
+    "+4 -",
+    "+8 DOWN",
+    "+4 -",
+    "+8 DOWN",
+    "+4 -",
+    "+8 A",
+    "+4 -",
+    "+10 A",
+    "+2 -",
+    "+90 SHOT:close",
+    "+220 X",
+    "+1 -",
+    "+99 SHOT:again"
+   ],
+   "checks": [
+    {
+     "type": "uniform",
+     "what": "disc 1 goes in",
+     "color": "#d02828",
+     "tol": 40,
+     "frac": 0.5,
+     "shot": "start",
+     "screen": "top",
+     "rect": [
+      900,
+      440,
+      1000,
+      480
+     ]
+    },
+    {
+     "type": "log",
+     "what": "disc 2 put in",
+     "match": "^disc: 2 of 2 in \\(was 1\\), as the player asked"
+    },
+    {
+     "type": "uniform",
+     "what": "disc 2 comes out",
+     "color": "#2858d0",
+     "tol": 40,
+     "frac": 0.5,
+     "shot": "close",
+     "screen": "top",
+     "rect": [
+      900,
+      440,
+      1000,
+      480
+     ]
+    },
+    {
+     "type": "uniform",
+     "what": "disc 2 goes in",
+     "color": "#2858d0",
+     "tol": 40,
+     "frac": 0.5,
+     "shot": "again",
+     "screen": "top",
+     "rect": [
+      900,
+      440,
+      1000,
+      480
+     ]
+    },
+    {
+     "type": "log",
+     "what": "by the disc's own code, at the closing and the next start",
+     "match": "close: the band back(.|\\n)*console: the picture of the disc T0007N-2(.|\\n)*start: the game's console(.|\\n)*console: the picture of the disc T0007N-2"
+    }
+   ],
+   "state": "list",
+   "golden": [],
+   "settings": {
+    "save_dir": "",
+    "game_start_animation_test": 1
+   },
+   "env": {
+    "SDL_RENDER_DRIVER": "opengles2"
+   },
+   "heavy": true
+  },
+  {
+   "id": "dc-re2-picture",
+   "rules": [
+    "DC-19",
+    "DC-21"
+   ],
+   "expect": "#259, #267: Resident Evil 2's number on made-up discs: Claire chosen, her own disc goes into the console (blue), not Leon's (red).",
+   "fill_discs": {
+    "sets": [
+     {
+      "name": "A Resident Evil 2 Test",
+      "i": "T1205N",
+      "of": 2,
+      "discs": [
+       1,
+       2
+      ],
+      "colors": {
+       "1": [
+        230,
+        30,
+        30
+       ],
+       "2": [
+        30,
+        90,
+        230
+       ]
+      }
+     }
+    ]
+   },
+   "script": [
+    "30 X",
+    "+4 -",
+    "+20 -",
+    "+8 RIGHT",
+    "+4 -",
+    "+8 A",
+    "+1 -",
+    "+99 SHOT:start"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "Claire",
+     "match": "^asked: .*: Claire"
+    },
+    {
+     "type": "uniform",
+     "what": "her disc",
+     "color": "#2858d0",
+     "tol": 40,
+     "frac": 0.5,
+     "shot": "start",
+     "screen": "top",
+     "rect": [
+      900,
+      440,
+      1000,
+      480
+     ]
+    },
+    {
+     "type": "log",
+     "what": "by its own code",
+     "match": "^console: the picture of the disc T1205N-2"
+    }
+   ],
+   "state": "list",
+   "golden": [],
+   "settings": {
+    "save_dir": "",
+    "game_start_animation_test": 1
+   },
+   "env": {
+    "SDL_RENDER_DRIVER": "opengles2"
+   }
+  },
+  {
+   "id": "dc-re2-touch",
+   "rules": [
+    "DC-19"
+   ],
+   "expect": "#259, #266: by touch: a list longer than the screen flicked to its end and back, the game tapped, Start tapped: Leon or Claire asked. A drag over the box chooses nothing; a tap on Claire starts her disc.",
+   "fill_discs": {
+    "sets": [
+     {
+      "name": "A Resident Evil 2 Test",
+      "i": "T1205N",
+      "of": 2,
+      "discs": [
+       1,
+       2
+      ]
+     },
+     {
+      "name": "C Other game 00",
+      "i": 100,
+      "of": 1,
+      "discs": [
+       1
+      ]
+     },
+     {
+      "name": "C Other game 01",
+      "i": 101,
+      "of": 1,
+      "discs": [
+       1
+      ]
+     },
+     {
+      "name": "C Other game 02",
+      "i": 102,
+      "of": 1,
+      "discs": [
+       1
+      ]
+     },
+     {
+      "name": "C Other game 03",
+      "i": 103,
+      "of": 1,
+      "discs": [
+       1
+      ]
+     },
+     {
+      "name": "C Other game 04",
+      "i": 104,
+      "of": 1,
+      "discs": [
+       1
+      ]
+     },
+     {
+      "name": "C Other game 05",
+      "i": 105,
+      "of": 1,
+      "discs": [
+       1
+      ]
+     },
+     {
+      "name": "C Other game 06",
+      "i": 106,
+      "of": 1,
+      "discs": [
+       1
+      ]
+     },
+     {
+      "name": "C Other game 07",
+      "i": 107,
+      "of": 1,
+      "discs": [
+       1
+      ]
+     },
+     {
+      "name": "C Other game 08",
+      "i": 108,
+      "of": 1,
+      "discs": [
+       1
+      ]
+     },
+     {
+      "name": "C Other game 09",
+      "i": 109,
+      "of": 1,
+      "discs": [
+       1
+      ]
+     },
+     {
+      "name": "C Other game 10",
+      "i": 110,
+      "of": 1,
+      "discs": [
+       1
+      ]
+     },
+     {
+      "name": "C Other game 11",
+      "i": 111,
+      "of": 1,
+      "discs": [
+       1
+      ]
+     },
+     {
+      "name": "C Other game 12",
+      "i": 112,
+      "of": 1,
+      "discs": [
+       1
+      ]
+     },
+     {
+      "name": "C Other game 13",
+      "i": 113,
+      "of": 1,
+      "discs": [
+       1
+      ]
+     }
+    ]
+   },
+   "script": [
+    "30 SWIPE:bottom:0.3,0.8,0.3,0.4",
+    "+90 SWIPE:bottom:0.3,0.3,0.3,0.9",
+    "+120 TAP:bottom:0.25,0.12",
+    "+60 TAP:bottom:0.5,0.09",
+    "+20 SWIPE:bottom:0.5,0.75,0.5,0.2",
+    "+20 SHOT:dragged",
+    "+4 TAP:bottom:0.72,0.535",
+    "+60 PEEK:8C020124,8"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the list scrolls",
+     "match": "^scroll: the game list let go at .*, to 0"
+    },
+    {
+     "type": "log",
+     "what": "the game tapped",
+     "match": "^library: A Resident Evil 2 Test chosen \\(a tap\\)"
+    },
+    {
+     "type": "log",
+     "what": "Claire tapped",
+     "match": "^asked: A Resident Evil 2 Test: Claire"
+    },
+    {
+     "type": "log",
+     "what": "her disc",
+     "match": "^script: peek 8C020124: 20 47 44 2D 52 4F 4D 32"
+    }
+   ],
+   "state": "list",
+   "golden": [],
+   "settings": {
+    "save_dir": "",
+    "game_start_animation": "off"
+   },
+   "env": {
+    "RETRODS_NOW": "1798400000"
+   }
+  },
+  {
+   "id": "dc-set-touch",
+   "rules": [
+    "DC-16"
+   ],
+   "expect": "#259: Change disc by touch, a game on four discs: a tap on the row asks, a tap on › then two on ‹ go from disc 2 to 3 and back round to 4, a tap on the row puts disc 4 in.",
+   "fill_discs": {
+    "sets": [
+     {
+      "name": "A Four Disc Test",
+      "i": 11,
+      "of": 4,
+      "discs": [
+       1,
+       2,
+       3,
+       4
+      ],
+      "where": "one"
+     }
+    ]
+   },
+   "script": [
+    "30 X",
+    "+4 -",
+    "+60 HOME",
+    "+4 -",
+    "+20 TAP:bottom:0.64,0.383",
+    "+8 TAP:bottom:0.946,0.383",
+    "+8 TAP:bottom:0.897,0.383",
+    "+4 TAP:bottom:0.897,0.383",
+    "+8 SHOT:four",
+    "+4 TAP:bottom:0.64,0.383",
+    "+90 PEEK:8C020124,8"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "disc 4 in",
+     "match": "^disc: 4 of 4 in \\(was 1\\), as the player asked"
+    },
+    {
+     "type": "log",
+     "what": "read by the game",
+     "match": "^script: peek 8C020124: 20 47 44 2D 52 4F 4D 34"
+    }
+   ],
+   "state": "list",
+   "golden": [],
+   "settings": {
+    "save_dir": "",
+    "game_start_animation": "off"
+   },
+   "env": {
+    "RETRODS_NOW": "1798400000"
+   }
+  },
+  {
+   "id": "dc-re2-name-tags",
+   "rules": [
+    "DC-19"
+   ],
+   "expect": "#259: name tags on and a file name as long as the real one's: the box still says Choose disc over Leon and Claire, all inside it. (On the owner's Duo the whole file name was the title, and ran off the screen.)",
+   "state": "list",
+   "golden": [
+    "asked"
+   ],
+   "settings": {
+    "save_dir": "",
+    "game_start_animation": "off",
+    "name_tags": 1
+   },
+   "env": {
+    "RETRODS_NOW": "1798400000"
+   },
+   "fill_discs": {
+    "sets": [
+     {
+      "name": "A Resident Evil 2 v1.001 (2000)(Capcom)(NTSC)(US)",
+      "i": "T1205N",
+      "of": 2,
+      "discs": [
+       1,
+       2
+      ]
+     }
+    ]
+   },
+   "script": [
+    "30 X",
+    "+4 -",
+    "+20 SHOT:asked"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "asked",
+     "match": "^asked: A Resident Evil 2 v1\\.001 .*: Leon / Claire, Leon chosen first"
+    }
+   ]
+  },
+  {
+   "id": "dc-set-question-top",
+   "rules": [
+    "DC-17"
+   ],
+   "expect": "#259: a question before a game leaves the top screen as it was, over the list and over the game's page: the game's logo and picture, RetroDS's own logo in its corner; only the hints change. (On the owner's Duo the art gave way to Settings' heading.)",
+   "state": "list",
+   "golden": [],
+   "settings": {
+    "save_dir": "",
+    "game_start_animation": "off"
+   },
+   "env": {
+    "RETRODS_NOW": "1798400000"
+   },
+   "fill_discs": {
+    "sets": [
+     {
+      "name": "A Two Disc Test",
+      "i": 7,
+      "of": 2,
+      "discs": [
+       1,
+       2
+      ],
+      "cards": {
+       "1": 3,
+       "2": 2
+      }
+     }
+    ]
+   },
+   "script": [
+    "60 SHOT:list",
+    "+4 X",
+    "+4 -",
+    "+20 SHOT:list-asked",
+    "+8 B",
+    "+4 -",
+    "+20 A",
+    "+4 -",
+    "+60 SHOT:page",
+    "+8 A",
+    "+4 -",
+    "+20 SHOT:page-asked"
+   ],
+   "checks": [
+    {
+     "type": "same",
+     "what": "over the list: the top screen as it was, above the hints",
+     "a": {
+      "shot": "list",
+      "screen": "top",
+      "rect": [
+       0,
+       0,
+       1920,
+       940
+      ]
+     },
+     "b": {
+      "shot": "list-asked",
+      "screen": "top",
+      "rect": [
+       0,
+       0,
+       1920,
+       940
+      ]
+     }
+    },
+    {
+     "type": "same",
+     "what": "over the game's page",
+     "a": {
+      "shot": "page",
+      "screen": "top",
+      "rect": [
+       0,
+       0,
+       1920,
+       940
+      ]
+     },
+     "b": {
+      "shot": "page-asked",
+      "screen": "top",
+      "rect": [
+       0,
+       0,
+       1920,
+       940
+      ]
+     }
+    },
+    {
+     "type": "log",
+     "what": "asked both times",
+     "match": "^asked: A Two Disc Test: no answer(.|\\n)*^asked: A Two Disc Test: Disc 1's card"
+    }
+   ]
   }
  ]
 }

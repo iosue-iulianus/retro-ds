@@ -353,6 +353,11 @@ its RAM, its stick): they are about the core, not about a second screen.
   `.chd` and `.pbp` copies (made once, `tools/make_pbp.py`) with its `.cue`.
   And a Dreamcast disc's header (IP.BIN: its product number), from its
   `.gdi`'s track file or its `.chd` (#195).
+- `discset.c` / `discset.h`: a Dreamcast game on more than one disc (#259):
+  which files are its discs, the one in the drive, the VMU card they share,
+  and a later disc's own states and settings brought to the game. The list
+  finds the sets (`library.c`'s `group_discs`), `game.c` starts the right
+  disc and changes it (`emu_disc_put`), the pause menu asks.
 - `smmap.c`: Super Metroid's second screen drawn from the cartridge and
   the game's RAM (map, equipment page, item switching); `game_sm.c`'s
   `native_*` show it in a play session, behind its row `smModule` (chrome as a picture, the map's layer and marker as

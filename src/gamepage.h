@@ -24,6 +24,8 @@ typedef struct {
 /* the time now, as the page's dates count from it ("Today", "Yesterday"); a test's, where
  * RETRODS_NOW gives one (seconds since 1970), so its pictures don't change with the day */
 time_t gamepage_now(void);
+/* "Today, 7:14 PM", "Dec 12, 7:14 PM" */
+void gamepage_when(time_t t, char* out, size_t n);
 void gamepage_open(const Config* cfg, const PageGame* g);
 void gamepage_close(void);
 bool gamepage_is_open(void);

@@ -71,6 +71,7 @@ static void list_present(void) {
 	list_frames(true);
 	list_mark(3);
 }
+#include "discset.h"
 #include <sys/stat.h>
 #ifndef __ANDROID__
 #include <spawn.h> /* (the setup opens steamgriddb.com with xdg-open) */
@@ -811,6 +812,109 @@ static void list_accent(bool green) {
 	}
 }
 
+/* ---- games on more than one disc (#259, docs/games/dreamcast.md, DC-15) */
+
+static bool dc_entry(const GameEntry* g) {
+	const System* s = system_for_path(g->path);
+	return s && s->id == SYS_DC;
+}
+
+/* how alike two discs' paths are: the letters they start with, then the same kind of file */
+static int path_like(const char* a, const char* b) {
+	int n = 0;
+	while (a[n] && a[n] == b[n]) ++n;
+	const char *da = strrchr(a, '.'), *db = strrchr(b, '.');
+	return n * 2 + (da && db && !strcasecmp(da, db));
+}
+
+/* The file a game on discs is listed by: its first disc's; one whose discs
+ * are games of their own, the one played last, so its page and picture are
+ * that one's. */
+static void set_entry_path(const Config* cfg, GameEntry* g, const DiscSet* s) {
+	snprintf(g->path, sizeof(g->path), "%s", s->names ? s->path[discset_in(cfg, s) - 1] : discset_lead(s));
+}
+
+/* The discs of a set made one entry: the same product number, each another
+ * disc of as many, by their headers. Only where a code says there may be
+ * more ("T1204N-2" is there) are headers read again. The lowest disc is the
+ * game; where there are two of it (a .gdi and a .chd, a patched copy), each
+ * is one, with the later discs most like it by path. */
+static void group_discs(const Config* cfg) {
+	typedef struct {
+		int game, disc, of;
+		char product[16];
+	} Part;
+	Part* part = NULL;
+	int n = 0;
+	discsets_clear();
+	for (int i = 0; i < nGames; ++i) {
+		size_t l = strlen(games[i].code);
+		if (l < 3 || games[i].code[l - 2] != '-' || games[i].code[l - 1] < '2' || games[i].code[l - 1] > '9' || !dc_entry(&games[i])) continue;
+		/* a later disc, by its code: itself, and every disc with its number */
+		char product[GAME_CODE_N];
+		snprintf(product, sizeof(product), "%.*s", (int) l - 2, games[i].code);
+		for (int k = 0; k < nGames; ++k) {
+			size_t p = strlen(product);
+			if (strncmp(games[k].code, product, p) || (games[k].code[p] && (games[k].code[p] != '-' || strlen(games[k].code) != p + 2)) || !dc_entry(&games[k])) continue;
+			bool have = false;
+			for (int j = 0; j < n && !have; ++j) have = part[j].game == k;
+			Part* more = have ? NULL : realloc(part, sizeof(*part) * (size_t) (n + 1));
+			if (!more) continue;
+			part = more;
+			part[n].game = k;
+			if (disc_dc_set(games[k].path, part[n].product, &part[n].disc, &part[n].of) && part[n].of > 1 && part[n].disc <= DISC_SET_MAX) ++n;
+		}
+	}
+	bool* gone = calloc((size_t) SDL_max(1, nGames), sizeof(bool));
+	DiscSet* s = malloc(sizeof(*s));
+	for (int i = 0; i < n && gone && s; ++i) {
+		int first = part[i].disc;
+		for (int k = 0; k < n; ++k)
+			if (part[k].of == part[i].of && !strcmp(part[k].product, part[i].product) && part[k].disc < first) first = part[k].disc;
+		if (part[i].disc != first) {
+			gone[part[i].game] = true;
+			continue;
+		}
+		GameEntry* g = &games[part[i].game];
+		memset(s, 0, sizeof(*s));
+		s->of = part[i].of;
+		snprintf(s->product, sizeof(s->product), "%s", part[i].product);
+		int like[DISC_SET_MAX] = { 0 };
+		for (int k = 0; k < n; ++k) {
+			int d = part[k].disc - 1;
+			if (part[k].of != part[i].of || strcmp(part[k].product, part[i].product) || (d == first - 1 && k != i)) continue;
+			int a = 1 + path_like(games[part[k].game].path, g->path);
+			if (a > like[d]) like[d] = a, snprintf(s->path[d], sizeof(s->path[d]), "%s", games[part[k].game].path);
+		}
+		if (!discset_add(s)) continue;
+		const DiscSet* set = discset_of(g->path);
+		snprintf(g->code, sizeof(g->code), "%s", s->product);
+		discset_strip_name(g->name);
+		int left = discset_adopt(cfg, set);
+		if (left) ui_osd_long(trn("All ten slots are taken: %d state of a later disc stays under its own name", "All ten slots are taken: %d states of a later disc stay under their own name", left), left);
+		fprintf(stderr, "library: %s: a game on %d discs, %d there\n", g->name, set->of, discset_there(set));
+		/* (its path last: it may be another disc's than the one it was found by) */
+		set_entry_path(cfg, g, set);
+	}
+	int to = 0;
+	for (int i = 0; i < nGames && gone; ++i)
+		if (!gone[i]) games[to++] = games[i];
+	if (gone) nGames = to;
+	free(part), free(gone), free(s);
+}
+
+/* a game's disc or cartridge label asked for (gamepic.h): each of a set's
+ * discs has its own (the first disc's asked last here, so it's the first
+ * fetched when they go in front) */
+static void want_pictures(const GameEntry* g, bool first) {
+	const DiscSet* s = discset_of(g->path);
+	if (!s) gamepic_want(g->code, g->path, first);
+	for (int k = DISC_SET_MAX; s && k > 0; --k) {
+		char code[16];
+		if (s->path[k - 1][0]) gamepic_want(discset_code(s, k, code), s->path[k - 1], first);
+	}
+}
+
 static void scan(Config* cfg) {
 	free(games);
 	games = NULL;
@@ -836,6 +940,7 @@ static void scan(Config* cfg) {
 		if (system_dir(cfg, i)[0]) scan_dir(cfg, system_dir(cfg, i), 0);
 	retrodx_scan(cfg, add_xbox, cfg); /* (the Xbox games folder: NFL 2K5, played in RetroDX) */
 	code_cache_save(cfg);
+	group_discs(cfg);
 	if (nGames > 1) qsort(games, nGames, sizeof(*games), cmp_games); /* (none found: no list to sort, and no pointer to give qsort) */
 	/* (no region flags yet: SNES game codes are checksums, with no region
 	 * letter to tell one release of a game from another's) */
@@ -7323,6 +7428,60 @@ static bool page_use(Config* cfg, int item) {
 	return true;
 }
 
+/* ---- what's asked before a game on discs starts (#259) */
+
+static struct {
+	Config* cfg;
+	int game, scroll;
+} askOver;
+static void ask_behind(int scr) {
+	/* (nothing chosen under a question: the question's key is the chosen one, as on the VMU cards page) */
+	int was = gamepage_sel();
+	if (pageShown) gamepage_select(-1), draw_game_page(scr), gamepage_select(was);
+	else draw_list(askOver.cfg, scr, -1, askOver.scroll);
+}
+/* the game's art, its logo and what the page says of it, as they were */
+static void ask_other(int scr) {
+	hints_begin(), hint(HK_A, N_("Choose")), hint(HK_B, N_("Back"));
+	draw_preview(askOver.cfg, scr, askOver.game);
+}
+
+/* Which of the games under one number (Resident Evil 2: Leon or Claire,
+ * DC-19), and which VMU card where two discs have one (DC-17). The game's
+ * path is the disc to start after it, and cfg's state the one it goes on
+ * from. False when it was put off. */
+static bool ask_discs(Config* cfg, int game, int scroll) {
+	GameEntry* g = &games[game];
+	const DiscSet* s = discset_of(g->path);
+	if (!s) return true;
+	askOver.cfg = cfg, askOver.game = game, askOver.scroll = scroll;
+	scroll_drop(&listScroll); /* (a finger still on the list: its lift goes to the question) */
+	bool oneState = pageShown && pageStartItem >= GP_STATE && pageStartItem < GP_ACH; /* (a state chosen: it's its own game's) */
+	if (s->names && s->of == 2 && discset_there(s) == 2 && !oneState) {
+		PageAsk a = { .title = tr("Choose disc"), .about = g->name, .n = 2, .sel = discset_in(cfg, s) - 1 };
+		char state[2][1024] = { "", "" };
+		time_t when[2];
+		bool any = false;
+		for (int k = 0; k < 2; ++k) any |= discset_continue(cfg, s->path[k], state[k], sizeof(state[k]), &when[k]);
+		for (int k = 0; k < 2; ++k) {
+			discset_name(s, k + 1, a.key[k], sizeof(a.key[k]));
+			if (state[k][0]) gamepage_when(when[k], a.under[k], sizeof(a.under[k]));
+			else if (any) snprintf(a.under[k], sizeof(a.under[k]), "%s", tr("A new game"));
+			else snprintf(a.under[k], sizeof(a.under[k]), tr("Disc %d"), k + 1);
+		}
+		int k = page_ask(&a, ask_behind, ask_other);
+		if (k < 0) return false;
+		snprintf(g->path, sizeof(g->path), "%s", s->path[k]);
+		if (pageShown) snprintf(cfg->loadState, sizeof(cfg->loadState), "%.*s", (int) sizeof(cfg->loadState) - 1, state[k]);
+	}
+	DiscCards* cards = malloc(sizeof(*cards));
+	if (!cards) return true;
+	discset_cards(cfg, s, cards);
+	bool ok = !cards->ask || discset_ask_card(cfg, s, cards, g->name, ask_behind, ask_other);
+	free(cards);
+	return ok;
+}
+
 /* The page's buttons and touches, in the list's place (true: the game is to start). The D-pad
  * moves, A uses the chosen key (Continue, or a save state: it plays), B goes back to the list; a
  * tap on a key uses it. No X on the page (the owner, Dec 19, 2026: "X and its hint has no reason
@@ -7446,7 +7605,23 @@ static void vmusync_open(const Config* cfg, const char* first) {
 		snprintf(g->product, sizeof(g->product), "%s", games[i].code);
 		snprintf(g->name, sizeof(g->name), "%s", games[i].name);
 		disc_dc_date(games[i].path, g->date);
-		char dir[1024];
+		char dir[1024], card[40];
+		if (!disc_dc_card(games[i].path, card, sizeof(card))) snprintf(card, sizeof(card), "%s.A1.bin", g->product);
+		const DiscSet* set = testDuo ? NULL : discset_of(games[i].path);
+		DiscCards* cards = set ? malloc(sizeof(*cards)) : NULL;
+		if (cards) {
+			/* (a game on discs: the card it uses, and the other disc's when it has saves too, #259) */
+			discset_cards(cfg, set, cards);
+			int other = -1;
+			for (int k = 0; k < cards->n; ++k)
+				if (k != cards->use && cards->card[k].saves > 0 && (other < 0 || cards->card[k].newest > cards->card[other].newest)) other = k;
+			if (cards->card[cards->use].saves <= 0) other = -1;
+			snprintf(g->duo, sizeof(g->duo), "%s/%s", cards->card[cards->use].dir, card);
+			g->set = set, g->disc[0] = cards->card[cards->use].disc, g->unsure = cards->ask;
+			if (other >= 0) snprintf(g->other, sizeof(g->other), "%s/%s", cards->card[other].dir, card), g->disc[1] = cards->card[other].disc;
+			free(cards);
+			continue;
+		}
 		if (testDuo) {
 			snprintf(dir, sizeof(dir), "%s", testDuo);
 		} else {
@@ -7456,7 +7631,7 @@ static void vmusync_open(const Config* cfg, const char* first) {
 			if (slash) *slash = 0;
 			else snprintf(dir, sizeof(dir), ".");
 		}
-		snprintf(g->duo, sizeof(g->duo), "%s/%s.A1.bin", dir, g->product);
+		snprintf(g->duo, sizeof(g->duo), "%s/%s", dir, card);
 	}
 	vmusync_page_open(cfg, list, n, first);
 	free(list);
@@ -7502,8 +7677,11 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 	thumbs_forget();
 
 	int sel = nGames ? 0 : -1;
+	const DiscSet* lastSet = discset_of(last);
 	for (int i = 0; i < nGames; ++i) {
-		if (!strcmp(games[i].path, last)) sel = i;
+		const DiscSet* s = discset_of(games[i].path);
+		if (s && s->names) set_entry_path(cfg, &games[i], s); /* (the one just played) */
+		if (!strcmp(games[i].path, last) || (s && s == lastSet)) sel = i;
 	}
 	listMode = strcmp(cfg->libraryView, "grid") != 0;
 	int ls = ui_touch_screen();
@@ -7547,15 +7725,15 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 	gamepage_close();
 	if (vmusync_page_test() && !vmusync_page_is_open()) vmusync_open(cfg, NULL); /* (#175: a test's page, its cards staged) */
 
-	for (int i = 0; i < nGames; ++i) gamepic_want(games[i].code, games[i].path, false);
+	for (int i = 0; i < nGames; ++i) want_pictures(&games[i], false);
 	while (!quit && chosen < 0) {
 		page_tick();
 		if (cfg->launchbox != picOn) { /* (switched in Settings) */
 			picOn = cfg->launchbox, picSel = -1;
 			gamepic_init(cfg);
-			for (int i = 0; i < nGames; ++i) gamepic_want(games[i].code, games[i].path, false);
+			for (int i = 0; i < nGames; ++i) want_pictures(&games[i], false);
 		}
-		if (sel != picSel && sel >= 0 && sel < nGames) picSel = sel, gamepic_want(games[sel].code, games[sel].path, true);
+		if (sel != picSel && sel >= 0 && sel < nGames) picSel = sel, want_pictures(&games[sel], true);
 		{
 			static unsigned crcSeen;
 			unsigned cg = rom_crc_generation();
@@ -8211,6 +8389,12 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 			if (lf) fprintf(lf, "%s\n", games[chosen].path), fclose(lf);
 			retrodx_start(cfg, games[chosen].path, ls);
 			chosen = -1;
+			continue;
+		}
+		if (chosen >= 0 && !ask_discs(cfg, chosen, scroll)) {
+			/* (put off: where it was chosen) */
+			chosen = -1, pageStartItem = -1;
+			cfg->loadState[0] = 0;
 			continue;
 		}
 		if (chosen >= 0 && rdx_launch_test(cfg)) {

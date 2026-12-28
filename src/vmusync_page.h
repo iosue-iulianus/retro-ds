@@ -21,6 +21,7 @@
 #define RETRODS_VMUSYNC_PAGE_H
 
 #include "config.h"
+#include "discset.h"
 
 #include <stdbool.h>
 #include <stddef.h>
@@ -33,12 +34,23 @@ typedef struct {
 	char date[9];   /* its disc's release date (IP.BIN), "" if unknown: openMenu's id goes by it (vmucard_pro_id) */
 	char name[160];
 	char duo[1100];
+	/* A game on more than one disc (#259, DC-17; set NULL: no other card):
+	 * the card another disc's folder has, with saves, that the game doesn't
+	 * use ("": none), the discs the two are beside, and whether the player
+	 * has yet to say which one it uses (it's left out of the sync till then) */
+	const DiscSet* set;
+	char other[1100];
+	int disc[2];
+	bool unsure;
 } VmuSyncGame;
 
 /* the test's staged page is asked for (RETRODS_VMUSYNC); its folder for
  * the Duo's cards, or NULL */
 bool vmusync_page_test(void);
 const char* vmusync_page_test_duo(void);
+
+/* a game's name without its file's tags and version (name: 160 bytes) */
+void vmusync_tidy_name(char* name);
 
 /* first: the game shown first (its product number or VMU Pro id; NULL: the first) */
 void vmusync_page_open(const Config* cfg, const VmuSyncGame* games, int n, const char* first);

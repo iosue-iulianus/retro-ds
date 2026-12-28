@@ -17,14 +17,16 @@
 #include "ui.h"
 #include <SDL.h>
 #include <stdbool.h>
+#include "discset.h"
+
 #include <stddef.h>
 #include <stdint.h>
 
 /* ---- the menu's (pause_menu.c), used by the loop */
 
-enum MenuItem { M_RESUME, M_CHEATS, M_PATCHES, M_ACH, M_SHOT, M_SWAP, M_SCALE, M_LCD, M_OVERLAY, M_FPS, M_SAVE, M_LOAD, M_RESTART, M_LIBRARY, M_EXIT, M_FRAMEBUF, M_LOGO, M_MATCH, M_REWIND, M_AUTOSAVE, M_AUTOLOAD, M_BUG, M_SLOT, M_FF, M_COLOR, M_GHOST, M_BUTTONS, M_PIXLOGO, M_UNDO, M_CLIP };
+enum MenuItem { M_RESUME, M_CHEATS, M_PATCHES, M_ACH, M_SHOT, M_SWAP, M_SCALE, M_LCD, M_OVERLAY, M_FPS, M_SAVE, M_LOAD, M_RESTART, M_LIBRARY, M_EXIT, M_FRAMEBUF, M_LOGO, M_MATCH, M_REWIND, M_AUTOSAVE, M_AUTOLOAD, M_BUG, M_SLOT, M_FF, M_COLOR, M_GHOST, M_BUTTONS, M_PIXLOGO, M_UNDO, M_CLIP, M_DISC };
 #define PAGE_ITEMS 16 /* buttons on a page */
-enum UndoKind { UNDO_NONE, UNDO_LOAD, UNDO_SAVE };
+enum UndoKind { UNDO_NONE, UNDO_LOAD, UNDO_SAVE, UNDO_DISC };
 extern enum UndoKind undoKind; /* what Undo in the menu would undo (user_undo) */
 /* Six pages, switched with L1/R1 or the tabs: Game holds buttons
  * (actions); the other five are rows of settings (docs/MENUS.md), the same
@@ -39,6 +41,14 @@ extern int pages[N_PAGES][PAGE_ITEMS], pageLen[N_PAGES];
 extern const char* rowKeys[N_PAGES][ROW_MAX]; /* a settings page's rows: the settings' keys, or "@name" for a button that opens something */
 extern int rowN[N_PAGES];
 
+/* A game on more than one disc (#259, game.c's): the set (NULL: no Change
+ * disc for this game), the disc that's in, and changing it as the player
+ * asks (Undo goes back); stateWhy: why the last state wasn't loaded, ""
+ * when there's nothing better to say than that. */
+extern const DiscSet* discSet;
+extern int discIn;
+bool user_disc(int disc);
+extern char stateWhy[200];
 extern int stateSlot; /* the save slot (0-9) Save State and Load State use */
 extern bool menuOpen;
 /* The card after a screenshot or a clip saved from the menu (card_open) */
@@ -72,7 +82,7 @@ extern int pickWhich; /* the colour picker: 0 inner, 1 outer; -1 closed */
 extern char gameKeys[48][40]; /* the keys states/<game>.cfg holds */
 extern int nGameKeys;
 /* the icon beside an OSD message (osd_icon) */
-enum { PI_NONE = -1, PI_PLAY, PI_RESTART, PI_SAVE, PI_LOAD, PI_UNDO, PI_KEY, PI_CAMERA, PI_CLIP, PI_TROPHY, PI_GRID, PI_POWER };
+enum { PI_NONE = -1, PI_PLAY, PI_RESTART, PI_SAVE, PI_LOAD, PI_UNDO, PI_KEY, PI_CAMERA, PI_CLIP, PI_TROPHY, PI_GRID, PI_POWER, PI_DISC };
 extern int osdIcon;
 extern char osdIconFor[256];
 

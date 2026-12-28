@@ -123,7 +123,8 @@ Screens here; always for all games; `pause_geom`):
 - **Compact** (the default): on the left a card with the selected save
   slot's picture (‹ › on its sides, a swipe, or a tap on its dots for
   another slot), its name and when it was saved, Save and Load, and Undo
-  under them; on the right Resume and Restart game, the tools (Cheats, Take
+  under them; on the right Resume and Restart game (and Change disc, for a
+  Dreamcast game on more than one: docs/games/dreamcast.md, DC-16), the tools (Cheats, Take
   screenshot, Save clip when clips are on, Achievements when RetroAchievements is on),
   then Close game and Close RetroDS.
 - **Gallery**: Restart game and Resume along the top; the slots as a strip
@@ -539,6 +540,9 @@ and select stayed the same"). START is still Settings and SELECT Help. X no
 longer switches list and grid: that's the dock's button alone (a tap, or R2
 then A). NFL 2K5 has no page: A starts it, as X (it plays in RetroDX). A Dreamcast game's page has a **VMU card** key before
 Settings for this game: its VMU cards page (#175; docs/games/dreamcast.md, DC-11).
+Two questions can come before a Dreamcast game on more than one disc starts, over the page or
+the list (`page_ask`, #259): which VMU card it uses, once, and in Resident Evil 2 Leon or
+Claire (DC-17, DC-19).
 
 The page (`gamepage.c`; the owner's picks from lettered mockups at the
 Duo's, the Thor's and the Pocket DS's sizes, Dec 19, 2026) takes the list's

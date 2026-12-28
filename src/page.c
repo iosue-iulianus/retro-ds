@@ -1,6 +1,8 @@
 #include "page.h"
 #include "game.h"
+#include "haptics.h"
 #include "i18n.h"
+#include "textfont.h"
 #include "ui.h"
 
 #include <stdarg.h>
@@ -199,4 +201,83 @@ void page_present(void) {
 	const char* sp = ui_script_shot_png();
 	if (sp) fprintf(stderr, "script: shot %s %s (a page)\n", sp, ui_screenshot_stacked(sp) ? "saved" : "FAILED");
 	ui_present();
+}
+
+/* ---------------------------------------------------------------- a question over the page */
+
+SDL_Rect page_question(int scr, const char* title, const char* why, const char* note, int* keysY) {
+	int px = (int) ui_px(scr);
+	SDL_Rect p = page_panel(scr);
+	ui_dim(scr, 170);
+	int qw = p.w - px * 20, tw = qw - px * 20;
+	int th = (why ? ui_font_wrap_height(TF_BODY, tw, px * 4, why) : 0) + (note ? px * 2 + ui_font_wrap_height(TF_BODY, tw, px * 4, note) : 0);
+	int qh = px * 20 + th + px * 8 + px * 16 + px * 14;
+	SDL_Rect q = { p.x + px * 10, p.y + p.h / 2 - qh / 2, qw, qh };
+	ui_panel(scr, q, px * 4);
+	int cap = px * 7, w = ui_label_width(scr, cap, title), room = qw - px * 12;
+	if (w > room && w > 0) cap = cap * room / w; /* (a long one smaller, inside the box) */
+	ui_label(scr, q.x + q.w / 2, q.y + px * 11, cap, title, PAGE_TEXT);
+	int y = q.y + px * 20;
+	if (why) y = ui_font_wrap(scr, TF_BODY, q.x + px * 10, y, tw, px * 4, why, PAGE_TEXT);
+	if (note) ui_font_wrap(scr, TF_BODY, q.x + px * 10, y + px * 2, tw, px * 4, note, PAGE_DIM);
+	*keysY = q.y + px * 20 + th + px * 8;
+	return q;
+}
+
+static SDL_Rect askKey[PAGE_ASK_KEYS];
+
+/* the box: the title, the question and its note when it has them, the keys side by side, a line under each */
+static void ask_draw(int scr, const PageAsk* a, int sel) {
+	int px = (int) ui_px(scr), ky;
+	SDL_Rect q = page_question(scr, a->title, a->why, a->note, &ky);
+	int gap = px * 4, kw = (q.w - px * 12 - gap * (a->n - 1)) / a->n, kh = px * 16;
+	for (int k = 0; k < a->n; ++k) {
+		askKey[k] = (SDL_Rect) { q.x + px * 6 + k * (kw + gap), ky, kw, kh };
+		page_button(scr, askKey[k], a->key[k], sel == k, false, false);
+		if (!a->under[k][0]) continue;
+		int cap = px * 3, w = ui_font_width(TF_BODY, cap, a->under[k]);
+		if (w > kw && w > 0) cap = cap * kw / w;
+		ui_font_text(scr, TF_BODY, askKey[k].x + kw / 2, ky + kh + px * 6, cap, a->under[k], PAGE_DIM, 0);
+	}
+}
+
+int page_ask(const PageAsk* a, void (*behind)(int scr), void (*other)(int scr)) {
+	int sel = SDL_clamp(a->sel, 0, a->n - 1), said = -2;
+	bool waitRelease = true; /* (the press that asked) */
+	const char* about = a->about ? a->about : a->title;
+	fprintf(stderr, "asked: %s: %s%s%s%s%s, %s chosen first\n", about, a->key[0], a->n > 1 ? " / " : "", a->n > 1 ? a->key[1] : "", a->n > 2 ? " / " : "",
+	        a->n > 2 ? a->key[2] : "", a->key[sel]);
+	while (said == -2) {
+		if (!ui_events()) return -1;
+		ui_tick();
+		ui_read_buttons();
+		int scr = ui_touch_screen();
+		haptics_menu(HP(HP_GAMEPAGE, 9), sel, 0);
+		Pointer p;
+		while (ui_next_pointer(&p)) {
+			if (p.kind != 1 || p.screen != scr || waitRelease) continue;
+			SDL_Point pt = { p.x, p.y };
+			for (int k = 0; k < a->n; ++k)
+				if (SDL_PointInRect(&pt, &askKey[k])) said = sel = k;
+		}
+		if (waitRelease) {
+			waitRelease = btnNow[B_A] || btnNow[B_X];
+		} else if (said == -2) {
+			if (btn_pressed(B_LEFT) && sel > 0) --sel;
+			if (btn_pressed(B_RIGHT) && sel < a->n - 1) ++sel;
+			if (btn_pressed(B_A)) said = sel;
+			else if (btn_pressed(B_B) || btn_released(B_HOME)) said = -1;
+		}
+		ui_clear();
+		ui_inactive(true); /* (under a question the page can't be used) */
+		if (behind) behind(scr);
+		else ui_fill(scr, (SDL_Rect) { 0, 0, screens[scr].rect.w, screens[scr].rect.h }, (SDL_Color) { 0, 0, 0, 255 });
+		ui_inactive(false);
+		ask_draw(scr, a, sel);
+		if (nScreens > 1 && other) other(ui_other_screen());
+		page_present();
+		SDL_Delay(15);
+	}
+	fprintf(stderr, "asked: %s: %s\n", about, said < 0 ? "no answer" : a->key[said]);
+	return said;
 }

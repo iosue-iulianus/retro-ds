@@ -38,7 +38,7 @@ static const char* menuLabels[] = {
 	/* title case: drawn in Futura from the built-in images (tools/make_brand.py) */
 	[M_RESUME] = N_("Resume"), [M_SWAP] = N_("Swap screens"), [M_SAVE] = N_("Save state"), [M_SCALE] = "", [M_LCD] = "", [M_FPS] = "", [M_FRAMEBUF] = "", [M_OVERLAY] = "", [M_LOGO] = "", [M_MATCH] = "", [M_REWIND] = "", [M_RESTART] = N_("Restart game"),
 	[M_LOAD] = N_("Load state"), [M_CHEATS] = "Cheats", [M_PATCHES] = "Patches", [M_BUTTONS] = N_("Buttons"), [M_ACH] = "Achievements", [M_SHOT] = N_("Take screenshot"), [M_CLIP] = N_("Save clip"), [M_LIBRARY] = N_("Close game"), [M_EXIT] = N_("Close RetroDS"),
-	[M_AUTOSAVE] = "", [M_AUTOLOAD] = "", [M_BUG] = N_("Submit a bug report"), [M_SLOT] = "", [M_FF] = "", [M_COLOR] = "", [M_GHOST] = "", [M_PIXLOGO] = "", [M_UNDO] = "",
+	[M_AUTOSAVE] = "", [M_AUTOLOAD] = "", [M_BUG] = N_("Submit a bug report"), [M_SLOT] = "", [M_FF] = "", [M_COLOR] = "", [M_GHOST] = "", [M_PIXLOGO] = "", [M_UNDO] = "", [M_DISC] = N_("Change disc"),
 };
 enum UndoKind undoKind; /* what Undo in the menu would undo (user_undo) */
 static int menuItems[PAGE_ITEMS], nMenuItems;
@@ -73,10 +73,21 @@ static int page_tab(int p) {
  * button asks ("Load Slot 2?", in red; the note says what happens); chosen again,
  * it's done. Another page, another button or closing the menu calls it off. */
 static int armedItem = -1;
+/* Change disc (#259): the one it would put in, the next there is after the
+ * disc in the drive till left or right picks another; 0: none there */
+static int discPick;
+static int disc_step(int from, int d) {
+	for (int k = 1; discSet && k <= DISC_SET_MAX; ++k) {
+		int at = ((from - 1 + d * k) % DISC_SET_MAX + DISC_SET_MAX) % DISC_SET_MAX + 1;
+		if (at != discIn && discSet->path[at - 1][0]) return at;
+	}
+	return 0;
+}
+static bool disc_choice(void) { return discset_there(discSet) > 2; }
 int stateSlot;
 static bool confirm_item(int item) {
 	/* (and Load, and Save over a state: the owner, Dec 7, 2026) */
-	return item == M_RESTART || item == M_LIBRARY || item == M_EXIT || item == M_LOAD || (item == M_SAVE && file_exists(gp.slot[stateSlot]));
+	return item == M_RESTART || item == M_DISC || item == M_LIBRARY || item == M_EXIT || item == M_LOAD || (item == M_SAVE && file_exists(gp.slot[stateSlot]));
 }
 bool menuOpen;
 /* The card after a screenshot or a clip saved from the menu (the owner,
@@ -350,6 +361,7 @@ static void slot_step(int d) {
 
 static bool item_enabled(int item) {
 	if (item == M_CHEATS) return cheats.n > 0;
+	if (item == M_DISC) return discset_there(discSet) > 1;
 	if (item == M_UNDO) return undoKind != UNDO_NONE;  /* (always there, so nothing moves when it can be used) */
 	return item != M_LOAD || file_exists(gp.slot[stateSlot]);
 }
@@ -2349,6 +2361,9 @@ void pause_icon(int scr, int id, SDL_Rect b, int size, SDL_Color fg, SDL_Color b
 	case PI_GRID:                                                     /* the game list */
 		F(2.5f, 2.5f, 8.5f, 8.5f, 2, fg), F(13, 2.5f, 8.5f, 8.5f, 2, fg), F(2.5f, 13, 8.5f, 8.5f, 2, fg), F(13, 13, 8.5f, 8.5f, 2, fg);
 		break;
+	case PI_DISC:
+		F(2, 2, 20, 20, 10, fg), F(8, 8, 8, 8, 4, bg), F(10.4f, 10.4f, 3.2f, 3.2f, 1.6f, fg);
+		break;
 	case PI_POWER:
 		F(2.5f, 3.5f, 19, 19, 9.5f, fg), F(5.2f, 6.2f, 13.6f, 13.6f, 6.8f, bg), F(8.2f, 1, 7.6f, 11, 0, bg);
 		F(10.7f, 1.5f, 2.6f, 10.5f, 1.3f, fg);
@@ -2368,18 +2383,24 @@ static int item_icon(int item) {
 	case M_SHOT: return PI_CAMERA;
 	case M_CLIP: return PI_CLIP;
 	case M_ACH: return PI_TROPHY;
+	case M_DISC: return PI_DISC;
 	case M_LIBRARY: return PI_GRID;
 	case M_EXIT: return PI_POWER;
 	}
 	return PI_NONE;
 }
-/* the lists' groups ("compact"): 0 Resume and Restart, 1 the tools, 2 the
+/* the lists' groups ("compact"): 0 Resume, Restart and Change disc, 1 the tools, 2 the
  * Close buttons; -1 the slot's own (on the card) */
 static int item_group(int item) {
-	if (item == M_RESUME || item == M_RESTART) return 0;
+	if (item == M_RESUME || item == M_RESTART || item == M_DISC) return 0;
 	if (item == M_LIBRARY || item == M_EXIT) return 2;
 	if (item == M_SAVE || item == M_LOAD || item == M_UNDO || item == M_SLOT) return -1;
 	return 1;
+}
+
+/* gallery: the round buttons along the bottom */
+static bool round_button(int item) {
+	return item_group(item) >= 1 || item == M_DISC;
 }
 
 typedef struct {
@@ -2461,7 +2482,7 @@ static PauseGeom pause_geom(int scr) {
 	SDL_Rect rst = { m, top, (W - m * 2 - gap) * 36 / 100, rh };
 	SDL_Rect res = { rst.x + rst.w + gap, top, W - m - (rst.x + rst.w + gap), rh };
 	int nb = 0;
-	for (int i = 0; i < nMenuItems; ++i) nb += item_group(menuItems[i]) >= 1;
+	for (int i = 0; i < nMenuItems; ++i) nb += round_button(menuItems[i]);
 	int colW = (W - m * 2) / SDL_max(1, nb), bd = SDL_min(px * 22, colW * 4 / 5), cc = g.cap * 7 / 10;
 	int by = bot - cc * 2 - px * 2 - bd;
 	g.panel = (SDL_Rect) { m, top + rh + gap, W - m * 2, by - px * 3 - (top + rh + gap) };
@@ -2486,7 +2507,7 @@ static PauseGeom pause_geom(int scr) {
 		else if (it == M_LOAD) g.r[i] = ld;
 		else if (it == M_UNDO) g.r[i] = u;
 		g.hit[i] = g.r[i];
-		if (item_group(it) >= 1) {
+		if (round_button(it)) {
 			int cx = m + colW * bi + colW / 2;
 			g.r[i] = (SDL_Rect) { cx - bd / 2, by, bd, bd };
 			g.hit[i] = (SDL_Rect) { m + colW * bi, by - px * 2, colW, bot - by + px * 2 };
@@ -2547,10 +2568,11 @@ static const char* item_text(int item, bool gallery) {
 		k ^= 1;
 		if (item == M_LOAD) snprintf(buf[k], sizeof(buf[k]), tr("Load Slot %d?"), stateSlot);
 		else if (item == M_SAVE) snprintf(buf[k], sizeof(buf[k]), tr("Save over Slot %d?"), stateSlot);
+		else if (item == M_DISC) snprintf(buf[k], sizeof(buf[k]), tr("Put in Disc %d?"), discPick);
 		else snprintf(buf[k], sizeof(buf[k]), "%s", item == M_RESTART ? tr("Restart?") : item == M_LIBRARY ? tr("Close game?") : tr("Close RetroDS?"));
 		return buf[k];
 	}
-	if (item == M_UNDO) return tr(undoKind == UNDO_LOAD ? N_("Undo load"): undoKind == UNDO_SAVE ? N_("Undo save"): N_("Undo"));
+	if (item == M_UNDO) return tr(undoKind == UNDO_LOAD ? N_("Undo load"): undoKind == UNDO_SAVE ? N_("Undo save"): undoKind == UNDO_DISC ? N_("Undo disc change"): N_("Undo"));
 	if (gallery && (item == M_SAVE || item == M_LOAD)) {
 		k ^= 1;
 		snprintf(buf[k], sizeof(buf[k]), item == M_SAVE ? tr("Save to Slot %d") : tr("Load Slot %d"), stateSlot);
@@ -2624,6 +2646,11 @@ static void draw_slot_pic(int scr, const PauseGeom* g, int i, SDL_Rect r, int ri
 	}
 }
 
+/* compact: the middle of Change disc's ‹ (d 0) and › (1) on its row r */
+static int disc_arrow(SDL_Rect r, int pad, int d) {
+	return r.x + r.w - pad * (d ? 3 : 8) / 2;
+}
+
 static void draw_game_page(int scr) {
 	PauseGeom g = pause_geom(scr);
 	int px = g.px, cap = g.cap, gap = px * 4;
@@ -2670,6 +2697,19 @@ static void draw_game_page(int scr) {
 				ui_inactive(!en);
 				icon_label(scr, r, r.x + g.pad, item_icon(menuItems[i]), cap * 3 / 2, cap, item_text(menuItems[i], false), armed ? UI_WARN_INK : pause_ink(sel, en, red),
 				           armed ? UI_WARN : sel ? ui_key_mid(KEY_SEL) : ui_accent_color(AC_HEADER), g.pad);
+				if (menuItems[i] == M_DISC) {
+					/* the disc that's in at its right; asking, with more than one to pick from, ‹ › */
+					char in[60];
+					int c = cap * 9 / 10;
+					if (armed && disc_choice()) {
+						for (int d = 0; d < 2; ++d) ui_font_text(scr, TF_BOLD, disc_arrow(r, g.pad, d), r.y + r.h / 2, cap * 6 / 5, d ? "›" : "‹", UI_WARN_INK, 0);
+					} else if (!armed) {
+						snprintf(in, sizeof(in), en ? tr("Disc %d") : tr("Only Disc %d here"), discIn);
+						int room = r.w - g.pad * 3 - cap * 9 / 4 - ui_font_width(TF_BOLD, cap, item_text(M_DISC, false)), w = ui_font_width(TF_BODY, c, in);
+						if (w > room && w > 0) c = c * SDL_max(1, room) / w;
+						ui_font_text(scr, TF_BODY, r.x + r.w - g.pad, r.y + r.h / 2, c, in, sel ? pause_ink(sel, en, false) : pause_dim(), 1);
+					}
+				}
 				ui_inactive(false);
 				prev = i;
 			}
@@ -2715,7 +2755,7 @@ static void draw_game_page(int scr) {
 		/* the round buttons, their names under them */
 		for (int i = 0; i < nMenuItems; ++i) {
 			int it = menuItems[i];
-			if (item_group(it) < 1) continue;
+			if (!round_button(it)) continue;
 			SDL_Rect c = g.r[i];
 			bool sel = i == menuSel && it != armedItem, en = item_enabled(it), red = it == M_EXIT || it == armedItem;
 			bool armed = it == armedItem;
@@ -2724,6 +2764,8 @@ static void draw_game_page(int scr) {
 			pause_icon(scr, item_icon(it), c, c.w * 45 / 100, armed ? UI_WARN_INK : pause_ink(sel, en, red && !sel), armed ? UI_WARN : sel ? ui_key_mid(KEY_SEL) : ui_key_mid(KEY_PLAIN));
 			int cc = cap * 7 / 10;
 			const char* nm = item_text(it, true);
+			char arrows[60];
+			if (it == M_DISC && armed && disc_choice()) snprintf(arrows, sizeof(arrows), "‹  %s  ›", nm), nm = arrows; /* (a tap on either end: another disc) */
 			int nw = ui_font_width(TF_BOLD, cc, nm), room = g.hit[i].w - px * 2;
 			if (nw > room) cc = cc * room / nw;
 			/* (under the buttons, on the darkened game: light in either theme) */
@@ -2815,6 +2857,10 @@ static bool game_page_touch(const Pointer* p, enum GameExit* exitTo) {
 				for (int k = 0; k < 10; ++k)
 					if (in_rect(strip_card(&g, k), p->x, p->y)) stateSlot = k, stripFollow = k, menuNote[0] = 0;
 			}
+		} else if (menuItems[it] == M_DISC && armedItem == M_DISC && disc_choice() && g.gallery && p->y > g.r[it].y + g.r[it].h) {
+			discPick = disc_step(discPick, p->x > g.r[it].x + g.r[it].w / 2 ? 1 : -1);
+		} else if (menuItems[it] == M_DISC && armedItem == M_DISC && disc_choice() && !g.gallery && p->x > disc_arrow(g.r[it], g.pad, 0) - g.pad * 2) {
+			discPick = disc_step(discPick, p->x > (disc_arrow(g.r[it], g.pad, 0) + disc_arrow(g.r[it], g.pad, 1)) / 2 ? 1 : -1);
 		} else done = activate(menuItems[it], exitTo);
 	}
 	pagePress = -1;
@@ -3169,7 +3215,9 @@ static void rows_touch(const Pointer* p) {
 static bool activate(int item, enum GameExit* exitTo) {
 	if (confirm_item(item) && item_enabled(item) && armedItem != item) {
 		armedItem = item;
-		if (item == M_RESTART) snprintf(menuNote, sizeof(menuNote), tr("Choose it again to restart: unsaved progress is lost"));
+		if (item == M_DISC) discPick = disc_step(discIn, 1);
+		if (item == M_DISC) snprintf(menuNote, sizeof(menuNote), "%s", tr("Only when the game asks: at any other time it restarts"));
+		else if (item == M_RESTART) snprintf(menuNote, sizeof(menuNote), tr("Choose it again to restart: unsaved progress is lost"));
 		else if (item == M_SAVE) snprintf(menuNote, sizeof(menuNote), "%s", tr("Choose it again to replace it: Undo brings it back"));
 		else if (item == M_LOAD) snprintf(menuNote, sizeof(menuNote), "%s", tr("Choose it again to load it: Undo comes back here"));
 		else if (item == M_EXIT) snprintf(menuNote, sizeof(menuNote), "%s", cfg->autoSave ? tr("Choose it again to close RetroDS: your place is saved") : tr("Choose it again to close RetroDS: unsaved progress is lost"));
@@ -3218,7 +3266,7 @@ static bool activate(int item, enum GameExit* exitTo) {
 		break;
 	case M_UNDO: {
 		if (undoKind == UNDO_NONE) break;
-		bool wasLoad = undoKind == UNDO_LOAD;
+		bool wasLoad = undoKind != UNDO_SAVE; /* (or a disc changed: the game is somewhere else) */
 		bool ok = user_undo();
 		if (wasLoad && ok) {
 			menuOpen = false;
@@ -3244,6 +3292,8 @@ static bool activate(int item, enum GameExit* exitTo) {
 			snprintf(menuNote, sizeof(menuNote), tr("Saved by another emulator: can't load it"));
 		} else if (stateLoadKind == STATE_FILE_UNREADABLE) {
 			snprintf(menuNote, sizeof(menuNote), tr("This state can't be read"));
+		} else if (stateWhy[0]) {
+			snprintf(menuNote, sizeof(menuNote), "%s", stateWhy);
 		} else {
 			snprintf(menuNote, sizeof(menuNote), tr("Load failed"));
 		}
@@ -3264,6 +3314,16 @@ static bool activate(int item, enum GameExit* exitTo) {
 		if (gm->restart) gm->restart(); /* (the module's own, the same) */
 		menuOpen = false;
 		ui_osd("Game restarted");
+		break;
+	case M_DISC:
+		if (user_disc(discPick)) {
+			char m[60];
+			snprintf(m, sizeof(m), tr("Disc %d is in"), discPick);
+			ui_osd(m);
+			menuOpen = false;
+		} else {
+			snprintf(menuNote, sizeof(menuNote), tr("Disc %d couldn't be read"), discPick);
+		}
 		break;
 	case M_LIBRARY:
 		*exitTo = GAME_TO_LIBRARY;
@@ -3775,6 +3835,7 @@ bool menu_pad(bool comboOpened, bool wasMenu, bool back, SDL_AudioDeviceID audio
 			if (btn_pressed(B_DOWN)) game_page_move(0, 1);
 			if (btn_pressed(B_UP)) game_page_move(0, -1);
 			if (menuItems[menuSel] == M_SLOT && (btn_pressed(B_LEFT) || btn_pressed(B_RIGHT))) slot_step(btn_pressed(B_LEFT) ? -1 : 1);
+			else if (armedItem == M_DISC && disc_choice() && (btn_pressed(B_LEFT) || btn_pressed(B_RIGHT))) discPick = disc_step(discPick, btn_pressed(B_LEFT) ? -1 : 1);
 			else if (btn_pressed(B_LEFT) || btn_pressed(B_RIGHT)) game_page_move(btn_pressed(B_LEFT) ? -1 : 1, 0);
 			if (bk || btn_pressed(B_START)) menuOpen = false;
 			else if (btn_pressed(B_A) && activate(menuItems[menuSel], exitTo)) return true;

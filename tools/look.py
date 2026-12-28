@@ -297,7 +297,11 @@ def run(game, state="fresh", script="", out=None, settings=None, save=None, scal
     if fill_discs:
         import dc_disc
         discs = os.path.join(work if own_home else os.path.dirname(home), "made-discs")
-        dc_disc.make(discs, fill_discs["form"], fill_discs["n"])
+        if "sets" in fill_discs:
+            # (games on more than one disc, with cards and states: dc_disc.make_sets, #259)
+            dc_disc.make_sets(discs, fill_discs["sets"], os.path.join(home, "states"))
+        else:
+            dc_disc.make(discs, fill_discs["form"], fill_discs["n"])
         settings = dict(settings or {}, rom_dir_dc=discs)
     rom = os.path.join(romdir, os.path.basename(rom))
     if save:
@@ -371,6 +375,8 @@ def run(game, state="fresh", script="", out=None, settings=None, save=None, scal
         log = "".join((o or b"").decode(errors="replace") if isinstance(o, bytes) else (o or "") for o in (ex.stdout, ex.stderr)) + "\nlook: timed out after %d s\n" % timeout
         code = -1
     secs = time.time() - t0
+    if fill_discs and "sets" in fill_discs:
+        log += dc_disc.report(discs, fill_discs["sets"], os.path.join(home, "states"))
     with open(os.path.join(out, "retrods.log"), "w") as f:
         f.write(log)
     res = {"shots": {}, "sheets": {}, "windows": {}, "log": log, "secs": secs, "work": work, "code": code, "out": out, "missing": [], "reports": []}

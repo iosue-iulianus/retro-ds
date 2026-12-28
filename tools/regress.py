@@ -1021,7 +1021,7 @@ def self_test():
         (["src/pause_menu.c"], ["menu"], ""), (["src/smmap.c", "src/pause_menu.c"], ["sm", "menu"], ""), (["src/pause_menu.c", "README.md"], ["menu"], ""),
         (["src/pause_menu.c", "src/game.c"], ["menu"], "short"), (["src/pause_menu.h"], [], "short"),
         # a test tool runs the cases that use it (#147), a new one nothing
-        (["tools/update_mock.py", "docs/RELEASING.md"], ["app-update-*"], ""), (["tools/dc_disc.py"], ["app-list-discs-*", "app-sgdb-no-answer"], ""), (["tools/xbox_disc.py", "src/smmap.c"], ["app-setup-xbox", "app-retrodx-*", "sm"], ""),
+        (["tools/update_mock.py", "docs/RELEASING.md"], ["app-update-*"], ""), (["tools/dc_disc.py"], ["app-list-discs-*", "app-sgdb-no-answer", "dc-set-*", "dc-re2*"], ""), (["src/discset.c"], ["dc"], ""), (["tools/xbox_disc.py", "src/smmap.c"], ["app-setup-xbox", "app-retrodx-*", "sm"], ""),
         (["tools/theme_check.py"], ["app-update-*"], ""), (["tools/new_tool.py"], [], ""),
         # what can't change what a case runs
         (["docs/TESTING.md", "CLAUDE.md", "CONTRIBUTING.md", "wiki/Home.md"], [], ""), (["assets/i18n/retrods.pot", "assets/i18n/de.po"], [], ""),

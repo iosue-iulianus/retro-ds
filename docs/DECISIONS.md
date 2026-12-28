@@ -362,6 +362,27 @@ are any.
   as RetroDX's, drawn in the game list on the screen the game will have,
   then the game with no band. D, C and "beta" are wiped in from the left
   (the mockup's clip drew their outlines first).
+- **A game on more than one disc** (Dec 27, 2026, #259; the owner picked
+  every recommendation from the mockups). One game in the list. Change
+  disc goes under Restart game, beside the other thing the console has a
+  button for, not with the tools or as a key for each disc. It asks first,
+  and Undo brings the moment before back: measured, a game that didn't ask
+  for a disc starts again. A game without a state starts with the disc
+  left in last time, not always disc 1. A later disc's states move into
+  free slots, not twenty slots.
+- **One VMU card for a set** (Dec 27, 2026, #259): the owner, on being
+  asked which of two cards to use: "Can we just ensure that both discs use
+  the same VMU?" So they always do; the question is only for a player who
+  has two cards with saves already.
+- **A state's old VMU card** (Dec 27, 2026, #259): a copy of the card is
+  kept before a state is loaded in the middle of a game, for every
+  Dreamcast game.
+- **Resident Evil 2** (Dec 27, 2026, #259): one game in the list that asks
+  Leon or Claire, at Continue too. The box is a title and the two names:
+  the line "Whose game?" was taken out. The title is "Choose disc" (Dec 28,
+  from the Duo), not the game's name, which with name tags on is the whole
+  file name and ran out of the box; it would do for any other such game. The game's own art and voice are
+  #263's.
 
 ## The app's look and menus
 
