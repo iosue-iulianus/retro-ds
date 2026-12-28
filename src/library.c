@@ -902,6 +902,18 @@ static void group_discs(const Config* cfg) {
 	free(part), free(gone), free(s);
 }
 
+/* a game's disc or cartridge label asked for (gamepic.h): each of a set's
+ * discs has its own (the first disc's asked last here, so it's the first
+ * fetched when they go in front) */
+static void want_pictures(const GameEntry* g, bool first) {
+	const DiscSet* s = discset_of(g->path);
+	if (!s) gamepic_want(g->code, g->path, first);
+	for (int k = DISC_SET_MAX; s && k > 0; --k) {
+		char code[16];
+		if (s->path[k - 1][0]) gamepic_want(discset_code(s, k, code), s->path[k - 1], first);
+	}
+}
+
 static void scan(Config* cfg) {
 	free(games);
 	games = NULL;
@@ -7648,15 +7660,15 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 	gamepage_close();
 	if (vmusync_page_test() && !vmusync_page_is_open()) vmusync_open(cfg, NULL); /* (#175: a test's page, its cards staged) */
 
-	for (int i = 0; i < nGames; ++i) gamepic_want(games[i].code, games[i].path, false);
+	for (int i = 0; i < nGames; ++i) want_pictures(&games[i], false);
 	while (!quit && chosen < 0) {
 		page_tick();
 		if (cfg->launchbox != picOn) { /* (switched in Settings) */
 			picOn = cfg->launchbox, picSel = -1;
 			gamepic_init(cfg);
-			for (int i = 0; i < nGames; ++i) gamepic_want(games[i].code, games[i].path, false);
+			for (int i = 0; i < nGames; ++i) want_pictures(&games[i], false);
 		}
-		if (sel != picSel && sel >= 0 && sel < nGames) picSel = sel, gamepic_want(games[sel].code, games[sel].path, true);
+		if (sel != picSel && sel >= 0 && sel < nGames) picSel = sel, want_pictures(&games[sel], true);
 		{
 			static unsigned crcSeen;
 			unsigned cg = rom_crc_generation();

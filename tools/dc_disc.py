@@ -258,7 +258,8 @@ def make_sets(folder, sets, states):
     """a case's games on discs, in folder: each {"name", "i": the product number, "of", "discs": the ones that are there,
     "form", "where": "each" a folder of its own or "one" for all, "cards": {"1": how many saves disc 1's folder has on its
     card}, "states": {"2": ["slot3", "auto"]}: made-up files under that disc's own name in states, the later the newer,
-    "settings": {"2": "shader = 1"}: that disc's own settings file}.
+    "settings": {"2": "shader = 1"}: that disc's own settings file, "colors": {"1": [220, 30, 30]}: its picture for the
+    console's start (#267), a plain disc of that color}.
     Left as they are when they're there (a case's second start)."""
     if os.path.isdir(folder):
         return
@@ -275,6 +276,11 @@ def make_sets(folder, sets, states):
             if str(d) in s.get("settings", {}):
                 with open(os.path.join(states, set_name(s, d) + ".cfg"), "w") as f:
                     f.write(s["settings"][str(d)] + "\n")
+            if str(d) in s.get("colors", {}):
+                from PIL import Image
+                art = os.path.join(os.path.dirname(states), "art", "dreamcast", product(s) + ("-%d" % d if d > 1 else ""))
+                os.makedirs(art, exist_ok=True)
+                Image.new("RGBA", (1024, 1024), tuple(s["colors"][str(d)]) + (255,)).save(os.path.join(art, "disc.png"))
             for k in s.get("states", {}).get(str(d), []):
                 when += 60
                 path = os.path.join(states, "%s.%s.state" % (set_name(s, d), k))

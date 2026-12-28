@@ -151,10 +151,15 @@ const char* discset_name(const DiscSet* s, int disc, char* out, size_t n) {
 	return out;
 }
 
+const char* discset_code(const DiscSet* s, int disc, char out[16]) {
+	if (disc > 1) snprintf(out, 16, "%.10s-%d", s->product, disc);
+	else snprintf(out, 16, "%s", s->product);
+	return out;
+}
+
 uint32_t discset_crc(const DiscSet* s, int disc) {
 	char code[GAME_CODE_N];
-	if (disc > 1) snprintf(code, sizeof(code), "%.10s-%d", s->product, disc);
-	else snprintf(code, sizeof(code), "%s", s->product);
+	discset_code(s, disc, code);
 	return emu_crc32(0, code, strlen(code));
 }
 
@@ -387,6 +392,18 @@ bool discset_continue(const Config* cfg, const char* path, char* state, size_t n
 		if (!stat(p->slot[i], &st) && (!found || st.st_mtime > *when)) found = true, *when = st.st_mtime, snprintf(state, n, "%s", p->slot[i]);
 	free(p);
 	return found;
+}
+
+int discset_start(const Config* cfg, const DiscSet* s) {
+	char state[1024] = "";
+	time_t when;
+	uint32_t crc;
+	if (cfg->loadState[0]) snprintf(state, sizeof(state), "%.1023s", cfg->loadState);
+	else if (cfg->autoLoad) discset_continue(cfg, discset_lead(s), state, sizeof(state), &when);
+	if (state[0] && emu_state_file_rom_crc(state, &crc))
+		for (int k = 0; k < s->of && k < DISC_SET_MAX; ++k)
+			if (s->path[k][0] && discset_crc(s, k + 1) == crc) return k + 1;
+	return discset_in(cfg, s);
 }
 
 /* a state and what's beside it (its RetroAchievements progress, its picture) under another name: never over one that's there */

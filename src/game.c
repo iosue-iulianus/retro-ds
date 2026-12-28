@@ -4069,7 +4069,7 @@ static const char* disc_session(const Config* c, const char* rom, bool fromLibra
 	}
 	const char* lead = discset_lead(&discSetNow);
 	discSet = &discSetNow;
-	discIn = strcmp(rom, lead) ? sent : discset_in(c, &discSetNow);
+	discIn = strcmp(rom, lead) ? sent : discset_start(c, &discSetNow);
 	discset_set_in(c, &discSetNow, discIn);
 	snprintf(discStart, sizeof(discStart), "%s", discSetNow.path[discIn - 1]);
 	fprintf(stderr, "disc: %d of %d in the drive, %d there\n", discIn, discSet->of, discset_there(discSet));

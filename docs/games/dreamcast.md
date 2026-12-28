@@ -58,6 +58,8 @@ Every Dreamcast game gets the same second screen: the console really had one, th
 
 **DC-20. The card as it was, kept before a state's.** A state holds the VMU card as it was when it was saved, and one loaded in the middle of a game brings that card back; the game's next save then writes it whole over the card's file. So before such a load, the card's file is copied to the sync's backups (`<state_dir>/vmu-sync/backups`, DC-12), unless a copy of it is there already. (A state loaded as the game starts doesn't: the card's file counts.)
 
+**DC-21. The console shows the disc that's in.** Each disc of a set has its own printed picture, kept by the disc's own code (`RetroDS/art/dreamcast/T1204N-2`). The console a game starts in (#267) gets the disc the game starts with (DC-18), and at the closing the one that's in then comes out. In Resident Evil 2, Leon's or Claire's.
+
 ## VMU cards and the VMU Pro (#175)
 
 **DC-11. The VMU cards page.** A Dreamcast game's page has a **VMU card** key (and Settings > Integrations > VMU Pro has **VMU cards**): the game's card on the Duo as a grid on the left, its card on an 8BitMods VMU Pro on the right, each save as the Dreamcast's file manager shows it (its own icon from its header, its blocks at its corner; on the other screen its description, file name, date and blocks). L1 and R1 change the game; a VMU Pro card's channels are tabs. A on a save: Copy or Move it to the other side, or Delete it (asked first). Only the Dreamcast games in RetroDS's list are shown.

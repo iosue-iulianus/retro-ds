@@ -2,6 +2,7 @@
 #include "console_launch.h"
 #include "con3d.h"
 #include "console_pose.h"
+#include "discset.h"
 #include "gamepic.h"
 #include "sgdb.h"
 #include "system.h"
@@ -37,9 +38,10 @@ bool console_launch_wanted(const Config* c, const char* rom) {
 
 /* the game's own disc or label, or one made of its logo */
 static char gameCode[64], gameRom[1100], logoFile[1100];
+static char picCode[64], picRom[1100]; /* (whose picture: a game on more than one disc, the disc's that goes in or comes out, #259) */
 static void load_picture(void) {
 	bool cart = kind == CON_SNES_US, own = false;
-	SDL_Surface* face = gamepic_load(gameCode, gameRom, logoFile, &own);
+	SDL_Surface* face = gamepic_load(picCode, picRom, logoFile, &own);
 	SDL_Surface* fold = NULL;
 	if (face && cart) {
 		/* (the label's own top edge, on over the top of the cartridge) */
@@ -47,6 +49,7 @@ static void load_picture(void) {
 		if (fold) memcpy(fold->pixels, (Uint8*) face->pixels + face->pitch, (size_t) face->w * 4);
 	}
 	con3d_picture(face, fold);
+	if (strcmp(picCode, gameCode)) fprintf(stderr, "console: the picture of the disc %s\n", picCode);
 	fprintf(stderr, "console: the game's picture: %s\n", own ? "its own" : logoFile[0] ? "made of its logo" : "none");
 	SDL_FreeSurface(face), SDL_FreeSurface(fold);
 }
@@ -58,11 +61,18 @@ static void* read_thread(void* arg) {
 	con3d_read(kind);
 	return NULL;
 }
-static bool begin(const Config* c, const char* rom, const char* code) {
+static bool begin(const Config* c, const char* rom, const char* code, bool closing) {
 	console_launch_end();
 	if (!console_launch_wanted(c, rom)) return false;
 	kind = kind_of(rom);
 	snprintf(gameCode, sizeof gameCode, "%s", code ? code : ""), snprintf(gameRom, sizeof gameRom, "%s", rom);
+	snprintf(picCode, sizeof picCode, "%s", gameCode), snprintf(picRom, sizeof picRom, "%s", rom);
+	const DiscSet* set = discset_of(rom);
+	if (set) {
+		int d = set->names ? discset_disc(set, rom) : closing ? discset_in(c, set) : discset_start(c, set);
+		char dc[16];
+		snprintf(picCode, sizeof picCode, "%s", discset_code(set, d, dc)), snprintf(picRom, sizeof picRom, "%s", set->path[d - 1]);
+	}
 	gamepic_init(c); /* (from a frontend: the list, which does, wasn't there) */
 	/* (its logo, for one with no picture: the list's art, else the ROM's own) */
 	if (!c->sgdbOn || !sgdb_logo_file(gameCode, logoFile, sizeof logoFile)) ui_logo_source(c, rom, gameCode, logoFile, sizeof logoFile);
@@ -72,7 +82,7 @@ static bool begin(const Config* c, const char* rom, const char* code) {
 }
 
 bool console_launch_begin(const Config* c, const char* rom, const char* code) {
-	if (!begin(c, rom, code)) return false;
+	if (!begin(c, rom, code, false)) return false;
 	if (fromScr >= 0 && logoPath[0]) {
 		SDL_Surface* s = image_load(logoPath);
 		if (s) ui_load_surface(s, logoTex, &logoW, &logoH, true);
@@ -121,7 +131,7 @@ void console_launch_draw(double t) {
 }
 
 bool console_launch_close(const Config* c, const char* rom, const char* code) {
-	return begin(c, rom, code);
+	return begin(c, rom, code, true);
 }
 
 double console_launch_close_len(void) {

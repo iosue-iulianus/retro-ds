@@ -44,6 +44,8 @@ const char* discset_lead(const DiscSet* s);
 int discset_there(const DiscSet* s);
 /* the discs' names for the player: "Disc 2", "Claire" */
 const char* discset_name(const DiscSet* s, int disc, char* out, size_t n);
+/* a disc's own code ("T1204N", "T1204N-2"): its picture is kept by it (gamepic.h) */
+const char* discset_code(const DiscSet* s, int disc, char out[16]);
 /* the checksum a state saved with this disc in carries (emu.c's: of its code) */
 uint32_t discset_crc(const DiscSet* s, int disc);
 /* a name without its "(Disc 1 of 2)" or "Disc 1" */
@@ -53,6 +55,9 @@ void discset_strip_name(char* name);
  * (its first when none is kept, or that one is gone) */
 int discset_in(const Config* cfg, const DiscSet* s);
 void discset_set_in(const Config* cfg, const DiscSet* s, int disc);
+/* The disc the game starts with: the one the state it goes on from was
+ * saved with (cfg's, or Auto-load's), else the one left in */
+int discset_start(const Config* cfg, const DiscSet* s);
 
 /* The game's VMU cards (DC-17): one place for the set when saves have a
  * folder of their own; else beside each disc. */

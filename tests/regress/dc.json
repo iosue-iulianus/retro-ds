@@ -1841,6 +1841,220 @@
      "match": "^game settings: 1 from .*Disc 1 of 2\\)\\.cfg"
     }
    ]
+  },
+  {
+   "id": "dc-set-picture",
+   "rules": [
+    "DC-21"
+   ],
+   "expect": "#259, #267: a game on two discs, each with a picture of its own (disc 1's plain red, disc 2's blue): disc 1 goes into the Dreamcast at the start; after Change disc the game is closed and disc 2 comes out; started again, disc 2 goes in, the one the game goes on from.",
+   "fill_discs": {
+    "sets": [
+     {
+      "name": "A Two Disc Test",
+      "i": 7,
+      "of": 2,
+      "discs": [
+       1,
+       2
+      ],
+      "colors": {
+       "1": [
+        230,
+        30,
+        30
+       ],
+       "2": [
+        30,
+        90,
+        230
+       ]
+      }
+     }
+    ]
+   },
+   "script": [
+    "30 X",
+    "+1 -",
+    "130 SHOT:start",
+    "+300 UNTIL:8C020000=01,max=9000",
+    "+10 SHOT:game",
+    "+120 -",
+    "+8 HOME",
+    "+4 -",
+    "+8 DOWN",
+    "+4 -",
+    "+8 DOWN",
+    "+4 -",
+    "+8 A",
+    "+4 -",
+    "+8 A",
+    "+4 -",
+    "+60 -",
+    "+8 HOME",
+    "+4 -",
+    "+8 DOWN",
+    "+4 -",
+    "+8 DOWN",
+    "+4 -",
+    "+8 DOWN",
+    "+4 -",
+    "+8 DOWN",
+    "+4 -",
+    "+8 A",
+    "+4 -",
+    "+10 A",
+    "+2 -",
+    "+90 SHOT:close",
+    "+220 X",
+    "+1 -",
+    "+99 SHOT:again"
+   ],
+   "checks": [
+    {
+     "type": "uniform",
+     "what": "disc 1 goes in",
+     "color": "#d02828",
+     "tol": 40,
+     "frac": 0.5,
+     "shot": "start",
+     "screen": "top",
+     "rect": [
+      900,
+      440,
+      1000,
+      480
+     ]
+    },
+    {
+     "type": "log",
+     "what": "disc 2 put in",
+     "match": "^disc: 2 of 2 in \\(was 1\\), as the player asked"
+    },
+    {
+     "type": "uniform",
+     "what": "disc 2 comes out",
+     "color": "#2858d0",
+     "tol": 40,
+     "frac": 0.5,
+     "shot": "close",
+     "screen": "top",
+     "rect": [
+      900,
+      440,
+      1000,
+      480
+     ]
+    },
+    {
+     "type": "uniform",
+     "what": "disc 2 goes in",
+     "color": "#2858d0",
+     "tol": 40,
+     "frac": 0.5,
+     "shot": "again",
+     "screen": "top",
+     "rect": [
+      900,
+      440,
+      1000,
+      480
+     ]
+    },
+    {
+     "type": "log",
+     "what": "by the disc's own code, at the closing and the next start",
+     "match": "close: the band back(.|\\n)*console: the picture of the disc T0007N-2(.|\\n)*start: the game's console(.|\\n)*console: the picture of the disc T0007N-2"
+    }
+   ],
+   "state": "list",
+   "golden": [],
+   "settings": {
+    "save_dir": "",
+    "game_start_animation_test": 1
+   },
+   "env": {
+    "SDL_RENDER_DRIVER": "opengles2"
+   }
+  },
+  {
+   "id": "dc-re2-picture",
+   "rules": [
+    "DC-19",
+    "DC-21"
+   ],
+   "expect": "#259, #267: Resident Evil 2's number on made-up discs: Claire chosen, her own disc goes into the console (blue), not Leon's (red).",
+   "fill_discs": {
+    "sets": [
+     {
+      "name": "A Resident Evil 2 Test",
+      "i": "T1205N",
+      "of": 2,
+      "discs": [
+       1,
+       2
+      ],
+      "colors": {
+       "1": [
+        230,
+        30,
+        30
+       ],
+       "2": [
+        30,
+        90,
+        230
+       ]
+      }
+     }
+    ]
+   },
+   "script": [
+    "30 X",
+    "+4 -",
+    "+20 -",
+    "+8 RIGHT",
+    "+4 -",
+    "+8 A",
+    "+1 -",
+    "+99 SHOT:start"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "Claire",
+     "match": "^asked: .*: Claire"
+    },
+    {
+     "type": "uniform",
+     "what": "her disc",
+     "color": "#2858d0",
+     "tol": 40,
+     "frac": 0.5,
+     "shot": "start",
+     "screen": "top",
+     "rect": [
+      900,
+      440,
+      1000,
+      480
+     ]
+    },
+    {
+     "type": "log",
+     "what": "by its own code",
+     "match": "^console: the picture of the disc T1205N-2"
+    }
+   ],
+   "state": "list",
+   "golden": [],
+   "settings": {
+    "save_dir": "",
+    "game_start_animation_test": 1
+   },
+   "env": {
+    "SDL_RENDER_DRIVER": "opengles2"
+   }
   }
  ]
 }

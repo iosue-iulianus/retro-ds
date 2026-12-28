@@ -1837,7 +1837,29 @@ StateFileKind emu_state_file_kind(Emu* e, const char* path, bool* fromRetrods) {
 	return kind;
 }
 
+/* RetroDS's own files: their blocks passed over to the checksum's, the rest
+ * not read (28 MB for a Dreamcast game, asked before it starts, #259) */
+static bool state_file_crc(const char* path, uint32_t* crc) {
+	FILE* f = fopen(path, "rb");
+	uint8_t h[12];
+	bool ok = false;
+	if (f && fread(h, 1, 8, f) == 8 && !memcmp(h, "RASTATE", 7) && h[7] == 1) {
+		while (!ok && fread(h, 1, 8, f) == 8 && memcmp(h, "END ", 4)) {
+			uint32_t sz = le32(h + 4);
+			if (!memcmp(h, "SDSC", 4) && sz >= 4) {
+				if (fread(h + 8, 1, 4, f) != 4) break;
+				*crc = le32(h + 8), ok = true;
+			} else if (fseek(f, (long) (((size_t) sz + 7) & ~(size_t) 7), SEEK_CUR)) {
+				break;
+			}
+		}
+	}
+	if (f) fclose(f);
+	return ok;
+}
+
 bool emu_state_file_rom_crc(const char* path, uint32_t* crc) {
+	if (state_file_crc(path, crc)) return true;
 	StateFile sf;
 	StateFileKind kind;
 	if (!state_file_read(path, &sf, &kind)) return false;
