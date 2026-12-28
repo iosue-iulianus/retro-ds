@@ -3,6 +3,7 @@
 
 #include "sound.h"
 #include "ra.h"
+#include "scroll.h"
 #include "secret.h"
 #include "http.h"
 #include "ra_game.h"
@@ -1650,13 +1651,13 @@ static uint32_t pSelId[MAX_SETS];
 /* the view: the set's items after the filter and sort */
 static int* pView;
 static int nView, pSel;
-static int pScroll;      /* pixels the rows or badges are scrolled */
+static Scroll pScroll = { .name = "the achievements" };
+static bool pFresh;      /* just opened: the selected one shown at once, not glided to */
 static bool pEnsure;     /* bring the selected one into view at the next draw */
 static bool pCard;       /* the selected one as a card over the page */
 static bool pAsk;        /* Open Integrations asked first (amber) */
-static int pDragY, pDragScroll, pDownX, pDownY;
 static int pGridCols = 1; /* the grid's columns as last drawn (the D-pad's Up and Down) */
-static bool pDrag, pDown;
+static bool pDown;
 static SDL_Texture* gameTex[2];
 static int gameW, gameH;
 static bool gameTried;
@@ -1768,8 +1769,8 @@ static bool page_build(void);
 void ra_page_open(void) {
 	page_free();
 	pOpen = true;
-	pCard = pAsk = pDrag = pDown = false;
-	pScroll = 0;
+	pCard = pAsk = pDown = false;
+	scroll_set(&pScroll, 0), pFresh = true;
 	if (!client || !gameLoaded || !page_build()) return;
 	/* (tests: RETRODS_ACH_SET, _FILTER, _SORT and _SEL stand for what the player chose) */
 	const char* e;
@@ -1902,8 +1903,8 @@ bool ra_page_open_stored(const char* file) {
 	page_free();
 	page_reset(); /* (another game's set: its own set, filter, sort and selection) */
 	pOpen = false;
-	pCard = pAsk = pDrag = pDown = false;
-	pScroll = 0;
+	pCard = pAsk = pDown = false;
+	scroll_set(&pScroll, 0), pFresh = true;
 	FILE* f = fopen(file, "r");
 	if (!f) return false;
 	/* (counted first: the achievements are one array, the sets' items point into it) */
@@ -2146,27 +2147,20 @@ static int content_h(const PageGeom* g) {
 static SDL_Rect item_rect(const PageGeom* g, int i) {
 	if (g->cols) {
 		int x0 = g->list.x + (g->list.w - (g->cols * (g->cell + g->gap) - g->gap)) / 2;
-		return (SDL_Rect) { x0 + (i % g->cols) * (g->cell + g->gap), g->list.y + (i / g->cols) * (g->cell + g->gap) - pScroll, g->cell, g->cell };
+		return (SDL_Rect) { x0 + (i % g->cols) * (g->cell + g->gap), g->list.y + (i / g->cols) * (g->cell + g->gap) - scroll_at(&pScroll), g->cell, g->cell };
 	}
-	return (SDL_Rect) { g->list.x, g->list.y + i * g->rowH - pScroll, g->list.w, g->rowH - (int) g->px };
-}
-static void scroll_clamp(const PageGeom* g) {
-	pScroll = SDL_clamp(pScroll, 0, SDL_max(0, content_h(g) - g->list.h));
+	return (SDL_Rect) { g->list.x, g->list.y + i * g->rowH - scroll_at(&pScroll), g->list.w, g->rowH - (int) g->px };
 }
 static void scroll_to_sel(const PageGeom* g) {
-	SDL_Rect r = item_rect(g, pSel);
-	int top = r.y + pScroll - g->list.y, h = g->cols ? g->cell : g->rowH;
-	if (top < pScroll) pScroll = top;
-	if (top + h > pScroll + g->list.h) pScroll = top + h - g->list.h;
-	scroll_clamp(g);
+	int top = g->cols ? pSel / g->cols * (g->cell + g->gap) : pSel * g->rowH, h = g->cols ? g->cell : g->rowH;
+	scroll_show(&pScroll, (float) top, (float) (top + h));
+	if (pFresh) scroll_set(&pScroll, scroll_target(&pScroll));
 }
 
 static void draw_scrollbar(int s, const PageGeom* g) {
-	int total = content_h(g);
-	if (total <= g->list.h) return;
-	int bh = SDL_max(g->px * 6, g->list.h * g->list.h / total);
-	int y = g->list.y + (g->list.h - bh) * pScroll / SDL_max(1, total - g->list.h);
-	ui_fill_round(s, (SDL_Rect) { g->list.x + g->list.w + (int) (g->px * 2), y, SDL_max(2, (int) g->px), bh }, th_dim(), g->px / 2);
+	if (content_h(g) <= g->list.h) return;
+	SDL_Rect track = { g->list.x + g->list.w + (int) (g->px * 2), g->list.y, SDL_max(2, (int) g->px), g->list.h };
+	ui_fill_round(s, scroll_thumb(&pScroll, track, (int) (g->px * 6)), th_dim(), g->px / 2);
 }
 
 /* small text keys for buttons the prompts' art doesn't have (L2, R2, Y) */
@@ -2430,8 +2424,8 @@ void ra_page_draw(int s, SDL_Rect a) {
 	}
 	PageGeom g = page_geom(s, in);
 	pGridCols = SDL_max(1, g.cols);
-	if (pEnsure && nView) scroll_to_sel(&g), pEnsure = false;
-	scroll_clamp(&g);
+	scroll_bounds(&pScroll, s, (float) content_h(&g), (float) g.list.h, 0);
+	if (pEnsure && nView) scroll_to_sel(&g), pEnsure = pFresh = false;
 	draw_chips(s, &g);
 	draw_summary(s, &g);
 	if (!nView) {
@@ -2537,18 +2531,17 @@ int ra_page_touch(int s, SDL_Rect a, int kind, int x, int y, bool twoScreens) {
 	}
 	PageGeom g = page_geom(s, in);
 	if (kind == 1) {
-		pDown = true, pDrag = false;
-		pDownX = x, pDownY = pDragY = y, pDragScroll = pScroll;
+		pDown = true;
+		if (SDL_PointInRect(&q, &g.list)) scroll_down(&pScroll, y);
 		return RA_PAGE_USED;
 	}
 	if (kind == 3 && pDown) {
-		if (abs(y - pDownY) > px * 3) pDrag = true;
-		if (pDrag) pScroll = pDragScroll - (y - pDragY), scroll_clamp(&g);
+		scroll_move(&pScroll, y);
 		return RA_PAGE_USED;
 	}
 	if (kind != 2 || !pDown) return RA_PAGE_USED;
 	pDown = false;
-	if (pDrag) return RA_PAGE_USED;
+	if (scroll_up(&pScroll, y)) return RA_PAGE_USED;
 	for (int i = 0; i < nPSets && nPSets > 1; ++i) {
 		SDL_Rect c = chip_rect(&g, i);
 		if (SDL_PointInRect(&q, &c) && i != pSet) {

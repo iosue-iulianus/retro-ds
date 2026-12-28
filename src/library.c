@@ -32,6 +32,7 @@
 #include "update.h"
 #include "clocks.h"
 #include "game.h"
+#include "scroll.h"
 #include "sgdb.h"
 #include "clip.h"
 #include "vmusync_page.h"
@@ -3052,6 +3053,7 @@ static void draw_tag(int scr, SDL_Rect tg, bool on) {
 static bool listKeyBare; /* the selected game's key isn't drawn: the start's band is leaving from it (#170) */
 static Config* behindCfg; /* the list as last drawn: under a page drawn elsewhere (page_behind, #157) */
 static int behindSel, behindScroll;
+static Scroll listScroll = { .name = "the game list" }; /* (its place is the loop's `scroll`, taken from here each frame) */
 static int behindSystemSel; /* System's row that opened one (settings_activate) */
 enum { BW_SETTINGS, BW_FOLDERS, BW_SETUP, BW_GAMEPAGE /* (a game's page: its Settings for this game, #170) */ };
 static int behindPage = BW_SETTINGS; /* what a page drawn elsewhere was opened from (page_behind) */
@@ -3128,7 +3130,9 @@ static void draw_list(Config* cfg, int scr, int sel, int scroll) {
 			continue;
 		}
 		Tile* tl = &tiles[i];
-		if (!tl->tried) {
+		/* (flicked past too fast to see: its pictures aren't asked for, those it lands on are, #266) */
+		bool passing = scroll_fast(&listScroll);
+		if (!tl->tried && !passing) {
 			tl->tried = true;
 			bool pixelArt;
 			if (ui_load_logo(cfg, games[i].path, games[i].code, tl->logo, &tl->w, &tl->h, &pixelArt)) {
@@ -3138,7 +3142,7 @@ static void draw_list(Config* cfg, int scr, int sel, int scroll) {
 			}
 		}
 		bool sgShown = false;
-		if (sgdb_active(cfg) && cfg->sgdbTiles) {
+		if (sgdb_active(cfg) && cfg->sgdbTiles && !(passing && !tl->heroState)) {
 			/* the hero as the tile, the logo over it (SteamGridDB's, else the
 			 * ROM's) where the top screen has it; the same size selected or
 			 * not (the selected one has the key's glow round it), the others
@@ -3164,7 +3168,7 @@ static void draw_list(Config* cfg, int scr, int sel, int scroll) {
 				sgShown = true;
 			}
 		}
-		if (!sgShown && sgdb_active(cfg)) {
+		if (!sgShown && sgdb_active(cfg) && !(passing && !tl->sgState)) {
 			tile_sgdb(tl, i);
 			if (tl->sgState == 2) {
 				/* SteamGridDB's logo, unless it scales poorly here: smaller in
@@ -3238,14 +3242,14 @@ static void draw_list(Config* cfg, int scr, int sel, int scroll) {
 
 static char settingsMsg[320];
 static bool updatesOpen;   /* the Updates panel (Linux), over Settings or the game list */
-static int updScroll, updScrollMax; /* its text scrolled (What's new longer than the panel), pixels */
-static int updDragY = -1, updDragFrom;
+static Scroll updScroll = { .name = "What's new" }; /* its text (longer than the panel) */
 static bool updatesNotice; /* opened by an automatic check */
 static int updatesSel;
 /* the Updates page opened (notice: by an automatic check), What's new at its top, its first row chosen
  * (a new version's buttons have keys of their own: none is chosen) */
 static void updates_open(bool notice) {
-	updatesOpen = true, updatesNotice = notice, updScroll = 0, updatesSel = 0;
+	updatesOpen = true, updatesNotice = notice, updatesSel = 0;
+	scroll_set(&updScroll, 0);
 }
 
 /* Settings: a row of buttons, each with its text below, then Back.
@@ -3495,9 +3499,9 @@ static int supported_games(void) {
 	while (supported_game(n, &t, &w)) ++n;
 	return n;
 }
-/* ---- Help (SELECT, or the dock's pill): two tabs, General (how RetroDS is
- * used) and Supported Games (the games with a second screen, and whether
- * the list shows the others too); Back. The owner, Dec 7, 2026. */
+/* ---- Help (SELECT, or the dock's pill): two tabs, Supported Games (the games
+ * with a second screen, and whether the list shows the others too) and
+ * General (how RetroDS is used); Back. The owner, Dec 7, 2026. */
 static const struct { const char* title; const char* what; } helpTopics[] = {
 	{ N_("Playing"), N_("X starts the game you've selected. A opens its page: where you left off, your save states, achievements and clips. Closing a game saves where you are, and starting it again picks up there (Settings > In-Game).") },
 #ifdef __ANDROID__
@@ -3510,13 +3514,17 @@ static const struct { const char* title; const char* what; } helpTopics[] = {
 	{ N_("The game list"), N_("A: a game's page. X: play it straight away. Y: its art (with SteamGridDB on). R2: the buttons at the bottom, list or grid among them, L2 back. START: Settings. SELECT: this help.") },
 	{ N_("Your games and saves"), N_("Super Nintendo games go in ROMs/snes, PlayStation discs (.cue and .bin, .chd or .pbp) in ROMs/psx, with the BIOS (scph5501.bin) in RetroDS/bios, Dreamcast discs (.gdi or .chd) in ROMs/dreamcast. Saves are the standard kind: copy them to a cartridge or memory card and back.") },
 };
-static int helpTab; /* 0 General, 1 Supported Games */
-/* the shown tab's i-th entry: its title as drawn, its text to translate */
-static void help_line(int i, const char** title, const char** what) {
-	if (helpTab) supported_game(i, title, what);
-	else *title = tr(helpTopics[i].title), *what = helpTopics[i].what;
+/* (the owner, Dec 27, 2026: Supported Games first, and the one Help opens on) */
+enum { HELP_GAMES, HELP_GENERAL };
+static int helpTab = HELP_GAMES;
+/* Supported Games scrolls (the owner, Dec 24, 2026, #133): one size of text however many games there are */
+static Scroll helpScroll = { .name = "Supported Games" };
+static int helpHeld[2];                         /* the D-pad's Up and Down held, in turns */
+/* a tab shown, from its top */
+static void help_show(int tab) {
+	helpTab = tab;
+	scroll_set(&helpScroll, 0);
 }
-
 static SDL_Rect help_tab(int scr, int i) {
 	float px = ui_px(scr);
 	SDL_Rect p = set_panel(scr);
@@ -3536,10 +3544,66 @@ static SDL_Rect help_button(int scr, int i) {
 	return i == 0 ? (SDL_Rect) { x + w - w0, y, w0, h } : (SDL_Rect) { x, y, w - w0 - gap, h };
 }
 
+/* where the shown tab's text goes, between the tabs and the buttons */
+static SDL_Rect help_area(int scr) {
+	float px = ui_px(scr);
+	SDL_Rect p = set_panel(scr), t = help_tab(scr, 0);
+	int y = t.y + t.h + (int) (px * 5);
+	return (SDL_Rect) { p.x + (int) (px * 10), y, p.w - (int) (px * 20), help_button(scr, 0).y - (int) (px * 4) - y };
+}
+
+/* the supported games in area, scrolled, a bar at the panel's right edge as Settings' pages have */
+static void draw_help_games(int scr, SDL_Rect panel, SDL_Rect area) {
+	int px = (int) ui_px(scr), all = -px * 7;
+	const char *title, *what;
+	for (int i = 0; supported_game(i, &title, &what); ++i) all += px * 17 + ui_font_wrap_height(TF_BODY, area.w, px * 4, tr(what));
+	scroll_bounds(&helpScroll, scr, (float) all, (float) area.h, 0);
+	int y = area.y - scroll_at(&helpScroll);
+	SDL_Rect clip = { screens[scr].rect.x + area.x, screens[scr].rect.y + area.y, area.w, area.h };
+	ui_clip(scr, &clip);
+	for (int i = 0; supported_game(i, &title, &what); ++i) {
+		if (i) y += px * 7;
+		int h = px * 10 + ui_font_wrap_height(TF_BODY, area.w, px * 4, tr(what));
+		if (y + h > area.y && y < area.y + area.h) {
+			ui_font_text(scr, TF_BOLD, area.x, y + px * 4, fit_cap(TF_BOLD, px * 6, area.w, title), title, C_TEXT, -1);
+			draw_wrapped(scr, area.x, y + px * 10, area.w, px, tr(what), C_DIM);
+		}
+		y += h;
+	}
+	ui_clip(scr, NULL);
+	if (all <= area.h) return;
+	SDL_Rect track = { panel.x + panel.w - px * 4, area.y, px * 2, area.h };
+	ui_fill_round(scr, track, (SDL_Color) { 60, 56, 84, 255 }, px);
+	ui_fill_round(scr, scroll_thumb(&helpScroll, track, px * 6), ui_value_color(false), px);
+}
+
 /* "Also list single-screen games" / "List only second-screen games": the
  * games list's games without a second screen too, or not (show_all) */
 static const char* help_switch_label(const Config* cfg) {
 	return cfg->showAll ? N_("List only second-screen games") : N_("Also list single-screen games");
+}
+
+/* General: its five entries set smaller, a little at a time, until they fit above the buttons
+ * (translated they're longer); at the smallest that's read, closer together instead, and only
+ * then smaller still */
+static void draw_help_general(int scr, SDL_Rect p) {
+	float px = ui_px(scr);
+	int x = p.x + px * 10, w = p.w - px * 20, y = help_tab(scr, 0).y + help_tab(scr, 0).h + px * 8;
+	size_t n = sizeof(helpTopics) / sizeof(*helpTopics);
+	int room = help_button(scr, 0).y - (int) (px * 4) - y;
+	float s = px, gap = 7;
+	for (;;) {
+		int h = 0;
+		for (size_t i = 0; i < n; ++i) h += (int) (s * 9) + ui_font_wrap_height(TF_BODY, w, s * 4, tr(helpTopics[i].what)) + (int) (s * gap);
+		if (h <= room || s < px * 0.4f) break;
+		if (s < px * 0.6f && gap > 3) gap -= 0.5f;
+		else s *= 0.97f;
+	}
+	for (size_t i = 0; i < n; ++i) {
+		const char* title = tr(helpTopics[i].title);
+		ui_font_text(scr, TF_BOLD, x, y + s * 3, fit_cap(TF_BOLD, s * 6, w, title), title, C_TEXT, -1);
+		y = draw_wrapped(scr, x, y + s * 9, w, s, tr(helpTopics[i].what), C_DIM) + s * gap;
+	}
 }
 
 static void draw_help(const Config* cfg, int scr, int sel) {
@@ -3547,7 +3611,7 @@ static void draw_help(const Config* cfg, int scr, int sel) {
 	SDL_Rect p = set_panel(scr);
 	ui_dim(scr, 150);
 	ui_panel(scr, p, px * 4);
-	static const char* const tabName[2] = { N_("General"), N_("Supported Games") };
+	static const char* const tabName[2] = { [HELP_GAMES] = N_("Supported Games"), [HELP_GENERAL] = N_("General") };
 	/* (both names at one size, the longer one's when it must be set smaller: the Thor's narrower screen) */
 	int tabCap = px * 5;
 	for (int t = 0; t < 2; ++t) tabCap = SDL_min(tabCap, fit_cap(TF_BOLD, px * 5, help_tab(scr, t).w - (int) (px * 6), tr(tabName[t])));
@@ -3557,38 +3621,15 @@ static void draw_help(const Config* cfg, int scr, int sel) {
 		ui_label(scr, r.x + r.w / 2, r.y + r.h / 2, tabCap, tabName[t], t == helpTab ? ui_ink_on(ui_key_mid(KEY_SEL)) : C_TEXT);
 	}
 	draw_shoulders(scr, help_tab(scr, 0), help_tab(scr, 1));
-	int x = p.x + px * 10, w = p.w - px * 20, y = help_tab(scr, 0).y + help_tab(scr, 0).h + px * 8;
-	size_t n = helpTab ? (size_t) supported_games() : sizeof(helpTopics) / sizeof(*helpTopics);
-	/* (set smaller, a little at a time, until it fits above the buttons: the
-	 * card doesn't scroll, and the text grows, translated too; at the
-	 * smallest that's read, the entries closer together instead, and only
-	 * then smaller still) */
-	int room = help_button(scr, 0).y - (int) (px * 4) - y;
-	float s = px, gap = 7;
-	for (;;) {
-		int h = 0;
-		for (size_t i = 0; i < n; ++i) {
-			const char *title, *what;
-			help_line((int) i, &title, &what);
-			h += (int) (s * 9) + ui_font_wrap_height(TF_BODY, w, s * 4, tr(what)) + (int) (s * gap);
-		}
-		if (h <= room || s < px * 0.4f) break;
-		if (s < px * 0.6f && gap > 3) gap -= 0.5f;
-		else s *= 0.97f;
-	}
-	for (size_t i = 0; i < n; ++i) {
-		const char *title, *what;
-		help_line((int) i, &title, &what);
-		ui_font_text(scr, TF_BOLD, x, y + s * 3, fit_cap(TF_BOLD, s * 6, w, title), title, C_TEXT, -1);
-		y = draw_wrapped(scr, x, y + s * 9, w, s, tr(what), C_DIM) + s * gap;
-	}
-	for (int i = helpTab ? 0 : 1; i < 2; ++i) {
+	if (helpTab == HELP_GAMES) draw_help_games(scr, p, help_area(scr));
+	else draw_help_general(scr, p);
+	for (int i = helpTab == HELP_GAMES ? 0 : 1; i < 2; ++i) {
 		SDL_Rect b = help_button(scr, i);
 		ui_key(scr, b, px * 3, sel == i ? KEY_SEL : KEY_PLAIN);
 		label_fit(scr, b.x + b.w / 2, b.y + b.h / 2, px * 5, b.w - px * 4, b.h, i ? tr("Back") : tr(help_switch_label(cfg)));
 	}
 	/* (General: where to report a problem, beside Back as the settings pages' notes; the owner, Dec 7, 2026) */
-	if (!helpTab) set_notes(scr, p, help_button(scr, 1), tr(N_("Found a problem? Submit a bug report (Settings > System, or a game's menu) saves one to send: github.com/iosue-iulianus/retro-ds/issues")), C_DIM, TF_BODY, NULL, C_DIM, TF_BODY);
+	if (helpTab == HELP_GENERAL) set_notes(scr, p, help_button(scr, 1), tr(N_("Found a problem? Submit a bug report (Settings > System, or a game's menu) saves one to send: github.com/iosue-iulianus/retro-ds/issues")), C_DIM, TF_BODY, NULL, C_DIM, TF_BODY);
 }
 
 /* The panel, its buttons (labels[i] on row i; sel == nRows is Back). */
@@ -3771,14 +3812,18 @@ static const PaneGroup* page_groups(int page, int* n) {
 static int setPage = SP_HOME; /* SP_HOME, a category, or SP_SYSTEM (the older panel) */
 static int setSel;
 #define SET_VIS 8 /* most rows shown at once: more scroll */
-static int setTop;     /* the first row shown */
-static int setDragY;   /* where a finger last moved the list from */
+static Scroll setScroll = { .name = "Settings' rows" };
+static int setSeen = -1;   /* the row chosen when last looked at (-1: the page just opened) */
+static int setPress = -1;  /* the row a finger came down on, where they scroll: used when it's let go there */
 static int setNVis(int n) { return SDL_min(n, SET_VIS); }
-/* the row chosen kept on screen (Back, after the last row, needs none) */
-static void set_scroll(int n) {
-	if (setSel < n && setSel < setTop) setTop = setSel;
-	if (setSel < n && setSel >= setTop + SET_VIS) setTop = setSel - SET_VIS + 1;
-	setTop = SDL_clamp(setTop, 0, SDL_max(0, n - SET_VIS));
+/* a page's rows, n of them: their places on the screen are scroll_row's */
+static ScrollRows set_rows(int scr, int n) {
+	SDL_Rect r = set_row(scr, setNVis(n), 0);
+	return (ScrollRows) { scr, r, r.h + (int) ui_px(scr) * 2, n, setNVis(n) };
+}
+static void set_page_top(void) {
+	scroll_set(&setScroll, 0);
+	setSeen = setPress = -1;
 }
 static bool setRescan; /* the games shown changed: list them again */
 
@@ -4206,8 +4251,12 @@ static const char* action_off(const char* id) {
 static int paneSel;   /* the group chosen (its count: Back) */
 static int paneFocus; /* 0 the groups, 1 the chosen one's rows */
 static int paneRow;   /* the row chosen */
-static int paneTop;   /* the first row shown */
-static int paneDragY; /* where a finger last moved the rows from */
+static Scroll paneScroll = { .name = "a group's rows" };
+static int paneSeen = -1, panePress = -1; /* (as setSeen and setPress) */
+static void pane_top(void) {
+	scroll_set(&paneScroll, 0);
+	paneSeen = panePress = -1;
+}
 
 static int pane_rows(const PaneGroup* g, const Setting** out, const char** ids) {
 	return keys_rows(g->keys, PANE_KEYS, out, ids);
@@ -4231,7 +4280,8 @@ static int pane_first(const Config* cfg, const PaneGroup* g) {
 /* a page opened: its first group, the groups' list chosen (as the pause menu
  * opens on its first page) */
 static void pane_open(void) {
-	paneSel = 0, paneFocus = 0, paneRow = 0, paneTop = 0, integMsg[0] = 0, raMsg[0] = 0, keyMsg[0] = 0;
+	paneSel = 0, paneFocus = 0, paneRow = 0, integMsg[0] = 0, raMsg[0] = 0, keyMsg[0] = 0;
+	pane_top();
 }
 /* a page opened at one of its rows (id), the rows chosen */
 static void pane_open_at(int page, const char* id) {
@@ -4372,12 +4422,8 @@ static int pane_nvis(int scr, int n) {
 	int px = (int) ui_px(scr);
 	return SDL_max(1, SDL_min(n, (pane_card(scr).h - px * 36) / (px * 18)));
 }
-/* the chosen row kept on screen */
-static void pane_scroll(int scr, int n) {
-	int nv = pane_nvis(scr, n);
-	if (paneRow < paneTop) paneTop = paneRow;
-	if (paneRow >= paneTop + nv) paneTop = paneRow - nv + 1;
-	paneTop = SDL_clamp(paneTop, 0, SDL_max(0, n - nv));
+static ScrollRows pane_rows_at(int scr, int n) {
+	return (ScrollRows) { scr, pane_row(scr, 0), (int) ui_px(scr) * 18, n, pane_nvis(scr, n) };
 }
 
 static void draw_set_row(const Config* cfg, int scr, SDL_Rect r, const Setting* st, const char* id, bool sel);
@@ -4535,30 +4581,26 @@ static void draw_pane_page(const Config* cfg, int scr, int page) {
 	const Setting* rows[PANE_KEYS];
 	const char* ids[PANE_KEYS];
 	int n = pane_rows(g, rows, ids), nv = pane_nvis(scr, n);
-	paneTop = SDL_clamp(paneTop, 0, SDL_max(0, n - nv));
+	ScrollRows sr = pane_rows_at(scr, n);
+	scroll_rows(&paneScroll, &sr);
 	/* (Look and Feel: its chosen row previewed on the top screen, #105) */
 	lookOpen = page == SP_LOOK;
 	lookRow = lookOpen && paneFocus == 1 && paneSel < ng && paneRow < n ? ids[paneRow] : NULL;
-	for (int s = 0; s + 1 < nv; ++s) {
-		SDL_Rect r0 = pane_row(scr, s);
-		bool selNext = paneFocus == 1 && (paneTop + s == paneRow || paneTop + s + 1 == paneRow);
-		if (!selNext) ui_group_line(scr, r0.x + px * 6, r0.y + r0.h + px, r0.w - px * 12);
+	scroll_rows_clip(&paneScroll, &sr, true);
+	for (int k = 0; k + 1 < n; ++k) {
+		SDL_Rect r0 = scroll_row(&paneScroll, &sr, k);
+		bool selNext = paneFocus == 1 && (k == paneRow || k + 1 == paneRow);
+		if (!selNext && scroll_row_seen(&paneScroll, &sr, k) && scroll_row_seen(&paneScroll, &sr, k + 1)) ui_group_line(scr, r0.x + px * 6, r0.y + r0.h + px, r0.w - px * 12);
 	}
-	for (int s = 0; s < nv; ++s) {
-		int k = paneTop + s;
-		SDL_Rect r = pane_row(scr, s);
+	for (int k = 0; k < n; ++k) {
+		if (!scroll_row_seen(&paneScroll, &sr, k)) continue;
+		SDL_Rect r = scroll_row(&paneScroll, &sr, k);
 		bool sel = paneFocus == 1 && k == paneRow;
 		if (sel) ui_key(scr, r, px * 3, KEY_SEL);
 		draw_set_row(cfg, scr, r, rows[k], ids[k], sel);
 	}
-	if (n > nv) {
-		/* more rows than fit: a bar down the pane's right edge */
-		SDL_Rect a = pane_row(scr, 0), z = pane_row(scr, nv - 1);
-		int bw = px * 2, bx = p.x + p.w - px * 4, th = z.y + z.h - a.y;
-		ui_fill_round(scr, (SDL_Rect) { bx, a.y, bw, th }, (SDL_Color) { 60, 56, 84, 255 }, px);
-		int bh = SDL_max(bw * 3, th * nv / n), by = a.y + (th - bh) * paneTop / SDL_max(1, n - nv);
-		ui_fill_round(scr, (SDL_Rect) { bx, by, bw, bh }, ui_value_color(false), px);
-	}
+	scroll_rows_clip(&paneScroll, &sr, false);
+	scroll_rows_bar(&paneScroll, &sr, p.x + p.w - px * 4, px * 2); /* (more rows than fit: down the pane's right edge) */
 	/* under the rows: how to use it, or the chosen row's note; then what the last action did */
 	SDL_Rect last = n ? pane_row(scr, nv - 1) : (SDL_Rect) { c.x, c.y, 0, 0 };
 	int msgH = integMsg[0] ? ui_font_wrap_height(TF_BODY, tw, px * 4, integMsg) + px * 4 : 0;
@@ -4655,12 +4697,12 @@ static bool pane_input(Config* cfg, int ls) {
 	if (paneFocus == 0) {
 		if (btn_pressed(B_DOWN)) paneSel = (paneSel + 1) % (ng + 1);
 		if (btn_pressed(B_UP)) paneSel = (paneSel + ng) % (ng + 1);
-		if (paneSel != was) paneRow = 0, paneTop = 0;
+		if (paneSel != was) paneRow = 0, pane_top();
 		if (btn_pressed(B_A) || btn_pressed(B_START) || btn_pressed(B_RIGHT)) {
 			if (paneSel == ng) {
 				if (!btn_pressed(B_RIGHT)) setSel = setPage, setPage = SP_HOME;
 			} else if (n > 0 && pane_usable(cfg, g) >= 0) {
-				paneFocus = 1, paneRow = pane_first(cfg, g), paneTop = 0;
+				paneFocus = 1, paneRow = pane_first(cfg, g), pane_top();
 			}
 		}
 		if (back) setSel = setPage, setPage = SP_HOME;
@@ -4679,7 +4721,9 @@ static bool pane_input(Config* cfg, int ls) {
 		else if (btn_pressed(B_LEFT) && st) pane_use(cfg, st, id, -1);
 		else if (btn_pressed(B_LEFT) || back) paneFocus = 0;
 	}
-	if (paneSel < ng) pane_scroll(ls, n);
+	ScrollRows sr = pane_rows_at(ls, n);
+	scroll_rows(&paneScroll, &sr);
+	if (paneSel < ng && n) scroll_row_follow(&paneScroll, &sr, paneRow, &paneSeen);
 	Pointer pt;
 	while (ui_next_pointer(&pt)) {
 		/* (the hint pill's X Preview, on the other screen: as X) */
@@ -4689,23 +4733,23 @@ static bool pane_input(Config* cfg, int ls) {
 		}
 		if (pt.screen != ls) continue;
 		int nv = pane_nvis(ls, n);
-		if (pt.kind == 3 && n > nv) {
-			/* a finger dragged up or down the rows moves them a row at a time */
-			int step = SDL_max(1, pane_row(ls, 1).y - pane_row(ls, 0).y);
-			if (abs(pt.y - paneDragY) >= step) paneTop = SDL_clamp(paneTop + (pt.y < paneDragY ? 1 : -1), 0, n - nv), paneDragY = pt.y;
-			continue;
+		int used = -1; /* the row this touch uses */
+		if (pt.kind == 3) scroll_move(&paneScroll, pt.y);
+		if (pt.kind == 2) {
+			if (!scroll_up(&paneScroll, pt.y) && panePress >= 0 && scroll_row_hit(&paneScroll, &sr, pt.x, pt.y) == panePress) used = panePress;
+			panePress = -1;
 		}
-		if (pt.kind != 1) continue;
-		paneDragY = pt.y;
+		if (pt.kind != 1 && used < 0) continue;
 		SDL_Point q = { pt.x, pt.y };
 		SDL_Rect panel = set_panel(ls), b = pane_back(ls);
 		if (SDL_PointInRect(&q, &b) || !SDL_PointInRect(&q, &panel)) {
 			setSel = setPage, setPage = SP_HOME;
 			continue;
 		}
+		int wasTouch = paneSel;
 		for (int i = 0; i < ng; ++i) {
 			SDL_Rect r = pane_item(ls, i);
-			if (SDL_PointInRect(&q, &r) && i != paneSel) paneSel = i, paneFocus = 0, paneRow = 0, paneTop = 0;
+			if (SDL_PointInRect(&q, &r) && i != paneSel) paneSel = i, paneFocus = 0, paneRow = 0, pane_top();
 			else if (SDL_PointInRect(&q, &r)) paneFocus = 0;
 		}
 		SDL_Rect pic = pane_pic(ls, nv);
@@ -4716,10 +4760,17 @@ static bool pane_input(Config* cfg, int ls) {
 				if (rows[k] == st) paneFocus = 1, paneRow = k;
 			if (st && config_set_option(cfg, pics_key(g->pics), pics_other(cfg, g->pics))) setting_changed(cfg, st);
 		}
-		for (int s = 0; s < nv && paneSel < ng; ++s) {
-			int k = paneTop + s;
-			SDL_Rect r = pane_row(ls, s);
-			if (!SDL_PointInRect(&q, &r) || pane_row_off(cfg, rows[k], ids[k])) continue;
+		if (paneSel != wasTouch) continue; /* (another group chosen: its rows are the next frame's) */
+		int hit = paneSel < ng ? scroll_row_hit(&paneScroll, &sr, pt.x, pt.y) : -1;
+		if (n > nv && pt.kind == 1) {
+			/* (rows that scroll: used when the finger is let go) */
+			if (q.x >= sr.first.x) scroll_down(&paneScroll, pt.y), panePress = hit;
+			continue;
+		}
+		if (pt.kind == 1) used = hit;
+		for (int k = SDL_max(used, 0); k == used; ++k) {
+			SDL_Rect r = scroll_row(&paneScroll, &sr, k);
+			if (pane_row_off(cfg, rows[k], ids[k])) continue;
 			paneFocus = 1, paneRow = k;
 			/* the left part of the value steps back, the rest forward (as the other pages) */
 			int d = rows[k] && q.x > r.x + r.w * 62 / 100 && q.x < r.x + r.w * 75 / 100 ? -1 : 1;
@@ -4789,34 +4840,30 @@ static void draw_set_page(const Config* cfg, int scr, int page, int sel) {
 	const Setting* rows[20];
 	const char* ids[20];
 	int n = page_settings(page, rows, ids), nv = setNVis(n);
-	setTop = SDL_clamp(setTop, 0, SDL_max(0, n - SET_VIS));
+	ScrollRows sr = set_rows(scr, n);
+	scroll_rows(&setScroll, &sr);
 	ui_dim(scr, 150); /* (enough of the list behind showing for the glass) */
 	ui_panel(scr, p, px * 4);
 	draw_set_heading(scr, p, setPages[page].name, setPages[page].icon);
 	/* the rows as text with a faint line between them, the selected one a
 	 * key; Back a key of its own */
-	for (int s = 0; s + 1 < nv; ++s) {
-		SDL_Rect r0 = set_row(scr, nv, s), r1 = set_row(scr, nv, s + 1);
-		if (setTop + s != sel && setTop + s + 1 != sel) ui_group_line(scr, r0.x + px * 6, (r0.y + r0.h + r1.y) / 2, r0.w - px * 12);
+	scroll_rows_clip(&setScroll, &sr, true);
+	for (int i = 0; i + 1 < n; ++i) {
+		SDL_Rect r0 = scroll_row(&setScroll, &sr, i);
+		if (scroll_row_seen(&setScroll, &sr, i) && scroll_row_seen(&setScroll, &sr, i + 1) && i != sel && i + 1 != sel)
+			ui_group_line(scr, r0.x + px * 6, (r0.y * 2 + r0.h + sr.pitch) / 2, r0.w - px * 12);
 	}
-	for (int s = 0; s <= nv; ++s) {
-		int i = s == nv ? n : setTop + s;
-		SDL_Rect r = set_row(scr, nv, s);
-		if (i == n || i == sel) ui_key(scr, r, px * 3, i == sel ? KEY_SEL : KEY_PLAIN);
-		if (i == n) {
-			ui_label(scr, r.x + r.w / 2, r.y + r.h / 2, px * 5, "Back", C_TEXT);
-			continue;
-		}
+	for (int i = 0; i < n; ++i) {
+		if (!scroll_row_seen(&setScroll, &sr, i)) continue;
+		SDL_Rect r = scroll_row(&setScroll, &sr, i);
+		if (i == sel) ui_key(scr, r, px * 3, KEY_SEL);
 		draw_set_row(cfg, scr, r, rows[i], ids[i], i == sel);
 	}
-	if (n > SET_VIS) {
-		/* more rows than fit: a bar down the panel's right edge */
-		SDL_Rect a = set_row(scr, nv, 0), z = set_row(scr, nv, nv - 1);
-		int bw = px * 2, bx = p.x + p.w - px * 4, th = z.y + z.h - a.y;
-		ui_fill_round(scr, (SDL_Rect) { bx, a.y, bw, th }, (SDL_Color) { 60, 56, 84, 255 }, px);
-		int bh = SDL_max(bw * 3, th * SET_VIS / n), by = a.y + (th - bh) * setTop / SDL_max(1, n - SET_VIS);
-		ui_fill_round(scr, (SDL_Rect) { bx, by, bw, bh }, ui_value_color(false), px);
-	}
+	scroll_rows_clip(&setScroll, &sr, false);
+	SDL_Rect b = set_row(scr, nv, nv);
+	ui_key(scr, b, px * 3, sel == n ? KEY_SEL : KEY_PLAIN);
+	ui_label(scr, b.x + b.w / 2, b.y + b.h / 2, px * 5, "Back", C_TEXT);
+	scroll_rows_bar(&setScroll, &sr, p.x + p.w - px * 4, px * 2); /* (more rows than fit: down the panel's right edge) */
 	const char* note = sel < n ? row_note(cfg, rows[sel], ids[sel]) : NULL;
 	if (sel < n && !rows[sel] && !strcmp(ids[sel], "@sgdb_key")) {
 		const char* how, * second;
@@ -4947,7 +4994,7 @@ static bool settings_pages_input(Config* cfg, int ls) {
 			if (setSel == SET_BACK) return false;
 			setPage = setSel;
 			setSel = 0;
-			setTop = 0;
+			set_page_top();
 			if (setPage == SP_SYSTEM) settings_rows(cfg), confirmRow = -1;
 			if (setPage < SP_SYSTEM && setPages[setPage].groups) pane_open();
 		}
@@ -4957,7 +5004,6 @@ static bool settings_pages_input(Config* cfg, int ls) {
 		/* (greyed-out rows passed over: Back never is) */
 		if (btn_pressed(B_DOWN)) do setSel = (setSel + 1) % (n + 1); while (setSel < n && rows[setSel] && set_row_off(cfg, ids[setSel]));
 		if (btn_pressed(B_UP)) do setSel = (setSel + n) % (n + 1); while (setSel < n && rows[setSel] && set_row_off(cfg, ids[setSel]));
-		set_scroll(n);
 		if (btn_pressed(B_LEFT)) dir = -1;
 		if (btn_pressed(B_RIGHT) || btn_pressed(B_A) || btn_pressed(B_START)) dir = 1;
 		if (setSel == n) {
@@ -4969,16 +5015,22 @@ static bool settings_pages_input(Config* cfg, int ls) {
 		}
 		if (back) setSel = setPage, setPage = SP_HOME;
 	}
+	ScrollRows sr = { 0 };
+	if (setPage >= 0 && setPage < SP_SYSTEM && n) {
+		sr = set_rows(ls, n);
+		scroll_rows(&setScroll, &sr);
+		scroll_row_follow(&setScroll, &sr, setSel, &setSeen);
+	}
 	Pointer pt;
 	while (ui_next_pointer(&pt)) {
-		if (pt.screen == ls && pt.kind == 3 && setPage >= 0 && setPage < SP_SYSTEM && n > SET_VIS) {
-			/* a finger dragged up or down moves the list a row at a time */
-			int step = SDL_max(1, set_row(ls, setNVis(n), 1).y - set_row(ls, setNVis(n), 0).y);
-			if (abs(pt.y - setDragY) >= step) setTop = SDL_clamp(setTop + (pt.y < setDragY ? 1 : -1), 0, n - SET_VIS), setDragY = pt.y;
-			continue;
+		if (pt.screen != ls) continue;
+		int used = -1; /* the row this touch uses */
+		if (pt.kind == 3) scroll_move(&setScroll, pt.y);
+		if (pt.kind == 2) {
+			if (!scroll_up(&setScroll, pt.y) && setPress >= 0 && sr.n && scroll_row_hit(&setScroll, &sr, pt.x, pt.y) == setPress) used = setPress;
+			setPress = -1;
 		}
-		if (pt.screen != ls || pt.kind != 1) continue;
-		setDragY = pt.y;
+		if (pt.kind != 1 && used < 0) continue;
 		SDL_Point q = { pt.x, pt.y };
 		SDL_Rect panel = set_panel(ls);
 		if (setPage == SP_HOME) {
@@ -4991,7 +5043,7 @@ static bool settings_pages_input(Config* cfg, int ls) {
 			if (hit >= 0) {
 				setPage = hit;
 				setSel = 0;
-				setTop = 0;
+				set_page_top();
 				if (setPage == SP_SYSTEM) settings_rows(cfg), confirmRow = -1;
 			if (setPage < SP_SYSTEM && setPages[setPage].groups) pane_open();
 			}
@@ -5007,9 +5059,15 @@ static bool settings_pages_input(Config* cfg, int ls) {
 			setSel = setPage, setPage = SP_HOME;
 			continue;
 		}
-		for (int i = setTop; i < setTop + nv; ++i) {
-			SDL_Rect r = set_row(ls, nv, i - setTop);
-			if (!SDL_PointInRect(&q, &r)) continue;
+		if (n > nv && pt.kind == 1) {
+			/* (rows that scroll: used when the finger is let go, so a drag from one changes nothing) */
+			scroll_down(&setScroll, pt.y);
+			setPress = scroll_row_hit(&setScroll, &sr, pt.x, pt.y);
+			continue;
+		}
+		if (pt.kind == 1) used = sr.n ? scroll_row_hit(&setScroll, &sr, pt.x, pt.y) : -1;
+		for (int i = SDL_max(used, 0); i == used; ++i) {
+			SDL_Rect r = scroll_row(&setScroll, &sr, i);
 			if (rows[i] && set_row_off(cfg, ids[i])) continue; /* (greyed out) */
 			setSel = i;
 			if (!rows[i]) {
@@ -5753,22 +5811,20 @@ static int upd_progress(int scr, const UpdateInfo* u, int x, int y, int w) {
 	return bar.y + bar.h + px * 6;
 }
 
-/* What's new in area, scrolled: a bar down its right edge when there's more (updScrollMax) */
+/* What's new in area, scrolled: a bar down its right edge when there's more */
 static void upd_scrolled_notes(int scr, SDL_Rect area, const char* lead, SDL_Color leadC, const char* notes, int cap) {
 	int px = (int) ui_px(scr), w = area.w - px * 5;
 	SDL_Rect clip = { screens[scr].rect.x + area.x, screens[scr].rect.y + area.y, area.w, area.h };
 	ui_clip(scr, &clip);
-	int y = area.y - updScroll;
+	int from = area.y - scroll_at(&updScroll), y = from;
 	if (lead) y = ui_font_wrap(scr, TF_BODY, area.x, y, w, cap, lead, leadC) + cap / 2;
 	y = upd_notes(scr, area.x, y, w, cap, notes, true);
 	ui_clip(scr, NULL);
-	updScrollMax = SDL_max(0, y + updScroll - area.y - area.h);
-	if (updScroll > updScrollMax) updScroll = updScrollMax;
-	if (updScrollMax > 0) {
-		int bx = area.x + area.w - px * 2, all = area.h + updScrollMax, bh = SDL_max(px * 6, area.h * area.h / all);
-		int by = area.y + (area.h - bh) * updScroll / updScrollMax;
-		ui_fill_round(scr, (SDL_Rect) { bx, area.y, px * 2, area.h }, (SDL_Color) { 60, 56, 84, 255 }, px);
-		ui_fill_round(scr, (SDL_Rect) { bx, by, px * 2, bh }, ui_value_color(false), px);
+	scroll_bounds(&updScroll, scr, (float) (y - from), (float) area.h, 0);
+	if (updScroll.max > 0) {
+		SDL_Rect track = { area.x + area.w - px * 2, area.y, px * 2, area.h };
+		ui_fill_round(scr, track, (SDL_Color) { 60, 56, 84, 255 }, px);
+		ui_fill_round(scr, scroll_thumb(&updScroll, track, px * 6), ui_value_color(false), px);
 	}
 }
 static SDL_Rect updNotesArea = { 0, 0, 0, 0 }; /* where What's new was drawn, on updNotesScr (a drag there scrolls it) */
@@ -5927,7 +5983,7 @@ static void updates_hints(int sel) {
 	int n = update_items(&u, it);
 	hints_begin();
 	if (u.state == UPD_AVAILABLE) {
-		if (updScrollMax > 0) hint(HK_DPAD, N_("Scroll"));
+		if (updScroll.max > 0) hint(HK_DPAD, N_("Scroll"));
 		hint(HK_A, N_("Update now")), hint(HK_B, N_("Later")), hint(HK_X, N_("Skip"));
 	} else if (u.state == UPD_DOWNLOADING) {
 		hint(HK_B, "Cancel");
@@ -5954,9 +6010,9 @@ static bool updates_input(int ls) {
 		bool step = updHeld[k] == 1 || (updHeld[k] > 15 && updHeld[k] % 3 == 0);
 		if (!step) continue;
 		if (reading) {
-			int was = updScroll;
-			updScroll = SDL_clamp(updScroll + (k ? 1 : -1) * px * 14, 0, updScrollMax);
-			if (updScroll != was) fprintf(stderr, "updates: What's new scrolled to %d of %d (D-pad)\n", updScroll, updScrollMax);
+			float was = scroll_target(&updScroll);
+			scroll_to(&updScroll, was + (float) ((k ? 1 : -1) * px * 14));
+			if (scroll_target(&updScroll) != was) fprintf(stderr, "updates: What's new scrolled to %d of %d (D-pad)\n", (int) scroll_target(&updScroll), (int) updScroll.max);
 		}
 		else if (n && updHeld[k] == 1) updatesSel = (updatesSel + (k ? 1 : n - 1)) % n;
 	}
@@ -5978,11 +6034,10 @@ static bool updates_input(int ls) {
 	while (ui_next_pointer(&p)) {
 		SDL_Point pt = { p.x, p.y };
 		/* a drag on What's new scrolls it, as the game list does */
-		if (p.kind == 2 && updDragY >= 0) fprintf(stderr, "updates: What's new dragged to %d of %d\n", updScroll, updScrollMax);
-		if (p.kind == 2) updDragY = -1;
-		if (p.kind == 3 && updDragY >= 0) updScroll = SDL_clamp(updDragFrom + updDragY - p.y, 0, updScrollMax);
+		if (p.kind == 2) scroll_up(&updScroll, p.y);
+		if (p.kind == 3) scroll_move(&updScroll, p.y);
 		if (p.kind != 1) continue;
-		if (p.screen == updNotesScr && SDL_PointInRect(&pt, &updNotesArea)) updDragY = p.y, updDragFrom = updScroll;
+		if (p.screen == updNotesScr && SDL_PointInRect(&pt, &updNotesArea)) scroll_down(&updScroll, p.y);
 		if (p.screen != ls) continue;
 		UpdGeom g = upd_geom(ls);
 		for (int i = 0; i < n; ++i) {
@@ -6052,6 +6107,14 @@ static int keep_visible(int scr, int sel, int scroll) {
 	if (top < scroll) scroll = top;
 	if (top + g.tileH + g.m * 2 > scroll + g.listH) scroll = top + g.tileH + g.m * 2 - g.listH;
 	return clamp_scroll(scr, scroll);
+}
+
+/* the D-pad's: game sel glides into view (the list's place now: where it's got to) */
+static int glide_visible(int scr, int sel) {
+	ListGeom g = list_geom(scr);
+	int top = (sel / g.cols) * g.rowH;
+	scroll_show(&listScroll, (float) top, (float) (top + g.tileH + g.m * 2));
+	return scroll_at(&listScroll);
 }
 
 /* For a test script's picture of the list: where the selected game and
@@ -6402,8 +6465,8 @@ static SDL_Rect setup_row(const SetupGeom* g, int y0, int s) {
 }
 /* Where a step's rows don't all fit over their notes, they scroll, as Settings' (the owner,
  * Dec 27, 2026, #196: Your games' five on the Duo's bottom screen) */
-static int suTop, suFromTop; /* the first row shown (and the step left's, while the page slides) */
-static int suDragY;          /* where a finger last moved the rows from */
+static Scroll suScroll = { .name = "the setup's rows" };
+static int suFromAt;         /* the step left's place, while the page slides */
 static int suPressRow = -1;  /* the row a finger came down on, used when it's let go there (a drag scrolls instead) */
 /* the rows shown at once */
 static int setup_nvis(const SetupGeom* g, int y0, int n) {
@@ -6411,12 +6474,14 @@ static int setup_nvis(const SetupGeom* g, int y0, int n) {
 	return SDL_min(n, SDL_max(1, room / (px * 18)));
 }
 /* the chosen row kept on screen (a button, after the rows, needs none) */
-static void setup_scroll(int n, int nv) {
-	int was = suTop;
-	if (setupSel < n && setupSel < suTop) suTop = setupSel;
-	if (setupSel < n && setupSel >= suTop + nv) suTop = setupSel - nv + 1;
-	suTop = SDL_clamp(suTop, 0, SDL_max(0, n - nv));
-	if (suTop != was) fprintf(stderr, "setup: rows %d to %d of %d shown\n", suTop + 1, suTop + nv, n);
+static ScrollRows setup_rows_at(const SetupGeom* g, int scr, int y0, int n, int nv) {
+	return (ScrollRows) { scr, setup_row(g, y0, 0), g->px * 18, n, nv };
+}
+static void setup_scroll(const ScrollRows* r) {
+	int was = (int) scroll_target(&suScroll);
+	scroll_row_show(&suScroll, r, setupSel);
+	int top = (int) scroll_target(&suScroll) / r->pitch;
+	if ((int) scroll_target(&suScroll) != was) fprintf(stderr, "setup: rows %d to %d of %d shown\n", top + 1, top + r->shown, r->n);
 }
 /* where the rows start: under the words */
 static int setup_rows_y(const SetupGeom* g, int step) {
@@ -6455,23 +6520,19 @@ static void draw_setup(const Config* cfg, int scr) {
 	const Setting* rows[SU_ROWS];
 	const char* ids[SU_ROWS];
 	int n = setup_rows(setupStep, rows, ids), y0 = setup_rows_y(&g, setupStep), nv = setup_nvis(&g, y0, n);
-	suTop = SDL_clamp(suTop, 0, SDL_max(0, n - nv));
-	for (int s = 0; s < nv; ++s) {
-		int i = suTop + s;
-		SDL_Rect r = setup_row(&g, y0, s);
+	ScrollRows sr = setup_rows_at(&g, scr, y0, n, nv);
+	scroll_rows(&suScroll, &sr);
+	scroll_rows_clip(&suScroll, &sr, true);
+	for (int i = 0; i < n; ++i) {
+		if (!scroll_row_seen(&suScroll, &sr, i)) continue;
+		SDL_Rect r = scroll_row(&suScroll, &sr, i);
 		bool sel = setupSel == i;
-		if (s + 1 < nv && !sel && setupSel != i + 1) ui_group_line(scr, r.x + px * 6, r.y + r.h + px, r.w - px * 12);
+		if (scroll_row_seen(&suScroll, &sr, i + 1) && !sel && setupSel != i + 1) ui_group_line(scr, r.x + px * 6, r.y + r.h + px, r.w - px * 12);
 		if (sel) ui_key(scr, r, px * 3, KEY_SEL);
 		draw_set_row(cfg, scr, r, rows[i], ids[i], sel);
 	}
-	if (n > nv) {
-		/* more rows than fit: a bar down the panel's right edge, as Settings' */
-		SDL_Rect a = setup_row(&g, y0, 0), z = setup_row(&g, y0, nv - 1);
-		int bw = px * 2, bx = p.x + p.w - px * 4, th = z.y + z.h - a.y;
-		ui_fill_round(scr, (SDL_Rect) { bx, a.y, bw, th }, (SDL_Color) { 60, 56, 84, 255 }, px);
-		int bh = SDL_max(bw * 3, th * nv / n), by = a.y + (th - bh) * suTop / SDL_max(1, n - nv);
-		ui_fill_round(scr, (SDL_Rect) { bx, by, bw, bh }, ui_value_color(false), px);
-	}
+	scroll_rows_clip(&suScroll, &sr, false);
+	scroll_rows_bar(&suScroll, &sr, p.x + p.w - px * 4, px * 2); /* (more rows than fit: down the panel's right edge, as Settings') */
 	int y = n ? setup_row(&g, y0, nv - 1).y + px * 22 : y0;
 	/* under the rows: the BIOS (Your games), what a row just did, the chosen row's own note
 	 * (the key's, the sign-in's), then where it is later */
@@ -6726,10 +6787,10 @@ static void setup_go(const Config* cfg, int step) {
 		fprintf(stderr, "setup: opened\n");
 	} else if (step != setupStep) {
 		setup_anim_free();
-		suFrom = setupStep, suFromSel = setupSel, suFromTop = suTop, suDir = step > setupStep ? 1 : -1;
+		suFrom = setupStep, suFromSel = setupSel, suFromAt = scroll_at(&suScroll), suDir = step > setupStep ? 1 : -1;
 		suMsg[0] = 0, raMsg[0] = 0, keyMsg[0] = 0;
 	}
-	if (!setupOpen || step != setupStep) suTop = 0, suPressRow = -1;
+	if (!setupOpen || step != setupStep) scroll_set(&suScroll, 0), suPressRow = -1;
 	setupOpen = true;
 	setupStep = SDL_clamp(step, 0, SU_COUNT - 1);
 	if (!setup_step_shown(setupStep)) setupStep = setup_step_from(setupStep, 1); /* (asked for one this device hasn't) */
@@ -6781,6 +6842,8 @@ static bool setup_input(Config* cfg, int ls) {
 	int n = setup_rows(setupStep, rows, ids), b = setupSel - n;
 	SetupGeom g = setup_geom(ls);
 	int y0 = setup_rows_y(&g, setupStep), nv = setup_nvis(&g, y0, n);
+	ScrollRows sr = setup_rows_at(&g, ls, y0, n, nv);
+	scroll_rows(&suScroll, &sr);
 	int at = 0, shown = setup_shown(setupStep, &at);
 	bool first = at == 0, last = at == shown - 1;
 	int next = setup_step_from(setupStep, 1), prev = setup_step_from(setupStep, -1);
@@ -6795,7 +6858,7 @@ static bool setup_input(Config* cfg, int ls) {
 		while (k >= 0 && setup_row_off(cfg, rows[k], ids[k])) --k;
 		if (k >= 0) setupSel = k;
 	}
-	if (btn_pressed(B_UP) || btn_pressed(B_DOWN)) setup_scroll(n, nv);
+	if (btn_pressed(B_UP) || btn_pressed(B_DOWN)) setup_scroll(&sr);
 	if (setupSel >= n && (btn_pressed(B_LEFT) || btn_pressed(B_RIGHT))) {
 		/* along the bottom, left to right: Back, Skip setup, Next (Back not on the first step, Skip not on the last) */
 		int order[3], k = 0;
@@ -6823,21 +6886,13 @@ static bool setup_input(Config* cfg, int ls) {
 	Pointer pt;
 	while (ui_next_pointer(&pt)) {
 		SDL_Point q = { pt.x, pt.y };
-		if (pt.screen == ls && pt.kind == 3 && n > nv) {
-			/* a finger dragged up or down moves the rows one at a time, as Settings' */
-			if (abs(pt.y - suDragY) >= g.px * 18) {
-				int was = suTop;
-				suTop = SDL_clamp(suTop + (pt.y < suDragY ? 1 : -1), 0, n - nv), suDragY = pt.y, suPressRow = -1;
-				if (suTop != was) fprintf(stderr, "setup: rows %d to %d of %d shown (dragged)\n", suTop + 1, suTop + nv, n);
-			}
-			continue;
-		}
-		if (pt.screen == ls && pt.kind == 2 && suPressRow >= 0) {
+		if (pt.screen == ls && pt.kind == 3) scroll_move(&suScroll, pt.y);
+		if (pt.screen == ls && pt.kind == 2) {
 			/* let go on the row it came down on, with no drag between: the row is used */
 			int i = suPressRow;
-			SDL_Rect r = setup_row(&g, y0, i - suTop);
 			suPressRow = -1;
-			if (i >= suTop && i < suTop + nv && SDL_PointInRect(&q, &r)) {
+			if (!scroll_up(&suScroll, pt.y) && i >= 0 && scroll_row_hit(&suScroll, &sr, pt.x, pt.y) == i) {
+				SDL_Rect r = scroll_row(&suScroll, &sr, i);
 				setupSel = i;
 				/* the left part of the value steps back, the rest forward (as Settings' rows) */
 				int d = rows[i] && q.x > r.x + r.w * 62 / 100 && q.x < r.x + r.w * 75 / 100 ? -1 : 1;
@@ -6846,7 +6901,7 @@ static bool setup_input(Config* cfg, int ls) {
 			continue;
 		}
 		if (pt.screen != ls || pt.kind != 1) continue;
-		suDragY = pt.y, suPressRow = -1;
+		suPressRow = -1;
 		if (setup_files_b() && SDL_PointInRect(&q, &g.next)) {
 			setup_use(cfg, NULL, "@su_files", 1);
 			return true;
@@ -6865,10 +6920,11 @@ static bool setup_input(Config* cfg, int ls) {
 			setup_go(cfg, prev);
 			return true;
 		}
-		for (int s = 0; s < nv; ++s) {
-			int i = suTop + s;
-			SDL_Rect r = setup_row(&g, y0, s);
-			if (!SDL_PointInRect(&q, &r) || setup_row_off(cfg, rows[i], ids[i])) continue;
+		if (n > nv && SDL_PointInRect(&q, &g.panel)) scroll_down(&suScroll, pt.y);
+		int hit = n ? scroll_row_hit(&suScroll, &sr, pt.x, pt.y) : -1;
+		for (int i = SDL_max(hit, 0); i == hit; ++i) {
+			SDL_Rect r = scroll_row(&suScroll, &sr, i);
+			if (setup_row_off(cfg, rows[i], ids[i])) continue;
 			if (n > nv) {
 				suPressRow = i; /* (rows that scroll: used when the finger is let go, so a drag from a row scrolls and opens nothing) */
 				continue;
@@ -6914,11 +6970,13 @@ static void setup_draw(Config* cfg, int ls, int sel, int scroll) {
 	}
 	if (!suSnapped) {
 		/* the step left and the step come, each drawn once and kept */
-		int keep = setupStep, keepSel = setupSel, keepTop = suTop;
-		setupStep = suFrom, setupSel = suFromSel, suTop = suFromTop;
+		int keep = setupStep, keepSel = setupSel, keepAt = scroll_at(&suScroll);
+		setupStep = suFrom, setupSel = suFromSel;
+		scroll_set(&suScroll, (float) suFromAt);
 		setup_frame(cfg, ls, sel, scroll);
 		for (int sc = 0; sc < nScreens && sc < 2; ++sc) ui_snapshot_screen(sc, suSnap[0][sc], &suSnapW[0][sc], &suSnapH[0][sc]);
-		setupStep = keep, setupSel = keepSel, suTop = keepTop;
+		setupStep = keep, setupSel = keepSel;
+		scroll_set(&suScroll, (float) keepAt);
 		ui_clear();
 		setup_frame(cfg, ls, sel, scroll);
 		for (int sc = 0; sc < nScreens && sc < 2; ++sc) ui_snapshot_screen(sc, suSnap[1][sc], &suSnapW[1][sc], &suSnapH[1][sc]);
@@ -7622,8 +7680,9 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 	listMode = strcmp(cfg->libraryView, "grid") != 0;
 	int ls = ui_touch_screen();
 	int scroll = sel > 0 ? keep_visible(ls, sel, 0) : 0;
-	bool dragging = false, pressed = false, pressDock = false; /* (pressDock: the press began on the dock, #140) */
-	int pressY = 0, pressScroll = 0;
+	bool pressed = false, pressDock = false; /* (pressDock: the press began on the dock, #140) */
+	int scrolled = -1; /* where listScroll was last seen: `scroll` changed since is a list made again, put there at once */
+	scroll_set(&listScroll, 0);
 	int chosen = -1;
 	int waiting = -1; /* chosen, but its logo or map border isn't made yet */
 	int dcPending = -1; /* a Dreamcast game chosen: RetroDC's start animation plays first (#171) */
@@ -7756,7 +7815,14 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 		 * (and for the one under way, so the game doesn't compete with it
 		 * for the CPU: that made the audio crackle); the rest wait for the
 		 * game list (logo_pause). */
-		if (sel != prioSel || scroll != prioScroll) {
+		{
+			ListGeom lg = list_geom(ls);
+			scroll_bounds(&listScroll, ls, (float) (lg.m * 2 + (nGames + lg.cols - 1) / lg.cols * lg.rowH - lg.gap), (float) lg.listH, 0);
+			if (!pressed) scroll_drop(&listScroll);
+			if (scroll != scrolled) scroll_set(&listScroll, (float) scroll);
+			scroll = scrolled = scroll_at(&listScroll);
+		}
+		if ((sel != prioSel || scroll != prioScroll) && !scroll_fast(&listScroll)) {
 			prioritise(ls, sel, scroll);
 			prioSel = sel, prioScroll = scroll;
 		}
@@ -7923,8 +7989,9 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 		}
 		if (supportedOpen) {
 			/* Help: L1 / R1 (or a tap) between its tabs; on Supported Games,
-			 * Left / Right between the list's switch (show_all, kept for all
-			 * games, the list made again) and Back; A presses, B, SELECT or a
+			 * Up / Down or a finger scroll the list, Left / Right between the
+			 * list's switch (show_all, kept for all games, the list made
+			 * again) and Back; A presses, B, SELECT or a
 			 * tap outside closes it */
 			bool flip = false, wasOpen = dockWas == 1;
 			if (!wasOpen) {
@@ -7938,9 +8005,16 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 			dock_anim_tick();
 			if (wasOpen) dock_anim_hurry();
 			bool growing = dockAnim.dir != 0; /* (on its way in: a tap waits for it) */
-			if (!growing && (btn_pressed(B_L) || btn_pressed(B_R))) helpTab = !helpTab, supportedSel = 1;
-			if (!growing && helpTab == 1 && (btn_pressed(B_LEFT) || btn_pressed(B_RIGHT))) supportedSel = !supportedSel;
-			if (!helpTab) supportedSel = 1;
+			if (!growing && (btn_pressed(B_L) || btn_pressed(B_R))) help_show(!helpTab), supportedSel = 1;
+			if (!growing && helpTab == HELP_GAMES && (btn_pressed(B_LEFT) || btn_pressed(B_RIGHT))) supportedSel = !supportedSel;
+			if (helpTab == HELP_GENERAL) supportedSel = 1;
+			for (int k = 0; k < 2; ++k) {
+				helpHeld[k] = !growing && helpTab == HELP_GAMES && btnNow[k ? B_DOWN : B_UP] ? helpHeld[k] + 1 : 0;
+				if (helpHeld[k] != 1 && !(helpHeld[k] > 15 && helpHeld[k] % 3 == 0)) continue;
+				float was = scroll_target(&helpScroll);
+				scroll_to(&helpScroll, was + (k ? 1 : -1) * (int) ui_px(ls) * 14);
+				if (scroll_target(&helpScroll) != was) fprintf(stderr, "help: Supported Games scrolled to %d of %d (D-pad)\n", (int) scroll_target(&helpScroll), (int) helpScroll.max);
+			}
 			if (!growing && btn_pressed(B_A)) {
 				if (supportedSel == 0) flip = true;
 				else supportedOpen = false;
@@ -7948,16 +8022,21 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 			if (!growing && (btn_pressed(B_B) || btn_pressed(B_SELECT) || btn_released(B_HOME))) supportedOpen = false;
 			Pointer sp;
 			while (ui_next_pointer(&sp)) {
+				/* (a drag on the list scrolls it, wherever it ends: only a touch's start presses anything) */
+				if (sp.kind == 3) scroll_move(&helpScroll, sp.y);
+				if (sp.kind == 2) scroll_up(&helpScroll, sp.y);
 				if (growing || sp.screen != ls || sp.kind != 1) continue;
 				SDL_Point pt = { sp.x, sp.y };
+				SDL_Rect area = help_area(ls);
+				if (helpTab == HELP_GAMES && SDL_PointInRect(&pt, &area)) scroll_down(&helpScroll, sp.y);
 				SDL_Rect fb = help_button(ls, 0), bb = help_button(ls, 1), panel = set_panel(ls);
 				bool tab = false;
 				for (int t = 0; t < 2; ++t) {
 					SDL_Rect tr_ = help_tab(ls, t);
-					if (SDL_PointInRect(&pt, &tr_)) helpTab = t, supportedSel = 1, tab = true;
+					if (SDL_PointInRect(&pt, &tr_)) help_show(t), supportedSel = 1, tab = true;
 				}
 				if (tab) continue;
-				if (helpTab == 1 && SDL_PointInRect(&pt, &fb)) flip = true;
+				if (helpTab == HELP_GAMES && SDL_PointInRect(&pt, &fb)) flip = true;
 				else if (SDL_PointInRect(&pt, &bb) || !SDL_PointInRect(&pt, &panel)) supportedOpen = false;
 			}
 			if (flip) {
@@ -7990,7 +8069,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 			else if (supportedOpen) draw_help(cfg, ls, supportedSel);
 			if (supportedOpen) {
 				hints_begin();
-				if (helpTab) hint(HK_A, N_("Choose")); /* (the list's switch, or Back; General has only Back) */
+				if (helpTab == HELP_GAMES) hint(HK_A, N_("Choose")); /* (the list's switch, or Back; General has only Back) */
 				hint(HK_B, N_("Back")), hint(HK_LR, N_("Tabs"));
 			}
 			if (nScreens > 1) draw_preview(cfg, ui_other_screen(), sel);
@@ -8151,7 +8230,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 		}
 		if (btn_pressed(B_L2) && dockSel >= 0) {
 			dockSel = -1;
-			scroll = sel >= 0 ? keep_visible(ls, sel, scroll) : scroll;
+			if (sel >= 0) scroll = scrolled = glide_visible(ls, sel);
 			continue;
 		}
 		if (dockSel >= 0) {
@@ -8159,19 +8238,19 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 			if (btn_pressed(B_RIGHT)) dockSel = SDL_min(DOCK_N - 1, dockSel + 1);
 			if (btn_pressed(B_UP) || btn_pressed(B_B) || btn_released(B_HOME)) {
 				dockSel = -1;
-				scroll = sel >= 0 ? keep_visible(ls, sel, scroll) : scroll;
+				if (sel >= 0) scroll = scrolled = glide_visible(ls, sel);
 				continue;
 			}
 			if (btn_pressed(B_A)) {
 				if (dockSel == DOCK_THEME) toggle_theme(cfg);
 				else if (dockSel == DOCK_VIEW) toggle_view(cfg), scroll = sel >= 0 ? keep_visible(ls, sel, 0) : 0;
-				else if (dockSel == DOCK_HELP) supportedOpen = true, supportedSel = 1, helpTab = 0;
+				else if (dockSel == DOCK_HELP) supportedOpen = true, supportedSel = 1, help_show(HELP_GAMES);
 				else settingsOpen = true, setPage = SP_HOME, setSel = 0, settingsSel = 0, settingsMsg[0] = 0, integMsg[0] = 0;
 				continue;
 			}
 		}
 		if (btn_pressed(B_SELECT)) {
-			supportedOpen = true, supportedSel = 1, helpTab = 0;
+			supportedOpen = true, supportedSel = 1, help_show(HELP_GAMES);
 			continue;
 		}
 		if (btn_pressed(B_START)) {
@@ -8217,7 +8296,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 				sel += dir;
 				if (sel < 0) sel = 0;
 				if (sel >= nGames) sel = nGames - 1;
-				scroll = keep_visible(ls, sel, scroll);
+				scroll = scrolled = glide_visible(ls, sel);
 			}
 			if (btn_pressed(B_A)) openFor = sel; /* (its page; START: Settings) */
 			if (btn_pressed(B_X) && sel >= 0) chosen = sel, pageStartItem = -1; /* (played straight away) */
@@ -8235,11 +8314,11 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 				SDL_Rect sb = settings_button(ls), vb = view_button(ls), tb = theme_button(ls), gb = games_button(ls);
 				SDL_Point pt = { p.x, p.y };
 				if (SDL_PointInRect(&pt, &gb)) {
-					/* Help: General, Supported Games */
+					/* Help: Supported Games, General */
 					fprintf(stderr, "library: the dock's Help (a tap)\n");
 					supportedOpen = true;
 					supportedSel = 1;
-					helpTab = 0;
+					help_show(HELP_GAMES);
 					pressed = false;
 					break;
 				}
@@ -8266,16 +8345,14 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 					break;
 				}
 				pressed = true;
-				dragging = false;
 				pressDock = on_dock(ls, p.x, p.y); /* (a drag from there still scrolls; a tap chooses no game) */
-				pressY = p.y;
-				pressScroll = scroll;
+				scroll_down(&listScroll, p.y);
 			} else if (p.kind == 3 && pressed) {
-				if (abs(p.y - pressY) > g.tileH / 6) dragging = true;
-				if (dragging) scroll = clamp_scroll(ls, pressScroll - (p.y - pressY));
+				scroll_move(&listScroll, p.y);
+				scroll = scrolled = scroll_at(&listScroll);
 			} else if (p.kind == 2 && pressed) {
 				pressed = false;
-				if (dragging) continue;
+				if (scroll_up(&listScroll, p.y)) continue; /* (a drag, or it was caught moving) */
 				/* (a game anywhere down the screen, beside or between the
 				 * dock's pieces too: the dock's own are its, #140) */
 				if (pressDock || on_dock(ls, p.x, p.y)) {

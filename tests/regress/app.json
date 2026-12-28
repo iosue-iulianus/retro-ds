@@ -521,7 +521,7 @@
    "id": "app-hints-follow-settings",
    "rules": [],
    "state": "list",
-   "expect": "#107: the hint pill at the top screen's bottom right follows what's open on the list's screen. The game list: A Open, X Play, B Quit. START: Settings' first page (Back at the left of its last row, System beside it), A Choose, B Back; four ticks into the change the old hints are going and the pill is between its two widths (mid), then at rest (home). A on In-Game: its first row a setting, A Change, B Back; Back at the bottom left, the row's note to its right. B, RIGHT, A: Look and Feel, its groups chosen, A Choose, B Back and no L1 R1 (a two-pane page shows none); R1 there changes nothing (r1: the same picture). B, B: the game list's again. SELECT: Help's General, B Back, L1 R1 Tabs, the L1 and R1 keys at either end of its two tabs, Back at the bottom left; R1: Supported Games, A Choose first, the list's switch right of Back.",
+   "expect": "#107: the hint pill at the top screen's bottom right follows what's open on the list's screen. The game list: A Open, X Play, B Quit. START: Settings' first page (Back at the left of its last row, System beside it), A Choose, B Back; four ticks into the change the old hints are going and the pill is between its two widths (mid), then at rest (home). A on In-Game: its first row a setting, A Change, B Back; Back at the bottom left, the row's note to its right. B, RIGHT, A: Look and Feel, its groups chosen, A Choose, B Back and no L1 R1 (a two-pane page shows none); R1 there changes nothing (r1: the same picture). B, B: the game list's again. SELECT: Help, on Supported Games, its left tab (the owner, Dec 27, 2026): A Choose, B Back, L1 R1 Tabs, the L1 and R1 keys at either end of its two tabs, Back at the bottom left, the list's switch right of it, a bar at the right (more games below); R1: General, no A Choose.",
    "script": [
     "60 SHOT:list",
     "+2 START",
@@ -548,16 +548,16 @@
     "+25 SHOT:list-again",
     "+2 SELECT",
     "+4 -",
-    "+25 SHOT:help",
+    "+25 SHOT:help-games",
     "+2 R",
     "+4 -",
-    "+25 SHOT:help-games"
+    "+25 SHOT:help"
    ],
    "checks": [
     {
      "type": "log",
      "what": "the pill's hints, in order",
-     "match": "hints: A Choose, B Back\\n(.*\\n)*hints: A Change, B Back\\n(.*\\n)*hints: A Choose, B Back\\n(.*\\n)*hints: A Open, X Play, B Quit\\n(.*\\n)*hints: B Back, L1 R1 Tabs\\n(.*\\n)*hints: A Choose, B Back, L1 R1 Tabs"
+     "match": "hints: A Choose, B Back\\n(.*\\n)*hints: A Change, B Back\\n(.*\\n)*hints: A Choose, B Back\\n(.*\\n)*hints: A Open, X Play, B Quit\\n(.*\\n)*hints: A Choose, B Back, L1 R1 Tabs\\n(.*\\n)*hints: B Back, L1 R1 Tabs"
     },
     {
      "type": "no_log",
@@ -980,8 +980,8 @@
     "+20 SHOT:bios",
     "+10 SWIPE:bottom:0.5,0.45,0.5,0.75",
     "+30 SHOT:dragged",
-    "+10 SWIPE:bottom:0.5,0.75,0.5,0.45",
-    "+30 TAP:bottom:0.5,0.69",
+    "+60 SWIPE:bottom:0.5,0.75,0.5,0.45",
+    "+90 TAP:bottom:0.5,0.69",
     "+30 SHOT:used"
    ],
    "checks": [
@@ -993,17 +993,17 @@
     {
      "type": "log",
      "what": "a drag moves the rows",
-     "match": "^setup: rows 1 to 4 of 5 shown \\(dragged\\)"
+     "match": "^scroll: the setup's rows let go at .*, to 0$"
     },
     {
      "type": "log",
      "what": "and back",
-     "match": "^setup: rows 2 to 5 of 5 shown \\(dragged\\)"
+     "match": "^scroll: the setup's rows let go at .* of ([1-9]\\d*), .*, to \\1$"
     },
     {
      "type": "log",
      "what": "a tap on a row uses it: the BIOS looked for again",
-     "match": "(?s)\\(dragged\\).*setup: the BIOS .* is the right one"
+     "match": "(?s)scroll: the setup's rows let go.*setup: the BIOS .* is the right one"
     }
    ]
   },
@@ -1599,9 +1599,9 @@
     "+10 SHOT:theme",
     "+4 TAP:bottom:0.05,0.94",
     "+10 SWIPE:bottom:0.75,0.905,0.75,0.5",
-    "+20 SHOT:swiped-from-dock",
+    "+90 SHOT:swiped-from-dock",
     "+4 SWIPE:bottom:0.35,0.3,0.35,0.94",
-    "+20 SHOT:swiped-back",
+    "+90 SHOT:swiped-back",
     "+4 TAP:bottom:0.35,0.94",
     "+40 SHOT:chosen"
    ],
@@ -1627,6 +1627,234 @@
      "match": "^game page: opening"
     }
    ]
+  },
+  {
+   "id": "app-scroll-flick",
+   "rules": [],
+   "expect": "#266: the game list of 41 as names, a finger flicked up it and lifted while it moves. The list carries on after the finger (moving: further down than where it was let go), slows down and stops (rest and still: the same place, some way on). Flicked again and tapped while it moves: the list stops under the finger and no game is chosen (caught). Once it's still a tap chooses the game under it.",
+   "state": "list",
+   "fill_games": 40,
+   "settings": {
+    "show_all": "1",
+    "library_view": "list"
+   },
+   "golden": [],
+   "script": [
+    "60 SWIPE:bottom:0.35,0.7,0.35,0.55",
+    "+12 SHOT:moving",
+    "+200 SHOT:rest",
+    "+30 SHOT:still",
+    "+4 SWIPE:bottom:0.35,0.7,0.35,0.55",
+    "+14 TAP:bottom:0.35,0.5",
+    "+10 SHOT:caught",
+    "+30 SHOT:held",
+    "+4 TAP:bottom:0.35,0.5",
+    "+30 SHOT:chosen"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "it goes on after the finger, further each time it's looked at, then stays",
+     "match": "^scroll: the game list let go at (\\d+) of (?:.*\\n)*?list: .* scrolled (?!\\1 )(\\d+) of (?:.*\\n)*?list: .* scrolled (?!\\2 )(\\d+) of (?:.*\\n)*?list: .* scrolled \\3 of"
+    },
+    {
+     "type": "log",
+     "what": "a tap catches it, and it stays there",
+     "match": "^scroll: the game list caught at (\\d+) of (?:.*\\n)*?list: .* scrolled \\1 of (?:.*\\n)*?list: .* scrolled \\1 of"
+    },
+    {
+     "type": "log",
+     "what": "the game chosen by the tap after that, not by the catch",
+     "match": "^scroll: the game list caught(?:(?!chosen).*\\n)*list: (?:(?!chosen).*\\n)*list: (?:.*\\n)*library: .* chosen \\(a tap"
+    }
+   ],
+   "never_log": []
+  },
+  {
+   "id": "app-scroll-ends",
+   "rules": [],
+   "expect": "#266: the game list of 41 as names. A finger drags it down at its top and holds: the first game comes away from the top, less far than the finger went (past). Let go, it springs back (back). A hard flick up from near the end goes a little past the last row (over) and settles on it (end). A drag that stops before the finger lifts leaves the list where it is (stopped, stayed).",
+   "state": "list",
+   "fill_games": 40,
+   "settings": {
+    "show_all": "1",
+    "library_view": "list"
+   },
+   "golden": [],
+   "script": [
+    "60 PTR:1,1,400,200",
+    "+2 PTR:3,1,400,300",
+    "+2 PTR:3,1,400,600",
+    "+12 SHOT:past",
+    "+2 PTR:2,1,400,600",
+    "+60 SHOT:back",
+    "+4 PTR:1,1,400,700",
+    "+2 PTR:3,1,400,600",
+    "+2 PTR:3,1,400,400",
+    "+20 SHOT:stopped",
+    "+2 PTR:2,1,400,400",
+    "+60 SHOT:stayed",
+    "+4 SWIPE:bottom:0.35,0.8,0.35,0.1",
+    "+40 SWIPE:bottom:0.35,0.8,0.35,0.1",
+    "+40 SWIPE:bottom:0.35,0.8,0.35,0.1",
+    "+200 SHOT:end"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "past the top, held back: less than the finger's 300 pixels",
+     "match": "^list: .* scrolled -(?:[4-9]\\d|1\\d\\d|2[0-4]\\d) of (?:.*\\n)*?scroll: the game list let go at -\\d+ of \\d+, 0 mm/s"
+    },
+    {
+     "type": "log",
+     "what": "back at the top",
+     "match": "let go at -\\d+ of(?:.*\\n)*?list: .* scrolled 0 of"
+    },
+    {
+     "type": "log",
+     "what": "the finger stopped, so it stays",
+     "match": "list: .* scrolled ([1-9]\\d*) of (?:.*\\n)*?scroll: the game list let go at \\1 of \\d+, 0 mm/s .* to \\1\\n(?:.*\\n)*?list: .* scrolled \\1 of"
+    },
+    {
+     "type": "log",
+     "what": "the end, exactly",
+     "match": "list: .* scrolled ([1-9]\\d*) of \\1$"
+    }
+   ],
+   "never_log": []
+  },
+  {
+   "id": "app-scroll-rows",
+   "rules": [],
+   "expect": "#266: Settings > Controls, more rows than show. A slow drag of half a row (held): the rows between places, the ones at the top and bottom cut off where the list ends, nothing over the heading or Back. Let go, they come to rest on a whole row (rest). A flick (flick) goes further and rests on a whole row too. The touch began on a row each time and changes none.",
+   "state": "list",
+   "golden": [
+    "held",
+    "rest",
+    "flick"
+   ],
+   "script": [
+    "60 START",
+    "+4 -",
+    "+16 RIGHT",
+    "+4 -",
+    "+10 DOWN",
+    "+4 -",
+    "+16 A",
+    "+4 -",
+    "+20 SHOT:top",
+    "+4 PTR:1,1,400,600",
+    "+2 PTR:3,1,400,580",
+    "+2 PTR:3,1,400,530",
+    "+12 SHOT:held",
+    "+2 PTR:2,1,400,530",
+    "+60 SHOT:rest",
+    "+4 SWIPE:bottom:0.3,0.7,0.3,0.55",
+    "+120 SHOT:flick"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "a drag, then at rest",
+     "match": "^scroll: Settings' rows let go at \\d+ of \\d+, 0 mm/s .*, to \\d+$"
+    },
+    {
+     "type": "differs",
+     "what": "moved",
+     "a": {
+      "shot": "top"
+     },
+     "b": {
+      "shot": "rest"
+     }
+    },
+    {
+     "type": "differs",
+     "what": "the flick goes on",
+     "a": {
+      "shot": "rest"
+     },
+     "b": {
+      "shot": "flick"
+     }
+    }
+   ],
+   "never_log": [
+    "^settings: .* = "
+   ]
+  },
+  {
+   "id": "app-scroll-pause",
+   "rules": [],
+   "expect": "#266: the pause menu's Controls page (more rows than show) and the achievements page (Super Metroid's set, offline). Controls: a drag of part of a row held (rows-held: the rows cut off at the panel's top and bottom), a flick rests on a whole row (rows-rest), a tap then changes the row under it (Saved for this game). Achievements: a flick goes on down the list and a tap after it has come to rest selects the row under it.",
+   "state": "harness-file1-overworld",
+   "ra_offline": true,
+   "golden": [
+    "rows-held",
+    "rows-rest"
+   ],
+   "golden_mask": [
+    [
+     0,
+     0,
+     160,
+     90
+    ]
+   ],
+   "script": [
+    "200 HOME",
+    "+4 -",
+    "+16 -",
+    "+6 R",
+    "+4 -",
+    "+6 R",
+    "+4 -",
+    "+6 R",
+    "+4 -",
+    "+6 R",
+    "+4 -",
+    "+10 PTR:1,1,500,700",
+    "+2 PTR:3,1,500,660",
+    "+2 PTR:3,1,500,600",
+    "+10 SHOT:rows-held",
+    "+4 PTR:2,1,500,600",
+    "+40 SWIPE:bottom:0.4,0.7,0.4,0.5",
+    "+120 SHOT:rows-rest",
+    "+4 TAP:bottom:0.4,0.5",
+    "+20 -",
+    "+6 L",
+    "+4 -",
+    "+6 L",
+    "+4 -",
+    "+6 L",
+    "+4 -",
+    "+6 L",
+    "+4 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 A",
+    "+4 -",
+    "+20 SWIPE:bottom:0.4,0.7,0.4,0.5",
+    "+200 TAP:bottom:0.4,0.5",
+    "+20 SHOT:selected"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the page's rows flicked on to its end",
+     "match": "^scroll: the page's rows let go at (\\d+) of (\\d+), [1-9]\\d* mm/s .*, to \\2$"
+    },
+    {
+     "type": "log",
+     "what": "the achievements flicked, then one selected by the tap",
+     "match": "^scroll: the achievements let go at (?:.*\\n)*ra: page: \\d+ selected"
+    }
+   ],
+   "never_log": []
   },
   {
    "id": "app-list-no-logo",
@@ -3506,7 +3734,7 @@
     {
      "type": "log",
      "what": "a drag scrolls it",
-     "match": "updates: What's new dragged to [1-9][0-9]* of"
+     "match": "scroll: What's new let go at [1-9][0-9]* of"
     }
    ],
    "never_log": [
@@ -3806,6 +4034,93 @@
    "paced": true
   },
   {
+   "id": "app-help-games-scroll",
+   "rules": [],
+   "expect": "#133 (the owner, Dec 24, 2026: 'we should just make this scrollable'): Help's Supported Games in German at the AYN Thor's sizes, each game at the same readable size. top: Super Metroid first, the bar at the right at its top. A finger dragged up the list and off the card's top edge (dragged): the list has moved, and Help is still open. Down held (end): the last game, NFL 2K5, whole above the buttons, the bar at its end. R1 and back (again): the list from the top again. Right, A: the list's switch still answers, and closes Help.",
+   "state": "list",
+   "settings": {
+    "language": "de"
+   },
+   "env": {
+    "RETRODS_SCREENS": "1920x1080,1240x1080",
+    "RETRODS_WINDOW": "1920x2160"
+   },
+   "golden": [],
+   "script": [
+    "60 SELECT",
+    "+4 -",
+    "+25 SHOT:top",
+    "+4 PTR:1,1,620,900",
+    "+2 PTR:3,1,620,700",
+    "+2 PTR:3,1,620,2",
+    "+10 PTR:2,1,620,2",
+    "+12 SHOT:dragged",
+    "+4 DOWN",
+    "+170 -",
+    "+4 SHOT:end",
+    "+4 R",
+    "+4 -",
+    "+6 L",
+    "+4 -",
+    "+25 SHOT:again",
+    "+4 RIGHT",
+    "+4 -",
+    "+4 A",
+    "+4 -",
+    "+30 SHOT:switched"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the drag moved it, though it ended off the card",
+     "match": "^scroll: Supported Games let go at [1-9]\\d+ of \\d+, "
+    },
+    {
+     "type": "log",
+     "what": "the D-pad reached the end",
+     "match": "^help: Supported Games scrolled to (\\d+) of \\1 \\(D-pad\\)$"
+    },
+    {
+     "type": "log",
+     "what": "the list's switch pressed",
+     "match": "^library: every game listed$"
+    },
+    {
+     "type": "differs",
+     "what": "the end isn't the top",
+     "a": {
+      "shot": "top"
+     },
+     "b": {
+      "shot": "end"
+     }
+    },
+    {
+     "type": "same",
+     "what": "the list from the top again after another tab (the list alone: the chosen buttons' glow moves)",
+     "a": {
+      "shot": "top",
+      "rect": [
+       380,
+       1255,
+       1480,
+       1980
+      ]
+     },
+     "b": {
+      "shot": "again",
+      "rect": [
+       380,
+       1255,
+       1480,
+       1980
+      ]
+     }
+    }
+   ],
+   "never_log": []
+  },
+  {
    "id": "app-folder-picker",
    "rules": [],
    "expect": "#157: the folder picker (Linux: Settings > System > RetroArch's state folder), in Settings' design, opened in tests/ (HOME): data opened, Start uses it.",
@@ -3858,6 +4173,176 @@
      "type": "log",
      "what": "chose data",
      "match": "folder picker: chose .*/tests/data$"
+    }
+   ],
+   "never_log": []
+  },
+  {
+   "id": "app-folder-count-discs",
+   "rules": [],
+   "expect": "#260: the folder picker on a folder of Dreamcast games, each .gdi set in a folder of its own: 3 Dreamcast games here (it said No Dreamcast games here). In a folder with none of them (Zz empty): No Dreamcast games here.",
+   "state": "list",
+   "env": {
+    "HOME": "{work}/games",
+    "RETRODS_TEST_FOLDER_COUNT": "dc"
+   },
+   "made_files": {
+    "games/Disc %d (USA)/Disc %d (USA).gdi": 3,
+    "games/Disc %d (USA)/track0%d.bin": 3,
+    "games/Zz empty/readme.txt": 1
+   },
+   "golden": [],
+   "script": [
+    "60 -",
+    "+10 START",
+    "+4 -",
+    "+16 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 RIGHT",
+    "+4 -",
+    "+10 A",
+    "+4 -",
+    "+16 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 RIGHT",
+    "+4 -",
+    "+10 A",
+    "+4 -",
+    "+30 SHOT:three",
+    "+10 DOWN",
+    "+4 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 A",
+    "+4 -",
+    "+20 SHOT:none"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the three discs",
+     "match": "^folder picker: 3 counted in .*/games, "
+    },
+    {
+     "type": "log",
+     "what": "none in the empty one",
+     "match": "^folder picker: 0 counted in .*/Zz empty, "
+    }
+   ],
+   "never_log": []
+  },
+  {
+   "id": "app-folder-count-deep",
+   "rules": [],
+   "expect": "#260: the count for PlayStation games goes as deep as the game list's scan: a disc in a folder three down counts, one four down doesn't, nor what's in images, nor a .cue's .bin tracks: 3 PlayStation games here.",
+   "state": "list",
+   "env": {
+    "HOME": "{work}/games",
+    "RETRODS_TEST_FOLDER_COUNT": "psx"
+   },
+   "made_files": {
+    "games/One/One.cue": 1,
+    "games/One/One (Track %d).bin": 4,
+    "games/A/B/C/Three down.cue": 1,
+    "games/A/B/C/D/Four down.cue": 1,
+    "games/images/Not a game.cue": 1,
+    "games/Two.chd": 0,
+    "games/Two.pbp": 1
+   },
+   "golden": [],
+   "script": [
+    "60 -",
+    "+10 START",
+    "+4 -",
+    "+16 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 RIGHT",
+    "+4 -",
+    "+10 A",
+    "+4 -",
+    "+16 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 RIGHT",
+    "+4 -",
+    "+10 A",
+    "+4 -",
+    "+30 SHOT:three"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "three of them",
+     "match": "^folder picker: 3 counted in .*/games, "
+    }
+   ],
+   "never_log": []
+  },
+  {
+   "id": "app-folder-count-large",
+   "rules": [],
+   "expect": "#260: a folder of 6000 files and 60 Super Nintendo games two folders down: the page is up at once and counts a little each frame. first: the folders are listed and nothing is said of games yet, never No Super Nintendo games here. done: 60 Super Nintendo games here.",
+   "state": "list",
+   "env": {
+    "HOME": "{work}/games",
+    "RETRODS_TEST_FOLDER_COUNT": "snes"
+   },
+   "made_files": {
+    "games/All/note %d.txt": 6000,
+    "games/All/Mine/Game %d.sfc": 60
+   },
+   "golden": [],
+   "script": [
+    "60 -",
+    "+10 START",
+    "+4 -",
+    "+16 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 RIGHT",
+    "+4 -",
+    "+10 A",
+    "+4 -",
+    "+16 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 RIGHT",
+    "+4 -",
+    "+10 A",
+    "+4 SHOT:first",
+    "+1 -",
+    "+60 SHOT:done"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "all 60, over many frames",
+     "match": "^folder picker: 60 counted in .*/games, 606[0-9] files and folders looked at in 1[0-9] frames$"
     }
    ],
    "never_log": []
@@ -4028,6 +4513,77 @@
     }
    ],
    "never_log": []
+  },
+  {
+   "id": "app-blank-made-logo",
+   "rules": [],
+   "expect": "#208: the same game with a blank logo an older version of RetroDS made and kept (all black, states/logos/75994C49.png): taken as missing and deleted, so the top screen shows the game's name, Starlight Courier, not black.",
+   "state": "fresh",
+   "test_rom": "Starlight Courier (USA).sfc",
+   "test_logo": "blank",
+   "golden": [],
+   "script": [
+    "200 SHOT:name"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "RetroDS's own blank logo deleted",
+     "match": "^logo: .*/states/logos/75994C49\\.png is blank, an older version's: deleted$"
+    },
+    {
+     "type": "not_uniform",
+     "what": "the name in the middle of the top screen: not black there",
+     "shot": "name",
+     "screen": "top",
+     "rect": [
+      460,
+      430,
+      1460,
+      650
+     ],
+     "color": "000000",
+     "tol": 8,
+     "frac": 0.97
+    }
+   ],
+   "never_log": []
+  },
+  {
+   "id": "app-blank-own-logo",
+   "rules": [],
+   "expect": "#208: the same game with a blank logo of the player's own (all black, logos/75994C49.png in RetroDS's folder): used as it is, the top screen black, and never deleted.",
+   "state": "fresh",
+   "test_rom": "Starlight Courier (USA).sfc",
+   "test_logo": "own-blank",
+   "golden": [],
+   "script": [
+    "200 SHOT:logo"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the player's own logo found",
+     "match": "^logo: own .*/logos/75994C49\\.png"
+    },
+    {
+     "type": "uniform",
+     "what": "the player's black logo in the middle of the top screen, not the name",
+     "shot": "logo",
+     "screen": "top",
+     "rect": [
+      460,
+      430,
+      1460,
+      650
+     ],
+     "color": "000000",
+     "tol": 8
+    }
+   ],
+   "never_log": [
+    "is blank, an older version's"
+   ]
   },
   {
    "id": "app-unknown-snes-scraped-logo",

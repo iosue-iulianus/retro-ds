@@ -64,7 +64,9 @@ short; this is each in full, and the rest of the page the tools.
    can judge (feel, taste, anything the scripts can't see).
 8. **What the owner finds** comes back as a bug report (Submit a bug
    report, the last row of the pause menu's System page; in a local build
-   also HOME + SELECT, no note; the game list's Settings > System has one
+   only, also Back + Select on the handheld (HOME + SELECT on the desktop),
+   no note, while the hotkey button is the default: with another one set it
+   does nothing; the game list's Settings > System has one
    for the app itself, with no game to replay; `scripts/duo-reports.sh`
    pulls them, `--now` makes
    one from here): `tools/replay.py REPORT.zip` plays it back on the PC and
@@ -158,7 +160,7 @@ run, by name, and in a `--changed` run only when the change names it: its
 game's own files, the pause menu's cases, a test tool's. (The app's own
 heavy cases, `app-game-switch` and its like, are filed under Super Mario
 World but aren't its file's: a change to that game leaves them to the heavy
-run too.) The soaks and FF6's three longest checks have the mark; a fresh
+run too.) The soaks and FF6's longest checks have the mark; a fresh
 boot never does (`tools/suite_check.py` fails on one: every check runs
 the fresh boots).
 
@@ -401,7 +403,9 @@ picture is judged against before it's approved). Then one of three kinds:
   `formats/`; a `before` start stays on the disc itself, #195);
   `"test_rom": "NAME.sfc"` plays a made-up Super Nintendo ROM of that name,
   a game RetroDS doesn't know (`tools/test_rom.py`, #208), `"test_logo"`
-  (`"own"` or `"scraped"`) with a made-up logo for it; `"test_patch"`
+  (`"own"` or `"scraped"`) with a made-up logo for it, `"blank"` with a
+  blank one an older RetroDS made, `"own-blank"` with a blank one of the
+  player's; `"test_patch"`
   (`"title"` or `"stops"`) puts a made-up patch beside the run's link to a
   real game's ROM; `"no_logo_cache": true` makes the logos in the run itself.
   `"fill_games": N` adds N placeholder games ("Test game 01"..., small
@@ -420,6 +424,10 @@ picture is judged against before it's approved). Then one of three kinds:
   after the run the log says which cards are as they were and where each
   made-up state is (`made card:`, `made state:`, #259). `"mock": "no-answer"`:
   nothing on the network answers (a `curl` of the run's own).
+  `"made_files": {"games/Disc %d/Disc %d.gdi": 3}` makes empty files in the
+  run's own folder (each `%d` the file's number), which `env` names as
+  `{work}`, and `RETRODS_TEST_FOLDER_COUNT=snes|psx|dc|xbox` has the desktop's
+  folder picker count that system's games (#260).
   `"mock": "update"` starts `tools/update_mock.py` answering as GitHub with
   a newer release (`"mock_notes"`: its release notes, a file, `{repo}/...`),
   and `"paced": true` runs at the game's own speed, for what another thread

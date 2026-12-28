@@ -182,11 +182,13 @@ static const RetrodxDriver TURNIP_DUO = {
 /* The same devices, detection, driver and render scale as RetroDX's own table (the owner, Dec 14,
  * 2026): the Duo by its model or its chip (CQ7790S); the AYN Thor by model "Thor" and maker "AYN"
  * (a model name too common alone), no driver of its own (its Adreno 740 runs the system driver),
- * not checked on a device. Both 3x. The Xbox style banner: the Duo only (the Thor's setting isn't
+ * not checked on a device. The Thor's row is for the Snapdragon 8 Gen 2 ones, by either of that
+ * chip's names (which one a Thor gives isn't known: no Thor has been read): the Thor Lite has the
+ * Snapdragon 865, which nobody has tried, so it has no row (#257). Both 3x. The Xbox style banner: the Duo only (the Thor's setting isn't
  * known yet: findings, #128). */
 static const RetrodxDevice DEVICES[] = {
-	{ "Retroid Pocket Duo", "Retroid Pocket Duo", NULL, "CQ7790S", &TURNIP_DUO, 3, true },
-	{ "AYN Thor", "Thor", "AYN", NULL, NULL, 3, false },
+	{ "Retroid Pocket Duo", "Retroid Pocket Duo", NULL, "CQ7790S", { NULL }, &TURNIP_DUO, 3, true },
+	{ "AYN Thor", "Thor", "AYN", NULL, { "SM8550", "QCS8550" }, NULL, 3, false },
 };
 
 /* lowercase letters and digits only */
@@ -208,7 +210,8 @@ static const char* chip_name(const char* soc, char* out, size_t n) {
 }
 
 const RetrodxDevice* retrodx_device_for(const char* manufacturer, const char* model, const char* soc) {
-	char m[96], maker[96], k[96];
+	char m[96], maker[96], k[96], chip[64];
+	const char* c = chip_name(soc, chip, sizeof(chip));
 	device_key(model, m, sizeof(m));
 	device_key(manufacturer, maker, sizeof(maker));
 	for (size_t i = 0; i < sizeof(DEVICES) / sizeof(*DEVICES); ++i) {
@@ -218,10 +221,10 @@ const RetrodxDevice* retrodx_device_for(const char* manufacturer, const char* mo
 			device_key(DEVICES[i].manufacturer, k, sizeof(k));
 			if (strcmp(k, maker) != 0) continue;
 		}
-		return &DEVICES[i];
+		bool its = !DEVICES[i].onlySocs[0];
+		for (int j = 0; j < 3 && DEVICES[i].onlySocs[j]; ++j) its |= !strcasecmp(DEVICES[i].onlySocs[j], c);
+		if (its) return &DEVICES[i];
 	}
-	char chip[64];
-	const char* c = chip_name(soc, chip, sizeof(chip));
 	if (!*c) return NULL;
 	for (size_t i = 0; i < sizeof(DEVICES) / sizeof(*DEVICES); ++i) {
 		if (DEVICES[i].soc && !strcasecmp(DEVICES[i].soc, c)) return &DEVICES[i];
@@ -231,7 +234,7 @@ const RetrodxDevice* retrodx_device_for(const char* manufacturer, const char* mo
 
 const RetrodxDevice* retrodx_runs_ahead(const char* manufacturer, const char* model, const char* soc) {
 	const RetrodxDevice* d = retrodx_device_for(manufacturer, model, soc);
-	if (!d || !d->soc) return d; /* (the Thor: its model and maker) */
+	if (!d || !d->soc) return d; /* (the Thor: its row is by its chip already) */
 	char chip[64];
 	return !strcasecmp(chip_name(soc, chip, sizeof(chip)), d->soc) ? d : NULL;
 }
