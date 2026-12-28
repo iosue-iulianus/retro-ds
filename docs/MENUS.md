@@ -595,7 +595,7 @@ what everyone did. On the top screen, black on the other:
    pill, exactly: **The game won't start. Blow on the cartridge**
 4. When there's been time to read them (1.5 s), it turns to lie low, its gold
    contacts to the player, the words still there. Now it waits for a blow, and
-   at one it slides from side to side, as wide as the blow was hard.
+   at one it waggles a little from side to side, more for a harder blow.
 5. It stands up again and stays there; the console comes up from the bottom of
    the screen to it, it goes in, the light, the band, the game. With the
    cartridge alone no console comes: it's pushed down again.

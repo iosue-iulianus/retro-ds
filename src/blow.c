@@ -28,7 +28,8 @@
 #define ALONE_AT 1.1   /* after it began to, with no microphone: it sways by itself */
 #define WAIT 15.0      /* a blow is waited for, once it's flat */
 #define QUIET 2.5      /* and the network's end, before it's given up */
-#define SWAY 2.2       /* from side to side */
+#define SWAY 2.2       /* waggling from side to side */
+#define WAGGLES 4
 #define UP 0.42        /* upright again */
 #define SKIP 0.15
 #define RAD (3.14159265f / 180)
@@ -215,7 +216,7 @@ static void listen(void) {
 	case MIC_LISTENING:
 		if (mic_blown()) {
 			TOLD("easter eggs: a blow, %.1f s after it opened\n", S.t - S.since);
-			sway(0.65f + 0.35f * mic_strength()); /* (the hardest: nearly to the picture's edges) */
+			sway(0.65f + 0.35f * mic_strength());
 		} else if (S.t - S.since >= WAIT) {
 			TOLD("easter eggs: no blow in %.0f s\n", WAIT);
 			mic_close();
@@ -305,9 +306,9 @@ static Con3DPose held(void) {
 	const float round = S.alone ? 0 : 14, farUp = S.alone ? 2.49f : 3.35f, yUp = S.alone ? 0.145f : -0.02f, highUp = S.alone ? 0 : 7, farIn = S.alone ? 2.95f : 3.35f;
 	double w = S.t - TV, f = S.sway < 0 ? -1 : S.t - S.sway, b = S.sway < 0 ? -1 : f - SWAY;
 	float in = ease(w / 0.5), back = b < 0 ? 0 : ease(b / UP), flat = S.lay < 0 ? 0 : ease((S.t - S.lay) / LAY) * (1 - back);
-	/* (blown from side to side, without turning or tipping: the owner, Dec 28, 2026) */
+	/* (a little waggle from side to side, without turning or tipping: the owner, Dec 28, 2026) */
 	float wide = f < 0 ? 0 : ease(f / 0.4) * ease(-b / 0.4) * S.hard, idle = -10 + 5 * sinf((float) w * 1.3f);
-	return cartridge(-90 * flat, mix(idle * (1 - flat), round, back), 0, wide * 0.28f * sinf((float) f * 2 * 3.14159f / (float) SWAY * 2),
+	return cartridge(-90 * flat, mix(idle * (1 - flat), round, back), 0, wide * 0.07f * sinf((float) f * 2 * 3.14159f / (float) SWAY * WAGGLES),
 	                 mix(-1.4f, mix(-0.09f, yUp, back), in) * (1 - flat), mix(highUp, 17, flat), mix(mix(farIn, farUp, back), 2.05f, flat));
 }
 
