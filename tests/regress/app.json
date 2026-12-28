@@ -589,6 +589,542 @@
    ]
   },
   {
+   "id": "app-blow",
+   "rules": [],
+   "state": "list",
+   "settings": {
+    "game_start_animation_test": 1,
+    "game_start_animation": "console"
+   },
+   "env": {
+    "SDL_RENDER_DRIVER": "opengles2",
+    "RETRODS_BLOW_MIC": "allowed,blow@2"
+   },
+   "golden": [],
+   "script": [
+    "30 A",
+    "+1 -",
+    "+40 UP",
+    "+2 -",
+    "+3 UP",
+    "+2 -",
+    "+3 DOWN",
+    "+2 -",
+    "+3 DOWN",
+    "+2 -",
+    "+3 LEFT",
+    "+2 -",
+    "+3 RIGHT",
+    "+2 -",
+    "+3 LEFT",
+    "+2 -",
+    "+3 RIGHT",
+    "+2 -",
+    "+3 B",
+    "+2 -",
+    "+150 A",
+    "+2 -",
+    "+150 START",
+    "+2 -",
+    "+131 SHOT:lit",
+    "+27 SHOT:television",
+    "+90 SHOT:words",
+    "+172 SHOT:flat",
+    "+120 SHOT:blown",
+    "+128 SHOT:rising",
+    "+45 SHOT:in",
+    "+80 SHOT:wiping",
+    "+60 SHOT:game"
+   ],
+   "expect": "#268, blow on the cartridge, by its code on a Super Nintendo game's page (Up Up Down Down Left Right Left Right B A START, the A and the START each two and a half seconds late: the page stays open through the B and the A) with a made-up blow 2 s after the microphone opens. At lit, the console as at any start; at television, a dim gray blue glow, no console, no logo; at words, the cartridge, its label to the player, and above it in the glass pill, exactly: The game won't start. Blow on the cartridge; A Skip at the bottom right. At flat, it lies low, its gold contacts to the player, still in the middle, the words still there: it waits for the blow. At blown, it waggles a little from side to side, level, near the middle, the words gone; at rising, it stands up again in the air and the console comes up to it from the bottom; at in, the cartridge going into its slot, RetroDS's logo back; at wiping, the red band. The other screen is black throughout.",
+   "checks": [
+    {
+     "type": "log",
+     "what": "the code starts it as the page's first key does",
+     "match": "game page: the code\\n(.*\\n)*?game page: Start"
+    },
+    {
+     "type": "log",
+     "what": "the game is loaded behind it",
+     "match": "loaded \\d+ ms after it was chosen(.|\\n)*easter eggs: blow on the cartridge, with the console"
+    },
+    {
+     "type": "log",
+     "what": "the blow is heard soon after it begins",
+     "match": "easter eggs: a blow, 2\\.[2-5] s after it opened"
+    },
+    {
+     "type": "log",
+     "what": "the microphone closes at the blow, before the band",
+     "match": "easter eggs: a blow(.|\\n)*easter eggs: the microphone is closed(.|\\n)*frames: the start's wipe"
+    },
+    {
+     "type": "no_log",
+     "what": "the page isn't closed by the code's B",
+     "match": "game page: closing"
+    }
+   ],
+   "never_log": [
+    "console: .*(couldn't|didn't|not drawn)"
+   ]
+  },
+  {
+   "id": "app-blow-alone",
+   "rules": [],
+   "state": "list",
+   "settings": {
+    "game_start_animation_test": 1,
+    "game_start_animation": "off"
+   },
+   "env": {
+    "SDL_RENDER_DRIVER": "opengles2",
+    "RETRODS_BLOW_MIC": "refuses"
+   },
+   "golden": [],
+   "before": {
+    "state": "list",
+    "script": [
+     "30 A",
+     "+1 -",
+     "+40 UP",
+     "+2 -",
+     "+3 UP",
+     "+2 -",
+     "+3 DOWN",
+     "+2 -",
+     "+3 DOWN",
+     "+2 -",
+     "+3 LEFT",
+     "+2 -",
+     "+3 RIGHT",
+     "+2 -",
+     "+3 LEFT",
+     "+2 -",
+     "+3 RIGHT",
+     "+2 -",
+     "+3 B",
+     "+2 -",
+     "+3 A",
+     "+2 -",
+     "+3 START",
+     "+2 -",
+     "+520 -",
+     "+2 QUIT"
+    ],
+    "settings": {
+     "game_start_animation_test": 1,
+     "game_start_animation": "off"
+    }
+   },
+   "script": [
+    "30 A",
+    "+1 -",
+    "+40 UP",
+    "+2 -",
+    "+3 UP",
+    "+2 -",
+    "+3 DOWN",
+    "+2 -",
+    "+3 DOWN",
+    "+2 -",
+    "+3 LEFT",
+    "+2 -",
+    "+3 RIGHT",
+    "+2 -",
+    "+3 LEFT",
+    "+2 -",
+    "+3 RIGHT",
+    "+2 -",
+    "+3 B",
+    "+2 -",
+    "+3 A",
+    "+2 -",
+    "+3 START",
+    "+2 -",
+    "+200 SHOT:words",
+    "+183 SHOT:itself",
+    "+131 SHOT:pushed",
+    "+90 SHOT:game"
+   ],
+   "expect": "#268 with Game start animation Off, and the microphone refused in the run before: the code brings the cartridge alone this once, no console. At words, the cartridge larger, the words above it; Android doesn't ask again; at itself, it lies flat and waggles a little without a blow; at pushed, it's upright and pushed down past the screen's bottom edge, red light behind it, then the band.",
+   "checks": [
+    {
+     "type": "log",
+     "what": "the cartridge alone, though it's Off",
+     "match": "start: the game's disc or cartridge(.|\\n)*easter eggs: blow on the cartridge, the cartridge alone"
+    },
+    {
+     "type": "no_log",
+     "what": "a no is remembered: not asked again",
+     "match": "Android asks"
+    },
+    {
+     "type": "no_log",
+     "what": "and it never opens",
+     "match": "the microphone is opened"
+    },
+    {
+     "type": "log",
+     "what": "the game starts",
+     "match": "frames: the start's wipe"
+    }
+   ],
+   "never_log": [
+    "console: .*(couldn't|didn't|not drawn)"
+   ],
+   "heavy": true
+  },
+  {
+   "id": "app-blow-talk",
+   "rules": [],
+   "state": "list",
+   "settings": {
+    "game_start_animation_test": 1,
+    "game_start_animation": "console"
+   },
+   "env": {
+    "SDL_RENDER_DRIVER": "opengles2",
+    "RETRODS_BLOW_MIC": "asks,talk@0.5"
+   },
+   "golden": [],
+   "script": [
+    "30 A",
+    "+1 -",
+    "+40 UP",
+    "+2 -",
+    "+3 UP",
+    "+2 -",
+    "+3 DOWN",
+    "+2 -",
+    "+3 DOWN",
+    "+2 -",
+    "+3 LEFT",
+    "+2 -",
+    "+3 RIGHT",
+    "+2 -",
+    "+3 LEFT",
+    "+2 -",
+    "+3 RIGHT",
+    "+2 -",
+    "+3 B",
+    "+2 -",
+    "+3 A",
+    "+2 -",
+    "+3 START",
+    "+2 -",
+    "+315 SHOT:asked",
+    "+988 SHOT:itself"
+   ],
+   "expect": "#268: the microphone's question comes after the words are up and is answered yes; someone talks and nobody blows. At asked the words are still there; after 15 seconds, at itself, the words are gone and the cartridge, flat, waggles by itself.",
+   "checks": [
+    {
+     "type": "log",
+     "what": "asked once the words are there, then opened",
+     "match": "blow on the cartridge, with the console(.|\\n)*easter eggs: Android asks about the microphone(.|\\n)*easter eggs: the microphone is allowed(.|\\n)*easter eggs: the microphone is opened"
+    },
+    {
+     "type": "log",
+     "what": "15 seconds, then it closes",
+     "match": "easter eggs: no blow in 15 s(.|\\n)*easter eggs: the microphone is closed"
+    },
+    {
+     "type": "no_log",
+     "what": "talking isn't a blow",
+     "match": "easter eggs: a blow"
+    }
+   ],
+   "never_log": [
+    "console: .*(couldn't|didn't|not drawn)"
+   ],
+   "heavy": true
+  },
+  {
+   "id": "app-blow-odds",
+   "rules": [],
+   "state": "list",
+   "settings": {
+    "game_start_animation_test": 1,
+    "game_start_animation": "console"
+   },
+   "env": {
+    "SDL_RENDER_DRIVER": "opengles2",
+    "RETRODS_BLOW": "1",
+    "RETRODS_BLOW_MIC": "allowed",
+    "RETRODS_NOW": "1798400000"
+   },
+   "golden": [],
+   "before": {
+    "state": "list",
+    "script": [
+     "30 X",
+     "+1 -",
+     "+400 -",
+     "+2 QUIT"
+    ]
+   },
+   "script": [
+    "30 X",
+    "+1 -",
+    "+400 B",
+    "+2 -",
+    "+150 HOME",
+    "+6 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 A",
+    "+4 -",
+    "+10 A",
+    "+2 -",
+    "+260 X",
+    "+1 -",
+    "+400 SHOT:game"
+   ],
+   "expect": "#268 by itself (the die made to fall right): the game was played once before, so it may come at this start. B while it waits for a blow skips it. The game closed and started again the same day: it doesn't come twice, and at game the game runs as after any start.",
+   "checks": [
+    {
+     "type": "log",
+     "what": "it comes, and any button skips it with the microphone open",
+     "match": "easter eggs: one comes with this start\\n(.|\\n)*easter eggs: the microphone is opened(.|\\n)*easter eggs: skipped(.|\\n)*easter eggs: the microphone is closed"
+    },
+    {
+     "type": "log",
+     "what": "never twice in a day",
+     "match": "close: the band back(.|\\n)*easter eggs: one came today already"
+    },
+    {
+     "type": "no_log",
+     "what": "only the once",
+     "match": "one comes with this start(.|\\n)*one comes with this start"
+    }
+   ],
+   "never_log": [
+    "console: .*(couldn't|didn't|not drawn)"
+   ],
+   "heavy": true
+  },
+  {
+   "id": "app-blow-first-start",
+   "rules": [],
+   "state": "list",
+   "settings": {
+    "game_start_animation_test": 1,
+    "game_start_animation": "console"
+   },
+   "env": {
+    "SDL_RENDER_DRIVER": "opengles2",
+    "RETRODS_BLOW": "1",
+    "RETRODS_BLOW_MIC": "allowed"
+   },
+   "golden": [],
+   "script": [
+    "30 X",
+    "+1 -",
+    "+300 SHOT:game"
+   ],
+   "expect": "#268: never at a game's first start, whatever the die says: Super Mario World, never played here, starts as always.",
+   "checks": [
+    {
+     "type": "log",
+     "what": "not at its first start",
+     "match": "easter eggs: not at a game's first start"
+    },
+    {
+     "type": "no_log",
+     "what": "and it doesn't come",
+     "match": "blow on the cartridge"
+    }
+   ],
+   "never_log": [
+    "console: .*(couldn't|didn't|not drawn)"
+   ]
+  },
+  {
+   "id": "app-blow-frontend",
+   "rules": [],
+   "settings": {
+    "game_start_animation_test": 1,
+    "game_start_animation": "console"
+   },
+   "env": {
+    "SDL_RENDER_DRIVER": "opengles2",
+    "RETRODS_BLOW": "1",
+    "RETRODS_BLOW_MIC": "allowed"
+   },
+   "golden": [],
+   "before": {
+    "script": [
+     "400 -",
+     "+2 QUIT"
+    ]
+   },
+   "script": [
+    "300 SHOT:game"
+   ],
+   "expect": "#268: never when a frontend starts the game, played before or not.",
+   "checks": [
+    {
+     "type": "log",
+     "what": "the console starts it",
+     "match": "start: the game's console"
+    },
+    {
+     "type": "no_log",
+     "what": "and nothing more",
+     "match": "easter eggs"
+    }
+   ],
+   "never_log": [
+    "console: .*(couldn't|didn't|not drawn)"
+   ],
+   "heavy": true
+  },
+  {
+   "id": "app-blow-wrong-code",
+   "rules": [],
+   "state": "list",
+   "golden": [],
+   "settings": {
+    "game_start_animation": "wipe"
+   },
+   "script": [
+    "30 A",
+    "+1 -",
+    "+3 UP",
+    "+2 -",
+    "+3 UP",
+    "+2 -",
+    "+3 DOWN",
+    "+2 -",
+    "+3 DOWN",
+    "+2 -",
+    "+3 LEFT",
+    "+2 -",
+    "+3 RIGHT",
+    "+2 -",
+    "+3 LEFT",
+    "+2 -",
+    "+3 RIGHT",
+    "+2 -",
+    "+3 B",
+    "+2 -",
+    "+120 SHOT:held",
+    "+4 X",
+    "+1 -",
+    "+60 SHOT:list",
+    "+20 A",
+    "+1 -",
+    "+40 -",
+    "+3 UP",
+    "+3 -",
+    "+3 UP",
+    "+3 -",
+    "+3 DOWN",
+    "+3 -",
+    "+3 LEFT",
+    "+3 -",
+    "+3 RIGHT",
+    "+3 -",
+    "+3 LEFT",
+    "+3 -",
+    "+3 RIGHT",
+    "+3 -",
+    "+3 B",
+    "+3 -",
+    "+60 SHOT:closed"
+   ],
+   "expect": "#268, the code left off on a game's page, its first arrow pressed as the page still opens. The B after the eight arrows waits: at held, two seconds later, the page is still there. X in place of the A: the B closes it, at list. After a wrong row of arrows (one Down) B closes the page at once, as ever: at closed, the game list.",
+   "checks": [
+    {
+     "type": "log",
+     "what": "the B closes the page, both times",
+     "match": "game page: opening\\n(.|\\n)*?game page: closing(.|\\n)*?game page: opening(.|\\n)*?game page: closing"
+    },
+    {
+     "type": "no_log",
+     "what": "it isn't the code",
+     "match": "game page: the code"
+    },
+    {
+     "type": "no_log",
+     "what": "no game starts",
+     "match": "^game Super"
+    }
+   ],
+   "never_log": []
+  },
+  {
+   "id": "app-blow-off",
+   "rules": [],
+   "state": "list",
+   "golden": [],
+   "settings": {
+    "game_start_animation_test": 1,
+    "game_start_animation": "console",
+    "easter_eggs": 0
+   },
+   "env": {
+    "SDL_RENDER_DRIVER": "opengles2",
+    "RETRODS_BLOW": "1",
+    "RETRODS_BLOW_MIC": "allowed"
+   },
+   "before": {
+    "state": "list",
+    "script": [
+     "30 X",
+     "+1 -",
+     "+400 -",
+     "+2 QUIT"
+    ]
+   },
+   "script": [
+    "30 A",
+    "+1 -",
+    "+40 UP",
+    "+2 -",
+    "+3 UP",
+    "+2 -",
+    "+3 DOWN",
+    "+2 -",
+    "+3 DOWN",
+    "+2 -",
+    "+3 LEFT",
+    "+2 -",
+    "+3 RIGHT",
+    "+2 -",
+    "+3 LEFT",
+    "+2 -",
+    "+3 RIGHT",
+    "+2 -",
+    "+3 B",
+    "+2 -",
+    "+40 SHOT:list",
+    "+10 X",
+    "+1 -",
+    "+300 SHOT:game"
+   ],
+   "expect": "#268 with Easter Eggs off: the arrows and B do on the page what they always do, so B closes it at once (at list), the code is nothing, and a start is a start, whatever the die says.",
+   "checks": [
+    {
+     "type": "log",
+     "what": "B closes the page",
+     "match": "game page: closing"
+    },
+    {
+     "type": "no_log",
+     "what": "nothing comes, so the microphone can't open",
+     "match": "easter eggs"
+    }
+   ],
+   "never_log": [
+    "console: .*(couldn't|didn't|not drawn)"
+   ],
+   "heavy": true
+  },
+  {
    "id": "app-start-saved",
    "rules": [],
    "check": "startsaved",
@@ -2079,7 +2615,7 @@
   {
    "id": "app-haptics-settings",
    "rules": [],
-   "expect": "#109: Settings ticks once for each move: START (its first page), Right (Look and Feel's tile), A (the page), Down (Menus), A (its rows), Down four times to Haptics, the last of Menus' rows, On (row: its note 'A light tick as you move through the menus.'). Left switches it Off: no tick for that, nor for Up and Down after it. A switches it On again: a tick. Then one each for B to the groups, B to the first page and B to the game list.",
+   "expect": "#109: Settings ticks once for each move: START (its first page), Right (Look and Feel's tile), A (the page), Down (Menus), A (its rows), Down five times to Haptics, the last of Menus' rows, On (row: its note 'A light tick as you move through the menus.'). Left switches it Off: no tick for that, nor for Up and Down after it. A switches it On again: a tick. Then one each for B to the groups, B to the first page and B to the game list.",
    "state": "list",
    "golden": [
     "row"
@@ -2094,6 +2630,8 @@
     "+6 DOWN",
     "+4 -",
     "+6 A",
+    "+4 -",
+    "+6 DOWN",
     "+4 -",
     "+6 DOWN",
     "+4 -",
@@ -2130,7 +2668,7 @@
     {
      "type": "log",
      "what": "the ticks asked for, and no others",
-     "match": "\\A(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 4\\.0,\\ item\\ 0,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 4\\.0,\\ item\\ 0,1\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 6\\.33,\\ item\\ 0,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 6\\.33,\\ item\\ 1,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 6\\.35,\\ item\\ 0,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 6\\.35,\\ item\\ 1,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 6\\.35,\\ item\\ 2,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 6\\.35,\\ item\\ 3,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 6\\.35,\\ item\\ 4,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 6\\.35,\\ item\\ 4,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 6\\.33,\\ item\\ 1,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 4\\.0,\\ item\\ 0,1\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 1\\.0,\\ item\\ 0,0\\)\\n(?:(?!haptics:).*\\n?)*\\Z"
+     "match": "\\A(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 4\\.0,\\ item\\ 0,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 4\\.0,\\ item\\ 0,1\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 6\\.33,\\ item\\ 0,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 6\\.33,\\ item\\ 1,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 6\\.35,\\ item\\ 0,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 6\\.35,\\ item\\ 1,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 6\\.35,\\ item\\ 2,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 6\\.35,\\ item\\ 3,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 6\\.35,\\ item\\ 4,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 6\\.35,\\ item\\ 5,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 6\\.35,\\ item\\ 5,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 6\\.33,\\ item\\ 1,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 4\\.0,\\ item\\ 0,1\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 1\\.0,\\ item\\ 0,0\\)\\n(?:(?!haptics:).*\\n?)*\\Z"
     },
     {
      "type": "differs",
@@ -2151,7 +2689,7 @@
   {
    "id": "app-haptics-no-vibrator",
    "rules": [],
-   "expect": "#109: on a device that can't vibrate (RETRODS_HAPTICS=0 here) Look and Feel's Menus has no Haptics row: four rows, Game start animation the last (chosen here), the pause menu's picture under them. Nothing asks for a tick.",
+   "expect": "#109: on a device that can't vibrate (RETRODS_HAPTICS=0 here) Look and Feel's Menus has no Haptics row: five rows, Game start animation chosen here and Easter Eggs the last. Nothing asks for a tick.",
    "state": "list",
    "env": {
     "RETRODS_HAPTICS": "0"
@@ -3037,7 +3575,7 @@
   {
    "id": "app-console-xbox-disc",
    "rules": [],
-   "expect": "#277 with #273, Disc or cartridge: NFL 2K5's disc alone, large, spinning over a green light, then the green band and the handoff. At spinning, the disc lying back.",
+   "expect": "#277 with #273, Disc or cartridge: NFL 2K5's disc alone, large, spinning over a green light, then the green band and the handoff. At spinning, the disc lying back. The cartridge's Easter egg (#268, its die made to fall right here) never comes with it: it's a Super Nintendo game's.",
    "state": "list",
    "settings": {
     "rom_dir_xbox": "{xbox}",
@@ -3049,7 +3587,8 @@
     "RETRODS_DEVICE": "Moorechip|Retroid Pocket Duo|CQ7790S",
     "RETRODS_TEST_RETRODX": "1 1000",
     "RETRODS_TEST_XBOX_STYLE": "1",
-    "SDL_RENDER_DRIVER": "opengles2"
+    "SDL_RENDER_DRIVER": "opengles2",
+    "RETRODS_BLOW": "1"
    },
    "golden": [],
    "before": {
@@ -3094,7 +3633,8 @@
    ],
    "never_log": [
     "console: .*(couldn't|didn't|not drawn)",
-    "retrodx: request setup"
+    "retrodx: request setup",
+    "easter eggs: one comes"
    ]
   },
   {

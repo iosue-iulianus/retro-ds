@@ -16,6 +16,8 @@
  * Wipe, a system with none, or a device that can't draw it). code: the game's
  * (NULL: found here); fromList: else a frontend's, rom the disc it plays from */
 bool console_launch_begin(const Config* c, const char* rom, const char* code, bool fromList);
+/* The next one is the cartridge alone, whatever's chosen, this once (#268: the code on a game's page) */
+void console_launch_alone_once(void);
 /* with the console the game's logo glides from the list; not to a disc alone */
 bool console_launch_glides(void);
 /* the logo as the list draws it, the picture's file (NULL: none to glide),

@@ -1,4 +1,5 @@
 #include "http.h"
+#include "netgate.h"
 
 #include <string.h>
 #include <strings.h>
@@ -360,9 +361,11 @@ int http_request(const char* url, const char* userAgent, const char* headers, in
 	if (body) *body = NULL;
 	char part[1200] = "";
 	if (outPath) snprintf(part, sizeof(part), "%s.part", outPath);
+	if (!net_begin()) return -1;
 	int code = have_curl_program()
 	               ? curl_program(url, userAgent, headers, timeoutSec, outPath ? part : NULL, body, len, err, errSize, cancel)
 	               : libcurl_get(url, userAgent, headers, timeoutSec, outPath ? part : NULL, body, len, err, errSize, cancel);
+	net_end();
 	if (outPath) {
 		if (code / 100 == 2 && !(cancel && *cancel)) {
 			if (rename(part, outPath) != 0) {

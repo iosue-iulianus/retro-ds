@@ -203,7 +203,7 @@ st=0 sn=0
 # when the branch changes it, tools/regress_changed.py ghidra; --full always)
 [ "$full" = 1 ] || python3 tools/regress_changed.py ghidra $since > /dev/null || export RAMKIT_NO_GHIDRA=1
 for s in "bash scripts/ci/no-game-data.sh test" "bash scripts/ci/needed.sh test" "bash scripts/issue-names.sh test" "bash scripts/pr-check.sh test" \
-         "python3 tools/suite_check.py test" "python3 tools/ramkit.py test" "python3 tools/hooks/pre_bash.py --self-test" "python3 tools/regress.py --self-test"; do
+         "python3 tools/suite_check.py test" "python3 tools/mic_check.py test" "python3 tools/ramkit.py test" "python3 tools/hooks/pre_bash.py --self-test" "python3 tools/regress.py --self-test"; do
   sn=$((sn + 1))
   if $s > "$log/selftest.log" 2>&1; then st=$((st + 1)); else failed+=("self-test: $s"); tail -n 5 "$log/selftest.log"; fi
 done
@@ -273,6 +273,13 @@ if make -j"$jobs" test-sap > "$log/sap.log" 2>&1; then
   parts+=("voice $n"); echo "passed ($n)"
 else
   failed+=("test-sap ($log/sap.log)"); parts+=("voice FAILED"); grep FAIL "$log/sap.log" | head
+fi
+
+step "the microphone's rules, issue #268 (tools/mic_check.py; make test-mic)"
+if python3 tools/mic_check.py > "$log/mic.log" 2>&1 && make -j"$jobs" test-mic >> "$log/mic.log" 2>&1; then
+  parts+=("microphone's rules hold"); echo "passed"
+else
+  failed+=("the microphone's rules ($log/mic.log)"); parts+=("MICROPHONE'S RULES BROKEN"); grep -v '^ok' "$log/mic.log" | head
 fi
 
 step "the updater's versions, issue #159 (make test-version: a beta is offered its release)"

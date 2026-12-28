@@ -1690,6 +1690,15 @@ msgstr "Nur ein Bildschirm: Läuft ganz normal"
 msgid "Skip"
 msgstr "Überspringen"
 
+msgid "The game won't start. Blow on the cartridge"
+msgstr "Das Spiel startet nicht. Puste auf das Modul"
+
+msgid "Easter Eggs"
+msgstr "Easter Eggs"
+
+msgid "Small surprises, once in a while."
+msgstr "Kleine Überraschungen, ab und zu."
+
 msgid "Skip this version"
 msgstr "Diese Version überspringen"
 

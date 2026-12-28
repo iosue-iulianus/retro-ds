@@ -74,6 +74,42 @@ HIDDEN = {"playstation": [(0, .59, .085, .73)], "super-nintendo-us": [(.806, .51
 FLOOR = {"super-nintendo-us": ("snes_Elements19_Material_#958_0", ((-.135, .16, .245), (.135, .17, .73)), .06),
          "playstation": ("MainBody_LP_1_phong1_0", ((.58, .155, .335), (.86, .165, .615)), .06)}
 
+# The cartridge's contacts (#268: it's held up to be blown on): the model's board is a plain bar.
+# From the cartridge's middle: how far it reaches to each side, its edge, how far in the contacts
+# go, its front and its back; and the 23 of them, two darker as the real ones are worn.
+BOARD = dict(half=.258, edge=-.3585, inner=-.292, front=-.0115, back=-.0255)
+PIN = dict(count=23, first=-.2365, step=.0215, half=.0072, worn=(7, 15))
+
+
+def linear(c):
+    return tuple(round(((v / 255 + .055) / 1.055) ** 2.4, 4) for v in c)
+
+
+def contacts(parts, materials, groups):
+    """the board's front and edge, and the gold on both, on the cartridge"""
+    part = next(i for i, (n, _) in enumerate(parts) if n == "cartridge")
+    b = BOARD
+
+    def plain(color, rough, metal):
+        materials.append((*linear(color), 1, rough, metal, 0, 0, 1, 0, -1, -1, -1, 0))
+        return len(materials) - 1
+
+    def face(mat, x0, x1, up, near):
+        """a piece of the front (up) or of the edge, a hair off the board (near)"""
+        if up:
+            pos = [(x0, b["edge"], b["front"] + near), (x1, b["edge"], b["front"] + near), (x1, b["inner"], b["front"] + near), (x0, b["inner"], b["front"] + near)]
+        else:
+            pos = [(x0, b["edge"] - near, b["back"]), (x1, b["edge"] - near, b["back"]), (x1, b["edge"] - near, b["front"] + near), (x0, b["edge"] - near, b["front"] + near)]
+        nrm = np.repeat([(0., 0, 1) if up else (0., -1, 0)], 4, axis=0)
+        groups.setdefault((part, mat), []).append((np.array(pos) + parts[part][1], nrm, np.zeros((4, 2)), np.array([(0, 1, 2), (0, 2, 3)])))
+
+    board, gold, worn = plain((22, 74, 48), .55, 0), plain((250, 200, 96), .32, 1), plain((196, 146, 66), .45, 1)
+    for up in (True, False):
+        face(board, -b["half"], b["half"], up, 0)
+        for i in range(PIN["count"]):
+            c = PIN["first"] + i * PIN["step"]
+            face(worn if i in PIN["worn"] else gold, c - PIN["half"], c + PIN["half"], up, .0008)
+
 
 def read_glb(path):
     b = open(path, "rb").read()
@@ -252,6 +288,8 @@ def bake(kit, name):
 
     for r in j["scenes"][j.get("scene", 0)]["nodes"]:
         walk(r, np.eye(4), 0, 0)
+    if name == "super-nintendo-us":
+        contacts(parts, materials, groups)
     return write(name, parts, materials, pictures, groups)
 
 

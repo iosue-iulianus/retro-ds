@@ -1650,6 +1650,10 @@ msgstr ""
 msgid "Earn achievements in casual mode with your retroachievements.org account. RetroDS keeps an encrypted sign-in token on this device."
 msgstr ""
 
+#: src/config.c
+msgid "Easter Eggs"
+msgstr ""
+
 #: src/pause_menu.c
 msgid "Empty"
 msgstr ""
@@ -4099,7 +4103,7 @@ msgstr ""
 msgid "Single screen only: plays normally"
 msgstr ""
 
-#: src/library.c src/pause_menu.c
+#: src/blow.c src/library.c src/pause_menu.c
 msgid "Skip"
 msgstr ""
 
@@ -4163,6 +4167,10 @@ msgstr ""
 
 #: src/config.c
 msgid "Small"
+msgstr ""
+
+#: src/config.c
+msgid "Small surprises, once in a while."
 msgstr ""
 
 #: src/config.c
@@ -4544,6 +4552,10 @@ msgstr ""
 #: src/vmusync_page.c
 #, c-format
 msgid "The game uses Disc %d's card now. The other one is unchanged."
+msgstr ""
+
+#: src/blow.c
+msgid "The game won't start. Blow on the cartridge"
 msgstr ""
 
 #: src/config.c

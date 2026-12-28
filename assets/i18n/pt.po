@@ -1694,6 +1694,15 @@ msgstr "Só uma tela: joga normalmente"
 msgid "Skip"
 msgstr "Pular"
 
+msgid "The game won't start. Blow on the cartridge"
+msgstr "O jogo não inicia. Sopre o cartucho"
+
+msgid "Easter Eggs"
+msgstr "Easter Eggs"
+
+msgid "Small surprises, once in a while."
+msgstr "Pequenas surpresas, de vez em quando."
+
 msgid "Skip this version"
 msgstr "Pular esta versão"
 

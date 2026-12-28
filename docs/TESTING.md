@@ -368,6 +368,15 @@ button, "Tap to keep it as it is").
 `game_start_animation_test` on in a scripted run (`app-dock-grow`), so
 every other case's first picture after START or SELECT is the panel.
 
+**Blow on the cartridge** (#268): with `game_start_animation_test` on, by its
+code on a Super Nintendo game's page, or `RETRODS_BLOW=1` (the die falls
+right; the rest still counts: played before, not twice in a day, not from a
+frontend), and 3D to draw it with (`SDL_RENDER_DRIVER=opengles2`). The desktop
+has no microphone: `RETRODS_BLOW_MIC` gives it a made-up one: `allowed`,
+`asks` (the question answered yes) or `refuses`, then what it hears,
+`blow@2` or `talk@0.5` (seconds after it opens). `app-blow*`; the listening
+itself is `make test-mic`, its rules `tools/mic_check.py`.
+
 ## A case
 
 ```json

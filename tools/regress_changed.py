@@ -105,7 +105,7 @@ TOOLS = {
     "tools/dc_disc.py": ["app-list-discs-*", "app-sgdb-no-answer", "dc-set-*", "dc-re2*"],   # look.py's fill_discs
     "tools/list_games.py": ["app-tabs-*"],   # look.py's list_games
     "tools/gamepic_check.c": ["app-disc-pictures"], "tools/con3d_check.c": ["app-console-start", "app-console-xbox-start"],
-    "tools/make_launchbox.py": ["app-disc-pictures"], "tools/make_consoles.py": ["app-console-*"], "assets/launchbox.table": ["app-disc-pictures"], 
+    "tools/make_launchbox.py": ["app-disc-pictures"], "tools/make_consoles.py": ["app-console-*", "app-blow*"], "assets/launchbox.table": ["app-disc-pictures"], 
     **{"assets/consoles/" + f: ["app-console-*"] for f in ("CREDITS.md", "dreamcast.con", "light.con", "loft.con", "playstation.con", "super-nintendo-us.con", "xbox-prototype.con")},
     "tools/xbox_disc.py": ["app-setup-xbox", "app-retrodx-*"],   # look.py's {xbox} folder
     "tools/test_rom.py": ["app-unknown-snes-*", "alttp-patched-no-logo"],   # look.py's made-up ROM, logo and patch
@@ -126,7 +126,7 @@ NO_EFFECT = ["wiki/*", "README.md", "CHANGELOG.md", "CLAUDE.md", "CONTRIBUTING.m
              "tools/regress_changed.py", "tools/social_clip.py", "tools/i18n.py", "tools/make_*.py", "tools/embed_*.py", "tools/sap_check.c", "tools/test_sap.py", "tools/hooks/*",
              # (tools the suite doesn't run: by hand, for research, on the Duo or for the owner's mockups)
              "tools/ramkit*.py", "tools/ghidra/*", "tools/labels/*", "tools/harness_watch.c", "scripts/cores/bsnes-watch.patch", "tools/sharkport.py", "tools/logo_transparent.py", "tools/mockups.py", "tools/sheet.py", "tools/duo_run.py",
-             "tools/suite_check.py", "tests/regress/unfix/*",
+             "tools/suite_check.py", "tools/mic_check.py", "tests/regress/unfix/*",
              # (the theme check's: it isn't the suite's, UI says when it's run)
              "tests/theme-known.json",
              # (what pr-check runs apart from the suite, each time: the make test-* programs; and the desktop Android build, ANDROID)
@@ -193,12 +193,12 @@ EVERY = [
 # the short set (#215). Named one by one (#99): a new file goes on a game's
 # OWN list, here or on NO_EFFECT, or tools/suite_check.py warns.
 SHARED = ["Makefile",
-          "src/bezel.[ch]", "src/bezel_logo.c", "src/brand.h", "src/brand_data.c", "src/cheats.[ch]", "src/clip.[ch]", "src/clocks.[ch]", "src/con3d.[ch]", "src/con3d_data.[ch]", "src/console_launch.[ch]", "src/console_pose.[ch]", "src/crt.[ch]", "src/crt_data.c",
+          "src/bezel.[ch]", "src/bezel_logo.c", "src/blow.[ch]", "src/brand.h", "src/brand_data.c", "src/cheats.[ch]", "src/clip.[ch]", "src/clocks.[ch]", "src/con3d.[ch]", "src/con3d_data.[ch]", "src/console_launch.[ch]", "src/console_pose.[ch]", "src/consoles.[ch]", "src/crt.[ch]", "src/crt_data.c",
           "src/cocoon.[ch]", "src/config.[ch]", "src/dumps_data.h", "src/esde.[ch]", "src/folderpick.[ch]", "src/page.[ch]", "src/scroll.[ch]", "src/gamepage.[ch]", "src/gamepic.[ch]", "src/gamesettings.[ch]", "src/font.[ch]",
           "src/fonts_data.[ch]", "src/game.[ch]", "src/pause_menu.h", "src/game_screens.h", "src/audiorate.[ch]", "src/haptics.[ch]", "src/hotkeys.[ch]", "src/http.[ch]", "src/i18n.[ch]", "src/i18n_data.[ch]",
           "src/icons.h", "src/icons_data.c", "src/image.c", "src/library.[ch]", "src/logo.[ch]", "src/main.c",
           "src/menus.h", "src/menus_data.c", "src/menus_ra_data.c", "src/sound.[ch]", "src/sound_*.c",
-          "src/mapcap.[ch]", "src/mapper.[ch]", "src/modules.[ch]", "src/patch.[ch]", "src/paths.[ch]", "src/profiles.[ch]", "src/ra.[ch]", "src/ra_game.[ch]", "src/secret.[ch]", "src/sgdb.[ch]",
+          "src/mapcap.[ch]", "src/mapper.[ch]", "src/mic.[ch]", "src/netgate.[ch]", "src/modules.[ch]", "src/patch.[ch]", "src/paths.[ch]", "src/profiles.[ch]", "src/ra.[ch]", "src/ra_game.[ch]", "src/secret.[ch]", "src/sgdb.[ch]",
           "src/sgdb_ui.c", "src/sha256.[ch]", "src/json.[ch]", "src/retrodx.[ch]", "src/stb_image.h", "src/stb_image_write.h", "src/stb_truetype.h", "src/system.[ch]",
           "src/textfont.[ch]", "src/ui.[ch]", "src/update.[ch]", "src/version.[ch]", "src/vmucard.[ch]", "src/vmupro.[ch]", "src/vmusync.[ch]", "src/vmusync_page.[ch]", "src/wipe.[ch]", "src/writes.h"]
 

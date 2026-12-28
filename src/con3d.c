@@ -683,7 +683,7 @@ static Mat part_in(const Model* m, int part, const Con3DPose* p) {
 	return move(x, y, z);
 }
 static Mat part_at(const Model* m, int part, const Con3DPose* p) {
-	if (p->alone) return mul(mul(move(p->at[0], p->at[1], p->at[2]), mul(turn(1, p->turn), turn(0, p->lean))), mul(scale(p->grow), turn(1, part == m->disc ? p->discSpin : 0)));
+	if (p->alone) return mul(mul(move(p->at[0], p->at[1], p->at[2]), mul(turn(1, p->turn), turn(0, p->lean))), mul(scale(p->grow), part == m->disc ? turn(1, p->discSpin) : turn(2, p->roll)));
 	Mat at = part_in(m, part, p);
 	return p->turn != 0 ? mul(turn(1, p->turn), at) : at;
 }

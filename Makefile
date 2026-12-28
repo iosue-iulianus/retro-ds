@@ -62,7 +62,7 @@ CHDR_OBJ   := $(OUT)/libchdr.o
 CHDR_FLAGS := -fvisibility=hidden -DWANT_RAW_DATA_SECTOR=1 -DWANT_SUBCODE=1 -DVERIFY_BLOCK_CRC=1 -DCHDR_SYSTEM_ZLIB \
               -DZSTDLIB_VISIBLE= -DZSTDERRORLIB_VISIBLE=
 
-APP_SRC    := src/main.c src/config.c src/i18n.c src/i18n_data.c src/font.c src/ui.c src/library.c src/mapper.c src/hotkeys.c src/folderpick.c src/page.c src/scroll.c src/gamepage.c src/gamesettings.c src/game.c src/pause_menu.c src/game_sm.c src/game_alttp.c src/game_sotn.c src/game_smw.c src/game_dkc.c src/game_dkc2.c src/game_dkc3.c src/game_mmx.c src/game_yi.c src/game_ff6.c src/game_dc.c src/modules.c src/paths.c src/image.c src/brand_data.c src/icons_data.c src/menus_data.c src/menus_ra_data.c src/haptics.c src/sound.c src/audiorate.c src/sound_green_common.c src/sound_green_rare.c src/sound_blue_common.c src/sound_blue_rare.c src/bezel.c src/bezel_logo.c src/logo.c src/cheats.c src/textfont.c src/fonts_data.c src/ra.c src/ra_game.c src/http.c src/sha256.c src/json.c src/retrodx.c src/update.c src/version.c src/clocks.c src/clip.c src/crt.c src/crt_data.c src/con3d.c src/con3d_data.c src/console_pose.c src/console_launch.c src/consoles.c src/gamepic.c src/sgdb.c src/sgdb_ui.c src/secret.c src/cocoon.c src/esde.c src/wipe.c src/vmucard.c src/vmusync.c src/vmusync_page.c src/vmupro.c src/discset.c src/discpick.c src/startvoice.c src/sap.c $(CORE_SRC)
+APP_SRC    := src/main.c src/config.c src/i18n.c src/i18n_data.c src/font.c src/ui.c src/library.c src/mapper.c src/hotkeys.c src/folderpick.c src/page.c src/scroll.c src/gamepage.c src/gamesettings.c src/game.c src/pause_menu.c src/game_sm.c src/game_alttp.c src/game_sotn.c src/game_smw.c src/game_dkc.c src/game_dkc2.c src/game_dkc3.c src/game_mmx.c src/game_yi.c src/game_ff6.c src/game_dc.c src/modules.c src/paths.c src/image.c src/brand_data.c src/icons_data.c src/menus_data.c src/menus_ra_data.c src/haptics.c src/sound.c src/audiorate.c src/sound_green_common.c src/sound_green_rare.c src/sound_blue_common.c src/sound_blue_rare.c src/bezel.c src/bezel_logo.c src/logo.c src/cheats.c src/textfont.c src/fonts_data.c src/ra.c src/ra_game.c src/http.c src/sha256.c src/json.c src/retrodx.c src/update.c src/version.c src/clocks.c src/clip.c src/crt.c src/crt_data.c src/con3d.c src/con3d_data.c src/console_pose.c src/console_launch.c src/consoles.c src/gamepic.c src/sgdb.c src/sgdb_ui.c src/secret.c src/cocoon.c src/esde.c src/wipe.c src/vmucard.c src/vmusync.c src/vmusync_page.c src/vmupro.c src/discset.c src/discpick.c src/blow.c src/mic.c src/netgate.c src/startvoice.c src/sap.c $(CORE_SRC)
 # ANDROIDTEST=1: the desktop Android build (tools/androidtest/build.sh runs
 # it, OUT=build/androidtest): the app compiled as for Android, with the
 # stand-ins for src/android.c's Java glue, and stubs_clip.c for clip.c's
@@ -70,7 +70,7 @@ APP_SRC    := src/main.c src/config.c src/i18n.c src/i18n_data.c src/font.c src/
 # (the system's EGL, GLES and curl) from build.sh
 ifneq ($(ANDROIDTEST),)
 AT_DIR     := tools/androidtest
-APP_SRC    := $(AT_DIR)/stubs_gpu.c $(AT_DIR)/stubs_ra.c $(AT_DIR)/stubs_extra.c $(AT_DIR)/stub_main.c $(AT_DIR)/stubs_update.c $(AT_DIR)/stubs_clip.c \
+APP_SRC    := $(AT_DIR)/stubs_gpu.c $(AT_DIR)/stubs_ra.c $(AT_DIR)/stubs_extra.c $(AT_DIR)/stub_main.c $(AT_DIR)/stubs_update.c $(AT_DIR)/stubs_clip.c $(AT_DIR)/stubs_mic.c \
               $(filter-out src/clip.c,$(APP_SRC))
 APP_EXTRA  := $(ANDROIDTEST_FLAGS) -D__ANDROID__ -Isrc -I$(AT_DIR)/include
 LIBS       += $(ANDROIDTEST_LIBS)
@@ -193,7 +193,7 @@ m0: build/host/retrods-harness
 clean:
 	rm -rf build
 
-.PHONY: test-sap test-esde test-audiorate test-version test-vmu all tools tools-asan app-asan app-local m0 clean FORCE
+.PHONY: test-mic test-sap test-esde test-audiorate test-version test-vmu all tools tools-asan app-asan app-local m0 clean FORCE
 
 # tests for RetroDS in ES-DE (tools/test_esde.c, issue #53): esde.c's edits, and its
 # copies of ES-DE's own systems against ES-DE's lists (ESDE_DIR: es_systems.xml and
@@ -225,11 +225,18 @@ test-sap: tools/sap_check.c src/disc.c src/sap.c src/disc.h src/sap.h $(CHDR_OBJ
 	$(CC) $(CFLAGS) -fsanitize=address,undefined -fno-sanitize-recover -I$(CHDR_DIR)/include -o $(OUT)/sap-check tools/sap_check.c src/disc.c src/sap.c $(CHDR_OBJ) -lz
 	python3 tools/test_sap.py
 
+# The microphone's file with made-up sound (#268): what's a blow, that nothing of the
+# sound is left once it's closed, that it stays shut while the network may be in use.
+test-mic: tools/test_mic.c src/mic.c src/mic.h src/netgate.c src/netgate.h
+	@mkdir -p $(OUT)
+	$(CC) $(CFLAGS) -o $(OUT)/test-mic tools/test_mic.c -lm -lpthread
+	$(OUT)/test-mic
+
 # tests for reading VMU cards, the VMU Pro sync's rule, records and backups, and the
 # link against the VMU Pro app's own code (tools/test_vmu.c, issue #175); VMU_CARDS: the real cards from the device test,
 # never committed (skipped if they aren't there)
 VMU_CARDS ?= ../test-data/dreamcast
-VMU_SRC := src/vmucard.c src/vmusync.c src/vmupro.c src/sha256.c tools/vmupro-link/main/sync_proto.c
+VMU_SRC := src/vmucard.c src/vmusync.c src/vmupro.c src/netgate.c src/sha256.c tools/vmupro-link/main/sync_proto.c
 test-vmu: tools/test_vmu.c $(VMU_SRC) src/vmucard.h src/vmusync.h src/vmupro.h src/sha256.h tools/vmupro-link/main/sync_proto.h
 	@mkdir -p $(OUT)
 	$(CC) $(CFLAGS) -o $(OUT)/test-vmu tools/test_vmu.c $(VMU_SRC) -lpthread

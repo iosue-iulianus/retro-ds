@@ -94,6 +94,7 @@ void config_defaults(Config* c) {
 	c->autoLoad = true;
 	c->barHint = true;
 	c->haptics = true;
+	c->easterEggs = true;
 	c->updateCheck = true;
 	c->showAll = false;
 	c->nameTags = false;
@@ -333,6 +334,7 @@ static bool set_option(Config* c, const char* key, const char* val) {
 	BOOL("quick_bar_pinned", barPinned)
 	BOOL("quick_bar_hint", barHint)
 	BOOL("haptics", haptics)
+	BOOL("easter_eggs", easterEggs)
 	BOOL("test_run", testRun)
 	BOOL("replay_start", replayStart)
 	BOOL("show_all", showAll)
@@ -706,6 +708,7 @@ static const Setting settingsTable[] = {
 	{ "accent", "Color", SF_STR, OFFB(accent), ARR(chAccent), 0, 0, 0, NULL, "The menus' color for what's selected. Automatic: each console's own." },
 	{ "game_start_animation", "Game start animation", SF_STR, OFFB(startAnim), ARR(chStartAnim), 0, 0, 0, NULL,
 	  "What you see when a game starts and closes. Console: its disc or cartridge goes into its console. Wipe: a band of color. Random: Console, or Disc or cartridge." },
+	{ "easter_eggs", "Easter Eggs", SF_BOOL, OFFB(easterEggs), ARR(chOnOff), 0, 0, 0, NULL, "Small surprises, once in a while." },
 	{ "ra_banner_style", "Banner style", SF_STR, OFFB(raBannerStyle), ARR(chRaBanner), 0, 0, 0, NULL,
 	  "How RetroAchievements' notices look. Card: the badge, the title and the description. Pill: one line. Corner card: larger, with the set's progress." },
 	{ "ra_banner_position", "Banner position", SF_STR, OFFB(raBannerPos), ARR(chRaBannerPos), 0, 0, 0, NULL,

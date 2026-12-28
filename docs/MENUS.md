@@ -311,7 +311,7 @@ The pages:
 | Category | Rows |
 |---|---|
 | **In-Game** | Save on quit, Auto-load, Shader, Pattern strength, Overlays, Overlay style, Bezel logo |
-| **Look and Feel** (App Appearance until #90) | in groups: **Theme** (Light/dark mode, Color), **Menus** (Menu hint, Pause menu, Game names (list view), Game start animation, Haptics), **Library Art** (Top screen art, Game list art tiles, Save-state picture), **Library Logos** (Game logo position, Game logo size, Game logo bounce, RetroDS logo (On or Off: always at the top left), RetroDS logo size (Large, Medium, Small)), **Achievements** (Banner style, Banner position, Achievements page; #84) |
+| **Look and Feel** (App Appearance until #90) | in groups: **Theme** (Light/dark mode, Color), **Menus** (Menu hint, Pause menu, Game names (list view), Game start animation, Easter Eggs, Haptics), **Library Art** (Top screen art, Game list art tiles, Save-state picture), **Library Logos** (Game logo position, Game logo size, Game logo bounce, RetroDS logo (On or Off: always at the top left), RetroDS logo size (Large, Medium, Small)), **Achievements** (Banner style, Banner position, Achievements page; #84) |
 | **Dual Screens** | Game screen, Game screen scale, Second screen scale, Gap between screens (Automatic names the device's own where it's known: "Automatic (Duo: 25 mm)", "Automatic (Thor: 20 mm)"), Match display rate |
 | **Controls** | Left stick as D-pad, Map Buttons (the controller mapper, under it: the owner, Dec 18, 2026), the twelve button rows, Turbo speed, Hotkeys (Map Buttons and Hotkeys pages of their own, below) |
 | **Speed and Sound** | Video clips and Clip frame rate (Android), Show FPS, Frame buffer, Run-ahead, Rewind, Rewind length, Fast forward, Sound delay, Performance |
@@ -597,6 +597,69 @@ right.
 
 **From a frontend** the list wasn't there: the game's code is read as it
 starts, so its own disc or label goes in, of a set the disc that was sent.
+
+**Blow on the cartridge** (#268; `blow.c`, the microphone in `mic.c` alone).
+Once in a while a Super Nintendo game "doesn't start", and the player does
+what everyone did. On the top screen, black on the other:
+
+1. The start as always, to its power light.
+2. An old television's switch-on, to a black screen: 0.95 s, never brighter
+   than a dim gray blue.
+3. The cartridge comes up, its label to the player, and above it in the glass
+   pill, exactly: **The game won't start. Blow on the cartridge**
+4. When there's been time to read them (1.5 s), it turns to lie low, its gold
+   contacts to the player, the words still there. Now it waits for a blow, and
+   at one it waggles a little from side to side, more for a harder blow.
+5. It stands up again and stays there; the console comes up from the bottom of
+   the screen to it, it goes in, the light, the band, the game. With the
+   cartridge alone no console comes: it's pushed down again.
+
+| When | |
+|---|---|
+| By itself | one start in 20; never twice in a day, a game's first start, a game a frontend sent, or a PlayStation or Dreamcast game; never with Wipe or Off, or where 3D can't be drawn |
+| On purpose | **Up Up Down Down Left Right Left Right B A START** on a Super Nintendo game's page: it starts as the page's first key does, and the scene comes whatever the odds. With Wipe or Off the cartridge comes alone, this once |
+| Never | with **Easter Eggs** off (Look and Feel > Menus, on by default): the code does nothing then either |
+
+On the page the arrows go on moving the selection; after the eight, that one
+B and that one A wait for the next button, however long it takes. Another
+button than the code's and it's off: the B closes the page after all. The
+device's Back, HOME and the hint pill's Back are never held back.
+
+Any button or touch, from the television on, skips straight to the game,
+which has loaded behind it. No blow in 15 seconds, and the cartridge sways by
+itself for about two seconds and the game starts; so too without a
+microphone, or with the question answered no. The day it last came and a no
+are in `states/surprise.cfg`.
+
+**The microphone's rules** (the owner, Dec 28, 2026: "we absolutely must get
+this right"). Nobody may loosen one without the owner:
+
+1. **No saved recordings whatsoever on the device.** 50 ms at a time in one
+   buffer, written over each time, worked out there and then. What leaves
+   `mic.c` is whether it's a blow and how strong, in memory: never a file, the
+   log, a bug report, a clip or a save state.
+2. **Recording cleared out of memory when finished.** The buffer, and what was
+   worked out of it, are zeroed before the microphone closes.
+3. **Mics are disabled any other time in the app, no exceptions.** Only `mic.c`
+   can open one, only once the words are up and the cartridge lies flat. It closes at a blow, a
+   skip, the 15 seconds, RetroDS leaving the front, an error; and by itself
+   after 17 seconds, whatever the rest of the app does. The game doesn't begin
+   until it's closed.
+4. **No network traffic whatsoever.** While it's open nothing of RetroDS's own
+   uses the network (`netgate.c`): new requests wait, and with one still going
+   the microphone stays off and the cartridge moves by itself.
+
+The one limit, which the owner accepted: Android's sound service has a short
+buffer of its own while a microphone is open. An app can't wipe it; it goes
+when the microphone closes. `tools/mic_check.py` fails when another file names
+a way to record, `mic.c` a way to save, send or log, or a request goes round
+the gate.
+
+Android's own question comes 1.5 s after the words are up, before the cartridge
+lies flat, the first time only
+(never as RetroDS opens). It doesn't count as leaving RetroDS, a skip or the 15
+seconds. After a no RetroDS never asks again; allowed later in Android's
+settings, it's used.
 
 **The disc's or cartridge's picture** (`gamepic.c`): `RetroDS/art/<system>/<CODE>/`
 (`snes`, `psx`, `dreamcast`, `xbox`), `disc.png` or a cartridge's `label.png` (the

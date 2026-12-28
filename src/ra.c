@@ -6,6 +6,7 @@
 #include "scroll.h"
 #include "secret.h"
 #include "http.h"
+#include "netgate.h"
 #include "ra_game.h"
 #include "i18n.h"
 #include "paths.h"
@@ -416,7 +417,7 @@ static void* worker_main(void* arg) {
 		else downloads = j->next;
 		workerIdle = false;
 		pthread_mutex_unlock(&qLock);
-		run_job(j);
+		if (net_begin()) run_job(j), net_end(); /* (#268) */
 		pthread_mutex_lock(&qLock);
 		if (j->outPath) job_free(j);
 		else push(&done, j, false);
@@ -440,7 +441,7 @@ static bool sync_mode(void) {
 
 static void submit(Job* j, bool download, bool front) {
 	if (sync_mode()) {
-		run_job(j);
+		if (net_begin()) run_job(j), net_end(); /* (#268) */
 		if (download) {
 			job_free(j);
 		} else {
