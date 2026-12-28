@@ -92,4 +92,6 @@ What this means in practice:
 
 These principles are a guide, not a cage. An exception is fine when it makes a game clearly better on the device, as long as it's deliberate: written down in the game's rules and tested like everything else.
 
+One is on the way into a game: it starts in its own console, a 3D model, with its printed disc or cartridge label going in. Neither is in the game's data. They're real things, not art made up for the game, they're gone before it begins, and nothing of them is ever on a game's second screen.
+
 The one exception to that is principle 2. The game stays the real game and your saves stay the console's, whatever a feature would gain by bending it.

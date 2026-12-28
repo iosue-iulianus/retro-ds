@@ -8,6 +8,7 @@ The app itself, whichever game it has (filed under Super Mario World):
              a beta (-beta.N, -rc.N) is offered its release (#159)
   statesnap  a state holding a block RetroDS no longer reads (SNAP) loads, both
              screens as from the state without it (#14)
+  discpics   the disc and cartridge pictures made ready, and which game gets which (#267)
 """
 import os
 import re
@@ -109,7 +110,75 @@ def state_snap(rom, data, out):
                                                           "the pictures differ" if not same else "its RetroDS part wasn't taken as this game's" if not taken else "refused: " + refused.group(0)))
 
 
+def disc_pictures(rom, data, out):
+    """The scans made ready as the app does it (build/host/gamepic-check, src/gamepic.c), on made-up
+    ones: a cartridge whose label has a grid on it, straight on, and in a photo with wide edges and the
+    label a little off; tilted, or a picture of something else: none. A disc off the middle of its
+    picture. And the table: a file's name the same way on both sides (tools/make_launchbox.py)."""
+    import numpy as np
+    from PIL import Image, ImageDraw
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import make_launchbox
+    tool = os.path.join(REPO, "build", "host", "gamepic-check")
+    os.makedirs(out, exist_ok=True)
+
+    def ready(kind, name, im):
+        src, dst = os.path.join(out, name + ".png"), os.path.join(out, name + ".bmp")
+        im.save(src)
+        said = subprocess.run([tool, kind, dst, src], capture_output=True, text=True).stdout
+        return np.asarray(Image.open(dst).convert("RGB")).astype(int) if ": yes" in said else None
+
+    def cartridge(w, h, edge, off):
+        """grey, its label blue with a white line every tenth of it, on a see-through ground"""
+        im = Image.new("RGBA", (w + edge * 2, h + edge * 2), (0, 0, 0, 0))
+        d = ImageDraw.Draw(im)
+        d.rectangle((edge, edge, edge + w - 1, edge + h - 1), fill=(150, 150, 152, 255))
+        x0, x1, y0, y1 = edge + round(w * .1925) + off, edge + round(w * .8063) + off, edge, edge + round(h * .447) + off
+        d.rectangle((x0, y0, x1, y1), fill=(30, 40, 160, 255))
+        for k in range(1, 10):
+            x = x0 + (x1 - x0) * k / 10
+            d.line((x, y0, x, y1), fill=(255, 255, 255, 255), width=3)
+        return im
+
+    for name, im in (("straight on", cartridge(800, 508, 6, 0)), ("wide edges, the label off by 6", cartridge(793, 524, 90, 6))):
+        a = ready("cart", "cart-%d" % im.width, im)
+        if a is None:
+            report("discpics", False, "a cartridge %s: not taken" % name)
+            continue
+        lines = [np.flatnonzero(a[y, :, 0] > 140) for y in (40, 235, 420)]
+        at = [[int(g.mean()) for g in np.split(r, np.flatnonzero(np.diff(r) > 5) + 1)] for r in lines]
+        want = [round(a.shape[1] * k / 10) for k in range(1, 10)]
+        right = all(len(r) == 9 and max(abs(p - q) for p, q in zip(r, want)) <= 6 for r in at)
+        grey = int((np.abs(a - 150).max(2) < 12).sum())
+        report("discpics", right and grey < a.shape[0] * a.shape[1] // 100, "a cartridge %s: %s, %d pixels of the cartridge in the label" % (
+            name, "the grid's lines straight and a tenth apart" if right else "the grid's lines at %s, not %s" % (at, want), grey))
+    for name, im in (("tilted", cartridge(800, 508, 160, 0).rotate(20)), ("another shape", Image.new("RGBA", (800, 1100), (200, 0, 0, 255)))):
+        report("discpics", ready("cart", "no-%d" % im.height, im) is None, "a cartridge, %s: none" % name)
+    disc = Image.new("RGBA", (900, 860), (0, 0, 0, 0))
+    d = ImageDraw.Draw(disc)
+    d.ellipse((90, 40, 889, 839), fill=(200, 30, 30, 255))
+    d.ellipse((430, 380, 549, 499), fill=(0, 0, 0, 0))
+    a = ready("disc", "disc", disc)
+    red = None if a is None else a[:, :, 0] > 120
+    middle = None if a is None else [float(np.flatnonzero(red.any(axis=k)).mean()) for k in (0, 1)]
+    report("discpics", a is not None and all(abs(m - 511.5) < 3 for m in middle) and red[512, 4:20].all() and red[4:20, 512].all(), "a disc off its picture's middle: its own middle at %s of 1024, out to the edge" % middle)
+
+    names = {"snes": ["Legend of Zelda, The - A Link to the Past (USA).sfc", "Super Metroid (JU) [!].smc", "Donkey Kong Country 2 - Diddy's Kong Quest (USA) (En,Fr).sfc", "Final Fantasy III (USA) (Rev 1).sfc"],
+             "psx": ["Castlevania - Symphony of the Night (USA).chd", "Castlevania - Symphony of the Night (Europe).cue"],
+             "dreamcast": ["Resident Evil 2 v1.001 (2000)(Capcom)(NTSC)(US)(Disc 2 of 2)[!][Claire].gdi", "Soul Calibur v1.000 (1999)(Namco)(NTSC)(US)[!].gdi", "Nothing of the Kind (US).gdi"]}
+    table = make_launchbox.table()
+    for system, files in names.items():
+        paths = ["/roms/%s/%s" % (system, f) for f in files]
+        got = dict(x.split("\t") for x in subprocess.run([tool, "name"] + paths, capture_output=True, text=True).stdout.splitlines())
+        for p, f in zip(paths, files):
+            n, disc2 = make_launchbox.name(f), "(Disc 2" in f
+            region = 1 if "(Europe" in f else 0
+            want = (table.get((make_launchbox.key(system, n, 2), region)) if disc2 else None) or table.get((make_launchbox.key(system, n), region)) or "none"
+            report("discpics", got.get(p) == want and (want == "none") == f.startswith("Nothing"), "%s: %s%s" % (f, got.get(p), "" if got.get(p) == want else ", wanted " + want))
+
+
 CHECKS = {
+    "discpics": ("smw", disc_pictures),
     "updver": ("smw", update_version),
     "statesnap": ("smw", state_snap),
 }

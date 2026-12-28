@@ -1,0 +1,178 @@
+/* The start animation's motion: see console_pose.h. */
+#include "console_pose.h"
+
+#include <math.h>
+#include <string.h>
+
+static float clamp01(float v) {
+	return v < 0 ? 0 : v > 1 ? 1 : v;
+}
+/* smooth in and out (the band's own easing, wipe.c) */
+static float ease(double t) {
+	float v = clamp01((float) t);
+	return v * v * (3 - 2 * v);
+}
+/* quick, then settling */
+static float settle(double t) {
+	float v = 1 - clamp01((float) t);
+	return 1 - v * v * v;
+}
+static float mix(float a, float b, float k) {
+	return a + (b - a) * k;
+}
+#define PI_F 3.14159265f
+
+typedef struct {
+	float from, to, high;         /* the camera: how far it starts and ends, the height it looks at */
+	float press[3];               /* the power button's way in */
+	float disc, open, clear;      /* a disc's radius, how far the lid opens, the room kept between them */
+	float lid[3], home[3];        /* the lid's hinge, the disc on its spindle */
+} Console;
+static const Console consoles[CON_COUNT] = {
+	[CON_DREAMCAST] = { 7.4f, 5.9f, 0.16f, { 0, -0.022f, 0 }, 0.615f, 1.216f, 0.116f, { 0, 0.0297f, -0.8967f }, { 0, -0.0402f, -0.0165f } },
+	[CON_PLAYSTATION] = { 6.2f, 4.5f, 0.1f, { 0, -0.02f, 0 }, 0.45f, 1.2f, 0.03f, { 0, 0.135f, -0.585f }, { 0, 0.163f, 0 } },
+	/* (its power switch slides back) */
+	[CON_SNES_US] = { 7, 5.3f, 0.2f, { 0, 0.008f, -0.05f } },
+};
+
+/* the button that opens a console: how far down it goes, or is tipped (a
+ * lever, the Super Nintendo's); down quickly, held, and up again */
+static const float openDown[CON_COUNT] = { 0.045f, 0.045f, 0 }, openTilt[CON_COUNT] = { 0, 0, 0.09f };
+static float pressed(double t) {
+	return ease(t / 0.08) * (1 - ease((t - 0.2) / 0.16));
+}
+
+/* the console stands there a moment, its open button is pressed and the lid
+ * comes up; a disc comes down in front of the lid, onto its spindle, and spins
+ * up; the lid shuts, a moment more, the power button is pressed, the light
+ * comes on (the owner, Dec 27, 2026: the button seen before the lid moves, and
+ * a hold before the power) */
+#define DISC_PRESS 0.78
+#define DISC_LID 0.9   /* the lid begins to open */
+#define DISC_SHUT 2.24 /* it's shut */
+#define DISC_POWER 2.48
+static void with_disc(const Console* c, double t, Con3DPose* p) {
+	p->open = openDown[p->kind] * pressed(t - DISC_PRESS);
+	p->lid = c->open * ease((t - DISC_LID) / 0.32) * (1 - ease((t - DISC_SHUT + 0.26) / 0.26));
+	double in = t - DISC_LID - 0.28; /* (the disc's own time) */
+	float d = ease(in / 0.62), up = c->disc * 2.7f * (1 - d), front = c->disc * 0.9f * (1 - d) * (1 - d);
+	p->discTilt = 1.15f * (1 - ease((in - 0.02) / 0.56));
+	/* never through the lid: how far its nearest edge is from the lid's plane */
+	float sn = sinf(p->lid), cs = cosf(p->lid);
+	if (d < 0.999f && sn > 0.3f) {
+		float near = (c->home[2] + front - c->lid[2]) * sn - (c->home[1] + up - c->lid[1]) * cs - c->disc * fabsf(sinf(p->discTilt + p->lid));
+		float need = c->clear + 0.05f * c->disc;
+		if (near < need) front += (need - near) / sn * (1 - ease((d - 0.9) / 0.1));
+	}
+	p->disc = in > -0.02;
+	p->discMove[1] = up, p->discMove[2] = front;
+	p->discTurn = mix(-0.5f, 0, d);
+	p->discScale = mix(0.75f, 1, clamp01((float) ((in + 0.02) / 0.12)));
+	float spun = (float) (in > 0.58 ? in - 0.58 : 0);
+	/* (faster and faster, to 7 turns a second: past that it only flickers) */
+	float full = 0.62f, angle = spun < full ? spun * spun * 36 : full * full * 36 + (spun - full) * full * 72;
+	p->discSpin = -(0.35f * (1 - d) + angle);
+	double on = t - DISC_POWER;
+	float press = ease(on / 0.09) * (1 - 0.45f * ease((on - 0.12) / 0.1));
+	for (int i = 0; i < 3; ++i) p->power[i] = c->press[i] * press;
+	p->light = ease((on - 0.07) / 0.07);
+	float all = 0.35f * ease((in - 0.62) / 0.3) + 0.65f * p->light;
+	p->glow = 2.1f * all, p->glowAt[1] = 0.95f, p->glowAt[2] = 0.1f;
+	p->floor = (0.14f + 0.75f * all) * ease((t - CONSOLE_IN) / 0.4);
+	p->halo = p->light * (0.5f + 0.5f * expf((float) -(on > 0.14 ? on - 0.14 : 0) * 9));
+}
+
+/* a cartridge comes down to the slot, waits a moment and is pushed home, the
+ * console giving a little; the switch slides, the light comes on */
+static void with_cartridge(const Console* c, double t, Con3DPose* p) {
+	float push = ease((t - 1.27) / 0.12);
+	p->cart = t > 0.7;
+	p->sink = 0.035f * sinf(PI_F * clamp01((float) ((t - 1.33) / 0.2)));
+	p->cartUp = mix(1.25f, 0.17f, ease((t - 0.75) / 0.42)) - 0.17f * push;
+	float press = ease((t - 1.48) / 0.1);
+	for (int i = 0; i < 3; ++i) p->power[i] = c->press[i] * press;
+	p->light = ease((t - 1.56) / 0.07);
+	float all = 0.2f * push + 0.8f * p->light;
+	p->glow = 1.5f * all, p->glowAt[1] = -0.05f, p->glowAt[2] = 1.5f;
+	p->floor = (0.14f + 0.75f * all) * ease((t - CONSOLE_IN) / 0.4);
+	p->halo = p->light * (0.5f + 0.5f * expf((float) -(t > 1.63 ? t - 1.63 : 0) * 9));
+}
+
+double console_wipe_at(int kind) {
+	return kind == CON_SNES_US ? 2.22 : DISC_POWER + 0.7; /* (a third of a second more of it lit and turning: the owner, Dec 27, 2026, "a bit short") */
+}
+
+Con3DPose console_pose(int kind, double t) {
+	Con3DPose p;
+	memset(&p, 0, sizeof p);
+	p.kind = kind;
+	const Console* c = &consoles[kind];
+	/* the camera comes in and round, then drifts on, 4 degrees a second */
+	float in = settle((t - CONSOLE_IN) / 0.6), high = c->disc > 0 ? mix(26, 44, in) : mix(18, 27, in), far = mix(c->from, c->to, in);
+	float round = (mix(-42, -14, in) + 4 * (float) (t - 0.9)) * PI_F / 180, up = high * PI_F / 180;
+	p.eye[0] = far * cosf(up) * sinf(round), p.eye[1] = far * sinf(up) + c->high, p.eye[2] = far * cosf(up) * cosf(round);
+	p.look[1] = c->high;
+	p.exposure = 0.95f * ease((t - CONSOLE_IN) / 0.35);
+	if (c->disc > 0) with_disc(c, t, &p);
+	else with_cartridge(c, t, &p);
+	return p;
+}
+
+/* Closing: what the start did goes back from CLOSE_AT, from which of its
+ * moments, how fast; at one of them, the power off, it waits a beat and the
+ * button that opens the console goes down (how far), the lid or the cartridge
+ * coming up with it; and the moment the console starts to spin away */
+#define CLOSE_AT 0.5
+#define BEAT 0.08     /* power off, then the button */
+#define SPIN_LEN 0.95
+typedef struct {
+	double from, rate, open, spin;
+	double lead; /* the button on its way, then what it opens */
+	double out;  /* the moment from which it leaves by the top */
+} Back;
+static const Back backs[2] = {
+	{ 1.75, 1.25, 1.41, 0.9, 0.06, 1.08 },                                                     /* a cartridge */
+	{ DISC_POWER + 0.26, 1.4, DISC_SHUT, DISC_LID + 0.36, 0.12, DISC_LID + 0.62 }, /* a disc: longer from the power to the button, as at the start */
+};
+static const Back* back_of(int kind) {
+	return &backs[consoles[kind].disc > 0];
+}
+static double open_at(int kind) {
+	const Back* b = back_of(kind);
+	return CLOSE_AT + (b->from - b->open) / b->rate + BEAT;
+}
+static double spin_at(int kind) {
+	const Back* b = back_of(kind);
+	return open_at(kind) + b->lead + (b->open - b->spin) / b->rate;
+}
+
+double console_close_len(int kind) {
+	return spin_at(kind) + SPIN_LEN;
+}
+
+Con3DPose console_pose_close(int kind, double t) {
+	const Console* c = &consoles[kind];
+	const Back* b = back_of(kind);
+	/* the start's moment, going back */
+	double opens = open_at(kind), was = t < CLOSE_AT ? b->from : t < opens + b->lead ? b->from - (t - CLOSE_AT) * b->rate : b->open - (t - opens - b->lead) * b->rate;
+	if (t < opens + b->lead && was < b->open) was = b->open;
+	Con3DPose p = console_pose(kind, was);
+	float press = pressed(t - opens);
+	p.open = openDown[kind] * press, p.openTilt = openTilt[kind] * press;
+	p.sink = kind == CON_SNES_US ? 0.012f * press : 0;
+	/* the disc slows the way it turned; it and the cartridge leave by the top */
+	p.discSpin = -p.discSpin;
+	float out = clamp01((float) ((b->out - was) / 0.36));
+	p.discMove[1] += c->disc * 4.5f * out * out, p.cartUp += 2.4f * out * out;
+	p.discScale = 1;
+	p.halo = 0.5f * p.light;
+	/* the camera stays, drifting; then the console spins round, faster and faster, and is gone */
+	float k = clamp01((float) ((t - spin_at(kind)) / SPIN_LEN)), high = (c->disc > 0 ? 44 : 27) * PI_F / 180, round = (float) (-9 + 4 * t) * PI_F / 180;
+	float far = mix(c->to, c->from, k * k);
+	p.eye[0] = far * cosf(high) * sinf(round), p.eye[1] = far * sinf(high) + c->high, p.eye[2] = far * cosf(high) * cosf(round);
+	p.turn = -2 * PI_F * 1.25f * k * k; /* (clockwise from above, as it drifts: the owner) */
+	float left = 1 - ease((k - 0.5) / 0.5);
+	p.exposure = 0.95f * left;
+	p.floor = (0.14f + 0.36f * p.glow) * left;
+	return p;
+}

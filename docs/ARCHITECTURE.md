@@ -539,6 +539,16 @@ its RAM, its stick): they are about the core, not about a second screen.
   `tile_hero`) with the logo where `tile_logo_rect` puts it; from one
   game to the next the hero, logo and picture fade: `art_stash`; a game with no hero
   keeps the same layout over plain black); off, the top screen is as before.
+- `con3d.c`, `con3d_data.c`, `console_pose.c`, `console_launch.c`: the 3D
+  consoles (#267), drawn live by SDL's OpenGL ES 2 renderer as `crt.c` does
+  (flush, own framebuffers, every state put back). A `Con3DPose` is one
+  moment; `console_pose.c` works it out from the time and only does sums, so
+  a moment can be drawn without the app (`build/host/con3d-check`).
+  `tools/make_consoles.py` bakes the models (`assets/consoles`, whose they
+  are in its CREDITS.md) from the workspace's kit. `wipe.c` plays it.
+- `gamepic.c`: each game's printed disc or cartridge label (#267,
+  `docs/MENUS.md`): the table that comes with RetroDS, the one fetch, the
+  label cut out (`build/host/gamepic-check`).
 - `retrodx_launch.c`: RetroDX's launch animation (#130), played on the top
   screen when RetroDS starts a game that plays in RetroDX (#128) in place
   of the band (`wipe.c`): the list's top screen fades, RetroDS's logo

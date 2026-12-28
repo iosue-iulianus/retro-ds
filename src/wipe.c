@@ -5,6 +5,7 @@
  * the left edge, or turns to the band's slant as it falls, then stretches
  * into it; picked at random each time. */
 #include "wipe.h"
+#include "console_launch.h"
 
 #include "brand.h"
 #include "ui.h"
@@ -59,6 +60,10 @@ static char romName[256];
 static bool timed; /* the load's length still to be logged */
 static double openMs;
 
+static bool console; /* the start (or the closing) is the game's console's (#267), not the band's */
+#define CONSOLE_WIPE 0.6
+static char gameRom[1024], gameCode[64]; /* the game started last, for its closing */
+static double rushAt = -1;               /* a button on the list: the rest of the closing is cut short from here */
 static double now_s(void) {
 	return (double) (ui_clock() - t0) / (double) SDL_GetPerformanceFrequency();
 }
@@ -295,8 +300,8 @@ bool wipe_brand_where(int* screen, SDL_Rect* logo) {
 	return brandScr >= 0;
 }
 bool wipe_brand_bare(void) {
-	if (kind == W_START) return snapDue && keyScr < 0;
-	return kind == W_CLOSE && animate;
+	if (kind == W_START) return snapDue && keyScr < 0 && !console; /* (a console's start leaves the logo whole) */
+	return kind == W_CLOSE && animate && !console;
 }
 
 /* ---- each game's last load (Paced to loading): <state_dir>/load-times.cfg */
@@ -376,9 +381,30 @@ static void free_snaps(void) {
 	for (int s = 0; s < 2; ++s) ui_free_image(snap[s]);
 }
 static void anim_sync(bool on);
+
+/* The logo as from a frontend, or where the list hasn't drawn one: the top
+ * left (always: the owner, Dec 11, 2026) at Settings' size (Off: no height) */
+static SDL_Rect logo_place(const Config* c, int scr) {
+	float px = ui_px(scr);
+	int m = (int) (px * 6), full = (int) (px * 18 * 3 / 2);
+	int h = config_brand_on(c) ? (int) (full * 4 / 5 * SDL_clamp(c->sgdbBrandSize, 0, 100) / 100) : 0;
+	return (SDL_Rect) { m, c->sgdbBrandSize < 100 ? m : m + SDL_max(0, (full - h) / 2), (int) (h * LOGO_W / LOGO_H), h };
+}
+/* RetroDS's logo stays over a game's console, where the list has it (the
+ * owner, Dec 28, 2026: "we need that around still") */
+static SDL_Texture* logoTex[2];
+static int logoW, logoH;
+static void logo_over_console(Uint8 alpha) {
+	SDL_Rect at = brandScr == 0 ? brandRect : logo_place(wcfg, 0);
+	if (!config_brand_on(wcfg) || at.h <= 0 || !alpha) return;
+	if (!logoTex[0] && !logoTex[1]) ui_load_brand(BRAND_LOGO, logoTex, &logoW, &logoH);
+	if (logoTex[0] || logoTex[1]) ui_image_alpha(0, logoTex, logoW, logoH, "stretch", &at, alpha);
+}
 static void finish(void) {
 	anim_sync(false);
 	kind = W_IDLE;
+	if (console) console_launch_end(), ui_free_image(logoTex);
+	console = false;
 	keyScr = -1;
 	free_snaps();
 	brandBare = false;
@@ -412,12 +438,20 @@ static bool scripted_off(Config* c) {
 	return ui_scripted() && !c->startAnimTest;
 }
 
+bool wipe_logo_out(void) {
+	return console && kind == W_START && snapDue;
+}
 void wipe_start(Config* c, const char* rom, bool list) {
+	wipe_start_code(c, rom, NULL, list);
+}
+void wipe_start_code(Config* c, const char* rom, const char* code, bool list) {
 	finish();
+	console = false;
 	wcfg = c;
 	fromList = list;
 	const char* base = strrchr(rom, '/') ? strrchr(rom, '/') + 1 : rom;
 	snprintf(romName, sizeof romName, "%s", base);
+	snprintf(gameRom, sizeof gameRom, "%s", rom), snprintf(gameCode, sizeof gameCode, "%s", code ? code : "");
 	t0 = ui_clock(), drawnSince = 0;
 	pressReal = SDL_GetPerformanceCounter();
 	timed = true;
@@ -431,13 +465,17 @@ void wipe_start(Config* c, const char* rom, bool list) {
 	lengths(true);
 	snapDue = animate && list;
 	barScr = -1;
+	if (animate && console_launch_begin(c, rom, code)) {
+		console = true, keyScr = -1, fade = 0, pre = console_launch_wipe_at(), wipeLen = 0.7;
+		fprintf(stderr, "start: the game's console, %.2f s, then the band\n", pre);
+		return;
+	}
 	if (animate && !list) {
 		/* from a frontend: black, the logo at the top left (always: the owner,
 		 * Dec 11, 2026) at Settings' size (Off: none) */
 		int scr = 0;
-		float px = ui_px(scr);
-		int m = (int) (px * 6), full = (int) (px * 18 * 3 / 2);
-		int h = config_brand_on(c) ? (int) (full * 4 / 5 * SDL_clamp(c->sgdbBrandSize, 0, 100) / 100) : 0;
+		SDL_Rect logo = logo_place(c, scr);
+		int h = logo.h;
 		SDL_Rect r = screens[scr].rect;
 		SDL_Surface* pic = SDL_CreateRGBSurfaceWithFormat(0, r.w, r.h, 32, SDL_PIXELFORMAT_RGBA32);
 		SDL_Surface* s = h > 0 ? wipe_bare_logo(false) : NULL;
@@ -445,9 +483,7 @@ void wipe_start(Config* c, const char* rom, bool list) {
 			/* (kept as the list's picture is: black, the logo without its underline) */
 			SDL_FillRect(pic, NULL, SDL_MapRGBA(pic->format, 0, 0, 0, 255));
 			if (s) {
-				int w = s->w * h / s->h, y = m + SDL_max(0, (full - h) / 2);
-				if (c->sgdbBrandSize < 100) y = m;
-				barScr = scr, barLogo = (SDL_Rect) { m, y, w, h };
+				barScr = scr, barLogo = (SDL_Rect) { logo.x, logo.y, s->w * h / s->h, h };
 				SDL_SetSurfaceBlendMode(s, SDL_BLENDMODE_BLEND);
 				SDL_BlitScaled(s, NULL, pic, &barLogo);
 			}
@@ -486,13 +522,24 @@ void wipe_draw_full(void) {
 	fs_note(&fsBefore);
 	++drawnSince;
 	plane_update();
+	/* (a console's first frame also hands it to the GPU, the list still standing there: its clock starts after) */
+	if (console && drawnSince <= 2) t0 = ui_clock();
 	double t = now_s();
 	/* (from a frontend, the logo fades in: its picture over black) */
 	Uint8 a = fade > 0 ? (Uint8) (255 * ease((float) (t / fade))) : 255;
+	if (console) a = (Uint8) (255 * console_launch_list(t));
 	for (int s = 0; s < nScreens && s < 2; ++s) {
 		SDL_Rect r = screens[s].rect;
 		ui_fill(s, (SDL_Rect) { 0, 0, r.w, r.h }, (SDL_Color) { 0, 0, 0, 255 });
 		if (snap[s][0] || snap[s][1]) ui_image_alpha(s, snap[s], snapW[s], snapH[s], "stretch", &(SDL_Rect) { 0, 0, r.w, r.h }, a);
+	}
+	if (console) {
+		static char at[48];
+		snprintf(at, sizeof at, "the console at %.2f s", t);
+		fsWhere = at;
+		console_launch_draw(t);
+		logo_over_console(255);
+		return;
 	}
 	double k = (t - fade) / pre;
 	SDL_FPoint q[4];
@@ -662,9 +709,11 @@ static bool wipe_over_game(void) {
 	}
 	plane_update();
 	SDL_FPoint b[4];
-	tall(wipe_dx(k), 0, b);
+	/* (after a console the band comes in from off the left edge; else it stands there) */
+	float in = console ? band_w() + (over() + planeH) * LEAN * 1.5f : 0;
+	tall(wipe_dx(k) - in * (1 - ease(k)), 0, b);
 	snap_beside(b[1], b[2], true); /* (what's still the list: right of the band) */
-	quad_on_screens(b, ui_accent_color(AC_SEL_MID));
+	quad_on_screens(b, console ? console_launch_color() : ui_accent_color(AC_SEL_MID));
 	return true;
 }
 
@@ -680,6 +729,16 @@ bool wipe_wipe_due(void) {
 void wipe_play_over_game(void (*draw)(void)) {
 	Uint64 last = 0;
 	anim_sync(true);
+	if (console) {
+		/* the console's last moment kept as a picture, for the band to wipe away */
+		SDL_Texture* now[2][2] = { { NULL } };
+		int w[2] = { 0 }, h[2] = { 0 };
+		ui_clear();
+		wipe_draw_full();
+		for (int s = 0; s < nScreens && s < 2; ++s) ui_snapshot_screen(s, now[s], &w[s], &h[s]);
+		free_snaps();
+		for (int s = 0; s < 2; ++s) memcpy(snap[s], now[s], sizeof snap[s]), snapW[s] = w[s], snapH[s] = h[s];
+	}
 	for (;;) {
 		Pointer p;
 		if (!ui_events()) uiQuit = 1;
@@ -714,7 +773,55 @@ void wipe_close(Config* c) {
 	for (int s = 0; s < nScreens && s < 2; ++s) ui_snapshot_screen(s, snap[s], &snapW[s], &snapH[s]);
 	kind = W_CLOSE;
 	t0 = 0; /* (from the list's first frame) */
+	drawnSince = 0, rushAt = -1;
+	if (console_launch_close(c, gameRom, gameCode)) {
+		console = true, wipeLen = CONSOLE_WIPE;
+		fprintf(stderr, "close: the band back to the game's console, %.2f s in all\n", console_launch_close_len());
+		return;
+	}
 	fprintf(stderr, "close: the band back, %s\n", turning ? "turning" : "skewing");
+}
+
+/* the game's console: the band goes back over it, off the left edge; what the
+ * start did is undone, and the console spins away to the list, which can be
+ * used all the while */
+static void close_console(void) {
+	/* (its first frames, the game's picture still standing: the GPU is given what it needs,
+	 * and the list's art is made; it moves once two in a row came on time, 0.4 s at most) */
+	static Uint64 last;
+	static int steady; /* frames on time in a row */
+	static bool moving;
+	if (!drawnSince) steady = 0, moving = false;
+	++drawnSince;
+	Uint64 n = SDL_GetPerformanceCounter();
+	steady = (double) (n - last) / SDL_GetPerformanceFrequency() < frame_period() * 1.25 ? steady + 1 : 0;
+	last = n;
+	if (!moving) {
+		t0 = ui_clock();
+		moving = drawnSince > 2 && (steady >= 2 || drawnSince > 24 || test_clock());
+	}
+	double t = now_s();
+	static char at[48];
+	snprintf(at, sizeof at, "closing, %.2f s", t);
+	fsWhere = at;
+	if (t > wipeLen && rushAt < 0)
+		for (int b = 0; b < B_COUNT; ++b)
+			if (btn_pressed(b)) rushAt = t;
+	float rush = rushAt < 0 ? 0 : (float) ((t - rushAt) / 0.25);
+	if (t >= console_launch_close_len() || rush >= 1) {
+		fs_report(&fsClose, "closing a game (the list's frames)");
+		finish();
+		return;
+	}
+	console_launch_close_draw(t, rush);
+	/* (the light theme's list has a logo of its own to come back to) */
+	logo_over_console(ui_theme_light() ? (Uint8) (255 * (1 - console_launch_close_list(t)) * (1 - ease(rush))) : 255);
+	if (t >= wipeLen) return;
+	SDL_FPoint b[4];
+	float k = 1 - (float) (t / wipeLen), out = band_w() + (over() + planeH) * LEAN * 1.5f;
+	tall(wipe_dx(k) - out * (1 - ease(k)), 0, b);
+	snap_beside(b[0], b[3], false);
+	quad_on_screens(b, console_launch_color());
 }
 
 void wipe_draw_over_list(void) {
@@ -722,6 +829,10 @@ void wipe_draw_over_list(void) {
 	if (!t0) t0 = ui_clock();
 	fs_note(&fsClose);
 	plane_update();
+	if (console) {
+		close_console();
+		return;
+	}
 	double t = now_s();
 	SDL_Color ac = ui_accent_color(AC_SEL_MID);
 	if (t < wipeLen) {
