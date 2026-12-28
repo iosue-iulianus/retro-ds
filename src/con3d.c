@@ -385,9 +385,9 @@ static const char fragmentShade[] =
     "  return s / 9.0;\n"
     "}\n"
     "void main() {\n"
-    "  if (vAt.y < uSlot) discard;\n"
     "  vec4 base = uColor;\n"
     "  if (uHas.x > 0.5) { vec4 c = texture2D(uBase, vUv); base *= vec4(linear(c.rgb), c.a); }\n"
+    "  base.a *= step(uSlot, vAt.y);\n" /* (see-through, not discarded: that would cost every console the GPU's early depth test) */
     "  float rough = uSurface.x, metal = uSurface.y, shade = 1.0;\n"
     "  if (uHas.y > 0.5) { vec3 o = texture2D(uOrm, vUv).rgb; rough *= o.g; metal *= o.b; shade = (o.r - 1.0) * uSurface2.y + 1.0; }\n"
     "  vec3 v = normalize(uEye - vAt), n0 = normalize(vN); if (!gl_FrontFacing) n0 = -n0; vec3 n = n0;\n"
@@ -430,11 +430,11 @@ static const char fragmentShade[] =
     "}\n";
 
 static const char vertexDepth[] =
-    "attribute vec3 aPos; uniform mat4 uView, uModel; varying highp float vZ, vY;\n"
-    "void main() { vec4 at = uModel * vec4(aPos * 2.0, 1.0); vY = at.y; gl_Position = uView * at; vZ = gl_Position.z * 0.5 + 0.5; }\n";
+    "attribute vec3 aPos; uniform mat4 uView, uModel; varying highp float vZ;\n"
+    "void main() { vec4 at = uModel * vec4(aPos * 2.0, 1.0); gl_Position = uView * at; vZ = gl_Position.z * 0.5 + 0.5; }\n";
 static const char fragmentDepth[] =
-    "precision highp float; varying float vZ, vY; uniform float uSlot;\n"
-    "void main() { if (vY < uSlot) discard; vec4 c = fract(clamp(vZ, 0.0, 0.99999) * vec4(1.0, 255.0, 65025.0, 16581375.0)); gl_FragColor = c - vec4(c.yzw / 255.0, 0.0); }\n";
+    "precision highp float; varying float vZ;\n"
+    "void main() { vec4 c = fract(clamp(vZ, 0.0, 0.99999) * vec4(1.0, 255.0, 65025.0, 16581375.0)); gl_FragColor = c - vec4(c.yzw / 255.0, 0.0); }\n";
 
 /* a soft round light: on the ground, and round the power light */
 static const char vertexFlat[] =
@@ -755,7 +755,6 @@ static void draw_scene(const Con3DPose* p, float aspect) {
 		if (!part_shown(m, (int) d->part, p) || m->material[d->material].kind == K_FOLD) continue;
 		Mat at = part_at(m, (int) d->part, p);
 		gl.glUniformMatrix4fv(g.depth.model, 1, GL_FALSE, at.m);
-		gl.glUniform1f(g.depth.slot, slot_at(m, d, p));
 		gl.glDrawElements(GL_TRIANGLES, (GLsizei) d->count, GL_UNSIGNED_SHORT, (void*) (size_t) (d->first * 2));
 	}
 	gl.glEnable(GL_BLEND);

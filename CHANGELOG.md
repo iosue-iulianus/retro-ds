@@ -14,6 +14,11 @@ on [GBA DS's GitHub](https://github.com/kyannon/gba-ds)).
   the disc or cartridge out, and the console spins away to the game list,
   which you can use meanwhile (a button skips the rest). Game start animation
   off means none of it.
+- **NFL 2K5 starts in an Xbox** (#277), the chrome X shown in 2000: its disc
+  goes down into the top right arm, the core lights green, and the green band
+  hands over to RetroDX. Close the game and the disc comes back out. It takes
+  the place of RetroDX's painted logo, and follows Game start animation as
+  every other game does.
 - **Your games' real discs and cartridge labels** (#267), from the LaunchBox
   Games Database: each is downloaded once, while you're in the game list, and
   kept on your device. A game it has none for gets its logo on a dark label.

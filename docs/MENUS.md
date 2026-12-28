@@ -570,6 +570,20 @@ of it, and nothing slow of the game's start holds a frame: opening the core and
 the sound is on a thread (`wipe_emu_open`, `wipe_beside`), the rest in steps
 with a frame between them (`wipe_pump`).
 
+**NFL 2K5's Xbox** (#277; the owner's approved mockup, Dec 28, 2026): the
+prototype shown in 2000, the chrome X. It fades in, the disc hovers over the
+slot in its top right arm and goes straight down through it, the core (dark
+until then) lights green with the glow round and behind it, the wipe from
+2.8 s. Its chrome reflects a room of its own (`loft.con`); the disc alone is
+lit as the others' are. The game is played in RetroDX, another app: the band
+wipes to black, the launch is sent, and both screens stay black until the
+player is back, so the list never flashes. Closing is over black too, since the
+game's last picture is RetroDX's: the band back, the core dark, the disc up out
+of the slot, the console spinning away, 2.7 s. RetroDX runs in RetroDS's task,
+so RetroDS in front again means RetroDX was closed; back within 2 s of leaving,
+nothing is played. If Android closed RetroDS meanwhile, it opens on its list as
+ever, with no closing.
+
 **The disc or cartridge alone** (#273, the same files; the owner's approved
 mockup, Dec 27, 2026): it comes up large in the middle, facing the player. A
 disc lies back and spins up over a light in the console's color, the wipe from
@@ -585,13 +599,14 @@ right.
 starts, so its own disc or label goes in, of a set the disc that was sent.
 
 **The disc's or cartridge's picture** (`gamepic.c`): `RetroDS/art/<system>/<CODE>/`
-(`snes`, `psx`, `dreamcast`), `disc.png` or a cartridge's `label.png` (the
+(`snes`, `psx`, `dreamcast`, `xbox`), `disc.png` or a cartridge's `label.png` (the
 player's own) or the same as `.jpg` (fetched), else the game's logo on a dark
 label. In `art/`, not `states/`, so it's where a player looks (the owner, Dec
 28, 2026). Which of LaunchBox's pictures is whose comes with
 RetroDS (`assets/launchbox.table`, `tools/make_launchbox.py`), by the file's
 name: the release's own (USA, Europe, Japan) for a disc, the American one for
-a cartridge, as the console is. Each is asked for once, one at a time, the
+a cartridge, as the console is. NFL 2K5's is found by its disc, whatever its file
+is called (`xbox`). Each is asked for once, one at a time, the
 selected game's first, not while a game is played; made ready on the device
 (the label cut out of the cartridge, by its edges; a tilted one or another
 shape refused), and a refusal kept (`disc.none`, `label.none`) until a newer table. No
@@ -830,10 +845,10 @@ scripted run follow the rule (the cases, a Duo run in its test folder);
 ## NFL 2K5's start (#128)
 
 A on NFL 2K5 in the list (an Xbox folder's, Beta) runs its start instead
-of a game: RetroDX's launch animation on the top screen (#130), then, the
-first time, a short setup on the list's screen in the setup's look and in
-RetroDX's green (the owner, Dec 14, 2026: green on RetroDS's own screens
-for it; the rest keeps the player's Color), then the handoff (`docs/ANDROID.md`,
+of a game: the first time, a short setup on the list's screen in the setup's look
+and in RetroDX's green (the owner, Dec 14, 2026: green on RetroDS's own screens
+for it; the rest keeps the player's Color), then its start animation as any
+game's (#277, A game's console above), then the handoff (`docs/ANDROID.md`,
 RetroDX). Its pages, only those that apply, each opening on Next with the
 recommended choice made (A takes it), Back at the bottom left:
 

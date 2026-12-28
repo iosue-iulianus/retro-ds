@@ -2864,170 +2864,427 @@
    "never_log": []
   },
   {
-   "id": "app-retrodx-launch-large",
+   "id": "app-console-xbox-start",
    "rules": [],
-   "expect": "#130, RetroDX's launch animation (the test hook: the game chosen doesn't start), RetroDS logo size Large: at fading, the list's top screen dimmed toward black and RetroDS's logo still at the top left at its Large size; at gliding, the logo partway from there to the middle, bigger, on black; at underline, the logo at its full size in the middle and the green underline sprayed partway along RETRO's red one from the left, a soft ragged front; at cross, the green X's first stroke (top left to bottom right) over the D and S boxes and the second under way from the top right, mist at its front; at beta, DX painted right of the boxes with drips under it and \"beta\" partway sprayed under DX; at end, the whole tag: the underline, the X, DX and beta, all green, the drips down. The bottom screen is the list as it was all through. After, the list again, its logo back at the top left.",
+   "expect": "#277, NFL 2K5 started from the list, RetroDX set up before: the list fades to black, RetroDX's logo stays at the top left, the prototype Xbox (the chrome X) comes up, the disc hovers over the slot in its top right arm and goes straight down through it, the core lights green with the glow round and behind the console, and a green band wipes it all away to black, where RetroDX comes. At hover, the disc whole above the arm, the core dark; at going, its lower part gone in the slot, nothing of it below the arm; at lit, the core and the glow, no disc; at wiping, the band, black left of it; at handed, both screens black: never the list again.",
    "state": "list",
    "settings": {
-    "game_start_animation_test": 1,
-    "steamgriddb": 1,
-    "steamgriddb_key": "offlinetestkey1",
-    "steamgriddb_brand_size": 100
+    "rom_dir_xbox": "{xbox}",
+    "library_view": "list",
+    "game_start_animation": "console",
+    "game_start_animation_test": "1"
    },
    "env": {
-    "RETRODS_RETRODX_LAUNCH": "1"
+    "RETRODS_DEVICE": "Moorechip|Retroid Pocket Duo|CQ7790S",
+    "RETRODS_TEST_RETRODX": "1 1000",
+    "RETRODS_TEST_XBOX_STYLE": "1",
+    "SDL_RENDER_DRIVER": "opengles2"
    },
-   "script": [
-    "30 A",
-    "+1 -",
-    "53 SHOT:fading",
-    "74 SHOT:gliding",
-    "98 SHOT:underline",
-    "123 SHOT:cross",
-    "179 SHOT:beta",
-    "221 SHOT:end",
-    "260 SHOT:after"
-   ],
-   "checks": [
-    {
-     "type": "log",
-     "what": "glides from the list's Large logo",
-     "match": "retrodx: the launch animation, the logo Large \\(from 33,48 3\\d\\dx12\\d\\), 3\\.20 s, the paint done at 2\\.87 s"
-    },
-    {
-     "type": "log",
-     "what": "the paint done before the end, then the end, then the handoff (back to the list in the test)",
-     "match": "retrodx: the paint is done \\(2\\.8\\d s\\): the handoff may go\\n(?:[^\\n]*\\n)*retrodx: the launch animation is over \\(3\\.2\\d s\\)\\n(?:[^\\n]*\\n)*retrodx: \\(test\\) handed over, back to the list"
-    },
-    {
-     "type": "no_log",
-     "what": "no band, and the game doesn't start",
-     "match": "start: the band|game: "
-    }
-   ],
-   "never_log": []
-  },
-  {
-   "id": "app-retrodx-launch-medium",
-   "rules": [],
-   "expect": "#130, RetroDS logo size Medium: at start, the logo at the top left at its Medium size (smaller than Large's, at the margin) over the list fading; at gliding, partway to the middle; at underline, the same picture as Large's from here on (the first stroke on).",
-   "state": "list",
-   "settings": {
-    "game_start_animation_test": 1,
-    "steamgriddb": 1,
-    "steamgriddb_key": "offlinetestkey1",
-    "steamgriddb_brand_size": 80
-   },
-   "env": {
-    "RETRODS_RETRODX_LAUNCH": "1"
-   },
-   "script": [
-    "30 A",
-    "+1 -",
-    "38 SHOT:start",
-    "74 SHOT:gliding",
-    "98 SHOT:underline"
-   ],
-   "checks": [
-    {
-     "type": "log",
-     "what": "from Medium's place",
-     "match": "retrodx: the launch animation, the logo Medium \\(from"
-    }
-   ],
-   "never_log": []
-  },
-  {
-   "id": "app-retrodx-launch-small",
-   "rules": [],
-   "expect": "#130, RetroDS logo size Small: at start, the logo at the top left at its Small size over the list fading; at gliding, partway to the middle.",
-   "state": "list",
-   "settings": {
-    "game_start_animation_test": 1,
-    "steamgriddb": 1,
-    "steamgriddb_key": "offlinetestkey1",
-    "steamgriddb_brand_size": 65
-   },
-   "env": {
-    "RETRODS_RETRODX_LAUNCH": "1"
-   },
-   "script": [
-    "30 A",
-    "+1 -",
-    "38 SHOT:start",
-    "74 SHOT:gliding"
-   ],
-   "checks": [
-    {
-     "type": "log",
-     "what": "from Small's place",
-     "match": "retrodx: the launch animation, the logo Small \\(from"
-    }
-   ],
-   "never_log": []
-  },
-  {
-   "id": "app-retrodx-launch-off",
-   "rules": [],
-   "expect": "#130, RetroDS logo Off: at appearing, no logo at the top left; RetroDS's logo at its full size in the middle, half faded in, over the list fading to black; at underline, as Large's (the logo in its place, the underline under way).",
-   "state": "list",
-   "settings": {
-    "game_start_animation_test": 1,
-    "steamgriddb": 1,
-    "steamgriddb_key": "offlinetestkey1",
-    "steamgriddb_brand": "off"
-   },
-   "env": {
-    "RETRODS_RETRODX_LAUNCH": "1"
-   },
-   "script": [
-    "30 A",
-    "+1 -",
-    "62 SHOT:appearing",
-    "98 SHOT:underline"
-   ],
-   "checks": [
-    {
-     "type": "log",
-     "what": "comes in, in its place",
-     "match": "retrodx: the launch animation, the logo Off \\(it comes in, in its place\\)"
-    }
-   ],
-   "never_log": []
-  },
-  {
-   "id": "app-retrodx-launch-setting-off",
-   "rules": [],
-   "expect": "#130: Game start animation Off: no RetroDX animation, straight to the handoff (the list stays as it was).",
-   "state": "list",
-   "settings": {
-    "game_start_animation_test": 1,
-    "steamgriddb": 1,
-    "steamgriddb_key": "offlinetestkey1",
-    "game_start_animation": "off"
-   },
-   "env": {
-    "RETRODS_RETRODX_LAUNCH": "1"
-   },
-   "script": [
-    "30 A",
-    "+1 -",
-    "40 SHOT:list"
-   ],
-   "checks": [
-    {
-     "type": "log",
-     "what": "handed over at once",
-     "match": "retrodx: \\(test\\) no launch animation \\(Game start animation is Off\\): handed over at once"
-    },
-    {
-     "type": "no_log",
-     "what": "no animation",
-     "match": "retrodx: the launch animation,"
-    }
-   ],
    "golden": [],
-   "never_log": []
+   "before": {
+    "state": "list",
+    "settings": {
+     "rom_dir_xbox": "{xbox}",
+     "library_view": "list"
+    },
+    "script": [
+     "60 R",
+     "+4 -",
+     "+20 A",
+     "+4 -",
+     "+10 A",
+     "+4 -",
+     "+10 A",
+     "+4 -",
+     "+10 A",
+     "+4 -",
+     "+10 A",
+     "+4 -",
+     "+60 SHOT:after"
+    ]
+   },
+   "script": [
+    "60 A",
+    "+4 -",
+    "+82 SHOT:hover",
+    "+22 SHOT:going",
+    "+48 SHOT:lit",
+    "+30 SHOT:wiping",
+    "+60 SHOT:handed"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the console starts it",
+     "match": "start: the game's console, 2\\.80 s, then the band"
+    },
+    {
+     "type": "log",
+     "what": "read and drawn",
+     "match": "console: 3 given to the GPU"
+    },
+    {
+     "type": "log",
+     "what": "the launch comes after the band",
+     "match": "frames: the start's wipe(.|\\n)*retrodx: request launch\\|"
+    },
+    {
+     "type": "uniform",
+     "what": "black once handed over, the top screen: not the list",
+     "shot": "handed",
+     "screen": "top",
+     "rect": [
+      0,
+      0,
+      1200,
+      900
+     ],
+     "color": "000000",
+     "tol": 2
+    },
+    {
+     "type": "uniform",
+     "what": "black once handed over, the bottom screen: not the list",
+     "shot": "handed",
+     "screen": "bottom",
+     "rect": [
+      0,
+      0,
+      1200,
+      900
+     ],
+     "color": "000000",
+     "tol": 2
+    }
+   ],
+   "never_log": [
+    "console: .*(couldn't|didn't|not drawn)",
+    "retrodx: request setup"
+   ]
+  },
+  {
+   "id": "app-console-xbox-close",
+   "rules": [],
+   "expect": "#277, NFL 2K5 closed in RetroDX (the stand-in's, 2.5 s after it came to the front): the band goes back over the lit console, black left of it (its last picture is the other app's); the core goes dark, the disc comes up out of the slot and leaves by the top, the console spins round clockwise and fades, and the list is back. The bottom screen has the list from the band on. At away, black.",
+   "state": "list",
+   "settings": {
+    "rom_dir_xbox": "{xbox}",
+    "library_view": "list",
+    "game_start_animation": "console",
+    "game_start_animation_test": "1"
+   },
+   "env": {
+    "RETRODS_DEVICE": "Moorechip|Retroid Pocket Duo|CQ7790S",
+    "RETRODS_TEST_RETRODX": "1 1000",
+    "RETRODS_TEST_XBOX_STYLE": "1",
+    "SDL_RENDER_DRIVER": "opengles2",
+    "RETRODS_TEST_RETRODX_PLAYED": "2500"
+   },
+   "golden": [],
+   "before": {
+    "state": "list",
+    "settings": {
+     "rom_dir_xbox": "{xbox}",
+     "library_view": "list"
+    },
+    "script": [
+     "60 R",
+     "+4 -",
+     "+20 A",
+     "+4 -",
+     "+10 A",
+     "+4 -",
+     "+10 A",
+     "+4 -",
+     "+10 A",
+     "+4 -",
+     "+10 A",
+     "+4 -",
+     "+60 SHOT:after"
+    ]
+   },
+   "script": [
+    "60 A",
+    "+4 -",
+    "+300 SHOT:away",
+    "+118 SHOT:band",
+    "+54 SHOT:disc",
+    "+55 SHOT:spinning",
+    "+100 SHOT:list"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "RetroDX in front, then closed",
+     "match": "retrodx: RetroDX is in front\\n(.*\\n)*retrodx: back after 2\\.\\d s, NFL 2K5 closed\\n(.*\\n)*close: the band back to the game's console"
+    },
+    {
+     "type": "log",
+     "what": "played to its end",
+     "match": "frames: closing a game"
+    },
+    {
+     "type": "no_log",
+     "what": "the console is read once",
+     "match": "console: 3 read(.|\\n)*console: 3 read"
+    }
+   ],
+   "never_log": [
+    "console: .*(couldn't|didn't|not drawn)",
+    "retrodx: request setup"
+   ]
+  },
+  {
+   "id": "app-console-xbox-disc",
+   "rules": [],
+   "expect": "#277 with #273, Disc or cartridge: NFL 2K5's disc alone, large, spinning over a green light, then the green band and the handoff. At spinning, the disc lying back.",
+   "state": "list",
+   "settings": {
+    "rom_dir_xbox": "{xbox}",
+    "library_view": "list",
+    "game_start_animation": "disc",
+    "game_start_animation_test": "1"
+   },
+   "env": {
+    "RETRODS_DEVICE": "Moorechip|Retroid Pocket Duo|CQ7790S",
+    "RETRODS_TEST_RETRODX": "1 1000",
+    "RETRODS_TEST_XBOX_STYLE": "1",
+    "SDL_RENDER_DRIVER": "opengles2"
+   },
+   "golden": [],
+   "before": {
+    "state": "list",
+    "settings": {
+     "rom_dir_xbox": "{xbox}",
+     "library_view": "list"
+    },
+    "script": [
+     "60 R",
+     "+4 -",
+     "+20 A",
+     "+4 -",
+     "+10 A",
+     "+4 -",
+     "+10 A",
+     "+4 -",
+     "+10 A",
+     "+4 -",
+     "+10 A",
+     "+4 -",
+     "+60 SHOT:after"
+    ]
+   },
+   "script": [
+    "60 A",
+    "+4 -",
+    "+95 SHOT:spinning",
+    "+130 SHOT:handed"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the disc alone",
+     "match": "start: the game's disc or cartridge, 1\\.85 s"
+    },
+    {
+     "type": "log",
+     "what": "then the launch",
+     "match": "frames: the start's wipe(.|\\n)*retrodx: request launch\\|"
+    }
+   ],
+   "never_log": [
+    "console: .*(couldn't|didn't|not drawn)",
+    "retrodx: request setup"
+   ]
+  },
+  {
+   "id": "app-console-xbox-wipe",
+   "rules": [],
+   "expect": "#277, Wipe: the band alone, green, from NFL 2K5's row, black behind it, then the handoff.",
+   "state": "list",
+   "settings": {
+    "rom_dir_xbox": "{xbox}",
+    "library_view": "list",
+    "game_start_animation": "wipe",
+    "game_start_animation_test": "1"
+   },
+   "env": {
+    "RETRODS_DEVICE": "Moorechip|Retroid Pocket Duo|CQ7790S",
+    "RETRODS_TEST_RETRODX": "1 1000",
+    "RETRODS_TEST_XBOX_STYLE": "1",
+    "SDL_RENDER_DRIVER": "opengles2"
+   },
+   "golden": [],
+   "before": {
+    "state": "list",
+    "settings": {
+     "rom_dir_xbox": "{xbox}",
+     "library_view": "list"
+    },
+    "script": [
+     "60 R",
+     "+4 -",
+     "+20 A",
+     "+4 -",
+     "+10 A",
+     "+4 -",
+     "+10 A",
+     "+4 -",
+     "+10 A",
+     "+4 -",
+     "+10 A",
+     "+4 -",
+     "+60 SHOT:after"
+    ]
+   },
+   "script": [
+    "60 A",
+    "+4 -",
+    "+40 SHOT:band",
+    "+100 SHOT:handed"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the band",
+     "match": "start: the band, from the key pressed"
+    },
+    {
+     "type": "log",
+     "what": "then the launch",
+     "match": "frames: the start's wipe(.|\\n)*retrodx: request launch\\|"
+    }
+   ],
+   "never_log": [
+    "console: .*(couldn't|didn't|not drawn)",
+    "retrodx: request setup",
+    "start: the game's"
+   ]
+  },
+  {
+   "id": "app-retrodx-start-off",
+   "rules": [],
+   "expect": "#277: Game start animation Off: no animation, the launch at once; back from the game, the list with no closing.",
+   "state": "list",
+   "settings": {
+    "rom_dir_xbox": "{xbox}",
+    "library_view": "list",
+    "game_start_animation": "none",
+    "game_start_animation_test": "1"
+   },
+   "env": {
+    "RETRODS_DEVICE": "Moorechip|Retroid Pocket Duo|CQ7790S",
+    "RETRODS_TEST_RETRODX": "1 1000",
+    "RETRODS_TEST_XBOX_STYLE": "1",
+    "SDL_RENDER_DRIVER": "opengles2",
+    "RETRODS_TEST_RETRODX_PLAYED": "2500"
+   },
+   "golden": [],
+   "before": {
+    "state": "list",
+    "settings": {
+     "rom_dir_xbox": "{xbox}",
+     "library_view": "list"
+    },
+    "script": [
+     "60 R",
+     "+4 -",
+     "+20 A",
+     "+4 -",
+     "+10 A",
+     "+4 -",
+     "+10 A",
+     "+4 -",
+     "+10 A",
+     "+4 -",
+     "+10 A",
+     "+4 -",
+     "+60 SHOT:after"
+    ]
+   },
+   "script": [
+    "60 A",
+    "+4 -",
+    "+30 SHOT:list",
+    "+220 SHOT:back"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the launch",
+     "match": "retrodx: request launch\\|"
+    },
+    {
+     "type": "log",
+     "what": "back",
+     "match": "retrodx: back after"
+    }
+   ],
+   "never_log": [
+    "console: .*(couldn't|didn't|not drawn)",
+    "retrodx: request setup",
+    "start: the (band|game)",
+    "close: the band"
+   ]
+  },
+  {
+   "id": "app-retrodx-start-given-up",
+   "rules": [],
+   "expect": "#277: RetroDX in front for a moment only (a start given up, or Android passing through RetroDS on its way): no closing is played, the list is there.",
+   "state": "list",
+   "settings": {
+    "rom_dir_xbox": "{xbox}",
+    "library_view": "list",
+    "game_start_animation": "console",
+    "game_start_animation_test": "1"
+   },
+   "env": {
+    "RETRODS_DEVICE": "Moorechip|Retroid Pocket Duo|CQ7790S",
+    "RETRODS_TEST_RETRODX": "1 1000",
+    "RETRODS_TEST_XBOX_STYLE": "1",
+    "SDL_RENDER_DRIVER": "opengles2",
+    "RETRODS_TEST_RETRODX_PLAYED": "300"
+   },
+   "golden": [],
+   "before": {
+    "state": "list",
+    "settings": {
+     "rom_dir_xbox": "{xbox}",
+     "library_view": "list"
+    },
+    "script": [
+     "60 R",
+     "+4 -",
+     "+20 A",
+     "+4 -",
+     "+10 A",
+     "+4 -",
+     "+10 A",
+     "+4 -",
+     "+10 A",
+     "+4 -",
+     "+10 A",
+     "+4 -",
+     "+60 SHOT:after"
+    ]
+   },
+   "script": [
+    "60 A",
+    "+4 -",
+    "+400 SHOT:list"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "back at once",
+     "match": "retrodx: back after 0\\.\\d s\\n"
+    }
+   ],
+   "never_log": [
+    "console: .*(couldn't|didn't|not drawn)",
+    "retrodx: request setup",
+    "close: the band"
+   ]
   },
   {
    "id": "app-retrodx-found",
@@ -3361,72 +3618,6 @@
    ],
    "never_log": [
     "retrodx: request launch"
-   ]
-  },
-  {
-   "id": "app-retrodx-launch-nfl",
-   "rules": [],
-   "expect": "#128 with #130: NFL 2K5 started from the list with the animation on (game_start_animation_test), set up before, the Duo in Xbox style: RetroDX's launch animation from the list's logo (Large) in place of the band, the handoff when the paint is done (2.87 s), its last frame still drawn after.",
-   "state": "list",
-   "settings": {
-    "rom_dir_xbox": "{xbox}",
-    "library_view": "list",
-    "game_start_animation_test": "1"
-   },
-   "env": {
-    "RETRODS_DEVICE": "Moorechip|Retroid Pocket Duo|CQ7790S",
-    "RETRODS_TEST_RETRODX": "1 1000",
-    "RETRODS_TEST_XBOX_STYLE": "1"
-   },
-   "golden": [],
-   "before": {
-    "state": "list",
-    "settings": {
-     "rom_dir_xbox": "{xbox}",
-     "library_view": "list"
-    },
-    "script": [
-     "60 R",
-     "+4 -",
-     "+20 A",
-     "+4 -",
-     "+10 A",
-     "+4 -",
-     "+10 A",
-     "+4 -",
-     "+10 A",
-     "+4 -",
-     "+10 A",
-     "+4 -",
-     "+60 SHOT:after"
-    ]
-   },
-   "script": [
-    "60 A",
-    "+4 -",
-    "+90 SHOT:paint",
-    "+120 SHOT:held"
-   ],
-   "checks": [
-    {
-     "type": "log",
-     "what": "the animation, not the band",
-     "match": "retrodx: the launch animation, the logo Large"
-    },
-    {
-     "type": "log",
-     "what": "the paint done, the handoff may go",
-     "match": "retrodx: the paint is done"
-    },
-    {
-     "type": "log",
-     "what": "straight in, then the launch",
-     "match": "retrodx: request launch\\|"
-    }
-   ],
-   "never_log": [
-    "retrodx: request setup",
-    "start: the band"
    ]
   },
   {

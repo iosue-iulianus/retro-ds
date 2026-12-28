@@ -29,8 +29,6 @@
  * place on that screen, whichever console's is there: consoles.h; screen < 0:
  * not drawn), so the underline leaves from where it is and comes back to it. */
 void wipe_brand_at(int screen, SDL_Rect logo, int console);
-/* where it was last drawn (false: not drawn): RetroDX's launch animation glides it from there (#130) */
-bool wipe_brand_where(int* screen, SDL_Rect* logo, int* console);
 /* The logo is to be drawn without its underline now (it's out, as the bar) */
 bool wipe_brand_bare(void);
 /* The band's easing (smooth in and out, t from 0 to 1): RetroDS's other
@@ -88,11 +86,10 @@ void wipe_pace(void);
  * nothing with Off (Game start animation) or in a scripted run, as a game's
  * start. */
 void wipe_setup_end(Config* c, void (*draw)(void));
-/* The same band across, for another end (line: the log's): NFL 2K5's start
- * handing over to RetroDX (#128: the owner, Dec 14, 2026, "the same as our
- * normal game start but in green", the wipe only), black behind it (draw).
- * False: none (Off, or a scripted run). */
-bool wipe_band_across(Config* c, void (*draw)(void), const char* line);
+/* The start of a game another app plays (NFL 2K5, in RetroDX: #277), from the
+ * list's frame kept (wipe_snapshot) to the band gone, all of it here: draw() is
+ * what's behind the band, black. */
+void wipe_hand_over(void (*draw)(void));
 
 /* The start's band leaves from a key, not the logo's underline (#170): the key the game was
  * started with, on that screen (Continue's or a save state's on a game's page, the game's row or

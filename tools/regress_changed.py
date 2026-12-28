@@ -104,9 +104,9 @@ TOOLS = {
     "tools/update_mock.py": ["app-update-*"],                    # checks_app.py's updver
     "tools/dc_disc.py": ["app-list-discs-*", "app-sgdb-no-answer", "dc-set-*", "dc-re2*"],   # look.py's fill_discs
     "tools/list_games.py": ["app-tabs-*"],   # look.py's list_games
-    "tools/gamepic_check.c": ["app-disc-pictures"], "tools/con3d_check.c": ["app-console-start"],
+    "tools/gamepic_check.c": ["app-disc-pictures"], "tools/con3d_check.c": ["app-console-start", "app-console-xbox-start"],
     "tools/make_launchbox.py": ["app-disc-pictures"], "tools/make_consoles.py": ["app-console-*"], "assets/launchbox.table": ["app-disc-pictures"], 
-    **{"assets/consoles/" + f: ["app-console-*"] for f in ("CREDITS.md", "dreamcast.con", "light.con", "playstation.con", "super-nintendo-us.con")},
+    **{"assets/consoles/" + f: ["app-console-*"] for f in ("CREDITS.md", "dreamcast.con", "light.con", "loft.con", "playstation.con", "super-nintendo-us.con", "xbox-prototype.con")},
     "tools/xbox_disc.py": ["app-setup-xbox", "app-retrodx-*"],   # look.py's {xbox} folder
     "tools/test_rom.py": ["app-unknown-snes-*", "alttp-patched-no-logo"],   # look.py's made-up ROM, logo and patch
     "tools/ra_mock.py": ["ff6-ra-version"],                      # checks_ff6.py's raversion (the theme check too: UI)
@@ -200,7 +200,7 @@ SHARED = ["Makefile",
           "src/menus.h", "src/menus_data.c", "src/menus_ra_data.c", "src/sound.[ch]", "src/sound_*.c",
           "src/mapcap.[ch]", "src/mapper.[ch]", "src/modules.[ch]", "src/patch.[ch]", "src/paths.[ch]", "src/profiles.[ch]", "src/ra.[ch]", "src/ra_game.[ch]", "src/secret.[ch]", "src/sgdb.[ch]",
           "src/sgdb_ui.c", "src/sha256.[ch]", "src/json.[ch]", "src/retrodx.[ch]", "src/stb_image.h", "src/stb_image_write.h", "src/stb_truetype.h", "src/system.[ch]",
-          "src/textfont.[ch]", "src/ui.[ch]", "src/update.[ch]", "src/version.[ch]", "src/vmucard.[ch]", "src/vmupro.[ch]", "src/vmusync.[ch]", "src/vmusync_page.[ch]", "src/wipe.[ch]", "src/retrodx_launch*.[ch]", "src/writes.h"]
+          "src/textfont.[ch]", "src/ui.[ch]", "src/update.[ch]", "src/version.[ch]", "src/vmucard.[ch]", "src/vmupro.[ch]", "src/vmusync.[ch]", "src/vmusync_page.[ch]", "src/wipe.[ch]", "src/writes.h"]
 
 
 # what the theme check (tools/theme_check.py) draws or runs: every UI page
@@ -209,7 +209,7 @@ SHARED = ["Makefile",
 # and the check itself. A pull request runs the theme check only when one of
 # these changed (scripts/pr-check.sh, #96); --full and a release always.
 UI = ["src/ui.[ch]", "src/library.c", "src/modules.[ch]", "src/game.c", "src/pause_menu.[ch]", "src/game_screens.h", "src/game_smw.c", "src/config.[ch]", "src/ra.[ch]",
-      "src/sgdb_ui.c", "src/retrodx.c", "src/folderpick.c", "src/page.[ch]", "src/discpick.[ch]", "src/scroll.[ch]", "src/gamepage.[ch]", "src/gamesettings.c", "src/mapper.c", "src/hotkeys.c", "src/update.c", "src/main.c", "src/wipe.[ch]", "src/retrodx_launch*.[ch]",
+      "src/sgdb_ui.c", "src/retrodx.c", "src/folderpick.c", "src/page.[ch]", "src/discpick.[ch]", "src/scroll.[ch]", "src/gamepage.[ch]", "src/gamesettings.c", "src/mapper.c", "src/hotkeys.c", "src/update.c", "src/main.c", "src/wipe.[ch]",
       "src/font.[ch]", "src/textfont.[ch]", "src/fonts_data.[ch]", "src/icons.h", "src/icons_data.c", "src/brand.h", "src/brand_data.c",
       "src/menus.h", "src/menus_data.c", "src/menus_ra_data.c", "assets/menus/*", "tools/embed_menus.py",
       "src/i18n.[ch]", "src/i18n_data.[ch]", "assets/fonts/*", "assets/icons/*", "assets/i18n/*",

@@ -3884,7 +3884,7 @@ static void accent_build(void) {
 		accentSet[AC_BTN] = (SDL_Color) { 36, 36, 40, 240 };
 	}
 	/* The colors that are a picked one, not purple turned: RetroDX's green (the owner's pick, Dec 14, 2026, B of
-	 * ui-mockups/retrodx-green: "closer to OG and 360"): the paint's own (retrodx_launch_data.c's rdxGreen); the
+	 * ui-mockups/retrodx-green: "closer to OG and 360"): the logo's paint's own; the
 	 * Dreamcast's orange (turned, it was brown; a hair deeper than its band's, 228, 100, 10, so a row's text on it is 3:1) and the PlayStation's blue (5.7:1) (Dec 27, 2026,
 	 * #194). Deep, their lit tones deeper still, no pastel, as red's */
 	static const struct { const char* id; SDL_Color base; } picked[] = {

@@ -36,8 +36,6 @@ void console_logo_draw(int screen, int console, bool light, SDL_Rect at, bool ba
 SDL_Surface* console_logo_surface(int console, bool light, bool bare);
 /* where that picture goes when RetroDS's logo is at `at` (RetroDX's is wider) */
 SDL_Rect console_logo_rect(int console, SDL_Rect at);
-/* where RetroDS's own logo is inside it: where RetroDX's animation starts from */
-SDL_Rect console_logo_inner(int console, SDL_Rect at);
 /* the underline's color */
 SDL_Color console_logo_color(int console);
 void console_logos_free(void);

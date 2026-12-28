@@ -5,6 +5,7 @@
 #include "discset.h"
 #include "emu.h"
 #include "gamepic.h"
+#include "retrodx.h"
 #include "sgdb.h"
 #include "system.h"
 #include "ui.h"
@@ -29,16 +30,17 @@ static int fromScr = -1;
 static SDL_Rect fromRect;
 static char logoPath[1100];
 
-static int kind_of(const char* rom) {
+static int kind_of(const char* rom, const char* code) {
+	if (retrodx_code(code)) return CON_XBOX;
 	const System* s = system_for_path(rom);
 	if (!s) return -1;
 	return s->id == SYS_DC ? CON_DREAMCAST : s->id == SYS_PSX ? CON_PLAYSTATION : s->id == SYS_SNES ? CON_SNES_US : -1;
 }
 
 /* Off, Wipe, or a device that can't draw it: not this */
-static bool wanted(const Config* c, const char* rom) {
+static bool wanted(const Config* c, const char* rom, const char* code) {
 	if (!strcmp(c->startAnim, "none") || !strcmp(c->startAnim, "wipe") || (ui_scripted() && !c->startAnimTest) || nScreens < 1) return false;
-	return kind_of(rom) >= 0 && ui_con3d_can(0);
+	return kind_of(rom, code) >= 0 && ui_con3d_can(0);
 }
 /* the console or its disc alone: the setting's, or Random's (at a start; a
  * test says which with RETRODS_START_PICK=console or disc) */
@@ -78,8 +80,8 @@ static void* read_thread(void* arg) {
 }
 static bool begin(const Config* c, const char* rom, const char* code, bool closing, bool sent) {
 	console_launch_end();
-	if (!wanted(c, rom)) return false;
-	kind = kind_of(rom), alone = pick_alone(c, closing);
+	if (!wanted(c, rom, code)) return false;
+	kind = kind_of(rom, code), alone = pick_alone(c, closing);
 	/* (from a frontend: the game's code read here, as the list does) */
 	char own[GAME_CODE_N] = "";
 	if ((!code || !code[0]) && emu_rom_code(rom, own)) code = own, fprintf(stderr, "console: from a frontend, the game is %s\n", own);
@@ -119,7 +121,7 @@ double console_launch_wipe_at(void) {
 }
 
 SDL_Color console_launch_color(void) {
-	static const SDL_Color c[CON_COUNT] = { { 228, 100, 10, 255 }, { 31, 95, 214, 255 }, { 224, 13, 29, 255 } };
+	static const SDL_Color c[CON_COUNT] = { { 228, 100, 10, 255 }, { 31, 95, 214, 255 }, { 224, 13, 29, 255 }, { 46, 164, 46, 255 } };
 	return c[kind < 0 ? 0 : kind];
 }
 
