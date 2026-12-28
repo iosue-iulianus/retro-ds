@@ -133,11 +133,12 @@ static void quad_on_screens(const SDL_FPoint q[4], SDL_Color c) {
  * reaching under the band by its slant, so the band drawn over them hides
  * their steps (no textured triangles: SDL's software renderer drops some) */
 #define STRIP 12
+static bool snapsBlack; /* (black in place of the kept pictures: a console's list has faded) */
 static void snap_beside(SDL_FPoint top, SDL_FPoint bottom, bool right) {
 	for (int s = 0; s < nScreens && s < 2; ++s) {
 		SDL_FPoint a = to_screen(s, top), b = to_screen(s, bottom);
 		SDL_Rect r = screens[s].rect;
-		bool kept = snap[s][0] || snap[s][1];
+		bool kept = !snapsBlack && (snap[s][0] || snap[s][1]);
 		for (int y = 0; y < r.h; y += STRIP) {
 			int h = SDL_min(STRIP, r.h - y);
 			/* the edge's x at the strip's top and bottom (it leans: lower is further left) */
@@ -490,7 +491,7 @@ void wipe_draw_full(void) {
 		static char at[48];
 		snprintf(at, sizeof at, "the console at %.2f s", t);
 		fsWhere = at;
-		console_launch_draw(t);
+		console_launch_draw(t, NULL);
 		logo_over_console(255);
 		return;
 	}
@@ -624,6 +625,33 @@ bool wipe_emu_open(Emu* e, const char* rom, const char* savePath) {
 	return ok;
 }
 
+typedef struct {
+	void (*work)(void*);
+	void* arg;
+	volatile bool done;
+} BesideJob;
+static void* beside_thread(void* arg) {
+	BesideJob* j = arg;
+	j->work(j->arg);
+	__atomic_store_n(&j->done, true, __ATOMIC_RELEASE);
+	return NULL;
+}
+void wipe_beside(void (*work)(void*), void* arg) {
+	pthread_t th;
+	BesideJob j = { work, arg, false };
+	/* (a test's clock goes by its frames: the same number of them every time) */
+	if (kind != W_START || !animate || test_clock() || pthread_create(&th, NULL, beside_thread, &j)) {
+		work(arg);
+		return;
+	}
+	Uint64 last = 0;
+	while (!__atomic_load_n(&j.done, __ATOMIC_ACQUIRE)) {
+		frame();
+		frame_wait(&last);
+	}
+	pthread_join(th, NULL);
+}
+
 void wipe_wait_band(void) {
 	if (kind != W_START) return;
 	if (timed) {
@@ -637,10 +665,28 @@ void wipe_wait_band(void) {
 	Uint64 last = 0;
 	anim_sync(true);
 	/* (a game's own voice, #263: its last words fall in the wipe) */
-	while ((now_s() < fade + pre || startvoice_holds(wipeLen)) && !uiQuit) {
+	do { /* (one at least: what's before it and the game's first frame aren't one long stop) */
 		frame();
 		frame_wait(&last);
+	} while ((now_s() < fade + pre || startvoice_holds(wipeLen)) && !uiQuit);
+}
+
+/* the console, or its disc alone, going on right of the band (a still picture of it
+ * here stopped a spinning disc dead: the owner, Dec 28, 2026), RetroDS's logo with it */
+static void console_beside(double t, SDL_FPoint top, SDL_FPoint bottom) {
+	SDL_Rect r = screens[0].rect;
+	SDL_FPoint a = to_screen(0, top), b = to_screen(0, bottom);
+	float per = (b.x - a.x) / (b.y - a.y), x0 = a.x - a.y * per; /* the edge at the screen's top */
+	const float cut[2] = { x0 / r.w, (x0 + r.h * per) / r.w };
+	console_launch_draw(t, cut);
+	SDL_Rect at = brandScr == 0 ? brandRect : logo_place(wcfg, 0);
+	for (int y = at.y; y < at.y + at.h; y += STRIP) {
+		int x = SDL_max(0, (int) (x0 + (y + STRIP) * per));
+		if (x >= at.x + at.w) continue;
+		ui_clip(0, &(SDL_Rect) { x, y, r.w - x, SDL_min(STRIP, at.y + at.h - y) });
+		logo_over_console(255);
 	}
+	ui_clip(0, NULL);
 }
 
 /* The wipe over the game's first frame (held: the game starts when the
@@ -648,11 +694,12 @@ void wipe_wait_band(void) {
  * then the band and the list right of it. Ends with the plain game drawn,
  * not yet presented. */
 static bool wipe_over_game(void) {
+	fsWhere = "the wipe";
 	double t = now_s();
 	if (wipeAt < 0 && warmed) wipeAt = t;
 	/* (the first frame with the game behind: its textures' first use, the
 	 * band still; the wipe's clock starts at the next) */
-	if (!warmed) warmed = true, fs_report(&fsBefore, "the start, until the wipe");
+	if (!warmed) warmed = true, fs_note(&fsBefore), fsWipe.last = fsBefore.last, fs_report(&fsBefore, "the start, until the wipe");
 	else fs_note(&fsWipe);
 	float k = wipeAt < 0 ? 0 : (float) ((t - wipeAt) / wipeLen);
 	if (k >= 1) {
@@ -665,7 +712,10 @@ static bool wipe_over_game(void) {
 	/* (after a console the band comes in from off the left edge; else it stands there) */
 	float in = console ? band_w() + (over() + planeH) * LEAN * 1.5f : 0;
 	tall(wipe_dx(k) - in * (1 - ease(k)), 0, b);
+	snapsBlack = console;
 	snap_beside(b[1], b[2], true); /* (what's still the list: right of the band) */
+	snapsBlack = false;
+	if (console) console_beside(t, b[1], b[2]);
 	quad_on_screens(b, console ? console_launch_color() : ui_accent_color(AC_SEL_MID));
 	return true;
 }
@@ -682,16 +732,6 @@ bool wipe_wipe_due(void) {
 void wipe_play_over_game(void (*draw)(void)) {
 	Uint64 last = 0;
 	anim_sync(true);
-	if (console) {
-		/* the console's last moment kept as a picture, for the band to wipe away */
-		SDL_Texture* now[2][2] = { { NULL } };
-		int w[2] = { 0 }, h[2] = { 0 };
-		ui_clear();
-		wipe_draw_full();
-		for (int s = 0; s < nScreens && s < 2; ++s) ui_snapshot_screen(s, now[s], &w[s], &h[s]);
-		free_snaps();
-		for (int s = 0; s < 2; ++s) memcpy(snap[s], now[s], sizeof snap[s]), snapW[s] = w[s], snapH[s] = h[s];
-	}
 	for (;;) {
 		Pointer p;
 		if (!ui_events()) uiQuit = 1;

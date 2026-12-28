@@ -106,12 +106,12 @@
  "app-start-wipe-drop": {
   "band": "2cade4db4d23bdb20a0c7bafaac9ac0a33026a6045d2cc9066222eb08b020fee",
   "falling": "c4836b512b621bc9caa1a3817c6198bc45d0fa80e36d7bdf943f488f442122f5",
-  "wiping": "2f65c1772028ca47d1bdd220268b978fa563a6373549002ec556a2d185670c5f"
+  "wiping": "7ce4b78105b146a0a41b81c4c62119013853ad19b2d24918f290a3238f1e834a"
  },
  "app-start-wipe-turn-frontend": {
   "logo": "eb2ef4e928b5882f3f164696b16d4e931dd48eba4bdf159244ab134bbd098ae9",
   "turning": "6b46cfba633aa5337dc9a460c247644e753456ecfe00a2c8f30d9bcfbd28fd8a",
-  "wiping": "8f6066bcfa54c0decce801f5aa4d61dc39a27d841684fe8e816b9822f8451f2b"
+  "wiping": "9bc3278f5d021831a37b899a1cd2f85417c93a8992d6a42b4626e71693a4c756"
  },
  "app-unknown-snes-name": {
   "name": "6f7d51f3d9474f7aea315a445d845fce7647ec48d23c80bcb0fb1e52f7e3ffc6"

@@ -138,12 +138,13 @@ bool console_launch_glides(void) {
 	return kind >= 0 && !alone;
 }
 
-void console_launch_draw(double t) {
+void console_launch_draw(double t, const float cut[2]) {
 	if (kind < 0) return;
 	SDL_Rect r = screens[0].rect;
 	/* (from the first frame, black until it comes up: all that's slow is over before anything moves) */
 	if (reading) pthread_join(reader, NULL), reading = false;
 	Con3DPose p = console_pose(kind, alone, t);
+	if (cut) memcpy(p.cut, cut, sizeof p.cut);
 	ui_con3d(0, (SDL_Rect) { 0, 0, r.w, r.h }, &p);
 	/* the game's logo: to the middle, then gone as the console comes up */
 	if ((logoTex[0] || logoTex[1]) && t < 0.68 && fromScr == 0 && logoW > 0) {

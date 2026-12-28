@@ -34,6 +34,7 @@ typedef struct {
 	float at[3], lean, grow; /* its middle, how far its top comes to the player (a disc lies flat at 0), its size */
 	float cover;             /* how much of it there is: 0 to 1, what's behind hidden as much */
 	float back[3];           /* the light behind: its middle's height, half its width and height */
+	float cut[2];            /* nothing left of a slanted line: its place at the picture's top and bottom, 0 to 1 across (the wipe's band) */
 } Con3DPose;
 
 /* the console's color (its glow, the wipe's band), 0 to 1 in linear light; its power light's */

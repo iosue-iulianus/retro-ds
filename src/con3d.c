@@ -393,8 +393,9 @@ static const char fragmentFlat[] =
 /* the finished picture onto the screen, with a little noise in it: dark steps don't show */
 static const char vertexShow[] = "attribute vec3 aPos; varying highp vec2 vUv; void main() { vUv = aPos.xy * 0.5 + 0.5; gl_Position = vec4(aPos.xy, 0.0, 1.0); }\n";
 static const char fragmentShow[] =
-    "precision highp float; varying vec2 vUv; uniform sampler2D uBase; uniform vec4 uColor;\n" /* (x: how much of it; y: and of what it covers) */
+    "precision highp float; varying vec2 vUv; uniform sampler2D uBase; uniform vec4 uColor, uSurface;\n" /* (x: how much of it; y: and of what it covers; uSurface: the cut) */
     "void main() {\n"
+    "  if (vUv.x < mix(uSurface.y, uSurface.x, vUv.y)) discard;\n"
     "  vec4 at = texture2D(uBase, vUv); vec3 c = at.rgb * uColor.x;\n"
     "  float n = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) - 0.5;\n"
     "  gl_FragColor = vec4(c + step(0.002, c) * n * 1.6 / 255.0, at.a * uColor.y);\n"
@@ -820,6 +821,8 @@ bool con3d_draw(SDL_Renderer* ren, SDL_Rect dst, const Con3DPose* p) {
 		gl.glUseProgram(g.show.id);
 		const float much[4] = { p->alone ? p->cover : 1, p->alone ? p->cover : 0, 0, 0 };
 		gl.glUniform4fv(g.show.color, 1, much);
+		const float cut[4] = { p->cut[0], p->cut[1], 0, 0 };
+		gl.glUniform4fv(g.show.surface, 1, cut);
 		gl.glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
 		gl.glDisableVertexAttribArray(A_POS);
 	}

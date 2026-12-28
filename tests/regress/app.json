@@ -280,7 +280,7 @@
     "+1 -",
     "47 SHOT:falling",
     "67 SHOT:band",
-    "80 SHOT:wiping"
+    "85 SHOT:wiping"
    ],
    "expect": "#95 and #170, a game started from the list with X: the band grows out of the key it was started with, the game's tile. At falling, the tile's key is gone from the list and a red block the tile's size is on its way to the left edge, growing taller; RetroDS's logo at the top left keeps its underline. At band, a tall red band leaning right (its top to the right) at the left edge, the list as it was behind it; at wiping, the band partway across both screens, the game (its first frames, black) left of it and the list still right of it.",
    "checks": [
@@ -316,7 +316,7 @@
    "script": [
     "7 SHOT:logo",
     "26 SHOT:turning",
-    "60 SHOT:wiping"
+    "66 SHOT:wiping"
    ],
    "expect": "#95, a game sent by a frontend (no list), the turning way: at logo, both screens black and RetroDS's logo fading in at the top left of the top screen (always there: the owner, Dec 11, 2026); at turning, the underline out of the logo, turned partway to the band's slant, on its way down and to the left; at wiping, the tall red band partway across both screens, the game left of it, black right of it.",
    "checks": [

@@ -527,6 +527,11 @@ stays on the GPU while its game is played. On the screen without the console
 the list fades out slowly as the disc or cartridge goes in, gone as the wipe
 begins.
 
+It goes on moving behind the band as that wipes it away, never a still picture
+of it, and nothing slow of the game's start holds a frame: opening the core and
+the sound is on a thread (`wipe_emu_open`, `wipe_beside`), the rest in steps
+with a frame between them (`wipe_pump`).
+
 **The disc or cartridge alone** (#273, the same files; the owner's approved
 mockup, Dec 27, 2026): it comes up large in the middle, facing the player. A
 disc lies back and spins up over a light in the console's color, the wipe from

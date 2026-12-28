@@ -64,6 +64,9 @@ void wipe_draw_full(void);
 /* Opens the game's core as emu_open does; while the animation plays, on a
  * thread of its own with the animation drawn meanwhile. */
 bool wipe_emu_open(Emu* e, const char* rom, const char* savePath);
+/* Something slow of a game's start that needs no drawing, the same way: on a
+ * thread, the animation drawn meanwhile (none: done here). Returns when it's done. */
+void wipe_beside(void (*work)(void*), void* arg);
 /* Between slow steps of a game's start: one frame of the animation, if one is due */
 void wipe_pump(void);
 /* Before the game's first frame: the animation until the band is up at the left edge */

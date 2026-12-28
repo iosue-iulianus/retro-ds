@@ -25,8 +25,10 @@ void console_launch_logo(int screen, SDL_Rect at, const char* path);
 double console_launch_wipe_at(void);
 /* the band's color */
 SDL_Color console_launch_color(void);
-/* A moment of it on the top screen, over the list as it fades */
-void console_launch_draw(double t);
+/* A moment of it on the top screen, over the list as it fades; cut: none of it
+ * left of the wipe's band (its edge at the screen's top and bottom, 0 to 1
+ * across; NULL: all of it) */
+void console_launch_draw(double t, const float cut[2]);
 /* how much of the list is left (1 to 0): on the top screen, and on the other,
  * where it goes slowly, until the wipe */
 float console_launch_list(double t);
