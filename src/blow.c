@@ -23,11 +23,12 @@
 #define ONE_IN 40
 #define TV 0.95        /* the television, then the cartridge comes up */
 #define WORDS 0.35     /* after it, the words, in as long again */
-#define ASK 1.5        /* once they're there, Android's question */
-#define ALONE_AT 2.5   /* after it, with no microphone: it turns by itself */
-#define WAIT 6.0       /* a blow is waited for */
+#define READ 1.5       /* once they're there: Android's question, the first time; then it lies flat */
+#define LAY 0.5        /* turned flat, its contacts to the player */
+#define ALONE_AT 1.1   /* after it began to, with no microphone: it sways by itself */
+#define WAIT 6.0       /* a blow is waited for, once it's flat */
 #define QUIET 2.5      /* and the network's end, before it's given up */
-#define SWAY 2.4       /* turned flat, and swaying */
+#define SWAY 2.2       /* from side to side */
 #define UP 0.42        /* upright again */
 #define SKIP 0.15
 #define RAD (3.14159265f / 180)
@@ -39,8 +40,8 @@ static struct {
 	const Config* cfg;
 	bool due, on, over, alone, touched;
 	double t; /* seconds since the television came on */
-	double flat, skip, since; /* when it turned, was skipped, and this step of the microphone's began (-1: not yet) */
-	float hard, now;
+	double lay, sway, skip, since; /* when it turned flat, began to sway, was skipped, and this step of the microphone's began (-1: not yet) */
+	float hard;
 	int mic;
 	bool open; /* (said in the log) */
 	Uint64 last;
@@ -148,7 +149,7 @@ bool blow_begin(const Config* c, const char* rom, bool fromList) {
 	bool code = asked;
 	asked = false;
 	memset(&S, 0, sizeof S);
-	S.cfg = c, S.flat = S.skip = -1;
+	S.cfg = c, S.lay = S.sway = S.skip = -1;
 	S.due = wanted(c, rom, fromList, code);
 	if (S.due && (!strcmp(c->startAnim, "none") || !strcmp(c->startAnim, "wipe"))) console_launch_alone_once();
 	if (S.due) fprintf(stderr, "easter eggs: one comes with this start%s\n", code ? " (the code)" : "");
@@ -157,7 +158,7 @@ bool blow_begin(const Config* c, const char* rom, bool fromList) {
 
 /* ---- how it goes */
 static double turned(void) { /* since it stood up again; under 0, not yet */
-	return S.flat < 0 ? -1 : S.t - S.flat - SWAY - UP;
+	return S.sway < 0 ? -1 : S.t - S.sway - SWAY - UP;
 }
 static void clock_on(void) {
 	Uint64 n = ui_clock();
@@ -166,26 +167,29 @@ static void clock_on(void) {
 	dt = SDL_min(dt, 0.1); /* (away, or held up: it goes on from there) */
 	S.t += dt;
 	if (S.mic == MIC_LISTENING && mic_on()) test_hear(dt);
-	S.now += (((S.mic == MIC_LISTENING && mic_on() ? mic_strength() : 0) - S.now)) * 0.25f;
 }
 static void step_to(int mic) {
 	S.mic = mic, S.since = S.t;
 }
-static void turn_flat(float hard) {
-	S.flat = S.t, S.hard = hard;
+static void lie_flat(int mic) {
+	S.lay = S.t;
+	step_to(mic);
+}
+static void sway(float hard) {
+	S.sway = S.t, S.hard = hard;
 }
 
-/* the microphone, from the words on: allowed, asked about, opened once the
- * network is quiet, and listened to until a blow or the 6 seconds */
+/* the words read, and the microphone asked about; then flat, and only then it's
+ * opened, once the network is quiet, and listened to until a blow or the 6 seconds */
 static void listen(void) {
 	double w = S.t - TV;
-	if (S.flat >= 0 || S.skip >= 0 || w < WORDS * 2) return;
+	if (S.sway >= 0 || S.skip >= 0 || w < WORDS * 2 + READ) return;
 	switch (S.mic) {
 	case MIC_WORDS:
-		if (!mic_there()) step_to(MIC_NONE);
-		else if (mic_allowed()) step_to(MIC_OPENING);
-		else if (kept("microphone", "no")) step_to(MIC_NONE);
-		else if (w >= WORDS * 2 + ASK) {
+		if (!mic_there()) lie_flat(MIC_NONE);
+		else if (mic_allowed()) lie_flat(MIC_OPENING);
+		else if (kept("microphone", "no")) lie_flat(MIC_NONE);
+		else {
 			fprintf(stderr, "easter eggs: Android asks about the microphone\n");
 			mic_ask();
 			step_to(MIC_ASKING);
@@ -195,9 +199,10 @@ static void listen(void) {
 		if (!mic_answer()) break;
 		fprintf(stderr, "easter eggs: the microphone is %s\n", mic_answer() > 0 ? "allowed" : "not allowed: never asked about again");
 		if (mic_answer() < 0) keep("microphone", "no");
-		step_to(mic_answer() > 0 ? MIC_OPENING : MIC_NONE);
+		lie_flat(mic_answer() > 0 ? MIC_OPENING : MIC_NONE);
 		break;
 	case MIC_OPENING:
+		if (S.t - S.lay < LAY) break;
 		if (mic_open()) {
 			fprintf(stderr, "easter eggs: the microphone is opened\n");
 			S.open = true;
@@ -210,17 +215,17 @@ static void listen(void) {
 	case MIC_LISTENING:
 		if (mic_blown()) {
 			TOLD("easter eggs: a blow, %.1f s after it opened\n", S.t - S.since);
-			turn_flat(0.6f + 0.8f * mic_strength());
+			sway(0.65f + 0.35f * mic_strength()); /* (the hardest: nearly to the picture's edges) */
 		} else if (S.t - S.since >= WAIT) {
 			TOLD("easter eggs: no blow in %.0f s\n", WAIT);
 			mic_close();
-			turn_flat(1);
+			sway(0.85f);
 		} else if (!mic_on()) {
 			step_to(MIC_NONE); /* (it couldn't open, or RetroDS was left) */
 		}
 		break;
 	case MIC_NONE:
-		if (w >= ALONE_AT) turn_flat(1);
+		if (S.t - S.lay >= ALONE_AT) sway(0.85f);
 		break;
 	}
 }
@@ -298,11 +303,11 @@ static Con3DPose cartridge(float lean, float turn, float roll, float x, float y,
 /* coming up, waiting, lying flat to be blown on, and upright where the console will have it */
 static Con3DPose held(void) {
 	const float round = S.alone ? 0 : 14, farUp = S.alone ? 2.49f : 3.35f, yUp = S.alone ? 0.145f : -0.02f, highUp = S.alone ? 0 : 7, farIn = S.alone ? 2.95f : 3.35f;
-	double w = S.t - TV, f = S.flat < 0 ? -1 : S.t - S.flat, b = S.flat < 0 ? -1 : f - SWAY;
-	float in = ease(w / 0.5), back = b < 0 ? 0 : ease(b / UP), flat = f < 0 ? 0 : ease(f / 0.5) * (1 - back);
-	float sway = f < 0 ? 0 : clamp01((float) (f - 0.35) / 0.3f) * clamp01((float) -b / 0.3f) * S.hard, at = (float) (f - 0.35) * 2 * 3.14159f * 1.2f;
-	float idle = -10 + 5 * sinf((float) w * 1.3f), shiver = S.now * sinf((float) w * 2 * 3.14159f * 9);
-	return cartridge(-90 * flat, mix(idle * (1 - flat), round, back) + sway * 5 * sinf(at) + shiver * 2, sway * 2.2f * sinf(at + 0.7f) + shiver * 1.5f, sway * 0.13f * sinf(at),
+	double w = S.t - TV, f = S.sway < 0 ? -1 : S.t - S.sway, b = S.sway < 0 ? -1 : f - SWAY;
+	float in = ease(w / 0.5), back = b < 0 ? 0 : ease(b / UP), flat = S.lay < 0 ? 0 : ease((S.t - S.lay) / LAY) * (1 - back);
+	/* (blown from side to side, without turning or tipping: the owner, Dec 28, 2026) */
+	float wide = f < 0 ? 0 : ease(f / 0.4) * ease(-b / 0.4) * S.hard, idle = -10 + 5 * sinf((float) w * 1.3f);
+	return cartridge(-90 * flat, mix(idle * (1 - flat), round, back), 0, wide * 0.28f * sinf((float) f * 2 * 3.14159f / (float) SWAY * 2),
 	                 mix(-1.4f, mix(-0.09f, yUp, back), in) * (1 - flat), mix(highUp, 17, flat), mix(mix(farIn, farUp, back), 2.05f, flat));
 }
 
@@ -336,11 +341,11 @@ void blow_draw(const float cut[2]) {
 		return;
 	}
 	double u = turned();
-	float room = much * (S.flat < 0 ? 1 : 1 - ease((S.t - S.flat - SWAY) / 0.6));
+	float room = much * (S.sway < 0 ? 1 : 1 - ease((S.t - S.sway - SWAY) / 0.6));
 	if (!cut && room > 0) ui_fill(0, (SDL_Rect) { 0, 0, r.w, r.h }, (SDL_Color) { 9, 10, 14, (Uint8) (255 * room) });
 	Con3DPose p = u < 0 ? held() : home(u);
 	if (cut) memcpy(p.cut, cut, sizeof p.cut);
 	ui_con3d(0, (SDL_Rect) { 0, 0, r.w, r.h }, &p);
-	float words = ease((S.t - TV - WORDS) / WORDS) * much * (S.flat < 0 ? 1 : 1 - ease((S.t - S.flat) / 0.3));
+	float words = ease((S.t - TV - WORDS) / WORDS) * much * (S.sway < 0 ? 1 : 1 - ease((S.t - S.sway) / 0.3));
 	if (!cut && words > 0) library_glass_words(0, N_("The game won't start. Blow on the cartridge"), N_("Skip"), words);
 }

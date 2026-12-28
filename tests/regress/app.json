@@ -629,13 +629,14 @@
     "+131 SHOT:lit",
     "+27 SHOT:television",
     "+90 SHOT:words",
-    "+175 SHOT:blown",
-    "+145 SHOT:rising",
-    "+42 SHOT:in",
-    "+78 SHOT:wiping",
+    "+172 SHOT:flat",
+    "+120 SHOT:blown",
+    "+128 SHOT:rising",
+    "+45 SHOT:in",
+    "+80 SHOT:wiping",
     "+60 SHOT:game"
    ],
-   "expect": "#268, blow on the cartridge, by its code on a Super Nintendo game's page (Up Up Down Down Left Right Left Right B A START, the A and the START each two and a half seconds late: the page stays open through the B and the A) with a made-up blow 2 s after the microphone opens. At lit, the console as at any start; at television, a dim gray blue glow, no console, no logo; at words, the cartridge, its label to the player, and above it in the glass pill, exactly: The game won't start. Blow on the cartridge; A Skip at the bottom right. At blown, it lies low, its gold contacts to the player, the words gone; at rising, it stands up again in the air and the console comes up to it from the bottom; at in, the cartridge going into its slot, RetroDS's logo back; at wiping, the red band. The other screen is black throughout.",
+   "expect": "#268, blow on the cartridge, by its code on a Super Nintendo game's page (Up Up Down Down Left Right Left Right B A START, the A and the START each two and a half seconds late: the page stays open through the B and the A) with a made-up blow 2 s after the microphone opens. At lit, the console as at any start; at television, a dim gray blue glow, no console, no logo; at words, the cartridge, its label to the player, and above it in the glass pill, exactly: The game won't start. Blow on the cartridge; A Skip at the bottom right. At flat, it lies low, its gold contacts to the player, still in the middle, the words still there: it waits for the blow. At blown, it's slid to one side, level, all of it in the picture, the words gone; at rising, it stands up again in the air and the console comes up to it from the bottom; at in, the cartridge going into its slot, RetroDS's logo back; at wiping, the red band. The other screen is black throughout.",
    "checks": [
     {
      "type": "log",
@@ -741,11 +742,11 @@
     "+3 START",
     "+2 -",
     "+200 SHOT:words",
-    "+130 SHOT:itself",
-    "+143 SHOT:pushed",
+    "+183 SHOT:itself",
+    "+131 SHOT:pushed",
     "+90 SHOT:game"
    ],
-   "expect": "#268 with Game start animation Off, and the microphone refused in the run before: the code brings the cartridge alone this once, no console. At words, the cartridge larger, the words above it; Android doesn't ask again; at itself, it has turned its contacts to the player without a blow and sways; at pushed, it's upright and pushed down past the screen's bottom edge, red light behind it, then the band.",
+   "expect": "#268 with Game start animation Off, and the microphone refused in the run before: the code brings the cartridge alone this once, no console. At words, the cartridge larger, the words above it; Android doesn't ask again; at itself, it lies flat and has slid to one side without a blow; at pushed, it's upright and pushed down past the screen's bottom edge, red light behind it, then the band.",
    "checks": [
     {
      "type": "log",
@@ -810,10 +811,10 @@
     "+2 -",
     "+3 START",
     "+2 -",
-    "+330 SHOT:asked",
-    "+430 SHOT:itself"
+    "+315 SHOT:asked",
+    "+448 SHOT:itself"
    ],
-   "expect": "#268: the microphone's question comes after the words are up and is answered yes; someone talks and nobody blows. At asked the words are still there; after 6 seconds, at itself, the cartridge has turned by itself.",
+   "expect": "#268: the microphone's question comes after the words are up and is answered yes; someone talks and nobody blows. At asked the words are still there; after 6 seconds, at itself, the cartridge, flat, has slid to one side by itself.",
    "checks": [
     {
      "type": "log",
@@ -862,7 +863,7 @@
    "script": [
     "30 X",
     "+1 -",
-    "+330 B",
+    "+400 B",
     "+2 -",
     "+150 HOME",
     "+6 -",
@@ -880,7 +881,7 @@
     "+1 -",
     "+400 SHOT:game"
    ],
-   "expect": "#268 by itself (the die made to fall right): the game was played once before, so it may come at this start. B while the words are up skips it. The game closed and started again the same day: it doesn't come twice, and at game the game runs as after any start.",
+   "expect": "#268 by itself (the die made to fall right): the game was played once before, so it may come at this start. B while it waits for a blow skips it. The game closed and started again the same day: it doesn't come twice, and at game the game runs as after any start.",
    "checks": [
     {
      "type": "log",

@@ -593,8 +593,9 @@ what everyone did. On the top screen, black on the other:
    than a dim gray blue.
 3. The cartridge comes up, its label to the player, and above it in the glass
    pill, exactly: **The game won't start. Blow on the cartridge**
-4. At a blow it turns to lie low, its gold contacts to the player, and sways,
-   as wide as the blow was hard.
+4. When there's been time to read them (1.5 s), it turns to lie low, its gold
+   contacts to the player, the words still there. Now it waits for a blow, and
+   at one it slides from side to side, as wide as the blow was hard.
 5. It stands up again and stays there; the console comes up from the bottom of
    the screen to it, it goes in, the light, the band, the game. With the
    cartridge alone no console comes: it's pushed down again.
@@ -611,8 +612,8 @@ button than the code's and it's off: the B closes the page after all. The
 device's Back, HOME and the hint pill's Back are never held back.
 
 Any button or touch, from the television on, skips straight to the game,
-which has loaded behind it. No blow in 6 seconds, and the cartridge turns and
-sways by itself for about two seconds and the game starts; so too without a
+which has loaded behind it. No blow in 6 seconds, and the cartridge sways by
+itself for about two seconds and the game starts; so too without a
 microphone, or with the question answered no. The day it last came and a no
 are in `states/surprise.cfg`.
 
@@ -626,7 +627,7 @@ this right"). Nobody may loosen one without the owner:
 2. **Recording cleared out of memory when finished.** The buffer, and what was
    worked out of it, are zeroed before the microphone closes.
 3. **Mics are disabled any other time in the app, no exceptions.** Only `mic.c`
-   can open one, only from the moment the words are up. It closes at a blow, a
+   can open one, only once the words are up and the cartridge lies flat. It closes at a blow, a
    skip, the 6 seconds, RetroDS leaving the front, an error; and by itself
    after 8 seconds, whatever the rest of the app does. The game doesn't begin
    until it's closed.
@@ -640,7 +641,8 @@ when the microphone closes. `tools/mic_check.py` fails when another file names
 a way to record, `mic.c` a way to save, send or log, or a request goes round
 the gate.
 
-Android's own question comes 1.5 s after the words are up, the first time only
+Android's own question comes 1.5 s after the words are up, before the cartridge
+lies flat, the first time only
 (never as RetroDS opens). It doesn't count as leaving RetroDS, a skip or the 6
 seconds. After a no RetroDS never asks again; allowed later in Android's
 settings, it's used.

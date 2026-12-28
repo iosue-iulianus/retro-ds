@@ -153,7 +153,7 @@ def check(files):
     if not re.search(r"#ifndef __ANDROID__(?:(?!#endif).)*#define TOLD\(\.\.\.\) fprintf(?:(?!#endif).)*#else(?:(?!#endif).)*#define TOLD\(\.\.\.\) \(\(void\) 0\)", blow, re.S):
         bad.append("src/blow.c: TOLD has to be nothing on Android")
     for i, l in enumerate(blow.split("\n"), 1):
-        if re.search(r"\b(?:mic_blown|mic_strength|S\.hard|S\.now)\b", l) and re.search(r"printf|\bkeep\(|kv_set|fwrite|fputs|ui_osd|log", l):
+        if re.search(r"\b(?:mic_blown|mic_strength|S\.hard)\b", l) and re.search(r"printf|\bkeep\(|kv_set|fwrite|fputs|ui_osd|log", l):
             bad.append("src/blow.c:%d: what the microphone heard, logged or kept" % i)
     # every request through the gate
     for n, asks in GATED.items():
