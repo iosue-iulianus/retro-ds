@@ -361,7 +361,7 @@ RUNS = [
         "env": {"RETRODS_DEVICE": "Moorechip|Retroid Pocket Duo|CQ7790S", "RETRODS_TEST_RETRODX": "0 0", "RETRODS_TEST_XBOX_STYLE": "0"},
         "pages": [("retrodx-list", "the list with NFL 2K5 chosen: its tile in RetroDX's green, Beta, its page (Plays in RetroDX)"),
                   ("retrodx-install", "NFL 2K5's setup: Install RetroDX (Beta), Install lit")],
-        "script": ["60 SHOT:retrodx-list"] + press("A") + ["+30 SHOT:retrodx-install"],
+        "script": ["40 -"] + press("R") + ["+20 SHOT:retrodx-list"] + press("A") + ["+30 SHOT:retrodx-install"],
     },
     {
         # the same with RetroDX installed but not set up: the driver, the resolution, the controller style banner
@@ -371,7 +371,7 @@ RUNS = [
                   ("retrodx-scale", "NFL 2K5's setup: Resolution (3x recommended and chosen)"),
                   ("retrodx-style", "NFL 2K5's setup: Controller style (the owner's banner)"),
                   ("retrodx-folder", "NFL 2K5's setup: Your Xbox games (what Android will ask, the folder), the last page")],
-        "script": ["60 A", "+4 -", "+30 SHOT:retrodx-driver"] + press("A") + ["+30 SHOT:retrodx-scale"] + press("A") +
+        "script": ["40 -"] + press("R") + ["+20 A", "+4 -", "+30 SHOT:retrodx-driver"] + press("A") + ["+30 SHOT:retrodx-scale"] + press("A") +
                   ["+30 SHOT:retrodx-style"] + press("A") + ["+30 SHOT:retrodx-folder"],
     },
     {
@@ -379,14 +379,14 @@ RUNS = [
         "name": "retrodx-integrations", "game": "smw", "state": "list", "settings": {"rom_dir_xbox": "{xbox}"}, "fixed_accent": "retrodx",
         "env": {"RETRODS_DEVICE": "Moorechip|Retroid Pocket Duo|CQ7790S", "RETRODS_TEST_RETRODX": "1 1000"},
         "pages": [("retrodx-integrations", "Settings > Integrations, RetroDX (Beta) chosen: its rows, Resolution selected")],
-        "script": ["60 START", "+4 -"] + press("DOWN") + press("DOWN") + press("RIGHT") + press("A") + press("DOWN") + press("DOWN") +
-                  press("DOWN") + press("DOWN") + press("RIGHT") + press("DOWN") + ["+16 SHOT:retrodx-integrations"],
+        "script": ["60 START", "+4 -"] + press("DOWN") + press("DOWN") + press("RIGHT") + press("A") + press("DOWN") * 5 +
+                  press("RIGHT") + press("DOWN") + ["+16 SHOT:retrodx-integrations"],
     },
     {
         # Settings > Integrations > VMU Pro (#175): its two rows, VMU cards selected
         "name": "vmupro-integrations", "game": "smw", "state": "list",
         "pages": [("vmupro-integrations", "Settings > Integrations, VMU Pro chosen: VMU cards and the VMU Pro's address")],
-        "script": ["60 START", "+4 -"] + press("DOWN") + press("DOWN") + press("RIGHT") + press("A") + press("DOWN") * 5 + press("RIGHT") +
+        "script": ["60 START", "+4 -"] + press("DOWN") + press("DOWN") + press("RIGHT") + press("A") + press("DOWN") * 6 + press("RIGHT") +
                   ["+16 SHOT:vmupro-integrations"],
     },
     {
@@ -721,6 +721,19 @@ def face(px, item, screens):
     return tuple(int(v) for v in np.median(block, axis=0))
 
 
+def rim(px, item, screens):
+    """a key's colour just inside its left and right edges, halfway up: past a game's logo that fills its tile"""
+    r = window_rect(item, screens)
+    if not r:
+        return None
+    x0, y0, x1, y1 = r
+    w, h = x1 - x0, y1 - y0
+    a, b = max(2, w // 50), max(4, w // 20)
+    rows = px[y0 + h // 4:y1 - h // 4]
+    block = np.concatenate([rows[:, x0 + a:x0 + b], rows[:, x1 - b:x1 - a]], axis=1).reshape(-1, 3)
+    return tuple(int(v) for v in np.median(block, axis=0)) if len(block) else None
+
+
 SURFACES = "fpgk"
 # text that is a sign, not words (a row's arrows): held to the icons' floor
 GLYPHS = {"\u2039", "\u203a", "<", ">", "\u2190", "\u2192"}
@@ -794,7 +807,8 @@ def check_shot(png_window, draws_path):
                 g = face(px, p, screens)
                 if not g:
                     continue
-                if ratio(f, g) < SELECTED and delta_e(f, g) < SELECTED_DE:
+                e, o = rim(px, k, screens), rim(px, p, screens)   # (alike by its middle and its edge: a logo in it can have the color, #194)
+                if ratio(f, g) < SELECTED and delta_e(f, g) < SELECTED_DE and not (e and o and (ratio(e, o) >= SELECTED or delta_e(e, o) >= SELECTED_DE)):
                     fails.append("selected not told apart: the key at %d,%d (%s) against the one at %d,%d (%s): %.2f:1, difference %.0f" % (
                         k["rect"][0], k["rect"][1], "#%02x%02x%02x" % f, p["rect"][0], p["rect"][1], "#%02x%02x%02x" % g, ratio(f, g), delta_e(f, g)))
                     break
@@ -970,7 +984,7 @@ def run_page(run, page, combos, out, work, logos=None):
             regress.before_files(run, b, home, os.path.join(work, "before-" + page))
         r = look.run(run["game"], run["state"], script, out=os.path.join(out, "pages", page), settings=settings,
                      paced=run.get("paced", False), env_extra=env, extra_roms=extra, timeout=300,
-                     logos=logos, fill_games=run.get("fill_games", 0), home=home, fill_discs=run.get("fill_discs"))
+                     logos=logos, fill_games=run.get("fill_games", 0), home=home, fill_discs=run.get("fill_discs"), list_games=run.get("list_games"))
     finally:
         if srv:
             srv.terminate()

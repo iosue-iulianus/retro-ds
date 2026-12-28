@@ -383,7 +383,7 @@
     "RETRODS_NOW": "1796158800"
    },
    "settings": {
-    "game_start_animation": "1",
+    "game_start_animation": "wipe",
     "game_start_animation_test": 1
    },
    "golden": [

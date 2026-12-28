@@ -98,11 +98,76 @@ static void with_cartridge(const Console* c, double t, Con3DPose* p) {
 	p->halo = p->light * (0.5f + 0.5f * expf((float) -(t > 1.63 ? t - 1.63 : 0) * 9));
 }
 
-double console_wipe_at(int kind) {
+/* ---- the disc or cartridge alone: it comes up large in the middle, facing the
+ * player; a disc lies back and spins up over its light, a cartridge is lifted
+ * and pushed down as into a slot. The mockup's places are pixels of a picture
+ * 675 high, from its middle; its eye is far enough for them to be the same here. */
+#define ALONE_FAR 3.325f
+#define PX (ALONE_FAR * 0.26795f / 337.5f)
+#define RAD (PI_F / 180)
+#define CART_GROW 1.345f  /* (560 px wide) */
+#define DISC_FACING 82.f  /* degrees up from flat */
+#define DISC_LAID 22.f
+static float disc_grow(int kind) {
+	return 235 * PX / consoles[kind].disc;
+}
+static Con3DPose alone_at(int kind) {
+	Con3DPose p;
+	memset(&p, 0, sizeof p);
+	p.kind = kind, p.alone = true;
+	p.eye[2] = ALONE_FAR, p.exposure = 0.95f, p.cover = 1;
+	return p;
+}
+/* where it stands and how it's lit: a disc laid back (0 to 1) and lit; a cartridge down (0 to 1) and lit */
+static void alone_place(Con3DPose* p, float down, float lit) {
+	if (consoles[p->kind].disc > 0) {
+		p->grow = disc_grow(p->kind) * (1 + 26 / 235.f * down);
+		p->lean = mix(DISC_FACING, DISC_LAID, down) * RAD;
+		p->at[1] = mix(20, -54, down) * PX;
+		p->back[0] = -90 * PX, p->back[1] = 1150 * PX, p->back[2] = 620 * PX;
+		p->glowAt[1] = 0.9f, p->glowAt[2] = 0.5f, p->glow = 0.5f * lit;
+	} else {
+		p->grow = CART_GROW;
+		p->at[1] = mix(40, -255, down) * PX;
+		/* (as wide as the picture: it reaches the bottom corners, as the owner asked) */
+		p->back[0] = -345 * PX, p->back[1] = 1350 * PX, p->back[2] = 820 * PX;
+		p->glowAt[1] = -0.2f, p->glowAt[2] = 1.5f, p->glow = 0.7f * lit;
+	}
+	p->floor = lit;
+}
+#define ALONE_SPIN 1.0 /* a disc begins to spin */
+#define ALONE_HIT 1.02 /* a cartridge is home */
+static Con3DPose alone_pose(int kind, double t) {
+	Con3DPose p = alone_at(kind);
+	bool disc = consoles[kind].disc > 0;
+	float in = settle(t / 0.55), dim = 0.16f * ease((t - 0.2) / 0.4);
+	if (disc) {
+		double s = t > ALONE_SPIN ? t - ALONE_SPIN : 0;
+		alone_place(&p, ease((t - 0.62) / 0.55), dim + 0.84f * clamp01((float) (s / 0.7)));
+		p.grow *= mix(0.35f, 1, in);
+		/* (faster and faster, to 5 turns a second) */
+		float full = 1.2f, v = (float) s;
+		p.discSpin = 25 * RAD * (1 - in) - 1500 * RAD * (v < full ? v * v / 2 : full * full / 2 + full * (v - full));
+	} else {
+		float hit = clamp01((float) ((t - 1) / 0.09)), fall = clamp01((float) ((t - 0.82) / 0.2)), lift = ease((t - 0.6) / 0.2);
+		float over = hit * 0.3f * expf((float) -(t > 1.06 ? t - 1.06 : 0) * 9);
+		alone_place(&p, 0, dim + 0.84f * hit + over);
+		p.at[1] += (34 * lift * (1 - fall * fall) - 295 * fall * fall + (t > ALONE_HIT ? 9 * sinf(PI_F * clamp01((float) ((t - ALONE_HIT) / 0.16))) : 0)) * PX;
+		p.lean = -10 * RAD * (1 - lift);
+		p.grow *= mix(0.4f, 1, in);
+	}
+	p.turn = (disc ? -38 : 38) * RAD * (1 - in);
+	p.cover = settle(t / 0.25);
+	return p;
+}
+
+double console_wipe_at(int kind, bool alone) {
+	if (alone) return consoles[kind].disc > 0 ? 1.85 : 1.3;
 	return kind == CON_SNES_US ? 2.22 : DISC_POWER + 0.7; /* (a third of a second more of it lit and turning: the owner, Dec 27, 2026, "a bit short") */
 }
 
-Con3DPose console_pose(int kind, double t) {
+Con3DPose console_pose(int kind, bool alone, double t) {
+	if (alone) return alone_pose(kind, t);
 	Con3DPose p;
 	memset(&p, 0, sizeof p);
 	p.kind = kind;
@@ -146,17 +211,50 @@ static double spin_at(int kind) {
 	return open_at(kind) + b->lead + (b->open - b->spin) / b->rate;
 }
 
-double console_close_len(int kind) {
+/* Alone, the start the other way (the owner, Dec 28, 2026: "after it stops spinning
+ * show the face again and then slide it off screen in an arc like the disc is being
+ * yanked away"): the light goes and a disc slows to a stop where it lies, its label
+ * upright; it stands up to face the player, a cartridge comes up out of its slot; a
+ * moment, and it's pulled away, faster and faster, on an arc off the right */
+static const double aloneStops[2] = { 0.3, 0.7 }; /* a cartridge's light gone; a disc still */
+#define ALONE_FACE 0.42 /* up to the middle */
+#define ALONE_HOLD 0.16 /* its face seen */
+#define ALONE_YANK 0.5
+static double alone_faces_at(int kind) {
+	return CLOSE_AT + aloneStops[consoles[kind].disc > 0];
+}
+static double alone_yank_at(int kind) {
+	return alone_faces_at(kind) + ALONE_FACE + ALONE_HOLD;
+}
+static Con3DPose alone_pose_close(int kind, double t) {
+	Con3DPose p = alone_at(kind);
+	double stops = CLOSE_AT + aloneStops[1];
+	alone_place(&p, 1 - ease((t - alone_faces_at(kind)) / ALONE_FACE), 1 - ease((t - CLOSE_AT) / 0.32));
+	if (consoles[kind].disc > 0) {
+		float left = (float) (t < stops ? stops - t : 0), slow = (float) aloneStops[1], fast = 5 * 2 * PI_F;
+		p.discSpin = left < slow ? fast * left * left / (2 * slow) : fast * (left - slow / 2);
+	}
+	/* the arc: round a point above it, to the right and up, turning as it's pulled and coming nearer */
+	float k = clamp01((float) ((t - alone_yank_at(kind)) / ALONE_YANK)), far = 78 * RAD * k * k, reach = 2.5f;
+	p.at[0] = reach * sinf(far), p.at[1] += reach * (1 - cosf(far)), p.at[2] = 0.35f * k * k;
+	p.turn = 38 * RAD * k;
+	if (consoles[kind].disc > 0) p.discSpin += far * 0.8f;
+	return p;
+}
+
+double console_close_len(int kind, bool alone) {
+	if (alone) return alone_yank_at(kind) + ALONE_YANK;
 	return spin_at(kind) + SPIN_LEN;
 }
 
-Con3DPose console_pose_close(int kind, double t) {
+Con3DPose console_pose_close(int kind, bool alone, double t) {
+	if (alone) return alone_pose_close(kind, t);
 	const Console* c = &consoles[kind];
 	const Back* b = back_of(kind);
 	/* the start's moment, going back */
 	double opens = open_at(kind), was = t < CLOSE_AT ? b->from : t < opens + b->lead ? b->from - (t - CLOSE_AT) * b->rate : b->open - (t - opens - b->lead) * b->rate;
 	if (t < opens + b->lead && was < b->open) was = b->open;
-	Con3DPose p = console_pose(kind, was);
+	Con3DPose p = console_pose(kind, false, was);
 	float press = pressed(t - opens);
 	p.open = openDown[kind] * press, p.openTilt = openTilt[kind] * press;
 	p.sink = kind == CON_SNES_US ? 0.012f * press : 0;

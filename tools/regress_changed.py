@@ -65,7 +65,7 @@ OWN = {
     "yi": ["src/yi.[ch]", "src/game_yi.c", "docs/games/yoshis-island.md", "tests/regress/yi.json", "tools/yi_*.py", "tools/checks_yi.py", "tools/harness_yi.c"],
     "ff6": ["src/ff6.[ch]", "src/game_ff6.c", "docs/games/final-fantasy-vi.md", "docs/games/ff6-*.md", "tests/regress/ff6.json", "tools/ff6_*.py", "tools/checks_ff6.py", "tools/harness_ff6.c"],
     "sotn": ["src/sotn.[ch]", "src/game_sotn.c", "src/disc.[ch]", "docs/games/symphony-of-the-night.md", "tests/regress/sotn.json", "tools/checks_sotn.py", "tools/harness_sotn.c"],
-    "dc": ["src/game_dc.c", "src/emu_gl.[ch]", "src/disc.[ch]", "src/discset.[ch]", "src/discpick.[ch]", "src/startvoice.[ch]", "src/sap.[ch]", "src/retrodc_launch*.[ch]", "docs/games/dreamcast.md", "tests/regress/dc.json"],
+    "dc": ["src/game_dc.c", "src/emu_gl.[ch]", "src/disc.[ch]", "src/discset.[ch]", "src/discpick.[ch]", "src/startvoice.[ch]", "src/sap.[ch]", "docs/games/dreamcast.md", "tests/regress/dc.json"],
 }
 # (each game's approved pictures' hashes, #147: re-approving one runs that game)
 for _tag in list(OWN):
@@ -103,6 +103,7 @@ SHORT_CASES = ["ff6-touch-outside-battle",    # touches reach a game's second sc
 TOOLS = {
     "tools/update_mock.py": ["app-update-*"],                    # checks_app.py's updver
     "tools/dc_disc.py": ["app-list-discs-*", "app-sgdb-no-answer", "dc-set-*", "dc-re2*"],   # look.py's fill_discs
+    "tools/list_games.py": ["app-tabs-*"],   # look.py's list_games
     "tools/gamepic_check.c": ["app-disc-pictures"], "tools/con3d_check.c": ["app-console-start"],
     "tools/make_launchbox.py": ["app-disc-pictures"], "tools/make_consoles.py": ["app-console-*"], "assets/launchbox.table": ["app-disc-pictures"], 
     **{"assets/consoles/" + f: ["app-console-*"] for f in ("CREDITS.md", "dreamcast.con", "light.con", "playstation.con", "super-nintendo-us.con")},

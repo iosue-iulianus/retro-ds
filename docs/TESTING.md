@@ -412,6 +412,9 @@ picture is judged against before it's approved). Then one of three kinds:
   files no game knows: listed with `show_all=1`), a list longer than the
   screen (#140: the dock over the games). A picture of the list logs where
   the selected game and the last row are against the dock (`list: ...`).
+  `"list_games": {"snes": 5, "psx": ["Name (USA)"], "dc": 60}` makes games
+  of each system for the list, so many or by name (`tools/list_games.py`,
+  #194: the tabs, the letters down a long one).
   `"fill_discs": {"form": "gdi", "n": 300}` makes that many made-up
   Dreamcast discs (or `"chd"`, by chdman: a few) in the Dreamcast folder
   chosen, the same files for a `before` start and the case's own, so a

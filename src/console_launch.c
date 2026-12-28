@@ -3,6 +3,7 @@
 #include "con3d.h"
 #include "console_pose.h"
 #include "discset.h"
+#include "emu.h"
 #include "gamepic.h"
 #include "sgdb.h"
 #include "system.h"
@@ -11,11 +12,14 @@
 #include <math.h>
 #include <pthread.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 SDL_Surface* image_load(const char* path); /* image.c */
 
 static int kind = -1;
+static bool alone;  /* the disc or cartridge, without its console (#273) */
+static bool picked; /* Random's: alone, kept for the game's closing */
 static bool reading;
 static pthread_t reader;
 static SDL_Texture* logoTex[2];
@@ -31,9 +35,20 @@ static int kind_of(const char* rom) {
 	return s->id == SYS_DC ? CON_DREAMCAST : s->id == SYS_PSX ? CON_PLAYSTATION : s->id == SYS_SNES ? CON_SNES_US : -1;
 }
 
-bool console_launch_wanted(const Config* c, const char* rom) {
-	if (!strcmp(c->startAnim, "off") || (ui_scripted() && !c->startAnimTest) || nScreens < 1) return false;
+/* Off, Wipe, or a device that can't draw it: not this */
+static bool wanted(const Config* c, const char* rom) {
+	if (!strcmp(c->startAnim, "none") || !strcmp(c->startAnim, "wipe") || (ui_scripted() && !c->startAnimTest) || nScreens < 1) return false;
 	return kind_of(rom) >= 0 && ui_con3d_can(0);
+}
+/* the console or its disc alone: the setting's, or Random's (at a start; a
+ * test says which with RETRODS_START_PICK=console or disc) */
+static bool pick_alone(const Config* c, bool closing) {
+	if (strcmp(c->startAnim, "random")) return !strcmp(c->startAnim, "disc");
+	if (closing) return picked;
+	const char* t = getenv("RETRODS_START_PICK");
+	picked = c->startAnimTest && t ? !strcmp(t, "disc") : rand() & 1;
+	fprintf(stderr, "start: at random, %s\n", picked ? "the disc or cartridge" : "the console");
+	return picked;
 }
 
 /* the game's own disc or label, or one made of its logo */
@@ -61,15 +76,18 @@ static void* read_thread(void* arg) {
 	con3d_read(kind);
 	return NULL;
 }
-static bool begin(const Config* c, const char* rom, const char* code, bool closing) {
+static bool begin(const Config* c, const char* rom, const char* code, bool closing, bool sent) {
 	console_launch_end();
-	if (!console_launch_wanted(c, rom)) return false;
-	kind = kind_of(rom);
+	if (!wanted(c, rom)) return false;
+	kind = kind_of(rom), alone = pick_alone(c, closing);
+	/* (from a frontend: the game's code read here, as the list does) */
+	char own[GAME_CODE_N] = "";
+	if ((!code || !code[0]) && emu_rom_code(rom, own)) code = own, fprintf(stderr, "console: from a frontend, the game is %s\n", own);
 	snprintf(gameCode, sizeof gameCode, "%s", code ? code : ""), snprintf(gameRom, sizeof gameRom, "%s", rom);
 	snprintf(picCode, sizeof picCode, "%s", gameCode), snprintf(picRom, sizeof picRom, "%s", rom);
 	const DiscSet* set = discset_of(rom);
 	if (set) {
-		int d = set->names ? discset_disc(set, rom) : closing ? discset_in(c, set) : discset_start(c, set);
+		int d = set->names || sent ? discset_disc(set, rom) : closing ? discset_in(c, set) : discset_start(c, set);
 		char dc[16];
 		snprintf(picCode, sizeof picCode, "%s", discset_code(set, d, dc)), snprintf(picRom, sizeof picRom, "%s", set->path[d - 1]);
 	}
@@ -81,9 +99,10 @@ static bool begin(const Config* c, const char* rom, const char* code, bool closi
 	return true;
 }
 
-bool console_launch_begin(const Config* c, const char* rom, const char* code) {
-	if (!begin(c, rom, code, false)) return false;
-	if (fromScr >= 0 && logoPath[0]) {
+bool console_launch_begin(const Config* c, const char* rom, const char* code, bool fromList) {
+	if (!begin(c, rom, code, false, !fromList)) return false;
+	if (!fromList) fromScr = -1;
+	if (!alone && fromScr >= 0 && logoPath[0]) {
 		SDL_Surface* s = image_load(logoPath);
 		if (s) ui_load_surface(s, logoTex, &logoW, &logoH, true);
 	}
@@ -96,7 +115,7 @@ void console_launch_logo(int screen, SDL_Rect at, const char* path) {
 }
 
 double console_launch_wipe_at(void) {
-	return console_wipe_at(kind);
+	return console_wipe_at(kind, alone);
 }
 
 SDL_Color console_launch_color(void) {
@@ -112,13 +131,20 @@ static float ease(double t) {
 float console_launch_list(double t) {
 	return 1 - ease(t / 0.34);
 }
+float console_launch_below(double t) {
+	return 1 - ease(t / console_wipe_at(kind, alone));
+}
+bool console_launch_glides(void) {
+	return kind >= 0 && !alone;
+}
 
-void console_launch_draw(double t) {
+void console_launch_draw(double t, const float cut[2]) {
 	if (kind < 0) return;
 	SDL_Rect r = screens[0].rect;
 	/* (from the first frame, black until it comes up: all that's slow is over before anything moves) */
 	if (reading) pthread_join(reader, NULL), reading = false;
-	Con3DPose p = console_pose(kind, t);
+	Con3DPose p = console_pose(kind, alone, t);
+	if (cut) memcpy(p.cut, cut, sizeof p.cut);
 	ui_con3d(0, (SDL_Rect) { 0, 0, r.w, r.h }, &p);
 	/* the game's logo: to the middle, then gone as the console comes up */
 	if ((logoTex[0] || logoTex[1]) && t < 0.68 && fromScr == 0 && logoW > 0) {
@@ -131,15 +157,15 @@ void console_launch_draw(double t) {
 }
 
 bool console_launch_close(const Config* c, const char* rom, const char* code) {
-	return begin(c, rom, code, true);
+	return begin(c, rom, code, true, false);
 }
 
 double console_launch_close_len(void) {
-	return console_close_len(kind) + 0.2;
+	return console_close_len(kind, alone) + 0.2;
 }
 
 float console_launch_close_list(double t) {
-	return ease((t - console_close_len(kind) + 0.1) / 0.3);
+	return ease((t - console_close_len(kind, alone) + 0.1) / 0.3);
 }
 
 void console_launch_close_draw(double t, float rush) {
@@ -148,8 +174,8 @@ void console_launch_close_draw(double t, float rush) {
 	if (reading) pthread_join(reader, NULL), reading = false;
 	float list = console_launch_close_list(t), left = 1 - ease(rush);
 	ui_fill(0, (SDL_Rect) { 0, 0, r.w, r.h }, (SDL_Color) { 0, 0, 0, (Uint8) (255 * (1 - list) * left) });
-	Con3DPose p = console_pose_close(kind, t);
-	p.exposure *= left, p.floor *= left;
+	Con3DPose p = console_pose_close(kind, alone, t);
+	p.exposure *= left, p.floor *= left, p.cover *= left;
 	if (p.exposure > 0) ui_con3d(0, (SDL_Rect) { 0, 0, r.w, r.h }, &p);
 }
 

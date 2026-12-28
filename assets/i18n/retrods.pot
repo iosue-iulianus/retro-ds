@@ -306,10 +306,6 @@ msgid ".srm (RetroArch's)"
 msgstr ""
 
 #: src/config.c
-msgid "0.5 s"
-msgstr ""
-
-#: src/config.c
 msgid "1 frame"
 msgstr ""
 
@@ -325,10 +321,6 @@ msgstr ""
 msgid "1 minute"
 msgstr ""
 
-#: src/config.c
-msgid "1 s"
-msgstr ""
-
 #: src/discset.c src/vmusync_page.c
 #, c-format
 msgid "1 save, %s"
@@ -340,10 +332,6 @@ msgstr ""
 
 #: src/library.c
 msgid "1. Settings > Library & Data > Platforms > Custom players: import a platform file, snes.yaml, then psx.yaml."
-msgstr ""
-
-#: src/config.c
-msgid "1.5 s"
 msgstr ""
 
 #: src/config.c
@@ -1229,6 +1217,10 @@ msgstr ""
 msgid "Connecting to the VMU Pro at %s..."
 msgstr ""
 
+#: src/config.c
+msgid "Console"
+msgstr ""
+
 #: src/library.c
 msgid "Continue"
 msgstr ""
@@ -1585,6 +1577,10 @@ msgstr ""
 
 #: src/config.c
 msgid "Disc and cartridge art"
+msgstr ""
+
+#: src/config.c
+msgid "Disc or cartridge"
 msgstr ""
 
 #: src/library.c src/mapper.c src/pause_menu.c
@@ -2266,7 +2262,7 @@ msgid "Later: Settings > Integrations > RetroAchievements."
 msgstr ""
 
 #: src/library.c
-msgid "Later: Settings > Integrations > SteamGridDB."
+msgid "Later: Settings > Integrations."
 msgstr ""
 
 #: src/library.c
@@ -3036,10 +3032,6 @@ msgid "Overlays: Top screen"
 msgstr ""
 
 #: src/config.c
-msgid "Paced to loading"
-msgstr ""
-
-#: src/config.c
 msgid "Party list on the game screen"
 msgstr ""
 
@@ -3296,6 +3288,10 @@ msgstr ""
 
 #: src/config.c
 msgid "Raise it if the sound crackles."
+msgstr ""
+
+#: src/config.c
+msgid "Random"
 msgstr ""
 
 #: src/vmusync_page.c
@@ -4286,7 +4282,7 @@ msgid "SteamGridDB didn't answer."
 msgstr ""
 
 #: src/library.c
-msgid "SteamGridDB gives each game a picture, a logo and art for the game list. It needs your own key, free: sign in at steamgriddb.com, then your profile > Preferences > API."
+msgid "SteamGridDB gives each game a picture, a logo and art for the game list. It needs your own key, free: sign in at steamgriddb.com, then your profile > Preferences > API. LaunchBox has the printed disc or cartridge label of each game, for its start animation: no key needed."
 msgstr ""
 
 #: src/library.c
@@ -4612,7 +4608,7 @@ msgid "The menu"
 msgstr ""
 
 #: src/config.c
-msgid "The menus' color for what's selected."
+msgid "The menus' color for what's selected. Automatic: each console's own."
 msgstr ""
 
 #: src/library.c
@@ -4648,7 +4644,7 @@ msgid "The picture of where you left off, in the corner of the art."
 msgstr ""
 
 #: src/config.c
-msgid "The printed disc or cartridge label of each of your games, for the console it starts in. From the LaunchBox Games Database: each is downloaded once and kept."
+msgid "The printed disc or cartridge label of each of your games, for its start animation. From the LaunchBox Games Database: each is downloaded once and kept."
 msgstr ""
 
 #: src/library.c
@@ -4689,10 +4685,6 @@ msgstr ""
 
 #: src/gamesettings.c src/library.c src/pause_menu.c
 msgid "The shader is off"
-msgstr ""
-
-#: src/config.c
-msgid "The slanted band that wipes from the game list to a game and back, in your Color. Paced to loading: as long as the game takes to load."
 msgstr ""
 
 #: src/config.c
@@ -5133,6 +5125,10 @@ msgstr ""
 msgid "What went wrong? A few words help; you can leave it empty."
 msgstr ""
 
+#: src/config.c
+msgid "What you see when a game starts and closes. Console: its disc or cartridge goes into its console. Wipe: a band of color. Random: Console, or Disc or cartridge."
+msgstr ""
+
 #: src/library.c
 #, c-format
 msgid "What's new in v%s"
@@ -5176,6 +5172,10 @@ msgstr ""
 
 #: src/config.c
 msgid "Widescreen"
+msgstr ""
+
+#: src/config.c
+msgid "Wipe"
 msgstr ""
 
 #: src/pause_menu.c

@@ -180,7 +180,7 @@ def parse_script(text, tag, out):
 def run(game, state="fresh", script="", out=None, settings=None, save=None, scale=0.5, screen="both", raw=False,
         every_frame=False, paced=False, timeout=600, keep_work=False, env_extra=None, app=None, logos=None, home=None,
         extra_roms=None, fill_games=0, folders=None, disc=None, fill_discs=None, test_rom=None, test_logo=None,
-        test_patch=None, made_files=None):
+        test_patch=None, made_files=None, list_games=None):
     """Runs the app; returns {"shots": {name: png}, "sheets": {name: png},
     "windows": {name: PIL window picture}, "log": text, "secs": s, "work": dir, "code": exit status}.
     test_rom: the run's game is a made-up Super Nintendo ROM of that file
@@ -191,6 +191,7 @@ def run(game, state="fresh", script="", out=None, settings=None, save=None, scal
     the ROM in a folder of the run's, which logo_folder is set to), or one
     with nothing to see: "blank" where RetroDS keeps those it makes, as an
     older version left them, "own-blank" as the player's own.
+    list_games: made-up games of each system for the list, tools/list_games.py's (#194).
     made_files: {"PATH": N}: N empty files in the run's own folder, each %d of
     PATH the file's number from 1; env_extra's "{work}" is that folder (#260).
     test_patch: a made-up patch beside the run's link to the ROM, the game
@@ -303,6 +304,9 @@ def run(game, state="fresh", script="", out=None, settings=None, save=None, scal
         else:
             dc_disc.make(discs, fill_discs["form"], fill_discs["n"])
         settings = dict(settings or {}, rom_dir_dc=discs)
+    if list_games:
+        import list_games as listed
+        settings = dict(settings or {}, **listed.make(romdir, os.path.join(work if own_home else os.path.dirname(home), "listed"), list_games))   # (kept as fill_discs' are)
     rom = os.path.join(romdir, os.path.basename(rom))
     if save:
         src = save if os.path.exists(save) else os.path.join(games.game_data(tag), save)

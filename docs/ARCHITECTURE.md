@@ -552,6 +552,9 @@ its RAM, its stick): they are about the core, not about a second screen.
   a moment can be drawn without the app (`build/host/con3d-check`).
   `tools/make_consoles.py` bakes the models (`assets/consoles`, whose they
   are in its CREDITS.md) from the workspace's kit. `wipe.c` plays it.
+- `consoles.c`: the consoles whose games the list has (#194,
+  `docs/MENUS.md`, The game list's tabs): each one's color, its logo at the
+  top left (`tools/make_brand.py --consoles`), and the tabs the games make.
 - `gamepic.c`: each game's printed disc or cartridge label (#267,
   `docs/MENUS.md`): the table that comes with RetroDS, the one fetch, the
   label cut out (`build/host/gamepic-check`).

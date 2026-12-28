@@ -269,7 +269,7 @@
    "rules": [],
    "state": "list",
    "settings": {
-    "game_start_animation": "paced",
+    "game_start_animation": "wipe",
     "game_start_animation_test": 1
    },
    "env": {
@@ -278,9 +278,9 @@
    "script": [
     "30 X",
     "+1 -",
-    "50 SHOT:falling",
-    "70 SHOT:band",
-    "90 SHOT:wiping"
+    "47 SHOT:falling",
+    "67 SHOT:band",
+    "85 SHOT:wiping"
    ],
    "expect": "#95 and #170, a game started from the list with X: the band grows out of the key it was started with, the game's tile. At falling, the tile's key is gone from the list and a red block the tile's size is on its way to the left edge, growing taller; RetroDS's logo at the top left keeps its underline. At band, a tall red band leaning right (its top to the right) at the left edge, the list as it was behind it; at wiping, the band partway across both screens, the game (its first frames, black) left of it and the list still right of it.",
    "checks": [
@@ -307,16 +307,16 @@
    "rules": [],
    "state": "fresh",
    "settings": {
-    "game_start_animation": "paced",
+    "game_start_animation": "wipe",
     "game_start_animation_test": 1
    },
    "env": {
     "RETRODS_WIPE_WAY": "turn"
    },
    "script": [
-    "8 SHOT:logo",
-    "30 SHOT:turning",
-    "72 SHOT:wiping"
+    "7 SHOT:logo",
+    "26 SHOT:turning",
+    "66 SHOT:wiping"
    ],
    "expect": "#95, a game sent by a frontend (no list), the turning way: at logo, both screens black and RetroDS's logo fading in at the top left of the top screen (always there: the owner, Dec 11, 2026); at turning, the underline out of the logo, turned partway to the band's slant, on its way down and to the left; at wiping, the tall red band partway across both screens, the game left of it, black right of it.",
    "checks": [
@@ -331,7 +331,7 @@
   {
    "id": "app-start-wipe-default",
    "rules": [],
-   "expect": "#95: Game start animation is 1 s unless the player sets another (the owner, Dec 13, 2026; Paced to loading until then): a game started from the list with nothing set takes 1 s from the press to the band's end, 0.62 s to the band and 0.38 s wiping, not paced to the game's last load. Paced to loading set (the cases beside this one): 0.75 s and 0.45 s when no load has been timed yet.",
+   "expect": "#273: Game start animation as it is unless the player sets another (Random) on a device that can't draw in 3D (this run's renderer): Wipe plays, the color band alone, 1 s from the press to its end, 0.62 s to the band and 0.38 s wiping.",
    "state": "list",
    "settings": {
     "game_start_animation_test": 1
@@ -348,7 +348,7 @@
    "checks": [
     {
      "type": "log",
-     "what": "1 s in all, and not paced",
+     "what": "the band, 1 s in all",
      "match": "start: the band, from the key pressed, 0\\.62 s to the band and 0\\.38 s wiping$"
     }
    ],
@@ -359,14 +359,13 @@
    "rules": [],
    "state": "list",
    "settings": {
-    "game_start_animation": "paced",
     "game_start_animation_test": 1
    },
    "script": [
     "30 B",
     "+1 -",
-    "+7 SHOT:entering",
-    "+15 SHOT:wiping"
+    "+6 SHOT:entering",
+    "+11 SHOT:wiping"
    ],
    "expect": "#95, closing RetroDS from the list (B), the owner's way (Dec 11, 2026: no CRT switch-off): at entering, the tall red band leaning right has come in from the right edge, the list still left of it and black right of it; at wiping, the band further left (across the bottom screen's left half), the list's left part left of it, black everywhere right of it.",
    "checks": [
@@ -383,6 +382,7 @@
    "rules": [],
    "state": "list",
    "settings": {
+    "game_start_animation": "console",
     "game_start_animation_test": 1
    },
    "env": {
@@ -428,6 +428,7 @@
    "rules": [],
    "state": "list",
    "settings": {
+    "game_start_animation": "console",
     "game_start_animation_test": 1,
     "swap": 1
    },
@@ -491,6 +492,178 @@
    "check": "discpics",
    "expect": "#267: a scan of a cartridge has its label cut out straight, unstretched and to its own edges, also from a photo with wide edges; a tilted one or another shape is refused; a disc is cut to its edge, its middle in the middle. A file's name finds the same picture in the app as in tools/make_launchbox.py: The at the end, a version, tags, the European release's own, a second disc's own; a name that's no game finds none.",
    "never_log": []
+  },
+  {
+   "id": "app-disc-start",
+   "rules": [],
+   "state": "list",
+   "settings": {
+    "game_start_animation": "disc",
+    "game_start_animation_test": 1
+   },
+   "env": {
+    "SDL_RENDER_DRIVER": "opengles2"
+   },
+   "golden": [],
+   "script": [
+    "30 X",
+    "+1 -",
+    "45 SHOT:coming",
+    "62 SHOT:whole",
+    "100 SHOT:down",
+    "135 SHOT:wiping",
+    "190 SHOT:game"
+   ],
+   "expect": "#273, Disc or cartridge: a Super Nintendo game started from the list, its cartridge alone on the top screen, no console. At coming, the cartridge large in the middle, turned a little, over the list's art nearly gone; at whole, facing the player, a dim red light under it; at down, pushed down past the top screen's bottom edge, red light behind it to the bottom corners; at wiping, the red band, the game left of it. RetroDS's logo stays at the top left. On the bottom screen the list fades out slowly, still there at coming and black by down.",
+   "checks": [
+    {
+     "type": "log",
+     "what": "the cartridge alone, then the band",
+     "match": "start: the game's disc or cartridge, 1\\.30 s, then the band"
+    },
+    {
+     "type": "log",
+     "what": "the game starts after it",
+     "match": "frames: the start's wipe"
+    }
+   ],
+   "never_log": [
+    "console: .*(couldn't|didn't|not drawn)"
+   ]
+  },
+  {
+   "id": "app-disc-close",
+   "rules": [],
+   "state": "list",
+   "settings": {
+    "game_start_animation": "random",
+    "game_start_animation_test": 1,
+    "swap": 1
+   },
+   "env": {
+    "SDL_RENDER_DRIVER": "opengles2",
+    "RETRODS_START_PICK": "disc"
+   },
+   "golden": [],
+   "script": [
+    "30 X",
+    "+1 -",
+    "+400 HOME",
+    "+6 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 DOWN",
+    "+4 -",
+    "+14 A",
+    "+4 -",
+    "+10 A",
+    "+2 -",
+    "+22 SHOT:band",
+    "+22 SHOT:dark",
+    "+22 SHOT:up",
+    "+24 SHOT:pulled",
+    "+90 SHOT:list"
+   ],
+   "expect": "#273, Random, which picked the disc or cartridge: the game closed gets the same one it started with, not a second pick. At band, the red band on its way back over the cartridge, down and lit, the game left of it; at dark, its light gone, still down; at up, up out of its slot, in the middle, facing the player; at pulled, on its way off the screen on an arc, up and to the right; at list, the list as it was, on both screens. RetroDS's logo is there all the while, and the list on the bottom screen from the band on.",
+   "checks": [
+    {
+     "type": "log",
+     "what": "one pick, for the start and the closing",
+     "match": "start: at random, the disc or cartridge(.|\\n)*start: the game's disc or cartridge(.|\\n)*close: the band back to the game's disc or cartridge"
+    },
+    {
+     "type": "no_log",
+     "what": "not picked again",
+     "match": "at random(.|\\n)*at random"
+    },
+    {
+     "type": "log",
+     "what": "it's played to its end",
+     "match": "frames: closing a game"
+    }
+   ],
+   "never_log": [
+    "console: .*(couldn't|didn't|not drawn)"
+   ]
+  },
+  {
+   "id": "app-start-saved",
+   "rules": [],
+   "check": "startsaved",
+   "expect": "#273: what prefs.cfg has saved for Game start animation. From before 2.1, a length (Paced to loading, 0.5 s...) or Off: Random. Off chosen since: nothing plays, and the game starts. Wipe: the band.",
+   "never_log": []
+  },
+  {
+   "id": "app-start-off",
+   "rules": [],
+   "state": "list",
+   "settings": {
+    "game_start_animation": "off",
+    "game_start_animation_test": 1
+   },
+   "env": {
+    "SDL_RENDER_DRIVER": "opengles2"
+   },
+   "golden": [],
+   "script": [
+    "30 X",
+    "+1 -",
+    "40 SHOT:game"
+   ],
+   "expect": "#273: Off: straight into the game, no console and no band.",
+   "checks": [
+    {
+     "type": "no_log",
+     "what": "nothing plays",
+     "match": "start: the (band|game's)"
+    },
+    {
+     "type": "log",
+     "what": "the game starts",
+     "match": "start: .* loaded \\d+ ms after it was chosen"
+    }
+   ],
+   "never_log": []
+  },
+  {
+   "id": "app-console-start-frontend",
+   "rules": [],
+   "state": "fresh",
+   "settings": {
+    "game_start_animation": "console",
+    "game_start_animation_test": 1
+   },
+   "env": {
+    "SDL_RENDER_DRIVER": "opengles2"
+   },
+   "golden": [],
+   "script": [
+    "60 SHOT:cartridge",
+    "120 SHOT:lit"
+   ],
+   "expect": "#273, a game a frontend sends (no list): black, RetroDS's logo at the top left, and the game's console as from the list. Its code is read from the ROM, so the label is its own: here, with no picture fetched in a test, its logo on a dark label, not a plain gray one.",
+   "checks": [
+    {
+     "type": "log",
+     "what": "the game's code found",
+     "match": "console: from a frontend, the game is B19ED489"
+    },
+    {
+     "type": "log",
+     "what": "its console",
+     "match": "start: the game's console, 2\\.22 s, then the band"
+    },
+    {
+     "type": "log",
+     "what": "its label",
+     "match": "console: the game's picture: made of its logo"
+    }
+   ],
+   "never_log": [
+    "console: .*(couldn't|didn't|not drawn)"
+   ]
   },
   {
    "id": "app-start-no-animation-in-scripts",
@@ -1205,7 +1378,7 @@
   {
    "id": "app-sgdb-no-answer",
    "rules": [],
-   "expect": "#192: SteamGridDB doesn't answer (a stand-in for curl that fails, nothing sent). The grid is gone down more than 512 games, then left alone for 12 seconds: a game is asked for once (two tries), not again and again.",
+   "expect": "#192: SteamGridDB doesn't answer (a stand-in for curl that fails, nothing sent). The Dreamcast tab's grid is gone down more than 512 games, Down held, then left alone for 12 seconds: a game is asked for once (two tries), not again and again.",
    "state": "list",
    "needs": [
     "smw"
@@ -1228,336 +1401,10 @@
    },
    "script": [
     "30 R",
-    "33 -",
-    "37 R",
-    "40 -",
-    "44 R",
-    "47 -",
-    "51 R",
-    "54 -",
-    "58 R",
-    "61 -",
-    "65 R",
-    "68 -",
-    "72 R",
-    "75 -",
-    "79 R",
-    "82 -",
-    "86 R",
-    "89 -",
-    "93 R",
-    "96 -",
-    "100 R",
-    "103 -",
-    "107 R",
-    "110 -",
-    "114 R",
-    "117 -",
-    "121 R",
-    "124 -",
-    "128 R",
-    "131 -",
-    "135 R",
-    "138 -",
-    "142 R",
-    "145 -",
-    "149 R",
-    "152 -",
-    "156 R",
-    "159 -",
-    "163 R",
-    "166 -",
-    "170 R",
-    "173 -",
-    "177 R",
-    "180 -",
-    "184 R",
-    "187 -",
-    "191 R",
-    "194 -",
-    "198 R",
-    "201 -",
-    "205 R",
-    "208 -",
-    "212 R",
-    "215 -",
-    "219 R",
-    "222 -",
-    "226 R",
-    "229 -",
-    "233 R",
-    "236 -",
-    "240 R",
-    "243 -",
-    "247 R",
-    "250 -",
-    "254 R",
-    "257 -",
-    "261 R",
-    "264 -",
-    "268 R",
-    "271 -",
-    "275 R",
-    "278 -",
-    "282 R",
-    "285 -",
-    "289 R",
-    "292 -",
-    "296 R",
-    "299 -",
-    "303 R",
-    "306 -",
-    "310 R",
-    "313 -",
-    "317 R",
-    "320 -",
-    "324 R",
-    "327 -",
-    "331 R",
-    "334 -",
-    "338 R",
-    "341 -",
-    "345 R",
-    "348 -",
-    "352 R",
-    "355 -",
-    "359 R",
-    "362 -",
-    "366 R",
-    "369 -",
-    "373 R",
-    "376 -",
-    "380 R",
-    "383 -",
-    "387 R",
-    "390 -",
-    "394 R",
-    "397 -",
-    "401 R",
-    "404 -",
-    "408 R",
-    "411 -",
-    "415 R",
-    "418 -",
-    "422 R",
-    "425 -",
-    "429 R",
-    "432 -",
-    "436 R",
-    "439 -",
-    "443 R",
-    "446 -",
-    "450 R",
-    "453 -",
-    "457 R",
-    "460 -",
-    "464 R",
-    "467 -",
-    "471 R",
-    "474 -",
-    "478 R",
-    "481 -",
-    "485 R",
-    "488 -",
-    "492 R",
-    "495 -",
-    "499 R",
-    "502 -",
-    "506 R",
-    "509 -",
-    "513 R",
-    "516 -",
-    "520 R",
-    "523 -",
-    "527 R",
-    "530 -",
-    "534 R",
-    "537 -",
-    "541 R",
-    "544 -",
-    "548 R",
-    "551 -",
-    "555 R",
-    "558 -",
-    "562 R",
-    "565 -",
-    "569 R",
-    "572 -",
-    "576 R",
-    "579 -",
-    "583 R",
-    "586 -",
-    "590 R",
-    "593 -",
-    "597 R",
-    "600 -",
-    "604 R",
-    "607 -",
-    "611 R",
-    "614 -",
-    "618 R",
-    "621 -",
-    "625 R",
-    "628 -",
-    "632 R",
-    "635 -",
-    "639 R",
-    "642 -",
-    "646 R",
-    "649 -",
-    "653 R",
-    "656 -",
-    "660 R",
-    "663 -",
-    "667 R",
-    "670 -",
-    "674 R",
-    "677 -",
-    "681 R",
-    "684 -",
-    "688 R",
-    "691 -",
-    "695 R",
-    "698 -",
-    "702 R",
-    "705 -",
-    "709 R",
-    "712 -",
-    "716 R",
-    "719 -",
-    "723 R",
-    "726 -",
-    "730 R",
-    "733 -",
-    "737 R",
-    "740 -",
-    "744 R",
-    "747 -",
-    "751 R",
-    "754 -",
-    "758 R",
-    "761 -",
-    "765 R",
-    "768 -",
-    "772 R",
-    "775 -",
-    "779 R",
-    "782 -",
-    "786 R",
-    "789 -",
-    "793 R",
-    "796 -",
-    "800 R",
-    "803 -",
-    "807 R",
-    "810 -",
-    "814 R",
-    "817 -",
-    "821 R",
-    "824 -",
-    "828 R",
-    "831 -",
-    "835 R",
-    "838 -",
-    "842 R",
-    "845 -",
-    "849 R",
-    "852 -",
-    "856 R",
-    "859 -",
-    "863 R",
-    "866 -",
-    "870 R",
-    "873 -",
-    "877 R",
-    "880 -",
-    "884 R",
-    "887 -",
-    "891 R",
-    "894 -",
-    "898 R",
-    "901 -",
-    "905 R",
-    "908 -",
-    "912 R",
-    "915 -",
-    "919 R",
-    "922 -",
-    "926 R",
-    "929 -",
-    "933 R",
-    "936 -",
-    "940 R",
-    "943 -",
-    "947 R",
-    "950 -",
-    "954 R",
-    "957 -",
-    "961 R",
-    "964 -",
-    "968 R",
-    "971 -",
-    "975 R",
-    "978 -",
-    "982 R",
-    "985 -",
-    "989 R",
-    "992 -",
-    "996 R",
-    "999 -",
-    "1003 R",
-    "1006 -",
-    "1010 R",
-    "1013 -",
-    "1017 R",
-    "1020 -",
-    "1024 R",
-    "1027 -",
-    "1031 R",
-    "1034 -",
-    "1038 R",
-    "1041 -",
-    "1045 R",
-    "1048 -",
-    "1052 R",
-    "1055 -",
-    "1059 R",
-    "1062 -",
-    "1066 R",
-    "1069 -",
-    "1073 R",
-    "1076 -",
-    "1080 R",
-    "1083 -",
-    "1087 R",
-    "1090 -",
-    "1094 R",
-    "1097 -",
-    "1101 R",
-    "1104 -",
-    "1108 R",
-    "1111 -",
-    "1115 R",
-    "1118 -",
-    "1122 R",
-    "1125 -",
-    "1129 R",
-    "1132 -",
-    "1136 R",
-    "1139 -",
-    "1143 R",
-    "1146 -",
-    "1150 R",
-    "1153 -",
-    "1157 R",
-    "1160 -",
-    "1164 R",
-    "1167 -",
-    "1171 R",
-    "1174 -",
-    "1178 R",
-    "1181 -",
-    "1905 SHOT:rest"
+    "+4 -",
+    "+4 DOWN",
+    "+1680 -",
+    "+720 SHOT:rest"
    ],
    "checks": [
     {
@@ -1625,6 +1472,267 @@
      "type": "log",
      "what": "the tap opens the game's page",
      "match": "^game page: opening"
+    }
+   ]
+  },
+  {
+   "id": "app-tabs-walk",
+   "rules": [],
+   "expect": "#194: the game list by tabs (docs/MENUS.md, The game list's tabs), Color on Automatic. At first: SNES / PSX lit, red, since two PlayStation games aren't enough for a tab of their own; Dreamcast and Xbox beside it in glass, the L1 and R1 keys at the ends. At psx: a PlayStation game chosen in the shared tab: everything that was red is blue, the top screen's RetroDS logo too. R1: at dc, Dreamcast in orange, RetroDC's logo; 60 games, so the letters are down the side, the chosen game's lit. R1: at xbox, green, RetroDX's logo. R1 goes round to SNES / PSX, its PlayStation game still chosen; L1 back to Xbox.",
+   "state": "list",
+   "settings": {
+    "show_all": "1",
+    "library_view": "list",
+    "rom_dir_xbox": "{xbox}"
+   },
+   "list_games": {
+    "snes": 2,
+    "psx": [
+     "Alpha",
+     "Beta"
+    ],
+    "dc": 60
+   },
+   "golden": [
+    "first",
+    "psx",
+    "dc",
+    "xbox"
+   ],
+   "script": [
+    "120 SHOT:first",
+    "+20 DOWN",
+    "+4 -",
+    "+40 SHOT:psx",
+    "+20 R",
+    "+4 -",
+    "+40 SHOT:dc",
+    "+20 R",
+    "+4 -",
+    "+40 SHOT:xbox",
+    "+20 R",
+    "+4 -",
+    "+40 SHOT:round",
+    "+20 L",
+    "+4 -",
+    "+20 -"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "R1 through the tabs and round, L1 back round",
+     "match": "^library: the tab Dreamcast, 2 of 3: 60 game\\(s\\), A game 001 chosen\\n(.*\\n)*^library: the tab Xbox, 3 of 3: 1 game\\(s\\).*\\n(.*\\n)*^library: the tab SNES / PSX, 1 of 3: 5 game\\(s\\), Alpha chosen\\n(.*\\n)*^library: the tab Xbox"
+    },
+    {
+     "type": "log",
+     "what": "the letters down the Dreamcast's side",
+     "match": "^list: names, game 1 of 60 selected .*, tab Dreamcast\\nlist: 26 letters down the side, A lit"
+    },
+    {
+     "type": "no_log",
+     "what": "none down the short tab's",
+     "match": "tab SNES / PSX\\nlist: \\d+ letters"
+    },
+    {
+     "type": "differs",
+     "what": "the PlayStation game's logo isn't the Super Nintendo's",
+     "a": {
+      "shot": "first",
+      "screen": "top",
+      "rect": [
+       0,
+       0,
+       300,
+       200
+      ]
+     },
+     "b": {
+      "shot": "psx",
+      "screen": "top",
+      "rect": [
+       0,
+       0,
+       300,
+       200
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "app-tabs-taps",
+   "rules": [],
+   "expect": "#194: the tabs and the letters by touch, in the grid, dark, with 60 Dreamcast games and four PlayStation ones: SNES, PSX, Dreamcast and Xbox each have a tab (four games are enough for the PlayStation's own). A tap on Dreamcast lights it. A drag scrolls its games under the bar (at under: tiles behind the tabs' glass, no name showing through them), and a tap between two tabs, over a game, chooses nothing. A tap on the letter N goes to N's first game, a finger drawn up from there to the letters above. A tap on R1's key goes on to Xbox.",
+   "state": "list",
+   "settings": {
+    "show_all": "1",
+    "library_view": "grid",
+    "rom_dir_xbox": "{xbox}"
+   },
+   "list_games": {
+    "psx": [
+     "Alpha",
+     "Beta",
+     "Gamma",
+     "Delta"
+    ],
+    "dc": 60
+   },
+   "golden": [
+    "four",
+    "under",
+    "letter"
+   ],
+   "script": [
+    "120 TAP:bottom:0.62,0.055",
+    "+60 SHOT:four",
+    "+4 SWIPE:bottom:0.4,0.7,0.4,0.42",
+    "+120 SHOT:under",
+    "+4 TAP:bottom:0.5,0.055",
+    "+20 TAP:bottom:0.965,0.5",
+    "+60 SHOT:letter",
+    "+4 SWIPE:bottom:0.965,0.5,0.965,0.2",
+    "+60 SHOT:drawn",
+    "+4 TAP:bottom:0.965,0.055",
+    "+30 SHOT:r1"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "a tap on Dreamcast, the third of four",
+     "match": "^library: the tab Dreamcast, 3 of 4"
+    },
+    {
+     "type": "log",
+     "what": "between two tabs: no game",
+     "match": "^library: a tap on the tabs' bar, between its buttons: no game"
+    },
+    {
+     "type": "no_log",
+     "what": "no game opened",
+     "match": "^game page: opening"
+    },
+    {
+     "type": "log",
+     "what": "a letter's first game, then one further up",
+     "match": "^list: \\d+ letters down the side, [L-O] lit\\n(.*\\n)*^list: \\d+ letters down the side, [B-H] lit"
+    },
+    {
+     "type": "log",
+     "what": "R1's key",
+     "match": "^library: the tab Xbox, 4 of 4"
+    }
+   ]
+  },
+  {
+   "id": "app-tabs-held",
+   "rules": [],
+   "expect": "#194: Down held in a tab of 60 games: by rows at first, then, after a second and a half, a letter at a time (at held, a letter far down the alphabet lit, its first game chosen). Up held goes back the same way, to the first game.",
+   "state": "list",
+   "settings": {
+    "library_view": "list"
+   },
+   "list_games": {
+    "dc": 60
+   },
+   "golden": [],
+   "script": [
+    "120 R",
+    "+4 -",
+    "+20 DOWN",
+    "+230 SHOT:held",
+    "+1 -",
+    "+20 UP",
+    "+420 SHOT:top"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "Down held: far down the alphabet; Up held: the top again",
+     "match": "^list: \\d+ letters down the side, [K-Z] lit\\n(.*\\n)*^list: names, game 1 of 60 selected"
+    }
+   ]
+  },
+  {
+   "id": "app-tabs-remembered",
+   "rules": [],
+   "expect": "#194: RetroDS closed on the Dreamcast tab with its fourth game chosen opens there the next time, that game chosen; the other tab has its own game still.",
+   "state": "list",
+   "settings": {
+    "library_view": "list"
+   },
+   "list_games": {
+    "dc": 8
+   },
+   "golden": [],
+   "before": {
+    "state": "list",
+    "settings": {
+     "library_view": "list"
+    },
+    "script": [
+     "120 R",
+     "+4 -",
+     "+20 DOWN",
+     "+4 -",
+     "+20 DOWN",
+     "+4 -",
+     "+20 DOWN",
+     "+4 -",
+     "+20 B",
+     "+4 -",
+     "+60 SHOT:before"
+    ]
+   },
+   "script": [
+    "120 SHOT:again",
+    "+20 L",
+    "+4 -",
+    "+20 SHOT:other"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the tab and its game, at the start",
+     "match": "^list: names, game 4 of 8 selected .*, tab Dreamcast"
+    },
+    {
+     "type": "log",
+     "what": "the other tab",
+     "match": "^library: the tab SNES, 1 of 2: 1 game\\(s\\), Super Mario World chosen"
+    }
+   ]
+  },
+  {
+   "id": "app-tabs-color-chosen",
+   "rules": [],
+   "expect": "#194, and #128: a player who chose Red (accent=red, as an older version's settings file has it once a color was stepped to) keeps it on the Dreamcast tab: the lit tab, the chosen game and the buttons' letters red; the logo is still RetroDC's. NFL 2K5's tab is RetroDX's green whatever Color is.",
+   "state": "list",
+   "settings": {
+    "library_view": "list",
+    "accent": "red",
+    "rom_dir_xbox": "{xbox}"
+   },
+   "list_games": {
+    "dc": 8
+   },
+   "golden": [
+    "dc",
+    "xbox"
+   ],
+   "script": [
+    "120 R",
+    "+4 -",
+    "+40 SHOT:dc",
+    "+20 R",
+    "+4 -",
+    "+40 SHOT:xbox"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the tabs",
+     "match": "^library: the tab Dreamcast, 2 of 3"
     }
    ]
   },
@@ -2936,7 +3044,9 @@
    },
    "golden": [],
    "script": [
-    "60 SHOT:list"
+    "60 R",
+    "+4 -",
+    "+20 SHOT:list"
    ],
    "checks": [
     {
@@ -2963,7 +3073,9 @@
    },
    "golden": [],
    "script": [
-    "60 A",
+    "60 R",
+    "+4 -",
+    "+20 A",
     "+4 -",
     "+10 A",
     "+4 -",
@@ -3026,7 +3138,9 @@
      "library_view": "list"
     },
     "script": [
-     "60 A",
+     "60 R",
+     "+4 -",
+     "+20 A",
      "+4 -",
      "+10 A",
      "+4 -",
@@ -3082,7 +3196,9 @@
      "library_view": "list"
     },
     "script": [
-     "60 A",
+     "60 R",
+     "+4 -",
+     "+20 A",
      "+4 -",
      "+10 A",
      "+4 -",
@@ -3135,7 +3251,9 @@
    },
    "golden": [],
    "script": [
-    "60 A",
+    "60 R",
+    "+4 -",
+    "+20 A",
     "+4 -",
     "+10 A",
     "+4 -",
@@ -3178,7 +3296,9 @@
    },
    "golden": [],
    "script": [
-    "60 A",
+    "60 R",
+    "+4 -",
+    "+20 A",
     "+4 -",
     "+10 A",
     "+4 -",
@@ -3217,7 +3337,9 @@
    },
    "golden": [],
    "script": [
-    "60 A",
+    "60 R",
+    "+4 -",
+    "+20 A",
     "+4 -",
     "+10 A",
     "+4 -",
@@ -3264,7 +3386,9 @@
      "library_view": "list"
     },
     "script": [
-     "60 A",
+     "60 R",
+     "+4 -",
+     "+20 A",
      "+4 -",
      "+10 A",
      "+4 -",
@@ -3402,7 +3526,9 @@
    },
    "golden": [],
    "script": [
-    "60 A",
+    "60 R",
+    "+4 -",
+    "+20 A",
     "+4 -",
     "+30 SHOT:offer",
     "+10 B",
@@ -3466,7 +3592,9 @@
      "library_view": "list"
     },
     "script": [
-     "60 A",
+     "60 R",
+     "+4 -",
+     "+20 A",
      "+4 -",
      "+10 A",
      "+4 -",

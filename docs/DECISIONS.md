@@ -358,7 +358,10 @@ are any.
   game start altogther, it was a bad idea".
 - **The controller's Start is a whole triangle,** its point down, not one
   with a flat foot (Dec 19, 2026).
-- **The start animation is built** (Dec 19, 2026, `src/retrodc_launch.c`):
+- **RetroDC's start animation is gone** (Dec 28, 2026, #273): a Dreamcast
+  game starts in its console as the others do (#267), and the older
+  animation played nowhere any more. The logo stays. As it was built:
+- **The start animation is built** (Dec 19, 2026):
   as RetroDX's, drawn in the game list on the screen the game will have,
   then the game with no band. D, C and "beta" are wiped in from the left
   (the mockup's clip drew their outlines first).
@@ -394,7 +397,7 @@ The menus as they are today are `docs/MENUS.md`; this is why.
   banner, the game's logo and the Continue picture large; the font
   Barlow (Jost's italics were "too italicised"); Save state and Load
   state big, each with Undo (a load keeps the game as it was, a save over
-  a slot keeps the old one); the accent red by default, the logo's red
+  a slot keeps the old one); the accent red by default (Automatic since #194, below), the logo's red
   exactly (`#E00D1D`), no pale tints of it; surfaces neutral for every
   accent (OLED black in dark, white in light); GBA DS's quick bar off
   ("looks really bad"): a tap, L3 or the hotkey opens the pause menu
@@ -521,6 +524,22 @@ The menus as they are today are `docs/MENUS.md`; this is why.
   the sign-in. Subsets are shown, a chip per set. Unlock sounds (Dec 12):
   common and rare (fewer than 1 in 10 players), Green by default, Blue or
   Off.
+- **The game list by tabs, in words** (Dec 27, 2026, #194): SNES / PSX,
+  Dreamcast, Xbox. The first design (Dec 21) had each family's logo as a tab;
+  drawn by the app at the Duo's size the owner found them "hard to read and I
+  think will just confuse people". SNES and PSX share a tab until 4
+  PlayStation games are listed: a tab with one game in it is odd. The bar
+  floats in the dock's glass, no band. Folders for each system were dropped:
+  a press more each time, and they break the hero art.
+- **Color is Automatic by default** (Dec 27, 2026, #194): the chosen game's
+  console's own, blue on a PlayStation game in the shared tab too ("one rule
+  everywhere"). A color a player chose is kept. The Dreamcast's orange (220, 95,
+  9 in the menus, so a row's text reads on it at 3:1; its band is 228, 100, 10) and the PlayStation's blue (31, 95, 214) are the ones Orange and
+  Blue give too: turned from purple, Orange came out brown. The logo follows
+  the console whatever Color is: RetroDS's in blue (46, 123, 255, brighter
+  than the keys, to read over dark art), RetroDC's, RetroDX's. The word
+  "RetroDC" is nowhere in the app: players would think it's another app to
+  install, as RetroDX is; in posts, "Dreamcast games in RetroDS".
 - **The game start animation** (Dec 10, 2026, #95): the reels' slanted
   red wipe across both screens when a game starts and closes, two
   variants picked at random, paced to the game's load by default.
@@ -535,6 +554,18 @@ The menus as they are today are `docs/MENUS.md`; this is why.
   the start, "wipe back, power off, remove cartridge or disc, spin the
   console and fade away", clockwise, its open or eject button pressed.
   RetroDS's logo stays on screen throughout.
+- **What Game start animation offers** (Dec 28, 2026, #273): Console,
+  Disc or cartridge, Wipe (1 s), Random (one of the first two) and Off, in
+  place of the lengths, which changed nothing any more. **Random is the
+  default** ("so either will play"; Console was, for a few hours). Whoever had
+  a length or Off saved before 2.1 gets Random ("unless it was off -> make it
+  random"); Off chosen since stays. LaunchBox's switch is on the
+  setup's Game art step too, no step of its own.
+  While a game starts, the list on the other screen fades out slowly
+  (picked from clips, over black at once and a dimmed list). The disc or
+  cartridge alone closes as its start undone: it spins down, shows its face
+  again, then slides "off screen in an arc like the disc is being yanked
+  away".
 - **The discs' and cartridges' pictures come from LaunchBox** (Dec 27, 2026,
   #267): the device fetches its own games', each once, and keeps them;
   RetroDS ships and hosts none ("as long as the devices only download once

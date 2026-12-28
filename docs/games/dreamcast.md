@@ -6,7 +6,7 @@
 | Game code | The product number in the disc's IP.BIN (the first sector of its data track, from the `.gdi`'s track file or the `.chd`: `src/disc.c`), `-2` and on for a disc after the first |
 | Core | Flycast, at `scripts/build-cores.sh`'s pinned commit, with `scripts/cores/flycast-vmu.patch` (`retrods_vmu_screen`: the VMU's screen as the game writes it, read only) and `flycast-close.patch` (#209: it frees the memory it kept after a game closed). It draws with the graphics chip, in a context of its own (`src/emu_gl.c`) |
 | Module | `dcModule`, the row at the end of `src/game_dc.c`, in `src/modules.c`'s table: the Dreamcast's default, every Dreamcast game's (a game with a second screen of its own would be a row beside it, inheriting the rest) |
-| Code | `src/game_dc.c` (the second screen), `src/discset.c` (games on more than one disc), `src/retrodc_launch.c` (the start animation), `src/emu.c` and `src/emu_gl.c` (the core and its context) |
+| Code | `src/game_dc.c` (the second screen), `src/discset.c` (games on more than one disc), `src/emu.c` and `src/emu_gl.c` (the core and its context) |
 | Tests | `scripts/check-games.sh dc` (`tests/regress/dc.json`, each case naming the rules it checks; the state in `test-data/dreamcast/`), among them a fresh boot |
 | Status | On the Dreamcast branch (#171), after RetroDS 2.0; not released |
 
@@ -28,7 +28,7 @@ Every Dreamcast game gets the same second screen: the console really had one, th
 
 ## Starting a game
 
-**DC-6. RetroDC's start animation.** A Dreamcast game started from the list (X, or Start on its page) first shows RetroDS's logo becoming RetroDC: the boxed DS winds in on itself, an orange dot with a white trail draws the two boxes, RETRO fills with orange, D, C and "beta" are written in. About 6.6 seconds, always on the top screen, with no sound; then the game starts there with no band. Game start animation Off: the band, as for any game.
+**DC-6. The game starts as every other.** Its disc goes into a Dreamcast on the top screen, then the band wipes to the game (Look and Feel > Game start animation; `docs/MENUS.md`, "A game's console"). With no sound. RetroDC's own start animation (RetroDS's logo becoming RetroDC, Dec 19, 2026) went when that came (#273); the logo stays.
 
 ## Settings
 
@@ -60,7 +60,7 @@ Every Dreamcast game gets the same second screen: the console really had one, th
 
 **DC-21. The console shows the disc that's in.** Each disc of a set has its own printed picture, kept by the disc's own code (`RetroDS/art/dreamcast/T1204N-2`). The console a game starts in (#267) gets the disc the game starts with (DC-18), and at the closing the one that's in then comes out. In Resident Evil 2, Leon's or Claire's.
 
-**DC-22. Resident Evil 2 says its name as it starts** (#263), in its own voice, read from the player's disc: "Resident Evil 2", 4.2 seconds, on the US release (`COMMON/SOUND/CORE/CORE17.SAP`, the same on both discs; `CORE16.SAP` beside it says "Biohazard 2"). It begins as the disc is chosen and the start waits for it, about a third of a second with the console, so its last words fall in the wipe and it's over as the game appears. A button pressed while the start waits stops it. With Game start animation Off there's no voice, and a disc without one starts as any game. At the game's own volume. Nothing of the disc is kept.
+**DC-22. Resident Evil 2 says its name as it starts** (#263), in its own voice, read from the player's disc: "Resident Evil 2", 4.2 seconds, on the US release (`COMMON/SOUND/CORE/CORE17.SAP`, the same on both discs; `CORE16.SAP` beside it says "Biohazard 2"). It begins as the disc is chosen and the start waits for it, about a third of a second with the console, so its last words fall in the wipe and it's over as the game appears. Disc or cartridge waits for it too, the disc spinning about a second and a half longer; Wipe, which is 1 second, has no voice (#273). A button pressed while the start waits stops it. With Game start animation Off there's no voice, and a disc without one starts as any game. At the game's own volume. Nothing of the disc is kept.
 
 **An exception, the owner's wish, for this game only** (Dec 28, 2026; `wiki/Philosophy.md`, 9): the game has no such screen, as the console's player chose by picking up a disc. The discs are the real ones and the voice is the game's; both are gone before it begins.
 

@@ -259,20 +259,25 @@
    ],
    "state": "list",
    "settings": {
+    "game_start_animation": "console",
     "game_start_animation_test": 1
    },
-   "expect": "X on Code: Veronica in the list: RetroDC's start animation on the top screen for 6.6 s, with no sound, then the game on the top screen and its VMU below.",
+   "env": {
+    "SDL_RENDER_DRIVER": "opengles2"
+   },
+   "expect": "X on Code: Veronica in the list: its disc goes into a Dreamcast on the top screen, with no sound, then the game on the top screen and its VMU below.",
+   "golden": [],
    "script": [
     "150 X",
     "154 -",
-    "420 SHOT:animation",
+    "300 SHOT:animation",
     "900 SHOT:game"
    ],
    "checks": [
     {
      "type": "log",
-     "what": "the animation, then the game",
-     "match": "retrodc: the start animation for Resident Evil - Code Veronica\\n(.*\\n)*retrodc: the start animation is over"
+     "what": "the console, then the band to the game",
+     "match": "start: the game's console, 3\\.18 s, then the band\\n(.*\\n)*frames: the start's wipe"
     },
     {
      "type": "no_log",
@@ -1978,6 +1983,7 @@
    "golden": [],
    "settings": {
     "save_dir": "",
+    "game_start_animation": "console",
     "game_start_animation_test": 1
    },
    "env": {
@@ -2063,6 +2069,7 @@
    "golden": [],
    "settings": {
     "save_dir": "",
+    "game_start_animation": "console",
     "game_start_animation_test": 1
    },
    "env": {
@@ -2552,6 +2559,7 @@
    "golden": [],
    "settings": {
     "save_dir": "",
+    "game_start_animation": "console",
     "game_start_animation_test": 1
    },
    "env": {
@@ -2610,7 +2618,131 @@
    "golden": [],
    "settings": {
     "save_dir": "",
+    "game_start_animation": "console",
     "game_start_animation_test": 1
+   },
+   "env": {
+    "SDL_RENDER_DRIVER": "opengles2"
+   }
+  },
+  {
+   "id": "dc-re2-voice-disc",
+   "rules": [
+    "DC-22"
+   ],
+   "expect": "#263 and #273, Disc or cartridge: the disc alone spins on until the voice is nearly over, so its last words fall in the wipe here too and it's never over the game.",
+   "fill_discs": {
+    "sets": [
+     {
+      "name": "A Resident Evil 2 Test",
+      "i": "T1205N",
+      "of": 2,
+      "discs": [
+       1,
+       2
+      ],
+      "colors": {
+       "1": [
+        230,
+        30,
+        30
+       ],
+       "2": [
+        30,
+        90,
+        230
+       ]
+      },
+      "voice": 4.2
+     }
+    ]
+   },
+   "script": [
+    "30 X",
+    "+4 -",
+    "+20 SHOT:asked",
+    "+8 A",
+    "+1 -",
+    "+160 SHOT:spinning",
+    "+240 SHOT:play"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "it begins with the start and is let finish in the wipe",
+     "match": "^start: the game's disc or cartridge(.|\\n)*^voice: COMMON/SOUND/CORE/CORE17\\.SAP, 4\\.20 s(.|\\n)*^voice: 0\\.7 s of it left for the wipe(.|\\n)*^frames: the start's wipe"
+    }
+   ],
+   "state": "list",
+   "golden": [],
+   "settings": {
+    "save_dir": "",
+    "game_start_animation_test": 1,
+    "game_start_animation": "disc"
+   },
+   "env": {
+    "SDL_RENDER_DRIVER": "opengles2"
+   }
+  },
+  {
+   "id": "dc-re2-voice-wipe",
+   "rules": [
+    "DC-22"
+   ],
+   "expect": "#263 and #273: Wipe is 1 s, so there's no voice: the band doesn't stand waiting for it.",
+   "fill_discs": {
+    "sets": [
+     {
+      "name": "A Resident Evil 2 Test",
+      "i": "T1205N",
+      "of": 2,
+      "discs": [
+       1,
+       2
+      ],
+      "colors": {
+       "1": [
+        230,
+        30,
+        30
+       ],
+       "2": [
+        30,
+        90,
+        230
+       ]
+      },
+      "voice": 4.2
+     }
+    ]
+   },
+   "script": [
+    "30 X",
+    "+4 -",
+    "+20 SHOT:asked",
+    "+8 A",
+    "+1 -",
+    "+99 SHOT:start",
+    "+300 SHOT:play"
+   ],
+   "checks": [
+    {
+     "type": "no_log",
+     "what": "no voice",
+     "match": "^voice: COMMON"
+    },
+    {
+     "type": "log",
+     "what": "the band, 1 s",
+     "match": "^start: the band, .*0\\.62 s to the band and 0\\.38 s wiping"
+    }
+   ],
+   "state": "list",
+   "golden": [],
+   "settings": {
+    "save_dir": "",
+    "game_start_animation_test": 1,
+    "game_start_animation": "wipe"
    },
    "env": {
     "SDL_RENDER_DRIVER": "opengles2"
@@ -2659,6 +2791,7 @@
    "golden": [],
    "settings": {
     "save_dir": "",
+    "game_start_animation": "console",
     "game_start_animation_test": 1
    },
    "env": {

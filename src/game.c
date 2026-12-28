@@ -7,6 +7,7 @@
 #include "i18n.h"
 #include "android.h"
 #include "brand.h"
+#include "consoles.h"
 #include "disc.h"
 #include "discset.h"
 #include "emu.h"
@@ -4113,6 +4114,7 @@ enum GameExit game_run(Config* c, const char* rom, bool fromLibrary) {
 		fprintf(stderr, "game settings: %d from %s\n", n, p.settings);
 		ui_layout_pictures();
 	}
+	console_accent(c, console_of(rom, NULL), true); /* (Color on Automatic: this game's console's, #194) */
 	enum GameExit x = game_run_inner(c, rom, fromLibrary);
 	wipe_cancel(); /* (#95: a game that didn't open: no band waiting for it) */
 	startvoice_stop();
@@ -4130,6 +4132,16 @@ enum GameExit game_run(Config* c, const char* rom, bool fromLibrary) {
 	return x;
 }
 
+typedef struct {
+	const SDL_AudioSpec* want;
+	SDL_AudioSpec* have;
+	SDL_AudioDeviceID dev;
+} AudioOpen;
+static void audio_open(void* arg) {
+	AudioOpen* o = arg;
+	o->dev = SDL_OpenAudioDevice(NULL, 0, o->want, o->have, 0);
+}
+
 static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary) {
 	cfg = c;
 	debug = getenv("RETRODS_DEBUG") != NULL;
@@ -4144,8 +4156,8 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 	const char* name = strrchr(rom, '/') ? strrchr(rom, '/') + 1 : rom;
 	if (!disc_card()) return notOpened;
 	if (!fromLibrary) {
-		wipe_start(cfg, rom, false); /* #95: from a frontend, the logo on black, then the band */
-		if (wipe_active()) startvoice_begin(rom);
+		wipe_start(cfg, discStart, false); /* #95: from a frontend: the logo on black, then the band, or its console */
+		if (wipe_speaks()) startvoice_begin(discStart);
 	}
 	struct stat romSt;
 	if (stat(rom, &romSt) != 0) {
@@ -4212,13 +4224,14 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 	texW = texH = 0;
 	game_tex_fit(emu.w, emu.h);
 	ss_textures();
+	wipe_pump();
 	unsigned bc = (unsigned) strtoul(cfg->borderColor, NULL, 16);
 	borderColor = (SDL_Color) { (bc >> 16) & 0xFF, (bc >> 8) & 0xFF, bc & 0xFF, 255 };
 	overlayMode[0][0] = overlayMode[1][0] = 0;
 	bezelKey[0][0] = bezelKey[1][0] = 0;
 	uint32_t logoGen = logo_generation();
 	logoSub = 1;
-	if (ui_load_logo(cfg, rom, emu.gameCode, logoTex, &logoW, &logoH, &logoPixel)) make_logo_canvas();
+	if (ui_load_logo(cfg, rom, emu.gameCode, logoTex, &logoW, &logoH, &logoPixel)) wipe_pump(), make_logo_canvas();
 	logoProvisional = ui_logo_provisional();
 	wipe_pump();
 
@@ -4293,7 +4306,12 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 	want.samples = getenv("RETRODS_AUDIO_SAMPLES") ? atoi(getenv("RETRODS_AUDIO_SAMPLES")) : 512;
 	sound_preview_stop(); /* (Settings' Unlock sound, on a device of its own) */
 	SDL_AudioDeviceID audio = startvoice_take(&want, &have); /* (the game's own voice still speaking, #263: its sound comes after it) */
-	if (!audio) audio = SDL_OpenAudioDevice(NULL, 0, &want, &have, 0);
+	if (!audio) {
+		/* (30 ms and more on the Duo: a spinning disc stood still for it) */
+		AudioOpen o = { &want, &have, 0 };
+		wipe_beside(audio_open, &o);
+		audio = o.dev;
+	}
 #if !defined(__ANDROID__)
 	if (!audio && getenv("AUDIODEV")) {
 		/* the device launch.sh asked for (the RG DS Plus's Stock Linux OS: ALSA's pulse)
@@ -4387,6 +4405,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 	android_set_pinning(cfg->pinCores);
 	android_pin_game_thread();
 #endif
+	wipe_pump();
 	while (!done) {
 		{
 			/* the last iteration, if it was a stall (issue #50) */

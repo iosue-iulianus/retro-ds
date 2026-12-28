@@ -11,7 +11,9 @@
  * edge pulsing, until the game's first frame is there. Its colour is the
  * player's Color (red, the logo's, by default).
  *
- * Setting: game_start_animation (paced | 1.5 | 1 | 0.5 | off). In a
+ * With a console, or a disc or cartridge alone, before the band: #267 and
+ * #273, console_launch.h (Wipe, or a device that can't draw them: the band).
+ * Setting: game_start_animation (console | disc | wipe | random | none, Off). In a
  * scripted run it's off unless game_start_animation_test is on (look and
  * duo-run pictures of it); then the scripts' ticks go on through it. */
 #ifndef RETRODS_WIPE_H
@@ -23,23 +25,20 @@
 #include <SDL.h>
 #include <stdbool.h>
 
-/* The game list says where it drew RetroDS's logo this frame (the whole
- * picture's rect on that screen; screen < 0: not drawn), so the underline
- * leaves from where it is and comes back to it. */
-void wipe_brand_at(int screen, SDL_Rect logo);
+/* The game list says where it drew its logo this frame (RetroDS's logo's
+ * place on that screen, whichever console's is there: consoles.h; screen < 0:
+ * not drawn), so the underline leaves from where it is and comes back to it. */
+void wipe_brand_at(int screen, SDL_Rect logo, int console);
 /* where it was last drawn (false: not drawn): RetroDX's launch animation glides it from there (#130) */
-bool wipe_brand_where(int* screen, SDL_Rect* logo);
-/* RetroDS's logo is to be drawn without its underline now (it's out, as the bar) */
+bool wipe_brand_where(int* screen, SDL_Rect* logo, int* console);
+/* The logo is to be drawn without its underline now (it's out, as the bar) */
 bool wipe_brand_bare(void);
-/* The logo's picture without its underline (light: the light theme's), RGBA32, the caller's */
-SDL_Surface* wipe_bare_logo(bool light);
 /* The band's easing (smooth in and out, t from 0 to 1): RetroDS's other
  * motion uses it too, so it all moves alike (the game list's art, #98) */
 float wipe_ease(float t);
 
 /* A game was chosen (on the list: fromList; or sent by a frontend). The
- * time of the press is the load's start (the log's "start:" line and, for
- * Paced to loading, the next start's length). On the list, call it before
+ * time of the press is the load's start (the log's "start:" line). On the list, call it before
  * the frame that's drawn next: that frame is drawn with the bare logo and
  * kept as the picture the band wipes away (wipe_snapshot_due). */
 void wipe_start(Config* c, const char* rom, bool fromList);
@@ -54,12 +53,18 @@ void wipe_snapshot(void);
 void wipe_cancel(void);
 /* An animation is playing (or waiting to) */
 bool wipe_active(void);
+/* A start with time for the game's own voice (startvoice.h): its console, or its
+ * disc alone, which wait for it. Not Wipe, which is 1 s, nor Off */
+bool wipe_speaks(void);
 /* The whole picture of the start before the wipe (the kept list or black,
  * the band): draw it in place of anything else, then present */
 void wipe_draw_full(void);
 /* Opens the game's core as emu_open does; while the animation plays, on a
  * thread of its own with the animation drawn meanwhile. */
 bool wipe_emu_open(Emu* e, const char* rom, const char* savePath);
+/* Something slow of a game's start that needs no drawing, the same way: on a
+ * thread, the animation drawn meanwhile (none: done here). Returns when it's done. */
+void wipe_beside(void (*work)(void*), void* arg);
 /* Between slow steps of a game's start: one frame of the animation, if one is due */
 void wipe_pump(void);
 /* Before the game's first frame: the animation until the band is up at the left edge */
