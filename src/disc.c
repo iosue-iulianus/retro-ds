@@ -19,7 +19,20 @@
  * .bin, a .chd (MAME's compressed disc, through libchdr) or a .pbp (the
  * PSP's eboot: zlib blocks of 16 sectors). A sector's number counts from
  * the track's start (index 01), as an ISO 9660 block number does. */
-typedef enum { DISC_CUE, DISC_CHD, DISC_PBP } DiscKind;
+typedef enum { DISC_CUE, DISC_CHD, DISC_PBP, DISC_GD } DiscKind;
+
+/* A Dreamcast disc's tracks (DISC_GD): its files are on more than one, and
+ * a sector's number counts from the disc's start */
+#define GD_TRACKS_MAX 99
+#define GD_AREA 45000 /* where the high-density area starts, the third track: the game's */
+typedef struct {
+	uint32_t lba;         /* its first sector on the disc */
+	uint32_t frame;       /* and in the .chd */
+	uint32_t frames;      /* a .chd's: how many it has */
+	int sectorSize, data; /* data -1: sound */
+	long offset;
+	char* file;           /* a .gdi's: its own file */
+} GdTrack;
 
 #define PBP_BLOCK_SECTORS 16
 #define PBP_BLOCK_BYTES (PBP_BLOCK_SECTORS * 2352)
@@ -42,6 +55,9 @@ typedef struct {
 	uint8_t *block, *packed;
 	z_stream z;
 	bool zOpen;
+	/* a Dreamcast disc (from its .gdi, or its .chd) */
+	GdTrack* gd;
+	int gdN, gdOpen; /* gdOpen: the track whose file f is */
 } Disc;
 
 /* the word after `key` on a cue line, quoted or not */
@@ -188,6 +204,8 @@ static void disc_close(Disc* d) {
 	free(d->blockSize);
 	free(d->block);
 	free(d->packed);
+	for (int i = 0; i < d->gdN; ++i) free(d->gd[i].file);
+	free(d->gd);
 	free(d);
 }
 
@@ -211,17 +229,35 @@ static Disc* disc_open(const char* path) {
 	return d;
 }
 
+static bool chd_sector(Disc* d, uint32_t frame, int data, uint8_t out[2048]) {
+	uint32_t hunk = frame / d->framesPerHunk;
+	if (hunk != d->hunkNum) {
+		d->hunkNum = NONE;
+		if (chd_read(d->chd, hunk, d->hunk) != CHDERR_NONE) return false;
+		d->hunkNum = hunk;
+	}
+	memcpy(out, d->hunk + (frame % d->framesPerHunk) * CD_FRAME_SIZE + data, 2048);
+	return true;
+}
+
+static bool gd_sector(Disc* d, uint32_t lba, uint8_t out[2048]) {
+	int k = d->gdN - 1;
+	while (k >= 0 && d->gd[k].lba > lba) --k;
+	if (k < 0 || d->gd[k].data < 0) return false;
+	const GdTrack* t = &d->gd[k];
+	if (d->chd) return lba - t->lba < t->frames && chd_sector(d, t->frame + lba - t->lba, t->data, out);
+	if (d->gdOpen != k) {
+		if (d->f) fclose(d->f);
+		d->f = fopen(t->file, "rb"), d->gdOpen = k;
+	}
+	return d->f && !fseek(d->f, t->offset + (long) (lba - t->lba) * t->sectorSize + t->data, SEEK_SET) && fread(out, 1, 2048, d->f) == 2048;
+}
+
 static bool read_sector(Disc* d, uint32_t lba, uint8_t out[2048]) {
+	if (d->kind == DISC_GD) return gd_sector(d, lba, out);
 	if (d->kind == DISC_CHD) {
 		if (lba >= d->frames) return false;
-		uint32_t frame = d->firstFrame + lba, hunk = frame / d->framesPerHunk;
-		if (hunk != d->hunkNum) {
-			d->hunkNum = NONE;
-			if (chd_read(d->chd, hunk, d->hunk) != CHDERR_NONE) return false;
-			d->hunkNum = hunk;
-		}
-		memcpy(out, d->hunk + (frame % d->framesPerHunk) * CD_FRAME_SIZE + d->dataOffset, 2048);
-		return true;
+		return chd_sector(d, d->firstFrame + lba, d->dataOffset, out);
 	}
 	if (d->kind == DISC_PBP) {
 		uint32_t blk = lba / PBP_BLOCK_SECTORS;
@@ -312,6 +348,31 @@ static bool serial_from_cnf(const char* cnf, char* out, size_t n) {
 	return false;
 }
 
+/* a line of a .gdi: track, start, type, sector size, file (in quotes when it
+ * has spaces), offset. The file's path in file; the track's number, 0 for
+ * any other line */
+static int gdi_line(const char* gdiPath, const char* line, GdTrack* t, char* file, size_t n) {
+	int track = 0, type = 0, at = 0;
+	long lba = 0, size = 0;
+	if (sscanf(line, "%d %ld %d %ld %n", &track, &lba, &type, &size, &at) < 4 || !at || track < 1 || lba < 0) return 0;
+	if (size != 2352 && size != 2048) return 0;
+	char name[1024];
+	const char* p = line + at;
+	size_t k = 0;
+	if (*p == '"') {
+		for (++p; *p && *p != '"' && k + 1 < sizeof name; ++p) name[k++] = *p;
+		if (*p == '"') ++p;
+	} else {
+		for (; *p && *p != ' ' && *p != '\t' && *p != '\r' && *p != '\n' && k + 1 < sizeof name; ++p) name[k++] = *p;
+	}
+	name[k] = 0;
+	if (!name[0]) return 0;
+	const char* slash = strrchr(gdiPath, '/');
+	snprintf(file, n, "%.*s%s", slash ? (int) (slash - gdiPath + 1) : 0, gdiPath, name);
+	*t = (GdTrack) { .lba = (uint32_t) lba, .sectorSize = (int) size, .data = !(type & 4) ? -1 : size == 2352 ? 16 : 0, .offset = strtol(p, NULL, 10) };
+	return track;
+}
+
 /* A Dreamcast disc as a .gdi (a list of its tracks' files): the first sector
  * of its third track, the first of the high-density area, where the game's
  * header is (IP.BIN: "SEGA SEGAKATANA", the disc's number of its set at
@@ -319,41 +380,21 @@ static bool serial_from_cnf(const char* cnf, char* out, size_t n) {
 static bool gdi_header(const char* gdiPath, uint8_t head[256]) {
 	FILE* f = fopen(gdiPath, "r");
 	if (!f) return false;
-	char line[1200], file[1024] = "";
-	long sector = 0, offset = 0;
-	while (fgets(line, sizeof line, f)) {
-		/* track, start, type, sector size, file (in quotes when it has spaces), offset */
-		int track = 0, type = 0, at = 0;
-		long lba = 0, size = 0;
-		if (sscanf(line, "%d %ld %d %ld %n", &track, &lba, &type, &size, &at) < 4 || track != 3 || !at) continue;
-		const char* p = line + at;
-		size_t k = 0;
-		if (*p == '"') {
-			for (++p; *p && *p != '"' && k + 1 < sizeof file; ++p) file[k++] = *p;
-			if (*p == '"') ++p;
-		} else {
-			for (; *p && *p != ' ' && *p != '\t' && *p != '\r' && *p != '\n' && k + 1 < sizeof file; ++p) file[k++] = *p;
-		}
-		file[k] = 0;
-		offset = strtol(p, NULL, 10);
-		sector = size;
-		break;
-	}
+	char line[1200], path[2300];
+	GdTrack t;
+	bool found = false;
+	while (!found && fgets(line, sizeof line, f)) found = gdi_line(gdiPath, line, &t, path, sizeof path) == 3;
 	fclose(f);
-	if (!file[0] || (sector != 2352 && sector != 2048)) return false;
-	char path[2300];
-	const char* slash = strrchr(gdiPath, '/');
-	snprintf(path, sizeof path, "%.*s%s", slash ? (int) (slash - gdiPath + 1) : 0, gdiPath, file);
-	FILE* t = fopen(path, "rb");
-	if (!t) return false;
-	bool ok = !fseek(t, offset + (sector == 2352 ? 16 : 0), SEEK_SET) && fread(head, 1, 256, t) == 256 && !memcmp(head, "SEGA SEGAKATANA", 15);
-	fclose(t);
+	FILE* in = found ? fopen(path, "rb") : NULL;
+	if (!in) return false;
+	bool ok = !fseek(in, t.offset + (t.sectorSize == 2352 ? 16 : 0), SEEK_SET) && fread(head, 1, 256, in) == 256 && !memcmp(head, "SEGA SEGAKATANA", 15);
+	fclose(in);
 	return ok;
 }
 
 /* A GD-ROM's track `index` (from 0) in a .chd's track list: chdman's CHGD
  * lines, CHGT in its oldest (a CD's are CHT2 or CHTR: disc_open's) */
-static bool chd_gd_track(chd_file* chd, int index, char type[32], int* frames, int* pregapKept) {
+static bool chd_gd_track(chd_file* chd, int index, char type[32], int* frames, int* pregapAll, int* pregapKept) {
 	char meta[256] = "", sub[32], pgType[32] = "", pgSub[32];
 	int track = 0, pad = 0, pregap = 0, postgap = 0;
 	uint32_t len = 0;
@@ -366,6 +407,7 @@ static bool chd_gd_track(chd_file* chd, int index, char type[32], int* frames, i
 	           frames, &pad, &pregap, pgType, pgSub, &postgap) < 4)
 		return false;
 	/* (a pregap kept in the file, "V" in PGTYPE, comes before index 01) */
+	*pregapAll = pregap;
 	*pregapKept = pregap > 0 && pgType[0] == 'V' ? pregap : 0;
 	return track == index + 1 && *frames > 0;
 }
@@ -375,8 +417,8 @@ bool disc_is_gdrom(const char* path) {
 	chd_file* chd = dot && !strcasecmp(dot, ".chd") ? chd_opened(path) : NULL;
 	if (!chd) return false;
 	char type[32];
-	int frames, pregap;
-	bool gd = chd_gd_track(chd, 0, type, &frames, &pregap);
+	int frames, pregap, kept;
+	bool gd = chd_gd_track(chd, 0, type, &frames, &pregap, &kept);
 	chd_close(chd);
 	return gd;
 }
@@ -391,10 +433,10 @@ static bool chd_gd_header(chd_file* chd, uint8_t head[256]) {
 	uint32_t at = 0;
 	bool ok = h->hunkbytes && h->hunkbytes % CD_FRAME_SIZE == 0;
 	for (int i = 0; ok && i < 3; ++i) {
-		int frames = 0, pregap = 0;
-		ok = chd_gd_track(chd, i, type, &frames, &pregap);
+		int frames = 0, pregap = 0, kept = 0;
+		ok = chd_gd_track(chd, i, type, &frames, &pregap, &kept);
 		if (i < 2) at += ((uint32_t) frames + CD_TRACK_PADDING - 1) / CD_TRACK_PADDING * CD_TRACK_PADDING;
-		else at += (uint32_t) pregap;
+		else at += (uint32_t) kept;
 	}
 	int data = !strcmp(type, "MODE1_RAW") ? 16 : !strcmp(type, "MODE1") ? 0 : -1;
 	uint8_t* hunk = ok && data >= 0 ? malloc(h->hunkbytes) : NULL;
@@ -511,8 +553,8 @@ bool disc_code_system(const char* discPath, char* out, size_t n, bool* dreamcast
 		chd_file* chd = chd_opened(discPath);
 		if (!chd) return false;
 		char type[32];
-		int frames, pregap;
-		if (chd_gd_track(chd, 0, type, &frames, &pregap)) {
+		int frames, pregap, kept;
+		if (chd_gd_track(chd, 0, type, &frames, &pregap, &kept)) {
 			*dreamcast = true;
 			bool ok = chd_gd_header(chd, head);
 			chd_close(chd);
@@ -542,6 +584,49 @@ bool disc_code_system(const char* discPath, char* out, size_t n, bool* dreamcast
 	}
 	disc_close(d);
 	return ok;
+}
+
+/* A Dreamcast disc opened for its files: all its tracks. A .chd's are placed
+ * as Flycast places them: one after another, each track's pregap before it,
+ * the third at the high-density area's start (the padding up to it counts
+ * in the second's frames). */
+static Disc* gd_open(const char* path) {
+	Disc* d = calloc(1, sizeof *d);
+	if (!d || !(d->gd = calloc(GD_TRACKS_MAX, sizeof *d->gd))) {
+		free(d);
+		return NULL;
+	}
+	d->kind = DISC_GD, d->gdOpen = -1, d->hunkNum = NONE;
+	if (is_gdi(path)) {
+		FILE* f = fopen(path, "r");
+		char line[1200], file[2300];
+		while (f && d->gdN < GD_TRACKS_MAX && fgets(line, sizeof line, f)) {
+			GdTrack* t = &d->gd[d->gdN];
+			if (gdi_line(path, line, t, file, sizeof file) != d->gdN + 1) continue;
+			if (!(t->file = strdup(file))) break;
+			++d->gdN;
+		}
+		if (f) fclose(f);
+	} else if ((d->chd = chd_opened(path))) {
+		const chd_header* h = chd_get_header(d->chd);
+		uint32_t lba = 0, at = 0;
+		char type[32];
+		int frames, pregap, kept;
+		if (h->hunkbytes && h->hunkbytes % CD_FRAME_SIZE == 0) d->framesPerHunk = h->hunkbytes / CD_FRAME_SIZE, d->hunk = malloc(h->hunkbytes);
+		while (d->hunk && d->gdN < GD_TRACKS_MAX && chd_gd_track(d->chd, d->gdN, type, &frames, &pregap, &kept)) {
+			if (kept > frames) break;
+			lba += (uint32_t) pregap;
+			d->gd[d->gdN++] = (GdTrack) { .lba = lba, .frame = at + (uint32_t) kept, .frames = (uint32_t) (frames - kept),
+			                              .data = !strcmp(type, "MODE1_RAW") ? 16 : !strcmp(type, "MODE1") ? 0 : -1 };
+			lba += (uint32_t) (frames - kept);
+			at += ((uint32_t) frames + CD_TRACK_PADDING - 1) / CD_TRACK_PADDING * CD_TRACK_PADDING;
+		}
+	}
+	if (d->gdN < 3) {
+		disc_close(d);
+		return NULL;
+	}
+	return d;
 }
 
 /* the directory entry `name` (no version) in the directory at lba, size */
@@ -584,11 +669,13 @@ static bool find_path(Disc* d, const uint8_t pvd[2048], const char* path, char s
 
 uint8_t* disc_read_file(const char* discPath, const char* path, size_t* n) {
 	*n = 0;
-	Disc* d = disc_open(discPath);
+	Disc* d = is_gdi(discPath) ? NULL : disc_open(discPath);
+	uint32_t area = 0;
+	if (!d && (d = gd_open(discPath))) area = GD_AREA;
 	if (!d) return NULL;
 	uint8_t pvd[2048], *out = NULL;
 	uint32_t lba, size;
-	if (read_sector(d, 16, pvd) && pvd[0] == 1 && !memcmp(pvd + 1, "CD001", 5) &&
+	if (read_sector(d, area + 16, pvd) && pvd[0] == 1 && !memcmp(pvd + 1, "CD001", 5) &&
 	    find_path(d, pvd, path, '/', &lba, &size) && size && size <= 8u * 1024 * 1024 && (out = malloc(size))) {
 		for (uint32_t done = 0; done < size; done += 2048) {
 			uint8_t sec[2048];

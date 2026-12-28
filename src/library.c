@@ -30,6 +30,8 @@
 #include "ra.h"
 #include "haptics.h"
 #include "sound.h"
+#include "discpick.h"
+#include "startvoice.h"
 #include "update.h"
 #include "clocks.h"
 #include "game.h"
@@ -7709,27 +7711,24 @@ static bool ask_discs(Config* cfg, int game, int scroll) {
 	scroll_drop(&listScroll); /* (a finger still on the list: its lift goes to the question) */
 	bool oneState = pageShown && pageStartItem >= GP_STATE && pageStartItem < GP_ACH; /* (a state chosen: it's its own game's) */
 	if (s->names && s->of == 2 && discset_there(s) == 2 && !oneState) {
-		PageAsk a = { .title = tr("Choose disc"), .about = g->name, .n = 2, .sel = discset_in(cfg, s) - 1 };
-		char state[2][1024] = { "", "" };
-		time_t when[2];
-		bool any = false;
-		for (int k = 0; k < 2; ++k) any |= discset_continue(cfg, s->path[k], state[k], sizeof(state[k]), &when[k]);
-		for (int k = 0; k < 2; ++k) {
-			discset_name(s, k + 1, a.key[k], sizeof(a.key[k]));
-			if (state[k][0]) gamepage_when(when[k], a.under[k], sizeof(a.under[k]));
-			else if (any) snprintf(a.under[k], sizeof(a.under[k]), "%s", tr("A new game"));
-			else snprintf(a.under[k], sizeof(a.under[k]), tr("Disc %d"), k + 1);
+		startvoice_ready(discset_lead(s)); /* (its voice, the same on both, read while the player chooses) */
+		int d = disc_pick(cfg, s, g->name, g->code, ask_behind, ask_other);
+		if (!d) {
+			startvoice_stop();
+			return false;
 		}
-		int k = page_ask(&a, ask_behind, ask_other);
-		if (k < 0) return false;
-		snprintf(g->path, sizeof(g->path), "%s", s->path[k]);
-		if (pageShown) snprintf(cfg->loadState, sizeof(cfg->loadState), "%.*s", (int) sizeof(cfg->loadState) - 1, state[k]);
+		char state[1024] = "";
+		time_t when;
+		discset_continue(cfg, s->path[d - 1], state, sizeof(state), &when);
+		snprintf(g->path, sizeof(g->path), "%s", s->path[d - 1]);
+		if (pageShown) snprintf(cfg->loadState, sizeof(cfg->loadState), "%.*s", (int) sizeof(cfg->loadState) - 1, state);
 	}
 	DiscCards* cards = malloc(sizeof(*cards));
 	if (!cards) return true;
 	discset_cards(cfg, s, cards);
 	bool ok = !cards->ask || discset_ask_card(cfg, s, cards, g->name, ask_behind, ask_other);
 	free(cards);
+	if (!ok) startvoice_stop();
 	return ok;
 }
 
@@ -8095,7 +8094,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 			Pointer p;
 			while (ui_next_pointer(&p)) {
 			}
-			if (btn_pressed(B_B) || btn_released(B_HOME)) waiting = -1, logo_pause(false), gamepic_pause(false), wipe_cancel(), cfg->loadState[0] = 0;
+			if (btn_pressed(B_B) || btn_released(B_HOME)) waiting = -1, logo_pause(false), gamepic_pause(false), wipe_cancel(), startvoice_stop(), cfg->loadState[0] = 0;
 			if (waiting >= 0 && wipe_active()) {
 				/* (#95: the start's band, waiting at the left edge for the game's logo) */
 				ui_clear();
@@ -8676,6 +8675,8 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 			 * game's row or tile on the list) */
 			wipe_from_key(ls, pageShown ? gamepage_item_rect(pageStartItem) : tile_rect(&g, chosen, scroll));
 			wipe_start_code(cfg, games[chosen].path, games[chosen].code, true); /* (#95: the band; #267: the game's console) */
+			if (wipe_active()) startvoice_begin(games[chosen].path); /* (#263) */
+			else startvoice_stop();
 			/* (its own jobs first, and nothing else started meanwhile) */
 			logo_pause(true), gamepic_pause(true);
 			logo_front(games[chosen].code, true);

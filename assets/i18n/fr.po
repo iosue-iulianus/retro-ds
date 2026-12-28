@@ -4161,6 +4161,9 @@ msgstr "2 images"
 msgid "A new game"
 msgstr "Nouvelle partie"
 
+msgid "Not started yet"
+msgstr "Pas encore commencé"
+
 msgid "A: a game's page. X: play it straight away. Y: its art (with SteamGridDB on). R2: the buttons at the bottom, list or grid among them, L2 back. START: Settings. SELECT: this help."
 msgstr "A : la page d'un jeu. X : le lancer tout de suite. Y : ses visuels (avec SteamGridDB activé). R2 : les boutons du bas, dont liste ou grille, L2 retour. START : Réglages. SELECT : cette aide."
 

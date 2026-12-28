@@ -4151,6 +4151,9 @@ msgstr "2 幀"
 msgid "A new game"
 msgstr "新遊戲"
 
+msgid "Not started yet"
+msgstr "尚未開始"
+
 msgid "A: a game's page. X: play it straight away. Y: its art (with SteamGridDB on). R2: the buttons at the bottom, list or grid among them, L2 back. START: Settings. SELECT: this help."
 msgstr "A：遊戲的頁面。X：直接開始遊戲。Y：遊戲的圖片（開啟 SteamGridDB 時）。R2：底部按鈕（清單或格狀也在其中），L2 返回。START：設定。SELECT：本說明。"
 

@@ -4151,6 +4151,9 @@ msgstr "2 フレーム"
 msgid "A new game"
 msgstr "はじめから"
 
+msgid "Not started yet"
+msgstr "まだ始めていません"
+
 msgid "A: a game's page. X: play it straight away. Y: its art (with SteamGridDB on). R2: the buttons at the bottom, list or grid among them, L2 back. START: Settings. SELECT: this help."
 msgstr "A: ゲームのページ。X: すぐにプレイ。Y: ゲームのアート (SteamGridDB オン時)。R2: 下のボタン (リストかグリッドもここ)、L2 で戻る。START: 設定。SELECT: このヘルプ。"
 

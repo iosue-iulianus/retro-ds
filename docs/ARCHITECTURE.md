@@ -352,7 +352,13 @@ its RAM, its stick): they are about the core, not about a second screen.
   `disc` prints what it reads; `check_games.py`'s `discs` compares SotN's
   `.chd` and `.pbp` copies (made once, `tools/make_pbp.py`) with its `.cue`.
   And a Dreamcast disc's header (IP.BIN: its product number), from its
-  `.gdi`'s track file or its `.chd` (#195).
+  `.gdi`'s track file or its `.chd` (#195), and its files, on any of its
+  tracks (#263).
+- `discpick.c`, `startvoice.c`, `sap.c` (#263): Resident Evil 2's choice
+  between its two printed discs (`page_ask` drawn its own way), and its
+  voice as it starts: read and decoded on a thread while the player
+  chooses, on a sound device the game then goes on with (Android has one at
+  a time); `wipe_wait_band` waits for it. `make test-sap`.
 - `discset.c` / `discset.h`: a Dreamcast game on more than one disc (#259):
   which files are its discs, the one in the drive, the VMU card they share,
   and a later disc's own states and settings brought to the game. The list

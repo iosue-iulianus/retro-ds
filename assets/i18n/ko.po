@@ -4151,6 +4151,9 @@ msgstr "2프레임"
 msgid "A new game"
 msgstr "새 게임"
 
+msgid "Not started yet"
+msgstr "아직 시작하지 않음"
+
 msgid "A: a game's page. X: play it straight away. Y: its art (with SteamGridDB on). R2: the buttons at the bottom, list or grid among them, L2 back. START: Settings. SELECT: this help."
 msgstr "A: 게임 페이지. X: 바로 플레이. Y: 게임의 아트 (SteamGridDB 켬일 때). R2: 아래 버튼 (목록 또는 격자도 여기), L2로 돌아가기. START: 설정. SELECT: 이 도움말."
 
