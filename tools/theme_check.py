@@ -131,6 +131,8 @@ MARKS = {
     "vmu-cards-menu": "Move to the VMU Pro",
     "vmu-cards-delete": "It's kept in the backups.",
     "disc-cards": "Not now",
+    "disc-pick": "CLAIRE",
+    "disc-pick-second": "Not started yet",
     "disc-change": "Put in Disc 2?",
     "vmu-cards-two": "Use this card",
     "retrodx-style": "Controller style",
@@ -410,6 +412,15 @@ RUNS = [
                   ("disc-change", "the pause menu's Change disc, asking (#259)")],
         "script": ["30 X", "+4 -", "+20 SHOT:disc-cards"] + press("A") + ["+60 -"] + press("HOME") + press("DOWN") + press("DOWN") + press("A") +
                   ["+16 SHOT:disc-change"],
+    },
+    {
+        # Resident Evil 2's number on made-up discs (#263): the two discs to choose from, with pictures of a plain color
+        "name": "disc-pick", "game": "dc", "state": "list", "env": {"RETRODS_NOW": "1798400000"}, "settings": {"save_dir": "", "game_start_animation": "off"},
+        "fill_discs": {"sets": [{"name": "A Resident Evil 2 Test", "i": "T1205N", "of": 2, "discs": [1, 2], "states": {"1": ["auto"]},
+                                 "colors": {"1": [200, 60, 60], "2": [60, 90, 200]}}]},
+        "pages": [("disc-pick", "Resident Evil 2: Leon's disc or Claire's (#263), Leon's chosen"),
+                  ("disc-pick-second", "the same, Claire's chosen")],
+        "script": ["30 X", "+4 -", "+20 SHOT:disc-pick"] + press("RIGHT") + ["+16 SHOT:disc-pick-second"],
     },
     {
         # the VMU cards page for the same game: a tab for each disc's card, a save's menu on the one not used

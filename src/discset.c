@@ -22,9 +22,10 @@
 static const char* const re2[] = { "Leon", "Claire" };
 static const struct {
 	const char* product;
+	const char* title;
 	const char* const* names;
 	int n;
-} ownGames[] = { { "T1205N", re2, 2 } };
+} ownGames[] = { { "T1205N", "Resident Evil 2", re2, 2 } };
 
 /* ---------------------------------------------------------------- the sets */
 
@@ -44,9 +45,9 @@ bool discset_add(const DiscSet* s) {
 	}
 	DiscSet* d = &sets[nSets];
 	*d = *s;
-	d->names = NULL;
+	d->names = NULL, d->title = NULL;
 	for (size_t i = 0; i < sizeof(ownGames) / sizeof(ownGames[0]); ++i)
-		if (!strcmp(ownGames[i].product, d->product) && ownGames[i].n == d->of) d->names = ownGames[i].names;
+		if (!strcmp(ownGames[i].product, d->product) && ownGames[i].n == d->of) d->names = ownGames[i].names, d->title = ownGames[i].title;
 	if (!disc_dc_card(discset_lead(d), d->card, sizeof(d->card))) snprintf(d->card, sizeof(d->card), "%.15s.A1.bin", d->product);
 	++nSets;
 	return true;
@@ -149,6 +150,10 @@ const char* discset_name(const DiscSet* s, int disc, char* out, size_t n) {
 	if (s->names && disc >= 1 && disc <= s->of) snprintf(out, n, "%s", s->names[disc - 1]);
 	else snprintf(out, n, tr("Disc %d"), disc);
 	return out;
+}
+
+const char* discset_title(const DiscSet* s) {
+	return s->title ? s->title : "";
 }
 
 const char* discset_code(const DiscSet* s, int disc, char out[16]) {
@@ -392,6 +397,15 @@ bool discset_continue(const Config* cfg, const char* path, char* state, size_t n
 		if (!stat(p->slot[i], &st) && (!found || st.st_mtime > *when)) found = true, *when = st.st_mtime, snprintf(state, n, "%s", p->slot[i]);
 	free(p);
 	return found;
+}
+
+bool discset_played(const Config* cfg, const char* path, time_t* when) {
+	char base[256], file[1300], v[40], state[1024];
+	base_of(path, base, sizeof(base));
+	snprintf(file, sizeof(file), "%s/%s.played", cfg->stateDir, base);
+	long long last = kv_get(file, "last", v, sizeof(v)) ? atoll(v) : 0;
+	*when = (time_t) last;
+	return last > 0 || discset_continue(cfg, path, state, sizeof(state), when);
 }
 
 int discset_start(const Config* cfg, const DiscSet* s) {

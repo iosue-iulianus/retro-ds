@@ -89,14 +89,15 @@ SDL_Rect page_question(int scr, const char* title, const char* why, const char* 
  * under each ("" for none), the one chosen first. behind draws the list's
  * screen under it, other the other screen, which stays as it was but for
  * its hints (both NULL: black, a game started without the list). Returns
- * the key, or -1 when it's put off (B, or RetroDS closing). Data only, so a
- * game's own way of asking (#263) can take its place. */
+ * the key, or -1 when it's put off (B, or RetroDS closing). */
 #define PAGE_ASK_KEYS 3
-typedef struct {
+typedef struct PageAsk {
 	const char *title, *why, *note;
 	const char* about; /* the game it's asked for, for the log: its name can be a whole file name, too long for a title */
 	int n, sel;
 	char key[PAGE_ASK_KEYS][64], under[PAGE_ASK_KEYS][96];
+	/* NULL: the box and its keys; else drawn its own way (discpick.c), saying where each is touched */
+	void (*draw)(int scr, const struct PageAsk* a, int sel, SDL_Rect* keys);
 } PageAsk;
 int page_ask(const PageAsk* a, void (*behind)(int scr), void (*other)(int scr));
 

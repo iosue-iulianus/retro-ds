@@ -6,6 +6,7 @@
  * into it; picked at random each time. */
 #include "wipe.h"
 #include "console_launch.h"
+#include "startvoice.h"
 
 #include "brand.h"
 #include "ui.h"
@@ -684,7 +685,8 @@ void wipe_wait_band(void) {
 	if (!animate) return;
 	Uint64 last = 0;
 	anim_sync(true);
-	while (now_s() < fade + pre && !uiQuit) {
+	/* (a game's own voice, #263: its last words fall in the wipe) */
+	while ((now_s() < fade + pre || startvoice_holds(wipeLen)) && !uiQuit) {
 		frame();
 		frame_wait(&last);
 	}

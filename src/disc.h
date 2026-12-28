@@ -45,7 +45,7 @@ bool disc_dc_set(const char* discPath, char product[16], int* disc, int* of);
  * be read or has no number. */
 bool disc_dc_card(const char* discPath, char* out, size_t n);
 
-/* A file on the disc's data track by its path ("BIN/F_TITLE0.BIN", any
+/* A file on the disc's data track (a Dreamcast disc's: on any of its game's tracks) by its path ("BIN/F_TITLE0.BIN", any
  * case, no version), malloc'd (*n its size, up to 8 MB); NULL if it
  * isn't there or can't be read. */
 uint8_t* disc_read_file(const char* discPath, const char* path, size_t* n);
