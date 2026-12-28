@@ -13,4 +13,6 @@
 FILE_IN(con3dDreamcast, "dreamcast.con");
 FILE_IN(con3dPlaystation, "playstation.con");
 FILE_IN(con3dSnesUs, "super-nintendo-us.con");
+FILE_IN(con3dXbox, "xbox-prototype.con");
 FILE_IN(con3dRoom, "light.con");
+FILE_IN(con3dLoft, "loft.con");

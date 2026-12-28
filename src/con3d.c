@@ -14,15 +14,15 @@
 
 SDL_Surface* image_load_mem(const unsigned char* data, size_t size); /* image.c */
 
-const float con3dGlow[CON_COUNT][3] = { { 0.9047f, 0.1714f, 0.0103f }, { 0.0284f, 0.1529f, 1.f }, { 0.7454f, 0.0052f, 0.0137f } };
-const float con3dLight[CON_COUNT][3] = { { 1.f, 0.1441f, 0.0024f }, { 0.0356f, 1.f, 0.1221f }, { 1.f, 0.0103f, 0.0103f } };
+const float con3dGlow[CON_COUNT][3] = { { 0.9047f, 0.1714f, 0.0103f }, { 0.0284f, 0.1529f, 1.f }, { 0.7454f, 0.0052f, 0.0137f }, { 0.0742f, 1.f, 0.0423f } };
+const float con3dLight[CON_COUNT][3] = { { 1.f, 0.1441f, 0.0024f }, { 0.0356f, 1.f, 0.1221f }, { 1.f, 0.0103f, 0.0103f }, { 1.f, 1.f, 1.f } };
 
 /* ---- a console's file ---- */
 #define MAX_PARTS 8
 #define MAX_MATERIALS 24
 #define MAX_PICTURES 8
 #define MAX_DRAWS 32
-enum { K_PLAIN, K_PICTURE, K_LIGHT, K_FOLD };
+enum { K_PLAIN, K_PICTURE, K_LIGHT, K_FOLD, K_CORE, K_WORN };
 typedef struct {
 	char name[16];
 	float pivot[3];
@@ -100,7 +100,10 @@ static bool read_model(Model* m, const unsigned char* b, const unsigned char* en
 			}
 	}
 	for (int c = 0; c < 3; ++c) m->lightTop[c] = (lo[c] + hi[c]) / 2;
-	if (m->disc >= 0) m->lightTop[1] = hi[1] - 0.01f;
+	bool front = false; /* (the Xbox's core, on its front) */
+	for (int i = 0; i < m->materials; ++i) front |= m->material[i].kind == K_CORE;
+	if (front) m->lightTop[2] = hi[2];
+	else if (m->disc >= 0) m->lightTop[1] = hi[1] - 0.01f;
 	const unsigned char* q = b + 16 + packed;
 	for (int i = 0; i < m->pictures; ++i) {
 		if (end - q < 4 || u32(q) > (size_t) (end - q) - 4) return false;
@@ -213,13 +216,13 @@ enum { U_BASE = 1, U_ORM, U_NORMAL, U_ROOM, U_SHADOW, U_LAST };
 #define SHADOW_FAR 7.5f
 typedef struct {
 	GLuint id;
-	GLint view, model, eye, lightView, color, surface, surface2, emit, glow, glowAt, exposure, has, soft;
+	GLint view, model, eye, lightView, color, surface, surface2, emit, glow, glowAt, exposure, has, soft, roomSize, lamp, slot, uvWide, rooms, soften;
 } Program;
 static struct {
 	SDL_Renderer* ren;
 	bool ready, unusable;
 	Program shade, depth, flat, show;
-	GLuint room, white, shadowTex, shadowFb, shadowRb;
+	GLuint room, loft, white, shadowTex, shadowFb, shadowRb;
 	int roomW, roomH, roomN;
 	GLuint sceneTex, sceneFb, sceneRb, msFb, msColor, msDepth;
 	int w, h, samples;
@@ -229,8 +232,65 @@ static struct {
 } g;
 static double lastMs;
 
+/* the Xbox's room, larger, its chrome shows it (make_consoles.py's loft): all eight of its
+ * pictures one size, a row of them on the GPU. Slow, so where the console is read */
+#define LOFT_W 512
+#define LOFT_H 256
+#define LOFT_N 8
+static unsigned char* loftPx; /* (gone once the GPU has it) */
+static void read_loft(void) {
+	const unsigned char* f = con3dLoft;
+	size_t all = 0;
+	for (int k = 0; k < LOFT_N; ++k) all += (size_t) LOFT_W * LOFT_H * 4 >> (k < 2 ? 0 : k == 2 ? 2 : 4);
+	uLongf size = all;
+	unsigned char* b = malloc(all);
+	unsigned char* o = malloc((size_t) LOFT_W * LOFT_H * LOFT_N * 4);
+	if (b && o && !memcmp(f, "RDSLIT2", 8) && u32(f + 8) == LOFT_W && u32(f + 12) == LOFT_H && u32(f + 16) == LOFT_N && uncompress(b, &size, f + 24, u32(f + 20)) == Z_OK && size == all) {
+		const unsigned char* q = b;
+		for (int k = 0; k < LOFT_N; ++k) {
+			int by = k < 2 ? 1 : k == 2 ? 2 : 4, w = LOFT_W / by, h = LOFT_H / by;
+			unsigned char* to = o + (size_t) k * LOFT_W * LOFT_H * 4;
+			float* small = malloc((size_t) w * h * 3 * sizeof(float));
+			if (!small) break;
+			for (int y = 0; y < h; ++y) {
+				unsigned char v[4] = { 0 };
+				for (int x = 0; x < w; ++x) {
+					for (int c = 0; c < 4; ++c) v[c] = (unsigned char) (v[c] + q[((size_t) c * h + y) * w + x]);
+					if (by == 1) memcpy(to + ((size_t) y * w + x) * 4, v, 4);
+					for (int c = 0; c < 3; ++c) small[((size_t) y * w + x) * 3 + c] = (float) v[c] * v[3];
+				}
+			}
+			q += (size_t) w * h * 4;
+			/* (a smaller one up to size, smoothly, round the seam too) */
+			for (int y = 0; by > 1 && y < LOFT_H; ++y) {
+				float fy = SDL_clamp((y + 0.5f) / by - 0.5f, 0, (float) (h - 1));
+				int y0 = (int) fy, y1 = SDL_min(y0 + 1, h - 1);
+				for (int x = 0; x < LOFT_W; ++x) {
+					float fx = (x + 0.5f) / by - 0.5f + w, rgb[3], most = 1;
+					int x0 = (int) fx, x1 = (x0 + 1) % w;
+					float ty = fy - y0, tx = fx - x0;
+					x0 %= w;
+					for (int c = 0; c < 3; ++c) {
+						float up = small[(y0 * w + x0) * 3 + c] * (1 - tx) + small[(y0 * w + x1) * 3 + c] * tx, low = small[(y1 * w + x0) * 3 + c] * (1 - tx) + small[(y1 * w + x1) * 3 + c] * tx;
+						rgb[c] = up * (1 - ty) + low * ty, most = SDL_max(most, rgb[c]);
+					}
+					float m = SDL_clamp(ceilf(most / 255 / 8) * 8, 8, 255);
+					unsigned char* d = to + ((size_t) y * LOFT_W + x) * 4;
+					for (int c = 0; c < 3; ++c) d[c] = (unsigned char) SDL_min(255, rgb[c] / m + 0.5f);
+					d[3] = (unsigned char) m;
+				}
+			}
+			free(small);
+		}
+		loftPx = o, o = NULL;
+	} else {
+		fprintf(stderr, "console: the Xbox's room couldn't be read\n");
+	}
+	free(b), free(o);
+}
+
 void con3d_read(int kind) {
-	static const unsigned char* const file[CON_COUNT][2] = { { con3dDreamcast, con3dDreamcastEnd }, { con3dPlaystation, con3dPlaystationEnd }, { con3dSnesUs, con3dSnesUsEnd } };
+	static const unsigned char* const file[CON_COUNT][2] = { { con3dDreamcast, con3dDreamcastEnd }, { con3dPlaystation, con3dPlaystationEnd }, { con3dSnesUs, con3dSnesUsEnd }, { con3dXbox, con3dXboxEnd } };
 	if (kind < 0 || kind >= CON_COUNT) return;
 	if (!readLock) readLock = SDL_CreateMutex();
 	SDL_LockMutex(readLock);
@@ -238,6 +298,7 @@ void con3d_read(int kind) {
 	if (m->given && !g.up[kind]) free_model(m); /* (given to a context that's gone) */
 	if (!m->read && !m->failed) {
 		Uint64 t = SDL_GetPerformanceCounter();
+		if (kind == CON_XBOX && !loftPx && !g.loft) read_loft();
 		if (read_model(m, file[kind][0], file[kind][1])) {
 			m->read = true;
 			fprintf(stderr, "console: %d read, %d triangles, in %.0f ms\n", kind, m->indices / 3, (double) (SDL_GetPerformanceCounter() - t) * 1000. / (double) SDL_GetPerformanceFrequency());
@@ -260,11 +321,11 @@ static bool load_gl(void) {
 
 static const char vertexShade[] =
     "attribute vec3 aPos; attribute vec3 aNormal; attribute vec4 aTangent; attribute vec2 aUv;\n"
-    "uniform mat4 uView, uModel, uLightView;\n"
+    "uniform mat4 uView, uModel, uLightView; uniform float uUvWide;\n"
     "varying highp vec3 vAt; varying highp vec3 vN; varying highp vec4 vT; varying highp vec2 vUv; varying highp vec4 vL;\n"
     "void main() {\n"
     "  vec4 at = uModel * vec4(aPos * 2.0, 1.0);\n"
-    "  vAt = at.xyz; vN = mat3(uModel) * aNormal; vT = vec4(mat3(uModel) * aTangent.xyz, aTangent.w); vUv = aUv * 2.0;\n"
+    "  vAt = at.xyz; vN = mat3(uModel) * aNormal; vT = vec4(mat3(uModel) * aTangent.xyz, aTangent.w); vUv = aUv * uUvWide;\n"
     "  vL = uLightView * at; gl_Position = uView * at;\n"
     "}\n";
 
@@ -273,7 +334,9 @@ static const char fragmentShade[] =
     "precision highp float; precision highp int;\n"
     "varying vec3 vAt; varying vec3 vN; varying vec4 vT; varying vec2 vUv; varying vec4 vL;\n"
     "uniform sampler2D uBase, uOrm, uNormal, uRoom, uShadow;\n"
-    "uniform vec3 uEye, uEmit, uGlow, uGlowAt; uniform vec4 uColor, uSurface, uSurface2; uniform float uExposure; uniform vec4 uHas;\n"
+    "uniform vec3 uEye, uEmit, uGlow, uGlowAt; uniform vec4 uColor, uSurface, uSurface2; uniform float uExposure, uSlot; uniform vec4 uHas, uLamp;\n"
+    "uniform vec4 uRoomSize;\n" /* one room's rows, the picture's, how bright, rooms for each 1 of roughness */
+    "uniform float uRooms, uSoft;\n" /* the last of them; the glow's least roughness */
     "const float PI = 3.14159265;\n"
     "vec3 linear(vec3 c) { return mix(pow((c + 0.055) / 1.055, vec3(2.4)), c / 12.92, step(c, vec3(0.04045))); }\n"
     "vec3 srgb(vec3 c) { return mix(1.055 * pow(max(c, 0.0), vec3(1.0 / 2.4)) - 0.055, c * 12.92, step(c, vec3(0.0031308))); }\n"
@@ -285,13 +348,13 @@ static const char fragmentShade[] =
     "  return clamp(mat3(1.60475, -0.10208, -0.00327, -0.53108, 1.10813, -0.07276, -0.07367, -0.00605, 1.07602) * c, 0.0, 1.0);\n"
     "}\n"
     "vec3 roomAt(vec2 uv, float level) {\n"
-    "  vec4 c = texture2D(uRoom, vec2(uv.x, (level + clamp(uv.y, 0.5 / 32.0, 31.5 / 32.0)) / 8.0));\n"
+    "  vec4 c = texture2D(uRoom, vec2(uv.x, (level * uRoomSize.x + clamp(uv.y * uRoomSize.x, 0.5, uRoomSize.x - 0.5)) / uRoomSize.y));\n"
     "  return c.rgb * c.a * 16.0;\n"
     "}\n"
     "vec3 room(vec3 d, float rough) {\n"
     "  vec2 uv = vec2(atan(d.x, -d.z) / (2.0 * PI) + 0.5, acos(clamp(d.y, -1.0, 1.0)) / PI);\n"
-    "  float l = clamp(rough, 0.0, 1.0) * 5.0, f = floor(l);\n"
-    "  return mix(roomAt(uv, f), roomAt(uv, min(f + 1.0, 5.0)), l - f) * 0.42;\n"
+    "  float l = min(rough * uRoomSize.w, uRooms), f = floor(l);\n"
+    "  return mix(roomAt(uv, f), roomAt(uv, min(f + 1.0, uRooms)), l - f) * uRoomSize.z;\n"
     "}\n"
     "vec2 dfg(float nv, float rough) {\n"
     "  vec4 r = rough * vec4(-1.0, -0.0275, -0.572, 0.022) + vec4(1.0, 0.0425, 1.04, -0.04);\n"
@@ -322,13 +385,14 @@ static const char fragmentShade[] =
     "  return s / 9.0;\n"
     "}\n"
     "void main() {\n"
+    "  if (vAt.y < uSlot) discard;\n"
     "  vec4 base = uColor;\n"
     "  if (uHas.x > 0.5) { vec4 c = texture2D(uBase, vUv); base *= vec4(linear(c.rgb), c.a); }\n"
     "  float rough = uSurface.x, metal = uSurface.y, shade = 1.0;\n"
     "  if (uHas.y > 0.5) { vec3 o = texture2D(uOrm, vUv).rgb; rough *= o.g; metal *= o.b; shade = (o.r - 1.0) * uSurface2.y + 1.0; }\n"
     "  vec3 v = normalize(uEye - vAt), n0 = normalize(vN); if (!gl_FrontFacing) n0 = -n0; vec3 n = n0;\n"
-    "  if (uHas.z > 0.5) {\n"
-    "    vec3 m = texture2D(uNormal, vUv).rgb * 2.0 - 1.0, t = normalize(vT.xyz), b = cross(normalize(vN), t) * sign(vT.w); if (!gl_FrontFacing) { t = -t; b = -b; }\n"
+    "  if (uHas.z > 0.0) {\n"
+    "    vec3 m = texture2D(uNormal, vUv).rgb * 2.0 - 1.0; m.xy *= uHas.z; vec3 t = normalize(vT.xyz), b = cross(normalize(vN), t) * sign(vT.w); if (!gl_FrontFacing) { t = -t; b = -b; }\n"
     "    n = normalize(t * m.x + b * m.y + n0 * m.z);\n"
     "  }\n"
     "#ifdef GL_OES_standard_derivatives\n"
@@ -341,13 +405,13 @@ static const char fragmentShade[] =
     "  float coat = uSurface.z, coatRough = min(max(uSurface.w, 0.0525) + more, 1.0);\n"
     "  vec3 dif = vec3(0.0), spec = vec3(0.0), top = vec3(0.0);\n"
     /* the lamp above, and the glow's own */
-    "  vec3 l = normalize(vec3(-1.6, 3.2, 1.8)); float nl = clamp(dot(n, l), 0.0, 1.0); vec3 e = vec3(1.5 * nl * lit(n0, l));\n"
+    "  vec3 l = normalize(uLamp.xyz); float nl = clamp(dot(n, l), 0.0, 1.0); vec3 e = vec3(uLamp.w * nl * lit(n0, l));\n"
     "  dif += e * diffuse / PI; spec += e * schlick(f0, f90, l, v) * shine(n, l, v, rough);\n"
-    "  if (coat > 0.0) top += vec3(1.5 * clamp(dot(n0, l), 0.0, 1.0)) * schlick(vec3(0.04), 1.0, l, v) * shine(n0, l, v, coatRough);\n"
+    "  if (coat > 0.0) top += vec3(uLamp.w * clamp(dot(n0, l), 0.0, 1.0)) * schlick(vec3(0.04), 1.0, l, v) * shine(n0, l, v, coatRough);\n"
     "  vec3 to = uGlowAt - vAt; float far = length(to); l = to / max(far, 1e-4);\n"
     "  float fall = clamp(1.0 - pow(far / 3.0, 4.0), 0.0, 1.0); fall *= fall / max(far * far, 0.01);\n"
     "  e = uGlow * fall * clamp(dot(n, l), 0.0, 1.0);\n"
-    "  dif += e * diffuse / PI; spec += e * schlick(f0, f90, l, v) * shine(n, l, v, max(rough, 0.32));\n" /* (never a hard spot of it: the owner's clip had one on the PlayStation's lid) */
+    "  dif += e * diffuse / PI; spec += e * schlick(f0, f90, l, v) * shine(n, l, v, max(rough, uSoft));\n" /* (never a hard spot of it: the owner's clip had one on the PlayStation's lid) */
     /* the room */
     "  float nv = clamp(dot(n, v), 0.0, 1.0); vec3 round = room(n, 1.0);\n"
     "  vec2 ab = dfg(nv, rough); vec3 one = f0 * ab.x + f90 * ab.y; float ess = ab.x + ab.y; vec3 avg = f0 + (1.0 - f0) * 0.047619;\n"
@@ -356,7 +420,7 @@ static const char fragmentShade[] =
     "  float so = clamp(pow(nv + shade, exp2(-16.0 * rough - 1.0)) - 1.0 + shade, 0.0, 1.0);\n"
     "  dif += diffuse * (1.0 - max(max(all.r, all.g), all.b)) * round * shade;\n"
     "  spec += (room(r, rough) * one + many * round) * so;\n"
-    "  vec3 c = dif + spec + uEmit;\n"
+    "  vec3 c = dif + spec + (uHas.w > 0.5 ? linear(texture2D(uNormal, vUv).rgb) * uEmit : uEmit);\n"
     "  if (coat > 0.0) {\n"
     "    float cv = clamp(dot(n0, v), 0.0, 1.0); vec2 cd = dfg(cv, coatRough); float cf = 0.04 * cd.x + cd.y;\n"
     "    top += room(normalize(mix(reflect(-v, n0), n0, coatRough * coatRough)), coatRough) * cf;\n"
@@ -366,11 +430,11 @@ static const char fragmentShade[] =
     "}\n";
 
 static const char vertexDepth[] =
-    "attribute vec3 aPos; uniform mat4 uView, uModel; varying highp float vZ;\n"
-    "void main() { gl_Position = uView * uModel * vec4(aPos * 2.0, 1.0); vZ = gl_Position.z * 0.5 + 0.5; }\n";
+    "attribute vec3 aPos; uniform mat4 uView, uModel; varying highp float vZ, vY;\n"
+    "void main() { vec4 at = uModel * vec4(aPos * 2.0, 1.0); vY = at.y; gl_Position = uView * at; vZ = gl_Position.z * 0.5 + 0.5; }\n";
 static const char fragmentDepth[] =
-    "precision highp float; varying float vZ;\n"
-    "void main() { vec4 c = fract(clamp(vZ, 0.0, 0.99999) * vec4(1.0, 255.0, 65025.0, 16581375.0)); gl_FragColor = c - vec4(c.yzw / 255.0, 0.0); }\n";
+    "precision highp float; varying float vZ, vY; uniform float uSlot;\n"
+    "void main() { if (vY < uSlot) discard; vec4 c = fract(clamp(vZ, 0.0, 0.99999) * vec4(1.0, 255.0, 65025.0, 16581375.0)); gl_FragColor = c - vec4(c.yzw / 255.0, 0.0); }\n";
 
 /* a soft round light: on the ground, and round the power light */
 static const char vertexFlat[] =
@@ -435,6 +499,7 @@ static bool program(Program* p, const char* vs, const char* fs, const char* what
 #define AT(field, name) p->field = gl.glGetUniformLocation(p->id, name)
 	AT(view, "uView"), AT(model, "uModel"), AT(eye, "uEye"), AT(lightView, "uLightView"), AT(color, "uColor"), AT(surface, "uSurface"), AT(surface2, "uSurface2");
 	AT(emit, "uEmit"), AT(glow, "uGlow"), AT(glowAt, "uGlowAt"), AT(exposure, "uExposure"), AT(has, "uHas");
+	AT(roomSize, "uRoomSize"), AT(lamp, "uLamp"), AT(slot, "uSlot"), AT(uvWide, "uUvWide"), AT(rooms, "uRooms"), AT(soften, "uSoft");
 #undef AT
 	gl.glUseProgram(p->id);
 	static const struct { const char* name; int unit; } unit[] = { { "uBase", U_BASE }, { "uOrm", U_ORM }, { "uNormal", U_NORMAL }, { "uRoom", U_ROOM }, { "uShadow", U_SHADOW } };
@@ -552,6 +617,7 @@ static bool upload(int kind) {
 	for (int i = 0; i < m->pictures; ++i) {
 		g.pic[kind][i] = surface_texture(U_BASE, m->picture[i], true, true);
 	}
+	if (kind == CON_XBOX && loftPx) g.loft = texture(U_ROOM, LOFT_W, LOFT_H * LOFT_N, loftPx, false, true), free(loftPx), loftPx = NULL;
 	gl.glGenBuffers(2, g.buf[kind]);
 	gl.glBindBuffer(GL_ARRAY_BUFFER, g.buf[kind][0]), gl.glBufferData(GL_ARRAY_BUFFER, (GLsizeiptr) (m->corners * sizeof(Corner)), m->corner, GL_STATIC_DRAW);
 	gl.glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, g.buf[kind][1]), gl.glBufferData(GL_ELEMENT_ARRAY_BUFFER, (GLsizeiptr) (m->indices * sizeof(Uint16)), m->index, GL_STATIC_DRAW);
@@ -656,12 +722,21 @@ static void soft_light(const Mat* view, const float at[4][3], const float color[
 
 /* the light on the ground, or behind what's alone. (Each the color of its band; purer and brighter
  * than the glow on the console, or it's dark and the Dreamcast's brown: the owner, Dec 27, 2026) */
-static const float con3dBelow[CON_COUNT][3] = { { 1.2f, 0.103f, 0 }, { 0.0284f, 0.1529f, 1.f }, { 0.7454f, 0.0052f, 0.0137f } };
+static const float con3dBelow[CON_COUNT][3] = { { 1.2f, 0.103f, 0 }, { 0.0284f, 0.1529f, 1.f }, { 0.7454f, 0.0052f, 0.0137f }, { 0.0284f, 0.6308f, 0.0144f } };
+/* where the ground is, how far its glow reaches and how strong it is; how large the glow round the light */
+static const float con3dGround[CON_COUNT][4] = { { -0.7225f, 4.2f, 2.3f, 0.17f }, { -0.215f, 4.2f, 2.3f, 0.17f }, { -0.285f, 4.2f, 2.3f, 0.17f }, { -0.687f, 4.5f, 1, 0.575f } };
+
+/* below it, a disc on its way in isn't seen */
+static float slot_at(const Model* m, const Draw* d, const Con3DPose* p) {
+	return (int) d->part == m->disc && p->slot > 0 && !p->alone ? p->slot : -99;
+}
 
 static void draw_scene(const Con3DPose* p, float aspect) {
 	const Model* m = &models[p->kind];
 	/* the shadow the lamp above casts */
-	static const float lamp[3] = { -1.6f, 3.2f, 1.8f }, zero[3] = { 0, 0, 0 };
+	bool loft = p->kind == CON_XBOX && !p->alone && g.loft; /* (the Xbox has light of its own: its chrome is what's round it, #277) */
+	const float lamp[4] = { loft ? -1.8f : -1.6f, loft ? 2.6f : 3.2f, loft ? 3 : 1.8f, loft ? 1.6f : 1.5f };
+	static const float zero[3] = { 0, 0, 0 };
 	float right[3], up[3];
 	Mat ortho = { { 1 / 1.6f, 0, 0, 0, 0, 1 / 1.6f, 0, 0, 0, 0, -2 / (SHADOW_FAR - SHADOW_NEAR), 0, 0, 0, -(SHADOW_FAR + SHADOW_NEAR) / (SHADOW_FAR - SHADOW_NEAR), 1 } };
 	Mat lightView = mul(ortho, look_at(lamp, zero, right, up));
@@ -680,12 +755,13 @@ static void draw_scene(const Con3DPose* p, float aspect) {
 		if (!part_shown(m, (int) d->part, p) || m->material[d->material].kind == K_FOLD) continue;
 		Mat at = part_at(m, (int) d->part, p);
 		gl.glUniformMatrix4fv(g.depth.model, 1, GL_FALSE, at.m);
+		gl.glUniform1f(g.depth.slot, slot_at(m, d, p));
 		gl.glDrawElements(GL_TRIANGLES, (GLsizei) d->count, GL_UNSIGNED_SHORT, (void*) (size_t) (d->first * 2));
 	}
 	gl.glEnable(GL_BLEND);
 	gl.glBindFramebuffer(GL_FRAMEBUFFER, (GLuint) target);
 	gl.glViewport(port[0], port[1], port[2], port[3]);
-	bind(U_SHADOW, g.shadowTex), bind(U_ROOM, g.room);
+	bind(U_SHADOW, g.shadowTex), bind(U_ROOM, loft ? g.loft : g.room);
 
 	const float n = 0.5f, f = 20, cot = 1 / tanf(15 * (float) M_PI / 180);
 	Mat proj = { { cot / aspect, 0, 0, 0, 0, cot, 0, 0, 0, 0, (f + n) / (n - f), -1, 0, 0, 2 * f * n / (n - f), 0 } };
@@ -696,6 +772,8 @@ static void draw_scene(const Con3DPose* p, float aspect) {
 	float glow[3];
 	for (int c = 0; c < 3; ++c) glow[c] = con3dGlow[p->kind][c] * p->glow;
 	gl.glUniform3fv(g.shade.glow, 1, glow);
+	gl.glUniform4fv(g.shade.lamp, 1, lamp), gl.glUniform1f(g.shade.uvWide, p->kind == CON_XBOX ? 4 : 2);
+	gl.glUniform1f(g.shade.rooms, loft ? 7 : 5), gl.glUniform1f(g.shade.soften, loft ? 0 : 0.32f);
 	corners_bound(p->kind, true);
 	for (int pass = 0; pass < 2; ++pass) { /* (the label last: its round corners are see-through) */
 		for (int i = 0; i < m->draws; ++i) {
@@ -707,6 +785,8 @@ static void draw_scene(const Con3DPose* p, float aspect) {
 			float color[4] = { a->color[0], a->color[1], a->color[2], 1 }, emit[3] = { 0, 0, 0 };
 			if (a->kind == K_LIGHT)
 				for (int c = 0; c < 3; ++c) color[c] *= 1 - 0.97f * p->light, emit[c] = 1.5f * p->light * con3dLight[p->kind][c];
+			if (a->kind == K_CORE)
+				for (int c = 0; c < 3; ++c) color[c] = 0.6f - 0.3f * SDL_min(1, p->light), emit[c] = 0.03f + 0.95f * p->light;
 			/* (a disc alone turns its back: a PlayStation's black, a Dreamcast's a mirror) */
 			bool under = p->alone && a->kind == K_PLAIN && (int) d->part == m->disc;
 			if (under) memcpy(color, p->kind == CON_PLAYSTATION ? (const float[]) { 0.13f, 0.13f, 0.2f } : (const float[]) { 0.55f, 0.53f, 0.62f }, 12);
@@ -715,7 +795,9 @@ static void draw_scene(const Con3DPose* p, float aspect) {
 			if (a->kind == K_FOLD) base = g.fold;
 			if (a->kind == K_PICTURE || a->kind == K_FOLD) color[0] = color[1] = color[2] = base ? 1 : 0.45f;
 			const float surface[4] = { under ? 0.22f : a->rough, under ? 1 : a->metal, a->coat, a->coatRough }, surface2[4] = { a->specular, a->shade, 0, 0 };
-			const float has[4] = { base != 0, a->orm >= 0, a->normal >= 0, 0 };
+			const float has[4] = { base != 0, a->orm >= 0, a->kind == K_CORE || a->normal < 0 ? 0 : a->kind == K_WORN ? 0.25f : 1, a->kind == K_CORE };
+			const float room[4] = { loft ? LOFT_H : 32, loft ? LOFT_H * LOFT_N : 256, !loft ? 0.42f : a->kind == K_PICTURE ? 0.3f : 1, loft ? 10 : 5 };
+			gl.glUniform4fv(g.shade.roomSize, 1, room), gl.glUniform1f(g.shade.slot, slot_at(m, d, p));
 			gl.glUniform4fv(g.shade.color, 1, color), gl.glUniform4fv(g.shade.surface, 1, surface), gl.glUniform4fv(g.shade.surface2, 1, surface2);
 			gl.glUniform3fv(g.shade.emit, 1, emit), gl.glUniform4fv(g.shade.has, 1, has);
 			bind(U_BASE, base ? base : g.white), bind(U_ORM, a->orm >= 0 ? g.pic[p->kind][a->orm] : g.white), bind(U_NORMAL, a->normal >= 0 ? g.pic[p->kind][a->normal] : g.white);
@@ -737,16 +819,23 @@ static void draw_scene(const Con3DPose* p, float aspect) {
 	}
 
 	/* the glow on the ground, and round the power light */
-	static const float under[CON_COUNT] = { -0.7225f, -0.215f, -0.285f };
+	const float* under = con3dGround[p->kind];
 	gl.glDepthMask(GL_FALSE);
 	gl.glBlendFuncSeparate(GL_ONE, GL_ONE, GL_ZERO, GL_ONE);
-	const float y = under[p->kind], s = 4.2f, ground[4][3] = { { -s, y, s }, { s, y, s }, { -s, y, -s }, { s, y, -s } };
-	soft_light(&view, ground, con3dBelow[p->kind], p->floor * 2.3f, p->exposure);
+	const float y = under[0], s = under[1], ground[4][3] = { { -s, y, s }, { s, y, s }, { -s, y, -s }, { s, y, -s } };
+	soft_light(&view, ground, con3dBelow[p->kind], p->floor * under[2], p->exposure);
+	if (p->behind > 0) {
+		/* (upright behind it, facing the camera) */
+		float wall[4][3];
+		for (int i = 0; i < 4; ++i)
+			for (int k = 0; k < 3; ++k) wall[i][k] = (k == 2 ? -1.6f : 0) + (i & 1 ? 3.2f : -3.2f) * right[k] + (i & 2 ? 2.1f : -2.1f) * up[k];
+		soft_light(&view, wall, con3dBelow[p->kind], p->behind, p->exposure);
+	}
 	gl.glDisable(GL_DEPTH_TEST);
 	const float* c = m->lightTop;
 	float ring[4][3];
 	for (int i = 0; i < 4; ++i)
-		for (int k = 0; k < 3; ++k) ring[i][k] = c[k] - (k == 1 ? p->sink : 0) + 0.17f * ((i & 1 ? 1.f : -1.f) * right[k] + (i & 2 ? 1.f : -1.f) * up[k]);
+		for (int k = 0; k < 3; ++k) ring[i][k] = c[k] - (k == 1 ? p->sink : 0) + under[3] * ((i & 1 ? 1.f : -1.f) * right[k] + (i & 2 ? 1.f : -1.f) * up[k]);
 	soft_light(&view, ring, p->kind == CON_PLAYSTATION ? con3dLight[p->kind] : con3dGlow[p->kind], p->halo, p->exposure);
 }
 
@@ -862,6 +951,7 @@ void con3d_keep(int kind) {
 			m->given = true;
 			continue;
 		}
+		if (g.ready && k == CON_XBOX && g.loft) gl.glDeleteTextures(1, &g.loft), g.loft = 0;
 		if (g.ready && g.up[k]) gl.glDeleteTextures(m->pictures, g.pic[k]), gl.glDeleteBuffers(2, g.buf[k]), g.up[k] = false;
 		free_model(m);
 	}

@@ -54,7 +54,7 @@ add_library(main SHARED
 set_target_properties(main PROPERTIES C_STANDARD 11 C_EXTENSIONS ON)
 # the 3D consoles' files, taken in by the assembler (con3d_data.c)
 set_source_files_properties("${S}/con3d_data.c" PROPERTIES COMPILE_DEFINITIONS "CON3D_DIR=\"${RETRODS_ROOT}/assets/consoles\""
-	OBJECT_DEPENDS "${RETRODS_ROOT}/assets/consoles/dreamcast.con;${RETRODS_ROOT}/assets/consoles/playstation.con;${RETRODS_ROOT}/assets/consoles/super-nintendo-us.con;${RETRODS_ROOT}/assets/consoles/light.con")
+	OBJECT_DEPENDS "${RETRODS_ROOT}/assets/consoles/dreamcast.con;${RETRODS_ROOT}/assets/consoles/playstation.con;${RETRODS_ROOT}/assets/consoles/super-nintendo-us.con;${RETRODS_ROOT}/assets/consoles/xbox-prototype.con;${RETRODS_ROOT}/assets/consoles/light.con;${RETRODS_ROOT}/assets/consoles/loft.con")
 set_source_files_properties("${S}/gamepic.c" PROPERTIES COMPILE_DEFINITIONS "LAUNCHBOX_FILE=\"${RETRODS_ROOT}/assets/launchbox.table\""
 	OBJECT_DEPENDS "${RETRODS_ROOT}/assets/launchbox.table")
 target_compile_options(main PRIVATE -Wall -Wextra -Wno-unused-parameter -Wno-missing-field-initializers)
