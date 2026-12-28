@@ -405,7 +405,7 @@ void wipe_start_code(Config* c, const char* rom, const char* code, bool list) {
 	pressReal = SDL_GetPerformanceCounter();
 	timed = true;
 	openMs = 0;
-	animate = strcmp(c->startAnim, "off") && !scripted_off(c) && nScreens >= 1;
+	animate = strcmp(c->startAnim, "none") && !scripted_off(c) && nScreens >= 1;
 	kind = W_START;
 	wipeAt = -1, warmed = pulsing = false;
 	turning = pick_turning(c);
@@ -758,7 +758,7 @@ void wipe_pace(void) {
 void wipe_close(Config* c) {
 	finish();
 	wcfg = c;
-	animate = strcmp(c->startAnim, "off") && !scripted_off(c);
+	animate = strcmp(c->startAnim, "none") && !scripted_off(c);
 	if (!animate) return;
 	fromList = true;
 	turning = pick_turning(c);
@@ -857,7 +857,7 @@ void wipe_setup_end(Config* c, void (*draw)(void)) {
 }
 
 bool wipe_band_across(Config* c, void (*draw)(void), const char* line) {
-	if (!strcmp(c->startAnim, "off") || scripted_off(c) || !nScreens) return false;
+	if (!strcmp(c->startAnim, "none") || scripted_off(c) || !nScreens) return false;
 	finish();
 	wcfg = c;
 	fromList = true;
@@ -893,7 +893,7 @@ bool wipe_band_across(Config* c, void (*draw)(void), const char* line) {
 
 /* ---- closing RetroDS: the band wipes it away, right to left */
 void wipe_exit(Config* c) {
-	if (!strcmp(c->startAnim, "off") || scripted_off(c) || !nScreens) return;
+	if (!strcmp(c->startAnim, "none") || scripted_off(c) || !nScreens) return;
 	finish();
 	wcfg = c;
 	fromList = true;

@@ -22,7 +22,7 @@ void config_defaults(Config* c) {
 	strcpy(c->scale, "4:3");
 	strcpy(c->mapScale, "fit"); /* (the owner, Dec 7, 2026) */
 	strcpy(c->accent, "red");
-	strcpy(c->startAnim, "console"); /* (the owner, Dec 27, 2026: "they are too good") */
+	strcpy(c->startAnim, "random"); /* (the owner, Dec 28, 2026: "so either will play"; Console until then) */
 	strcpy(c->raBannerStyle, "corner"); /* (the owner's defaults, Dec 12, 2026, #84) */
 	strcpy(c->raBannerPos, "top_right");
 	strcpy(c->raPage, "list");
@@ -339,9 +339,8 @@ static bool set_option(Config* c, const char* key, const char* val) {
 	BOOL("left_stick_dpad", leftStickDpad)
 	STR("accent", accent)
 	if (!strcmp(key, "game_start_animation")) {
-		/* (lengths until #273: paced, 1.5, 1, 0.5: Console now. Off stays off) */
-		bool old = !strcmp(val, "paced") || isdigit((unsigned char) val[0]);
-		snprintf(c->startAnim, sizeof(c->startAnim), "%s", old ? "console" : val);
+		/* (Off is "none" since #273; "off" on the command line too) */
+		snprintf(c->startAnim, sizeof(c->startAnim), "%s", !strcmp(val, "off") ? "none" : val);
 		return true;
 	}
 	BOOL("game_start_animation_test", startAnimTest)
@@ -463,6 +462,9 @@ static int load_file(Config* c, const char* path, bool game) {
 			continue;
 		}
 		if (game && cli_has(key)) continue; /* (given on the command line: that wins) */
+		/* saved before #273: a length (paced, 1.5, 1, 0.5) or off, for a band that was all there was.
+		 * Random plays now, for Off too (the owner, Dec 28, 2026); Off chosen since is "none" and stays */
+		if (!strcmp(key, "game_start_animation") && (!strcmp(val, "paced") || !strcmp(val, "off") || isdigit((unsigned char) val[0]))) val = "random";
 		if (!set_option(c, key, val)) {
 			fprintf(stderr, "%s: unknown option '%s'\n", path, key);
 		} else {
@@ -590,7 +592,7 @@ static const SettingChoice chTheme[] = { { "dark", "Dark", 0 }, { "light", "Ligh
 static const SettingChoice chAccent[] = {
 	{ "red", "Red", 0 }, { "purple", "Purple", 0 }, { "blue", "Blue", 0 }, { "teal", "Teal", 0 }, { "green", "Green", 0 }, { "orange", "Orange", 0 }, { "pink", "Pink", 0 },
 };
-static const SettingChoice chStartAnim[] = { { "console", "Console", 0 }, { "disc", "Disc or cartridge", 0 }, { "wipe", "Wipe", 0 }, { "random", "Random", 0 }, { "off", "Off", 0 } };
+static const SettingChoice chStartAnim[] = { { "console", "Console", 0 }, { "disc", "Disc or cartridge", 0 }, { "wipe", "Wipe", 0 }, { "random", "Random", 0 }, { "none", "Off", 0 } };
 static const SettingChoice chRaBanner[] = { { "card", "Card", 0 }, { "pill", "Pill", 0 }, { "corner", "Corner card", 0 } };
 static const SettingChoice chRaBannerPos[] = { { "top_left", "Top left", 0 },       { "top_center", "Top center", 0 },       { "top_right", "Top right", 0 },
                                                { "bottom_left", "Bottom left", 0 }, { "bottom_center", "Bottom center", 0 }, { "bottom_right", "Bottom right", 0 } };

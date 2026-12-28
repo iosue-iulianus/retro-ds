@@ -331,7 +331,7 @@
   {
    "id": "app-start-wipe-default",
    "rules": [],
-   "expect": "#273: Game start animation as it is unless the player sets another (Console) on a device that can't draw in 3D (this run's renderer): Wipe plays, the color band alone, 1 s from the press to its end, 0.62 s to the band and 0.38 s wiping.",
+   "expect": "#273: Game start animation as it is unless the player sets another (Random) on a device that can't draw in 3D (this run's renderer): Wipe plays, the color band alone, 1 s from the press to its end, 0.62 s to the band and 0.38 s wiping.",
    "state": "list",
    "settings": {
     "game_start_animation_test": 1
@@ -382,6 +382,7 @@
    "rules": [],
    "state": "list",
    "settings": {
+    "game_start_animation": "console",
     "game_start_animation_test": 1
    },
    "env": {
@@ -427,6 +428,7 @@
    "rules": [],
    "state": "list",
    "settings": {
+    "game_start_animation": "console",
     "game_start_animation_test": 1,
     "swap": 1
    },
@@ -587,30 +589,10 @@
    ]
   },
   {
-   "id": "app-start-old-length",
+   "id": "app-start-saved",
    "rules": [],
-   "state": "list",
-   "settings": {
-    "game_start_animation": "0.5",
-    "game_start_animation_test": 1
-   },
-   "env": {
-    "SDL_RENDER_DRIVER": "opengles2"
-   },
-   "golden": [],
-   "script": [
-    "30 X",
-    "+1 -",
-    "150 SHOT:lit"
-   ],
-   "expect": "#273: a length kept from before (0.5 s; Paced to loading, 1.5 s and 1 s the same) is Console now: the cartridge in the Super Nintendo, lit.",
-   "checks": [
-    {
-     "type": "log",
-     "what": "the console",
-     "match": "start: the game's console, 2\\.22 s, then the band"
-    }
-   ],
+   "check": "startsaved",
+   "expect": "#273: what prefs.cfg has saved for Game start animation. From before 2.1, a length (Paced to loading, 0.5 s...) or Off: Random. Off chosen since: nothing plays, and the game starts. Wipe: the band.",
    "never_log": []
   },
   {
@@ -630,7 +612,7 @@
     "+1 -",
     "40 SHOT:game"
    ],
-   "expect": "#273: Off, kept from before too: straight into the game, no console and no band.",
+   "expect": "#273: Off: straight into the game, no console and no band.",
    "checks": [
     {
      "type": "no_log",
@@ -650,6 +632,7 @@
    "rules": [],
    "state": "fresh",
    "settings": {
+    "game_start_animation": "console",
     "game_start_animation_test": 1
    },
    "env": {

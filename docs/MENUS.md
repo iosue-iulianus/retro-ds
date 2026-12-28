@@ -490,15 +490,15 @@ key are on Integrations (#90); RetroAchievements' look is its own group,
 
 | | A game starting | A game closing |
 |---|---|---|
-| **Console** (the default) | its console, the disc or cartridge going in (below) | the same undone |
+| **Console** | its console, the disc or cartridge going in (below) | the same undone |
 | **Disc or cartridge** | that alone, large, without the console | the band back to it, then it faces the player and is pulled off screen |
 | **Wipe** | the color band alone, 1 s, from the key the game was started with | the band back |
-| **Random** | Console, or Disc or cartridge | the one it started with |
+| **Random** (the default) | Console, or Disc or cartridge | the one it started with |
 | **Off** | straight into the game | straight to the list |
 
 Where the device can't draw in 3D (no OpenGL ES 2), Wipe plays, but for Off.
-The lengths it had until 2.1 (Paced to loading, 1.5 s, 1 s, 0.5 s) read as
-Console; Off stays Off. RetroDS closing is the band, whatever plays for
+What was saved before 2.1, a length (Paced to loading, 1.5 s, 1 s, 0.5 s) or
+Off, reads as Random; Off chosen since is saved as `none` and stays. RetroDS closing is the band, whatever plays for
 games, and nothing with Off. Y on the game
 list with SteamGridDB on and no key opens it at the key's row.
 

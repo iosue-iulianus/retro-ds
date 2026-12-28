@@ -538,10 +538,12 @@ The menus as they are today are `docs/MENUS.md`; this is why.
   the start, "wipe back, power off, remove cartridge or disc, spin the
   console and fade away", clockwise, its open or eject button pressed.
   RetroDS's logo stays on screen throughout.
-- **What Game start animation offers** (Dec 28, 2026, #273): Console (the
-  default), Disc or cartridge, Wipe (1 s), Random (one of the first two) and
-  Off, in place of the lengths, which changed nothing any more. Someone on
-  Off stays on Off; anyone else gets Console. LaunchBox's switch is on the
+- **What Game start animation offers** (Dec 28, 2026, #273): Console,
+  Disc or cartridge, Wipe (1 s), Random (one of the first two) and Off, in
+  place of the lengths, which changed nothing any more. **Random is the
+  default** ("so either will play"; Console was, for a few hours). Whoever had
+  a length or Off saved before 2.1 gets Random ("unless it was off -> make it
+  random"); Off chosen since stays. LaunchBox's switch is on the
   setup's Game art step too, no step of its own.
   While a game starts, the list on the other screen fades out slowly
   (picked from clips, over black at once and a dimmed list). The disc or

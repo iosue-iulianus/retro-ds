@@ -9,6 +9,7 @@ The app itself, whichever game it has (filed under Super Mario World):
   statesnap  a state holding a block RetroDS no longer reads (SNAP) loads, both
              screens as from the state without it (#14)
   discpics   the disc and cartridge pictures made ready, and which game gets which (#267)
+  startsaved the Game start animation saved by an older version, or since (#273)
 """
 import os
 import re
@@ -110,6 +111,24 @@ def state_snap(rom, data, out):
                                                           "the pictures differ" if not same else "its RetroDS part wasn't taken as this game's" if not taken else "refused: " + refused.group(0)))
 
 
+def start_saved(rom, data, out):
+    """Game start animation as prefs.cfg has it (#273): a length or Off from before 2.1 is Random
+    (here it picks the disc or cartridge), Off chosen since ("none") plays nothing, Wipe is the band."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import look
+    kinds = {"random": "start: at random, the disc or cartridge", "nothing": None, "the band": "start: the band"}
+    for saved, want in (("off", "random"), ("0.5", "random"), ("paced", "random"), ("none", "nothing"), ("wipe", "the band")):
+        home = os.path.join(out, "home-" + saved)
+        os.makedirs(os.path.join(home, "states"), exist_ok=True)
+        with open(os.path.join(home, "states", "prefs.cfg"), "w") as f:
+            f.write("game_start_animation = %s\n" % saved)
+        r = look.run("smw", "list", "30 X; 31 -; 60 SHOT:start".replace("; ", "\n"), out=os.path.join(out, saved), home=home, settings={"game_start_animation_test": 1},
+                     env_extra={"SDL_RENDER_DRIVER": "opengles2", "RETRODS_START_PICK": "disc"})
+        got = next((k for k, line in kinds.items() if line and line in r["log"]), "nothing")
+        started = re.search(r"start: .* loaded \d+ ms", r["log"]) is not None
+        report("startsaved", got == want and started, "%s saved: %s plays%s" % (saved, got, "" if got == want else ", wanted " + want))
+
+
 def disc_pictures(rom, data, out):
     """The scans made ready as the app does it (build/host/gamepic-check, src/gamepic.c), on made-up
     ones: a cartridge whose label has a grid on it, straight on, and in a photo with wide edges and the
@@ -179,6 +198,7 @@ def disc_pictures(rom, data, out):
 
 CHECKS = {
     "discpics": ("smw", disc_pictures),
+    "startsaved": ("smw", start_saved),
     "updver": ("smw", update_version),
     "statesnap": ("smw", state_snap),
 }

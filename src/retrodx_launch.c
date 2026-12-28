@@ -285,7 +285,7 @@ bool rdx_launch_test(const Config* c) {
 bool rdx_launch_start(Config* c) {
 	rdx_launch_stop();
 	cfg = c;
-	if (!strcmp(c->startAnim, "off") || (ui_scripted() && !c->startAnimTest) || nScreens < 1) return false;
+	if (!strcmp(c->startAnim, "none") || (ui_scripted() && !c->startAnimTest) || nScreens < 1) return false;
 	Uint64 l0 = SDL_GetPerformanceCounter();
 	if (!load()) return false;
 	loadMs = (double) (SDL_GetPerformanceCounter() - l0) * 1000.0 / SDL_GetPerformanceFrequency();

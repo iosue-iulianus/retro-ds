@@ -37,7 +37,7 @@ static int kind_of(const char* rom) {
 
 /* Off, Wipe, or a device that can't draw it: not this */
 static bool wanted(const Config* c, const char* rom) {
-	if (!strcmp(c->startAnim, "off") || !strcmp(c->startAnim, "wipe") || (ui_scripted() && !c->startAnimTest) || nScreens < 1) return false;
+	if (!strcmp(c->startAnim, "none") || !strcmp(c->startAnim, "wipe") || (ui_scripted() && !c->startAnimTest) || nScreens < 1) return false;
 	return kind_of(rom) >= 0 && ui_con3d_can(0);
 }
 /* the console or its disc alone: the setting's, or Random's (at a start; a

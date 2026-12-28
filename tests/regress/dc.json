@@ -259,6 +259,7 @@
    ],
    "state": "list",
    "settings": {
+    "game_start_animation": "console",
     "game_start_animation_test": 1
    },
    "env": {
@@ -1982,6 +1983,7 @@
    "golden": [],
    "settings": {
     "save_dir": "",
+    "game_start_animation": "console",
     "game_start_animation_test": 1
    },
    "env": {
@@ -2067,6 +2069,7 @@
    "golden": [],
    "settings": {
     "save_dir": "",
+    "game_start_animation": "console",
     "game_start_animation_test": 1
    },
    "env": {
@@ -2556,6 +2559,7 @@
    "golden": [],
    "settings": {
     "save_dir": "",
+    "game_start_animation": "console",
     "game_start_animation_test": 1
    },
    "env": {
@@ -2614,6 +2618,7 @@
    "golden": [],
    "settings": {
     "save_dir": "",
+    "game_start_animation": "console",
     "game_start_animation_test": 1
    },
    "env": {
@@ -2786,6 +2791,7 @@
    "golden": [],
    "settings": {
     "save_dir": "",
+    "game_start_animation": "console",
     "game_start_animation_test": 1
    },
    "env": {

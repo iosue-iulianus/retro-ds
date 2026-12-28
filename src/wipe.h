@@ -13,7 +13,7 @@
  *
  * With a console, or a disc or cartridge alone, before the band: #267 and
  * #273, console_launch.h (Wipe, or a device that can't draw them: the band).
- * Setting: game_start_animation (console | disc | wipe | random | off). In a
+ * Setting: game_start_animation (console | disc | wipe | random | none, Off). In a
  * scripted run it's off unless game_start_animation_test is on (look and
  * duo-run pictures of it); then the scripts' ticks go on through it. */
 #ifndef RETRODS_WIPE_H
