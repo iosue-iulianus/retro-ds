@@ -2329,6 +2329,25 @@ double ui_display_hz(int view) {
 }
 
 
+#ifndef __ANDROID__
+/* The tests' runs have no screen (SDL's "offscreen" driver), whose present does
+ * nothing at all: the graphics driver was never told that a frame was over. WSL's
+ * (D3D12) kept every frame's work, ran out after 300 or so with a 3D console on
+ * and lost the card: "D3D12: Removing Device", then signal 11 at the next thing
+ * drawn (#269). */
+static void offscreen_flush(void) {
+	static void (*flush)(void);
+	static int needed = -1;
+	if (needed < 0) {
+		const char* driver = SDL_GetCurrentVideoDriver();
+		SDL_RendererInfo ri;
+		needed = driver && !strcmp(driver, "offscreen") && SDL_GetRendererInfo(views[0].ren, &ri) == 0 && !strncmp(ri.name, "opengl", 6);
+		if (needed) *(void**) &flush = SDL_GL_GetProcAddress("glFlush");
+	}
+	if (needed && flush) flush();
+}
+#endif
+
 void ui_present(void) {
 	{
 		/* testing (issue #50): RETRODS_TEST_PRESENT_STALL=MS,EVERY holds every
@@ -2469,6 +2488,7 @@ void ui_present(void) {
 	for (int i = 0; i < nViews; ++i) {
 		Uint64 vt0 = SDL_GetPerformanceCounter();
 		SDL_RenderPresent(views[i].ren);
+		offscreen_flush();
 		lastPresentMs[i] = (double) (SDL_GetPerformanceCounter() - vt0) * 1000.0 / (double) SDL_GetPerformanceFrequency();
 	}
 	lastRedraws = (1 << nViews) - 1;
