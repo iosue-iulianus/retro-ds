@@ -543,6 +543,9 @@ The menus as they are today are `docs/MENUS.md`; this is why.
   Off, in place of the lengths, which changed nothing any more. Someone on
   Off stays on Off; anyone else gets Console. LaunchBox's switch is on the
   setup's Game art step too, no step of its own.
+  While a game starts, the list on the other screen fades out slowly
+  (picked from clips, over black at once and a dimmed list). The disc or
+  cartridge alone closes "like the consoles": it spins and fades.
 - **The discs' and cartridges' pictures come from LaunchBox** (Dec 27, 2026,
   #267): the device fetches its own games', each once, and keeps them;
   RetroDS ships and hosts none ("as long as the devices only download once
