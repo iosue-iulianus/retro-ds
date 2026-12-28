@@ -2787,6 +2787,13 @@ static void round_alpha(SDL_Surface* s, int rad);
 
 static void art_query(int i, char* q, size_t n);
 
+/* Making a picture a tile can be drawn with takes the Duo 3 to 8 ms, and a new row of the grid
+ * wants six at once: a frame lost every row (#194). While the list moves, one a frame. */
+static int tileWork;
+static bool tile_may_work(void) {
+	return tileWork > 0;
+}
+
 /* a tile's SteamGridDB logo: its art asked for, the logo decoded when it's
  * on disk (looked for again when sgdb.c has news) */
 static void tile_sgdb(Tile* tl, int i) {
@@ -2802,9 +2809,10 @@ static void tile_sgdb(Tile* tl, int i) {
 			tl->sgState = 3;
 		}
 	}
-	if (tl->sgState == 1) {
+	if (tl->sgState == 1 && tile_may_work()) {
 		SDL_Surface* s = sgdb_take(tl->sgPath, 640, 320);
 		if (s) {
+			--tileWork;
 			tl->sgPad = SDL_max(2, s->w / 14);
 			SDL_Surface* sh = shadow_of(s, tl->sgPad);
 			if (sh) ui_load_surface(sh, tl->sgShadow, &tl->sgSW, &tl->sgSH, true);
@@ -2833,9 +2841,10 @@ static void tile_hero(const Config* cfg, Tile* tl, int i, int w, int h, int rad)
 		if (sgdb_look_get(games[i].code, "steamgriddb_logo", v, sizeof(v))) snprintf(tl->pos, sizeof(tl->pos), "%s", v);
 		if (sgdb_look_get(games[i].code, "steamgriddb_logo_size", v, sizeof(v))) tl->size = atoi(v);
 	}
-	if (tl->heroState == 1) {
+	if (tl->heroState == 1 && tile_may_work()) {
 		SDL_Surface* s = sgdb_take(tl->heroPath, tl->heroReqW, 0);
 		if (s) {
+			--tileWork;
 			SDL_Surface* c = cover_surface(s, w, h);
 			SDL_FreeSurface(s);
 			if (c) round_alpha(c, rad);
@@ -3274,6 +3283,7 @@ static void draw_list(Config* cfg, int scr, int sel, int scroll) {
 	logo_progress(&done, &total);
 	bool extracting = done < total;
 	tiles_for(nGames);
+	tileWork = scroll_moving(&listScroll) ? 1 : 64;
 	/* (the list the whole screen down, under the dock, which is drawn
 	 * over it after, #140; kept to the screen: the glow round the selected
 	 * one reaches past its edges) */
@@ -3331,8 +3341,8 @@ static void draw_list(Config* cfg, int scr, int sel, int scroll) {
 		Tile* tl = &tiles[i];
 		/* (flicked past too fast to see: its pictures aren't asked for, those it lands on are, #266) */
 		bool passing = scroll_fast(&listScroll);
-		if (!tl->tried && !passing) {
-			tl->tried = true;
+		if (!tl->tried && !passing && tile_may_work()) {
+			tl->tried = true, --tileWork;
 			bool pixelArt;
 			if (ui_load_logo(cfg, games[i].path, games[i].code, tl->logo, &tl->w, &tl->h, &pixelArt)) {
 				for (int v = 0; v < 2; ++v) {
