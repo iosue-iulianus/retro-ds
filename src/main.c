@@ -13,6 +13,7 @@
  */
 #include "android.h"
 #include "config.h"
+#include "consoles.h"
 #include "esde.h"
 #include "game.h"
 #include "haptics.h"
@@ -314,7 +315,7 @@ int main(int argc, char** argv) {
 	if (!ui_init(&cfg, true)) return 1;
 	haptics_init(&cfg);
 	ui_language_changed(); /* (the fonts the language's script needs) */
-	ui_accent(cfg.accent);
+	console_accent(&cfg, CONSOLE_SNES, true); /* (the game list and a game then say whose games) */
 	ui_theme(cfg.lightTheme);
 	sgdb_take_config_key(&cfg); /* (retrods.cfg's key into RetroDS's own storage, #90) */
 	ra_init(&cfg); /* signs in to RetroAchievements in the background */

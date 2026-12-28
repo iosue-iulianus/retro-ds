@@ -6,8 +6,8 @@
  * into it; picked at random each time. */
 #include "wipe.h"
 #include "console_launch.h"
+#include "consoles.h"
 
-#include "brand.h"
 #include "ui.h"
 
 #include <math.h>
@@ -17,10 +17,7 @@
 #include <string.h>
 #include <time.h>
 
-SDL_Surface* image_load_mem(const unsigned char* data, size_t size); /* image.c */
-
 #define LEAN 0.21255656f /* tan(12 degrees): the band's sides, from upright */
-#define LOGO_RED ((SDL_Color) { 224, 13, 29, 255 }) /* the underline as the logo has it */
 /* the underline in the logo's picture (assets/brand/retrods-logo.png,
  * 1826 x 734): its top edge from x 18 to 1175 at y 563, its bottom from 8 to
  * 1165 at y 620 (it leans a little, as the band does) */
@@ -51,8 +48,8 @@ static bool snapDue;
 static SDL_Texture* snap[2][2];
 static int snapW[2], snapH[2];
 static bool brandBare;
-/* where the list last drew RetroDS's logo, and the underline taken from it */
-static int brandScr = -1;
+/* where the list last drew its logo (the selected game's console's, #194), and the underline taken from it */
+static int brandScr = -1, brandConsole, barConsole;
 static SDL_Rect brandRect;
 static int barScr = -1;
 static SDL_Rect barLogo; /* the logo's rect the bar was taken from (or goes back to) */
@@ -226,7 +223,7 @@ static void band_before(float k, double held, SDL_FPoint q[4], SDL_Color* c) {
 		*c = ac;
 		return;
 	}
-	*c = mix_color(LOGO_RED, ac, ease(k * 2));
+	*c = mix_color(console_logo_color(barConsole), ac, ease(k * 2));
 	float split = turning ? 0.69f : 0.62f; /* (the fall; the rest the change into the band) */
 	float uyc = (u[0].y + u[3].y) / 2;
 	if (!turning) {
@@ -276,27 +273,11 @@ static float wipe_dx(float k) {
 	return end * ease(k);
 }
 
-/* ---- the logo's picture without its underline */
-SDL_Surface* wipe_bare_logo(bool light) {
-	const BrandImage* b = &brandImages[light ? BRAND_LOGO_LIGHT : BRAND_LOGO];
-	SDL_Surface* s = image_load_mem(b->png, b->size);
-	SDL_Surface* c = s ? SDL_ConvertSurfaceFormat(s, SDL_PIXELFORMAT_RGBA32, 0) : NULL;
-	if (s) SDL_FreeSurface(s);
-	if (!c) return NULL;
-	float ky = c->h / LOGO_H, kx = c->w / LOGO_W;
-	int y0 = (int) (556 * ky), y1 = (int) ceilf(626 * ky), x1 = (int) ceilf(1190 * kx);
-	for (int y = SDL_max(0, y0); y < SDL_min(c->h, y1); ++y) {
-		Uint8* p = (Uint8*) c->pixels + (size_t) y * c->pitch;
-		for (int x = 0; x < SDL_min(c->w, x1); ++x) p[x * 4 + 3] = 0;
-	}
-	return c;
+void wipe_brand_at(int screen, SDL_Rect logo, int console_) {
+	brandScr = screen, brandRect = logo, brandConsole = console_;
 }
-
-void wipe_brand_at(int screen, SDL_Rect logo) {
-	brandScr = screen, brandRect = logo;
-}
-bool wipe_brand_where(int* screen, SDL_Rect* logo) {
-	*screen = brandScr, *logo = brandRect;
+bool wipe_brand_where(int* screen, SDL_Rect* logo, int* console_) {
+	*screen = brandScr, *logo = brandRect, *console_ = brandConsole;
 	return brandScr >= 0;
 }
 bool wipe_brand_bare(void) {
@@ -390,20 +371,17 @@ static SDL_Rect logo_place(const Config* c, int scr) {
 	int h = config_brand_on(c) ? (int) (full * 4 / 5 * SDL_clamp(c->sgdbBrandSize, 0, 100) / 100) : 0;
 	return (SDL_Rect) { m, c->sgdbBrandSize < 100 ? m : m + SDL_max(0, (full - h) / 2), (int) (h * LOGO_W / LOGO_H), h };
 }
-/* RetroDS's logo stays over a game's console, where the list has it (the
- * owner, Dec 28, 2026: "we need that around still") */
-static SDL_Texture* logoTex[2];
-static int logoW, logoH;
+/* The logo stays over a game's console, where the list has it (the owner,
+ * Dec 28, 2026: "we need that around still"), and as it is there: the
+ * console's own (#194) */
 static void logo_over_console(Uint8 alpha) {
 	SDL_Rect at = brandScr == 0 ? brandRect : logo_place(wcfg, 0);
-	if (!config_brand_on(wcfg) || at.h <= 0 || !alpha) return;
-	if (!logoTex[0] && !logoTex[1]) ui_load_brand(BRAND_LOGO, logoTex, &logoW, &logoH);
-	if (logoTex[0] || logoTex[1]) ui_image_alpha(0, logoTex, logoW, logoH, "stretch", &at, alpha);
+	if (config_brand_on(wcfg)) console_logo_draw(0, console_of(gameRom, gameCode), false, at, false, alpha);
 }
 static void finish(void) {
 	anim_sync(false);
 	kind = W_IDLE;
-	if (console) console_launch_end(), ui_free_image(logoTex);
+	if (console) console_launch_end(), console_logos_free();
 	console = false;
 	keyScr = -1;
 	free_snaps();
@@ -478,7 +456,8 @@ void wipe_start_code(Config* c, const char* rom, const char* code, bool list) {
 		int h = logo.h;
 		SDL_Rect r = screens[scr].rect;
 		SDL_Surface* pic = SDL_CreateRGBSurfaceWithFormat(0, r.w, r.h, 32, SDL_PIXELFORMAT_RGBA32);
-		SDL_Surface* s = h > 0 ? wipe_bare_logo(false) : NULL;
+		barConsole = console_of(rom, code);
+		SDL_Surface* s = h > 0 ? console_logo_surface(barConsole, false, true) : NULL;
 		if (pic) {
 			/* (kept as the list's picture is: black, the logo without its underline) */
 			SDL_FillRect(pic, NULL, SDL_MapRGBA(pic->format, 0, 0, 0, 255));
@@ -503,7 +482,7 @@ void wipe_snapshot(void) {
 	if (!snapDue) return;
 	snapDue = false;
 	for (int s = 0; s < nScreens && s < 2; ++s) ui_snapshot_screen(s, snap[s], &snapW[s], &snapH[s]);
-	barScr = brandScr, barLogo = brandRect;
+	barScr = brandScr, barLogo = brandRect, barConsole = brandConsole;
 	if (keyScr >= 0) barScr = -1; /* (the band leaves from a key: no underline leaves the logo) */
 	t0 = ui_clock(), drawnSince = 0; /* (the fall starts from the picture kept) */
 }
@@ -548,7 +527,7 @@ void wipe_draw_full(void) {
 		/* (fading in: the underline still in the logo) */
 		SDL_FPoint u[4];
 		if (underline_quad(barScr, barLogo, u)) {
-			c = LOGO_RED;
+			c = console_logo_color(barConsole);
 			c.a = (Uint8) (255 * ease((float) (t / fade)));
 			quad_on_screens(u, c);
 		}
@@ -850,7 +829,7 @@ void wipe_draw_over_list(void) {
 		return;
 	}
 	/* then back into the logo where the list draws it (or out at the left, with none) */
-	barScr = brandScr, barLogo = brandRect;
+	barScr = brandScr, barLogo = brandRect, barConsole = brandConsole;
 	SDL_FPoint q[4];
 	SDL_Color c;
 	band_before((float) k, 0, q, &c);

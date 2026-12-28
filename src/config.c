@@ -21,7 +21,7 @@ void config_defaults(Config* c) {
 	strcpy(c->stateFolder, "retrods");
 	strcpy(c->scale, "4:3");
 	strcpy(c->mapScale, "fit"); /* (the owner, Dec 7, 2026) */
-	strcpy(c->accent, "red");
+	strcpy(c->accent, "auto"); /* (the owner, Dec 27, 2026, #194; red until then. A color stepped to in a menu is in prefs.cfg, red too: that's kept) */
 	strcpy(c->startAnim, "1"); /* (1 s: the owner, Dec 13, 2026; Paced to loading until then) */
 	strcpy(c->raBannerStyle, "corner"); /* (the owner's defaults, Dec 12, 2026, #84) */
 	strcpy(c->raBannerPos, "top_right");
@@ -583,6 +583,7 @@ static const SettingChoice chYiBackground[] = { { "chalk", "Chalkboard", 0 }, { 
 static const SettingChoice chDkc3Backdrop[] = { { "tv", "Television", 0 }, { "mountains", "Mountains", 0 }, { "select", "File select", 0 }, { "world", "World map", 0 } };
 static const SettingChoice chTheme[] = { { "dark", "Dark", 0 }, { "light", "Light", 1 } };
 static const SettingChoice chAccent[] = {
+	{ "auto", "Automatic", 0 },
 	{ "red", "Red", 0 }, { "purple", "Purple", 0 }, { "blue", "Blue", 0 }, { "teal", "Teal", 0 }, { "green", "Green", 0 }, { "orange", "Orange", 0 }, { "pink", "Pink", 0 },
 };
 static const SettingChoice chStartAnim[] = { { "paced", "Paced to loading", 0 }, { "1.5", "1.5 s", 0 }, { "1", "1 s", 0 }, { "0.5", "0.5 s", 0 }, { "off", "Off", 0 } };
@@ -695,7 +696,7 @@ static const Setting settingsTable[] = {
 	{ "ff6_party_list", "Party list on the game screen", SF_BOOL, OFFB(ff6PartyList), ARR(chOnOff), 0, 0, 0, NULL, "Off: the game's own battle windows stay on the game screen." },
 	{ "smw_run_meter", "Run meter", SF_BOOL, OFFB(smwRunMeter), ARR(chOnOff), 0, 0, 0, NULL, "How close Mario is to full speed and to taking off, as in Super Mario Bros. 3." },
 	{ "theme", "Light/dark mode", SF_BOOL, OFFB(lightTheme), ARR(chTheme), 0, 0, 0, NULL, "Dark or light menus and game list." },
-	{ "accent", "Color", SF_STR, OFFB(accent), ARR(chAccent), 0, 0, 0, NULL, "The menus' color for what's selected." },
+	{ "accent", "Color", SF_STR, OFFB(accent), ARR(chAccent), 0, 0, 0, NULL, "The menus' color for what's selected. Automatic: each console's own." },
 	{ "game_start_animation", "Game start animation", SF_STR, OFFB(startAnim), ARR(chStartAnim), 0, 0, 0, NULL,
 	  "The slanted band that wipes from the game list to a game and back, in your Color. Paced to loading: as long as the game takes to load." },
 	{ "ra_banner_style", "Banner style", SF_STR, OFFB(raBannerStyle), ARR(chRaBanner), 0, 0, 0, NULL,

@@ -230,7 +230,8 @@ void rdc_launch_snapshot(void) {
 	fromScr = -1;
 	int scr;
 	SDL_Rect r;
-	if (wipe_brand_where(&scr, &r) && scr == top && r.w > 0) fromScr = scr, fromRect = r;
+	int console;
+	if (wipe_brand_where(&scr, &r, &console) && scr == top && r.w > 0) fromScr = scr, fromRect = r;
 	t0 = ui_clock();
 }
 

@@ -9,6 +9,7 @@
 #include "ui.h"
 #include "logo.h"
 #include "brand.h"
+#include "consoles.h"
 #include "console_launch.h"
 #include "gamepic.h"
 #include "retrodc_launch.h"
@@ -85,6 +86,8 @@ typedef struct {
 	char name[160];
 	char code[GAME_CODE_N];
 	bool supported;
+	int console; /* CONSOLE_ (consoles.h) */
+	int tab;     /* the tab it's under */
 	int flag; /* BRAND_FLAG_* shown on the tile, or -1 (only one region of this game) */
 	long long size, mtime; /* the file's, from the scan (its ROM checksum's cache key; with a patch
 	                        * file beside it, their sizes added and the later time) */
@@ -105,7 +108,8 @@ static const SDL_Color C_DIM = { 140, 140, 172, 255 };
 #define C_GOLD ui_accent_color(AC_HI)
 
 static int cmp_games(const void* a, const void* b) {
-	return strcasecmp(((const GameEntry*) a)->name, ((const GameEntry*) b)->name);
+	const GameEntry *x = a, *y = b;
+	return x->tab != y->tab ? x->tab - y->tab : strcasecmp(x->name, y->name);
 }
 
 /* Game codes of the ROMs, remembered by path, size and date: reading one
@@ -797,19 +801,111 @@ static void add_xbox(void* ud, const char* path, const char* name, const char* c
 	games[nGames++] = g;
 }
 
-/* RetroDX's green on RetroDS's own screens for NFL 2K5 (the owner, Dec 14, 2026, #128): its tile
- * and page while it's chosen on the list, its start and setup; the rest keeps the player's Color */
-static void list_accent(bool green) {
-	static char players[24]; /* (the Color in use before the green: given back after) */
-	static bool ours;
-	if (green && strcmp(ui_accent_id(), "retrodx") != 0) {
-		snprintf(players, sizeof(players), "%s", ui_accent_id());
-		ui_accent("retrodx");
-		ours = true;
-	} else if (!green && ours) {
-		ui_accent(players);
-		ours = false;
+/* ---- the tabs (#194; docs/MENUS.md, The game list): the games are sorted
+ * by tab, then by name, so the lit tab's are a stretch of them: a game's
+ * place in games[] is the same whichever tab is lit */
+static ConsoleTab tabs[CONSOLE_COUNT];
+static int nTabs, tab;  /* (tab: the lit one) */
+static int tabAt, nTab; /* its games: games[tabAt] and on, so many */
+/* each tab's game and how far it was scrolled, kept by its first console: a
+ * tab that splits, or shares again, keeps its place */
+static struct {
+	char game[1024];
+	int scroll;
+} tabKept[CONSOLE_COUNT];
+
+static int tab_lead(int t) {
+	int c = 0;
+	while (c < CONSOLE_COUNT - 1 && !(tabs[t].has >> c & 1)) ++c;
+	return c;
+}
+
+/* The letters the lit tab's names start with, first to last, and each one's
+ * first game: the letters down the side of a long tab */
+#define LETTERS_MAX 32
+static struct {
+	char s[4]; /* "A"; "#" a digit or a sign; "\xE2\x80\xA6" (...) a letter of another alphabet */
+	int game;
+} letters[LETTERS_MAX];
+static int nLetters;
+static const char* letter_of(const char* name) {
+	static char l[2];
+	unsigned char c = (unsigned char) name[0];
+	if (c >= 0x80) return "\xE2\x80\xA6";
+	l[0] = isalpha(c) ? (char) toupper(c) : '#';
+	return l;
+}
+static void tab_light(int t) {
+	tab = SDL_clamp(t, 0, SDL_max(0, nTabs - 1));
+	tabAt = nTab = nLetters = 0;
+	for (int i = 0; i < tab && i < nTabs; ++i) tabAt += tabs[i].games;
+	if (tab < nTabs) nTab = tabs[tab].games;
+	for (int i = tabAt; i < tabAt + nTab; ++i) {
+		const char* l = letter_of(games[i].name);
+		if ((nLetters && !strcmp(letters[nLetters - 1].s, l)) || nLetters == LETTERS_MAX) continue;
+		snprintf(letters[nLetters].s, sizeof(letters[0].s), "%s", l), letters[nLetters++].game = i;
 	}
+}
+/* the game's letter in letters[] */
+static int letter_at(int game) {
+	int k = 0;
+	while (k + 1 < nLetters && letters[k + 1].game <= game) ++k;
+	return k;
+}
+/* the games put under their tabs and sorted; the tab lit before is lit still, by its console */
+static void tabs_make(void) {
+	int n[CONSOLE_COUNT] = { 0 }, lead = nTabs ? tab_lead(tab) : 0;
+	for (int i = 0; i < nGames; ++i) ++n[games[i].console = console_of(games[i].path, games[i].code)];
+	nTabs = console_tabs(n, tabs);
+	for (int i = 0; i < nGames; ++i) games[i].tab = console_tab(tabs, nTabs, games[i].console);
+	if (nGames > 1) qsort(games, nGames, sizeof(*games), cmp_games); /* (none found: no list to sort, and no pointer to give qsort) */
+	tab_light(console_tab(tabs, nTabs, lead));
+}
+
+/* the lit tab's game: the one kept for it, else its first (-1: no games) */
+static int tab_game(void) {
+	if (!nTab) return -1;
+	const char* kept = tabKept[tab_lead(tab)].game;
+	for (int i = tabAt; i < tabAt + nTab && kept[0]; ++i)
+		if (!strcmp(games[i].path, kept)) return i;
+	return tabAt;
+}
+static void tab_keep(int sel, int scroll) {
+	if (sel < 0 || sel >= nGames) return;
+	int lead = tab_lead(games[sel].tab);
+	snprintf(tabKept[lead].game, sizeof(tabKept[0].game), "%s", games[sel].path);
+	tabKept[lead].scroll = scroll;
+}
+
+/* <state_dir>/list_tabs.txt: the tab lit last, and each one's game, for the next start */
+static void tabs_write(const Config* cfg) {
+	char path[1100];
+	snprintf(path, sizeof(path), "%s/list_tabs.txt", cfg->stateDir);
+	FILE* f = nTabs ? fopen(path, "w") : NULL;
+	if (!f) return;
+	fprintf(f, "tab %s\n", console_key(tab_lead(tab)));
+	for (int c = 0; c < CONSOLE_COUNT; ++c)
+		if (tabKept[c].game[0]) fprintf(f, "%s %s\n", console_key(c), tabKept[c].game);
+	fclose(f);
+}
+/* the console of the tab lit last (-1: none known) */
+static int tabs_read(const Config* cfg) {
+	char path[1100], line[1100];
+	int lit = -1;
+	snprintf(path, sizeof(path), "%s/list_tabs.txt", cfg->stateDir);
+	FILE* f = fopen(path, "r");
+	while (f && fgets(line, sizeof(line), f)) {
+		line[strcspn(line, "\r\n")] = 0;
+		char* v = strchr(line, ' ');
+		if (!v) continue;
+		*v++ = 0;
+		for (int c = 0; c < CONSOLE_COUNT; ++c) {
+			if (!strcmp(line, "tab") && !strcmp(v, console_key(c))) lit = c;
+			if (!strcmp(line, console_key(c))) snprintf(tabKept[c].game, sizeof(tabKept[0].game), "%s", v);
+		}
+	}
+	if (f) fclose(f);
+	return lit;
 }
 
 /* ---- games on more than one disc (#259, docs/games/dreamcast.md, DC-15) */
@@ -941,7 +1037,7 @@ static void scan(Config* cfg) {
 	retrodx_scan(cfg, add_xbox, cfg); /* (the Xbox games folder: NFL 2K5, played in RetroDX) */
 	code_cache_save(cfg);
 	group_discs(cfg);
-	if (nGames > 1) qsort(games, nGames, sizeof(*games), cmp_games); /* (none found: no list to sort, and no pointer to give qsort) */
+	tabs_make();
 	/* (no region flags yet: SNES game codes are checksums, with no region
 	 * letter to tell one release of a game from another's) */
 	for (int i = 0; i < nGames; ++i) games[i].flag = -1;
@@ -987,7 +1083,7 @@ static void load_brand(void) {
 		lightFor = ui_theme_light(), inkFor = ink;
 	}
 	SDL_Color disc = ui_theme_light() ? ui_key_mid(KEY_PLAIN) : (SDL_Color) { 255, 255, 255, 255 };
-	for (int i = 0; i < BRAND_COUNT; ++i) {
+	for (int i = 0; i < BRAND_LOGO_PSX; ++i) { /* (the consoles' logos are consoles.c's) */
 		if (brandTex[i][0] || brandTex[i][1]) continue;
 		if (i == BRAND_BTN_A || i == BRAND_BTN_B) ui_load_brand_inked(i, disc, ink, brandTex[i], &brandW[i], &brandH[i]);
 		/* (L1 and R1, by the tabs and in the hint pill, #107: as A and B, their letters in the
@@ -998,12 +1094,17 @@ static void load_brand(void) {
 	}
 }
 
-/* #95: RetroDS's logo without its underline, while the underline is out as the band */
-static SDL_Texture* bareTex[2][2];
-static int bareW[2], bareH[2];
 static void free_brand(void) {
-	for (int i = 0; i < 2; ++i) ui_free_image(bareTex[i]);
+	console_logos_free();
 	for (int i = 0; i < BRAND_COUNT; ++i) ui_free_image(brandTex[i]);
+}
+
+/* The logo at `at`, RetroDS's place: the console's own (#194). (#95: where the underline leaves
+ * from and comes back to; while it's out as the band, the logo without it. #130, #171: a launch
+ * animation draws it itself, gliding from here.) */
+static void draw_list_logo(int scr, int console, bool light, SDL_Rect at) {
+	wipe_brand_at(scr, at, console);
+	if (!rdx_launch_brand_hidden() && !rdc_launch_brand_hidden()) console_logo_draw(scr, console, light, at, wipe_brand_bare(), 255);
 }
 
 /* Draws built-in image `id` at height h with its top-left at x, y; returns the width drawn. */
@@ -1012,20 +1113,8 @@ static int draw_brand(int scr, int id, int x, int y, int h) {
 	int w = brandW[id] * h / brandH[id];
 	SDL_Rect a = { x, y, w, h };
 	if (id == BRAND_LOGO || id == BRAND_LOGO_LIGHT) {
-		/* (#95: where the underline leaves from and comes back to) */
-		wipe_brand_at(scr, a);
-		if (rdx_launch_brand_hidden() || rdc_launch_brand_hidden()) return w; /* (#130, #171: it glides from here, drawn by the animation) */
-		int l = id == BRAND_LOGO_LIGHT;
-		if (wipe_brand_bare()) {
-			if (!bareTex[l][0] && !bareTex[l][1]) {
-				SDL_Surface* b = wipe_bare_logo(l);
-				if (b) ui_load_surface(b, bareTex[l], &bareW[l], &bareH[l], true);
-			}
-			if (bareTex[l][0] || bareTex[l][1]) {
-				ui_image(scr, bareTex[l], bareW[l], bareH[l], "stretch", &a);
-				return w;
-			}
-		}
+		draw_list_logo(scr, CONSOLE_SNES, id == BRAND_LOGO_LIGHT, a);
+		return w;
 	}
 	ui_image(scr, brandTex[id], brandW[id], brandH[id], "stretch", &a);
 	return w;
@@ -1221,7 +1310,8 @@ typedef struct {
 	bool loading;
 	int maxW, maxH; /* (the size asked of the loader) */
 } ArtPic;
-static ArtPic heroPic, sgLogoPic, brandShade, brandShadeBare; /* (brandShadeBare: without its underline, #95) */
+static ArtPic heroPic, sgLogoPic;
+static ArtPic brandShade[CONSOLE_COUNT][2]; /* the top left logo, each console's; [1] without its underline (#95) */
 static int artFor = -2;
 static unsigned artGen;
 static SDL_Texture* fadeTex[2][2]; /* a black ramp: [0] to full, [1] to 60% */
@@ -1503,8 +1593,7 @@ static void free_art(void) {
 	cache_free();
 	art_free(&heroPic);
 	art_free(&sgLogoPic);
-	art_free(&brandShade);
-	art_free(&brandShadeBare);
+	for (int c = 0; c < CONSOLE_COUNT; ++c) art_free(&brandShade[c][0]), art_free(&brandShade[c][1]);
 	ui_free_image(fadeTex[0]);
 	ui_free_image(fadeTex[1]);
 	ui_free_image(bgFadeTex);
@@ -2256,25 +2345,29 @@ static void draw_preview_art(Config* cfg, int scr, int sel) {
 	 * (steamgriddb_brand_size) */
 	bool brandRight = false; /* (always top left since Dec 11, 2026: the owner) */
 	int brandBottom = m;
-	int brandH = config_brand_on(cfg) ? (int) (px * 18 * 3 / 2 * 4 / 5 * SDL_clamp(cfg->sgdbBrandSize, 0, 100) / 100) : 0;
-	if (!art_ready(&brandShade) && brandImages[BRAND_LOGO].png) {
-		SDL_Surface* s = image_load_mem(brandImages[BRAND_LOGO].png, brandImages[BRAND_LOGO].size);
-		SDL_Surface* c = s ? SDL_ConvertSurfaceFormat(s, SDL_PIXELFORMAT_RGBA32, 0) : NULL;
-		if (s) SDL_FreeSurface(s);
-		if (c) art_set(&brandShade, c, true);
-	}
-	if (art_ready(&brandShade) && brandH > 0) {
-		int h = brandH, w = brandShade.w * h / brandShade.h;
+	int logoTall = config_brand_on(cfg) ? (int) (px * 18 * 3 / 2 * 4 / 5 * SDL_clamp(cfg->sgdbBrandSize, 0, 100) / 100) : 0;
+	if (logoTall > 0) {
+		int h = logoTall, w = brandW[BRAND_LOGO] * h / SDL_max(1, brandH[BRAND_LOGO]);
 		int full = (int) (px * 18 * 3 / 2), y = m + SDL_max(0, (full - h) / 2); /* (Large: where it is without SteamGridDB) */
 		if (cfg->sgdbBrandSize < 100) y = m;
 		SDL_Rect at = { brandRight ? r.w - m - w : m, y, w, h };
-		wipe_brand_at(scr, at);
-		if (wipe_brand_bare() && !art_ready(&brandShadeBare)) {
-			SDL_Surface* b = wipe_bare_logo(false);
-			if (b) art_set(&brandShadeBare, b, true);
+		wipe_brand_at(scr, at, g->console);
+		/* (from one console's to another's, one goes as the other comes, #194) */
+		static int shown = -1, was = -1;
+		static Uint32 since;
+		if (g->console != shown) was = shown, shown = g->console, since = now;
+		float k = was < 0 ? 1 : fade_k(since, 200, now);
+		for (int pass = k < 1 ? 0 : 1; pass < 2; ++pass) {
+			int c = pass ? shown : was;
+			bool bare = wipe_brand_bare();
+			ArtPic* p = &brandShade[c][bare];
+			if (!art_ready(p)) {
+				SDL_Surface* s = console_logo_surface(c, false, bare);
+				if (s) art_set(p, s, true);
+			}
+			if (art_ready(p) && !rdx_launch_brand_hidden() && !rdc_launch_brand_hidden()) /* (#130, #171: it glides from here, drawn by the animation) */
+				draw_shaded(scr, p, console_logo_rect(c, at), (int) px, alpha_of(pass ? k : 1 - k));
 		}
-		if (!rdx_launch_brand_hidden() && !rdc_launch_brand_hidden()) /* (#130, #171: it glides from here, drawn by the animation) */
-			draw_shaded(scr, wipe_brand_bare() && art_ready(&brandShadeBare) ? &brandShadeBare : &brandShade, at, (int) px, 255);
 		brandBottom = y + h;
 	}
 
@@ -2298,7 +2391,7 @@ static void draw_preview_art(Config* cfg, int scr, int sel) {
 	bool anyLogo = lp || rom_logo_shown();
 	fade_begin(&logoF, anyLogo, sgLogoPic.loading, now);
 	LogoRoom lg = { .screen = r, .px = px, .mx = (int) (px * 16) /* (the logo's margin at the sides) */, .heroBottom = stripTop, .stripTop = stripTop,
-	                .brandBottom = brandBottom, .brandRight = brandRight, .brandShown = brandH > 0, .plate = save ? plate : (SDL_Rect) { 0 } };
+	                .brandBottom = brandBottom, .brandRight = brandRight, .brandShown = logoTall > 0, .plate = save ? plate : (SDL_Rect) { 0 } };
 	/* (a slow, gentle bob, steamgriddb_bounce: a few pixels up and down
 	 * every 3.2 seconds, its shadow with it; the old ones still) */
 	int bob = cfg->sgdbBounce ? (int) lroundf(px * 2.2f * sinf((float) (now % 3200) / 3200.f * 6.2831853f)) : 0;
@@ -2457,7 +2550,7 @@ static void draw_preview(Config* cfg, int scr, int sel) {
 }
 static void draw_preview_screen(Config* cfg, int scr, int sel, bool look) {
 	previewCfg = cfg, previewSel = sel;
-	wipe_brand_at(-1, (SDL_Rect) { 0, 0, 0, 0 }); /* (not drawn, unless it is below) */
+	wipe_brand_at(-1, (SDL_Rect) { 0, 0, 0, 0 }, CONSOLE_SNES); /* (not drawn, unless it is below) */
 	SDL_Rect r = screens[scr].rect;
 	float px = ui_px(scr);
 	load_brand();
@@ -2503,7 +2596,9 @@ static void draw_preview_screen(Config* cfg, int scr, int sel, bool look) {
 	 * since Dec 7, 2026: the owner's ask) */
 	int topStrip = m * 2 + gameH;
 	int ourH = gameH * 4 / 5; /* (a little under the game's logo, centred on the strip) */
-	int ourW = draw_brand(scr, ui_theme_light() ? BRAND_LOGO_LIGHT : BRAND_LOGO, m, m + (gameH - ourH) / 2, ourH);
+	SDL_Rect our = { m, m + (gameH - ourH) / 2, brandW[BRAND_LOGO] * ourH / SDL_max(1, brandH[BRAND_LOGO]), ourH };
+	int console = nGames && sel >= 0 ? games[sel].console : CONSOLE_SNES, ourW = console_logo_rect(console, our).w;
+	draw_list_logo(scr, console, ui_theme_light(), our);
 
 	/* the hints as glass pills, as over the art */
 	int stripTop = glass_bar_top(scr) - (int) (px * 2);
@@ -2580,6 +2675,7 @@ static void draw_preview_screen(Config* cfg, int scr, int sel, bool look) {
 
 typedef struct {
 	int headerH, listH, m, gap, tileW, tileH, rowH, cols, visibleRows;
+	int railW, letterH; /* the letters down the right side: their strip's width (0: none), and a letter's height */
 	int dockTop; /* the dock's top: the list runs on under it, but scrolls far enough that the last row sits above it,
 	              * and the selected game is kept above it (listH is the room above it) */
 } ListGeom;
@@ -2595,11 +2691,22 @@ static bool listMode = true;
  * of their own (the owner, Dec 14, 2026, #140) */
 #define HEADER_BTN 21
 #define DOCK_ROOM (15 + 8) /* (the dock's pill, DOCK_PILL, and room round it) */
+/* The tabs' bar along the top (#194), floating over the games as the dock
+ * does: from TAB_TOP down, TAB_H high; the games start under it. None with
+ * one tab. */
+#define TAB_TOP 4
+#define TAB_H 14
+#define TAB_ROOM 19
+static bool tab_bar(void) {
+	return nTabs > 1;
+}
+#define RAIL_W 10
+#define RAIL_SCREENS 3 /* a list longer than this many screenfuls has the letters down its side */
 static ListGeom list_geom(int scr) {
 	ListGeom g;
 	SDL_Rect r = screens[scr].rect;
 	float px = ui_px(scr);
-	g.headerH = px * 2;
+	g.headerH = px * 2 + (tab_bar() ? (int) (px * TAB_ROOM) : 0);
 	g.dockTop = r.h - px * DOCK_ROOM;
 	g.listH = g.dockTop - g.headerH;
 	g.m = px * 4;
@@ -2612,14 +2719,17 @@ static ListGeom list_geom(int scr) {
 		g.cols = 2;
 		g.tileH = px * 40;
 	}
-	g.tileW = (r.w - g.m * 2 - g.gap * (g.cols - 1)) / g.cols;
 	g.rowH = g.tileH + g.gap;
 	g.visibleRows = SDL_max(1, (g.listH - g.m) / g.rowH);
+	bool rail = nLetters > 1 && (nTab + g.cols - 1) / g.cols > RAIL_SCREENS * g.visibleRows;
+	g.railW = rail ? (int) (px * RAIL_W) : 0;
+	g.letterH = rail ? SDL_min((int) (px * 10), (int) (g.listH - px * 4) / nLetters) : 0;
+	g.tileW = (r.w - g.m * 2 - g.gap * (g.cols - 1) - g.railW) / g.cols;
 	return g;
 }
 
 static SDL_Rect tile_rect(ListGeom* g, int i, int scroll) {
-	int row = i / g->cols, col = i % g->cols;
+	int row = (i - tabAt) / g->cols, col = (i - tabAt) % g->cols; /* (i: a game of the lit tab) */
 	return (SDL_Rect) { g->m + col * (g->tileW + g->gap), g->headerH + g->m + row * g->rowH - scroll, g->tileW, g->tileH };
 }
 
@@ -2659,15 +2769,16 @@ static void tile_hero_free(Tile* tl) {
 	tl->heroState = 0, tl->heroGen = 0, tl->heroPath[0] = 0;
 }
 
+static void tile_logo_free(Tile* tl) {
+	ui_free_image(tl->logo);
+	ui_free_image(tl->sg);
+	ui_free_image(tl->sgShadow);
+	tl->tried = false;
+	tl->sgState = 0, tl->sgGen = 0, tl->sgPath[0] = 0;
+}
+
 static void free_tiles(void) {
-	for (int i = 0; i < capTiles; ++i) {
-		ui_free_image(tiles[i].logo);
-		ui_free_image(tiles[i].sg);
-		ui_free_image(tiles[i].sgShadow);
-		tile_hero_free(&tiles[i]);
-		tiles[i].tried = false;
-		tiles[i].sgState = 0, tiles[i].sgGen = 0, tiles[i].sgPath[0] = 0;
-	}
+	for (int i = 0; i < capTiles; ++i) tile_logo_free(&tiles[i]), tile_hero_free(&tiles[i]);
 }
 
 static SDL_Surface* shadow_of(const SDL_Surface* s, int pad);
@@ -3043,11 +3154,93 @@ static bool on_dock(int scr, int x, int y) {
  * chip in the theme's own grey, darker on the selected key (the owner's
  * pick of three, Dec 14, 2026, #140: it was a fixed green, its text dark
  * on it in the light theme) */
-static void draw_tag(int scr, SDL_Rect tg, bool on) {
+static void draw_tag(int scr, SDL_Rect tg, bool on, Uint8 alpha) {
 	float px = ui_px(scr);
 	SDL_Color f = on ? (SDL_Color) { 0, 0, 0, 80 } : ui_theme_light() ? (SDL_Color) { 226, 226, 233, 255 } : (SDL_Color) { 46, 46, 56, 255 };
+	SDL_Color ink = on ? (SDL_Color) { 255, 255, 255, 255 } : C_TEXT;
+	f.a = (Uint8) (f.a * alpha / 255), ink.a = alpha;
 	ui_fill_round(scr, tg, f, px * 2);
-	ui_label(scr, tg.x + tg.w / 2, tg.y + tg.h / 2, px * 4, "Single screen only", on ? (SDL_Color) { 255, 255, 255, 255 } : C_TEXT);
+	ui_label(scr, tg.x + tg.w / 2, tg.y + tg.h / 2, px * 4, "Single screen only", ink);
+}
+
+/* ---- the tabs' bar (#194; the owner's picks, Dec 27, 2026, from ui-mockups/game-list-tabs-2) */
+static int shoulder_w(int scr, int tabH);
+static void draw_shoulders(int scr, SDL_Rect first, SDL_Rect last);
+static SDL_Rect tab_rect(int scr, int i) {
+	float px = ui_px(scr);
+	int h = px * TAB_H, m = (int) (px * 4) + shoulder_w(scr, h), gap = px * 3;
+	int w = (screens[scr].rect.w - m * 2 - gap * (nTabs - 1)) / SDL_max(1, nTabs);
+	return (SDL_Rect) { m + i * (w + gap), (int) (px * TAB_TOP), w, h };
+}
+/* what a tap on the bar is on: a tab, else -1 (L1's key), -2 (R1's), -3 (between them) */
+static int tab_hit(int scr, int x, int y) {
+	SDL_Point p = { x, y };
+	for (int i = 0; i < nTabs; ++i) {
+		SDL_Rect r = tab_rect(scr, i);
+		if (SDL_PointInRect(&p, &r)) return i;
+	}
+	SDL_Rect a = tab_rect(scr, 0), b = tab_rect(scr, nTabs - 1);
+	return x < a.x ? -1 : x >= b.x + b.w ? -2 : -3;
+}
+/* a point on the bar: the bar's, never the game's under it (as on_dock) */
+static bool on_tab_bar(int scr, int x, int y) {
+	(void) x;
+	return tab_bar() && y < (int) (ui_px(scr) * (TAB_TOP + TAB_H + 1));
+}
+static void draw_tab_bar(int scr) {
+	if (!tab_bar()) return;
+	float px = ui_px(scr);
+	int cap = px * 5;
+	for (int i = 0; i < nTabs; ++i) cap = SDL_min(cap, fit_cap(TF_BOLD, px * 5, tab_rect(scr, i).w - (int) (px * 4), tabs[i].name)); /* (one size for all) */
+	for (int i = 0; i < nTabs; ++i) {
+		SDL_Rect t = tab_rect(scr, i);
+		if (i == tab) ui_key(scr, t, t.h / 2, KEY_SEL);
+		else draw_glass(scr, t);
+		ui_font_text(scr, TF_BOLD, t.x + t.w / 2, t.y + t.h / 2, cap, tabs[i].name, i == tab ? ui_ink_on(ui_key_mid(KEY_SEL)) : C_TEXT, 0);
+	}
+	SDL_Rect a = tab_rect(scr, 0), b = tab_rect(scr, nTabs - 1);
+	if (ui_theme_light()) {
+		/* (their light keys on white: on the tabs' glass) */
+		int w = shoulder_w(scr, a.h) + (int) (px * 0.5f), h = a.h * 9 / 10 * 16 / 25 + (int) (px * 3);
+		draw_glass(scr, (SDL_Rect) { a.x - w, a.y + (a.h - h) / 2, w - (int) (px * 1.5f), h });
+		draw_glass(scr, (SDL_Rect) { b.x + b.w + (int) (px * 2), b.y + (b.h - h) / 2, w - (int) (px * 1.5f), h });
+	}
+	draw_shoulders(scr, a, b);
+}
+
+/* ---- the letters down the side of a long tab (#194): a tap, or a finger down them, goes to a
+ * letter's first game; Up or Down held long enough runs through them */
+static bool railHeld; /* (a finger on them) */
+static SDL_Rect letter_rect(int scr, const ListGeom* g, int k) {
+	return (SDL_Rect) { screens[scr].rect.w - g->railW - (int) ui_px(scr), g->headerH + (int) (ui_px(scr) * 2) + k * g->letterH, g->railW, g->letterH };
+}
+/* the letter at a point (-1: not on them); held: at that height, wherever across */
+static int letter_hit(int scr, const ListGeom* g, int x, int y, bool held) {
+	if (!g->railW) return -1;
+	SDL_Rect a = letter_rect(scr, g, 0);
+	int k = (y - a.y) / SDL_max(1, a.h);
+	if (held) return SDL_clamp(k, 0, nLetters - 1);
+	return x >= a.x - (int) (ui_px(scr) * 2) && y >= a.y && k < nLetters ? k : -1;
+}
+static void draw_letters(int scr, const ListGeom* g, int sel, int scroll) {
+	if (!g->railW) return;
+	float px = ui_px(scr);
+	/* (the game chosen's letter; with it scrolled off the screen, the first game's there) */
+	ListGeom q = *g;
+	SDL_Rect s = tile_rect(&q, sel, scroll);
+	int at = sel;
+	if (s.y + s.h <= g->headerH || s.y >= g->dockTop) at = tabAt + SDL_clamp((scroll + g->rowH / 2) / g->rowH * g->cols, 0, SDL_max(0, nTab - 1));
+	int lit = letter_at(at), cap = SDL_min((int) (px * 4.5f), g->letterH * 64 / 100);
+	for (int k = 0; k < nLetters; ++k) {
+		SDL_Rect r = letter_rect(scr, g, k);
+		int cy = r.y + r.h / 2;
+		if (k == lit) {
+			/* (as tall as leaves the letters beside it whole) */
+			int h = r.h * 118 / 100;
+			ui_fill_round(scr, (SDL_Rect) { r.x + (int) px, cy - h / 2, r.w - (int) (px * 2), h }, ui_key_mid(KEY_SEL), h * 2 / 5);
+		}
+		ui_font_text(scr, TF_BOLD, r.x + r.w / 2, cy, cap, letters[k].s, k == lit ? ui_ink_on(ui_key_mid(KEY_SEL)) : ui_accent_color(ui_theme_light() ? AC_SEL_MID : AC_SEL_RING), 0);
+	}
 }
 
 static bool listKeyBare; /* the selected game's key isn't drawn: the start's band is leaving from it (#170) */
@@ -3086,26 +3279,32 @@ static void draw_list(Config* cfg, int scr, int sel, int scroll) {
 	 * one reaches past its edges) */
 	SDL_Rect lclip = { r.x, r.y, r.w, r.h };
 	ui_clip(scr, &lclip);
-	for (int i = 0; i < nGames && i < capTiles; ++i) {
+	for (int i = tabAt; i < tabAt + nTab && i < capTiles; ++i) { /* (another tab's keep the pictures they were left with: a screenful or so) */
 		SDL_Rect t = tile_rect(&g, i, scroll);
 		if (t.y + t.h <= 0 || t.y >= r.h) {
 			/* (an art tile far off screen lets its picture go) */
-			if (!listMode && i < capTiles && tiles[i].heroState && (t.y + t.h < -r.h || t.y > r.h * 2)) tile_hero_free(&tiles[i]);
+			if (tiles[i].heroState && (t.y + t.h < -r.h || t.y > r.h * 2)) tile_hero_free(&tiles[i]);
+			/* (its logo too, further off: over 1,000 games they came to 190 MB, #194) */
+			if ((tiles[i].tried || tiles[i].sgState) && (t.y + t.h < -r.h * 3 || t.y > r.h * 4)) tile_logo_free(&tiles[i]);
 			continue;
 		}
 		bool on = i == sel;
+		/* (words behind the tabs' bar fade out: they'd show between the tabs and through them, #194) */
+		SDL_Color ink = C_TEXT;
+		if (tab_bar()) ink.a = alpha_of(SDL_clamp((t.y + t.h / 2 - px * (TAB_TOP + TAB_H - 2)) / (px * 7), 0.f, 1.f));
 		/* (the dock has the buttons: the selected game a lighter mark) */
 		/* (the list: rows as text with a faint line between them, the
 		 * selected one a key; the grid: every tile a key) */
-		if (listMode && i + 1 < nGames && i != sel && i + 1 != sel) {
+		if (listMode && i + 1 < tabAt + nTab && i != sel && i + 1 != sel) {
 			SDL_Rect a = tile_rect(&g, i + 1, scroll);
-			ui_group_line(scr, t.x + px * 6, (t.y + t.h + a.y) / 2, t.w - px * 12);
+			if (!tab_bar() || t.y + t.h > g.headerH) ui_group_line(scr, t.x + px * 6, (t.y + t.h + a.y) / 2, t.w - px * 12);
 		}
 		/* (#170: the selected one's key is out, as the start's band: wipe_from_key) */
 		if ((!listMode || on) && !(on && listKeyBare)) ui_key(scr, t, px * 3, on ? (dockSel >= 0 ? KEY_LIT : KEY_SEL) : KEY_PLAIN);
 		if (listMode) {
 			/* name on the left; region flag and "Single screen only" on the right */
 			int right = t.x + t.w - px * 5;
+			if (!ink.a) continue;
 			if (games[i].flag >= 0) {
 				int fh = px * 7;
 				int fw = brandH[games[i].flag] ? brandW[games[i].flag] * fh / brandH[games[i].flag] : 0;
@@ -3115,18 +3314,18 @@ static void draw_list(Config* cfg, int scr, int sel, int scroll) {
 			if (retrodx_code(games[i].code)) {
 				/* NFL 2K5 (#128): Beta, in words at the right, in the name's own ink (its tile is RetroDX's green) */
 				int tagW = ui_font_width(TF_BOLD, px * 4, "Beta");
-				ui_font_text(scr, TF_BOLD, right, t.y + t.h / 2, px * 4, "Beta", C_TEXT, 1);
+				ui_font_text(scr, TF_BOLD, right, t.y + t.h / 2, px * 4, "Beta", ink, 1);
 				right -= tagW + px * 6;
 			}
 			if (!games[i].supported) {
 				int tagW = ui_label_width(scr, px * 4, "Single screen only") + px * 6;
 				SDL_Rect tg = { right - tagW, t.y + (t.h - px * 11) / 2, tagW, px * 11 };
-				draw_tag(scr, tg, on);
+				draw_tag(scr, tg, on, ink.a);
 				right -= tagW + px * 4;
 			}
 			char line[300];
 			fit_text(line, sizeof(line), TF_BOLD, px * 5, games[i].name, right - (t.x + px * 6));
-			ui_font_text(scr, TF_BOLD, t.x + px * 6, t.y + t.h / 2, px * 5, line, C_TEXT, -1);
+			ui_font_text(scr, TF_BOLD, t.x + px * 6, t.y + t.h / 2, px * 5, line, ink, -1);
 			continue;
 		}
 		Tile* tl = &tiles[i];
@@ -3208,7 +3407,7 @@ static void draw_list(Config* cfg, int scr, int sel, int scroll) {
 			/* no logo to be had (no module with one, or extraction failed): the name */
 			char line[300];
 			fit_text(line, sizeof(line), TF_BOLD, px * 5, games[i].name, t.w - px * 10);
-			ui_label(scr, t.x + t.w / 2, t.y + t.h / 2, px * 5, line, C_TEXT);
+			ui_label(scr, t.x + t.w / 2, t.y + t.h / 2, px * 5, line, ink);
 		}
 		if (games[i].flag >= 0) {
 			/* region flag in the bottom-right corner */
@@ -3219,10 +3418,12 @@ static void draw_list(Config* cfg, int scr, int sel, int scroll) {
 		if (!games[i].supported) {
 			int tagW = ui_label_width(scr, px * 4, "Single screen only") + px * 6;
 			SDL_Rect tg = { t.x + t.w - tagW - px * 3, t.y + px * 3, tagW, px * 11 };
-			draw_tag(scr, tg, on);
+			draw_tag(scr, tg, on, 255);
 		}
 	}
 	ui_clip(scr, NULL);
+	draw_letters(scr, &g, sel, scroll);
+	draw_tab_bar(scr);
 	/* the dock, floating over the list (no bar behind it, #140) */
 	SDL_Rect sm = storage_note(scr);
 	if (sm.w > 0) {
@@ -4890,7 +5091,6 @@ static void setting_changed(Config* cfg, const Setting* st) {
 	if (!strcmp(st->key, "theme")) ui_theme(cfg->lightTheme);
 	unlock_sound_play(cfg, st->key); /* (an Unlock sound row: its sound, the sample notice coming in with it) */
 	if (!strncmp(st->key, "ra_banner_", 10)) ra_sample_replay(); /* (the sample notice comes in again, as stepped) */
-	if (!strcmp(st->key, "accent")) ui_accent(cfg->accent), ui_theme(cfg->lightTheme);
 	if (!strcmp(st->key, "show_all") || !strcmp(st->key, "name_tags")) setRescan = true;
 	haptics_tick(); /* (a value stepped: a tick, as a move, #109) */
 	fprintf(stderr, "setting: %s = %s (all games)\n", lines[0][0], lines[0][1]);
@@ -4918,8 +5118,7 @@ static int reset_settings(Config* cfg) {
 	char path[1100];
 	snprintf(path, sizeof(path), "%s/prefs.cfg", cfg->stateDir);
 	config_kv_remove(path, n, keys);
-	ui_accent(cfg->accent);
-	ui_theme(cfg->lightTheme);
+	ui_theme(cfg->lightTheme); /* (the Color: library_run's loop) */
 	clocks_set(cfg->perfMax);
 	ui_layout_pictures();
 	setRescan = true;
@@ -6085,7 +6284,7 @@ static void draw_wait(int scr, const char* name) {
 static void prioritise(int scr, int sel, int scroll) {
 	ListGeom g = list_geom(scr);
 	SDL_Rect r = screens[scr].rect;
-	for (int i = nGames - 1; i >= 0; --i) {
+	for (int i = tabAt + nTab - 1; i >= tabAt; --i) {
 		SDL_Rect t = tile_rect(&g, i, scroll);
 		if (i != sel && t.y + t.h > g.headerH && t.y < r.h) logo_front(games[i].code, false); /* (under the dock too, #140) */
 		(void) r;
@@ -6095,7 +6294,7 @@ static void prioritise(int scr, int sel, int scroll) {
 
 static int clamp_scroll(int scr, int scroll) {
 	ListGeom g = list_geom(scr);
-	int rows = (nGames + g.cols - 1) / g.cols;
+	int rows = (nTab + g.cols - 1) / g.cols;
 	int max = g.m * 2 + rows * g.rowH - g.gap - g.listH;
 	if (max < 0) max = 0;
 	return scroll < 0 ? 0 : scroll > max ? max : scroll;
@@ -6103,16 +6302,56 @@ static int clamp_scroll(int scr, int scroll) {
 
 static int keep_visible(int scr, int sel, int scroll) {
 	ListGeom g = list_geom(scr);
-	int top = (sel / g.cols) * g.rowH;
+	int top = ((sel - tabAt) / g.cols) * g.rowH;
 	if (top < scroll) scroll = top;
 	if (top + g.tileH + g.m * 2 > scroll + g.listH) scroll = top + g.tileH + g.m * 2 - g.listH;
 	return clamp_scroll(scr, scroll);
 }
 
+/* The list made again (a folder, or Games shown, changed): the game chosen stays chosen, and its
+ * tab lit, where they're still there */
+static void list_again(Config* cfg, int ls, int* sel, int* scroll) {
+	tab_keep(*sel, *scroll);
+	int console = *sel >= 0 && *sel < nGames ? games[*sel].console : -1;
+	free_thumbs();
+	free_tiles();
+	scan(cfg);
+	thumbs_forget();
+	if (console >= 0) {
+		/* (by its console: a shared tab may have split) */
+		char path[sizeof(tabKept[0].game)];
+		snprintf(path, sizeof(path), "%s", tabKept[tab_lead(tab)].game);
+		int t = console_tab(tabs, nTabs, console);
+		if (t >= 0 && t != tab) tab_light(t), snprintf(tabKept[tab_lead(tab)].game, sizeof(path), "%s", path);
+	}
+	*sel = tab_game();
+	*scroll = *sel > tabAt ? keep_visible(ls, *sel, 0) : 0;
+}
+
+/* another tab (#194): each remembers its game, and where it was scrolled */
+static void tab_go(const Config* cfg, int ls, int t, int* sel, int* scroll) {
+	if (t == tab || nTabs < 2) return;
+	tab_keep(*sel, *scroll);
+	tab_light(t);
+	*sel = tab_game();
+	*scroll = *sel >= 0 ? keep_visible(ls, *sel, clamp_scroll(ls, tabKept[tab_lead(tab)].scroll)) : 0;
+	scroll_set(&listScroll, (float) *scroll);
+	tabs_write(cfg);
+	fprintf(stderr, "library: the tab %s, %d of %d: %d game(s), %s chosen\n", tabs[tab].name, tab + 1, nTabs, nTab, *sel >= 0 ? games[*sel].name : "none");
+}
+
+/* a letter's first game chosen, at the top of the list */
+static void letter_go(int ls, int k, int* sel) {
+	if (*sel == letters[k].game) return;
+	ListGeom g = list_geom(ls);
+	*sel = letters[k].game;
+	scroll_to(&listScroll, (float) ((*sel - tabAt) / g.cols * g.rowH));
+}
+
 /* the D-pad's: game sel glides into view (the list's place now: where it's got to) */
 static int glide_visible(int scr, int sel) {
 	ListGeom g = list_geom(scr);
-	int top = (sel / g.cols) * g.rowH;
+	int top = ((sel - tabAt) / g.cols) * g.rowH;
 	scroll_show(&listScroll, (float) top, (float) (top + g.tileH + g.m * 2));
 	return scroll_at(&listScroll);
 }
@@ -6122,13 +6361,15 @@ static int glide_visible(int scr, int sel) {
  * selected game is kept above it, the last row can be scrolled above it) */
 static void list_shot_note(int scr, int sel, int scroll) {
 	ListGeom g = list_geom(scr);
-	SDL_Rect last = tile_rect(&g, nGames - 1, scroll);
-	SDL_Rect s = tile_rect(&g, sel >= 0 && sel < nGames ? sel : 0, scroll);
+	SDL_Rect last = tile_rect(&g, tabAt + nTab - 1, scroll);
+	SDL_Rect s = tile_rect(&g, sel >= 0 && sel < nGames ? sel : tabAt, scroll);
 	int max = clamp_scroll(scr, 1 << 30);
 	SDL_Rect pl = dock_pill(scr).pill;
-	fprintf(stderr, "list: %s, game %d of %d selected (y %d to %d, %s the dock), the last row's end %d (%s the dock), the dock's top %d (its pill %d,%d %dx%d), scrolled %d of %d%s\n",
-	        listMode ? "names" : "grid", sel + 1, nGames, s.y, s.y + s.h, s.y + s.h <= g.dockTop ? "above" : "under", last.y + last.h,
-	        last.y + last.h <= g.dockTop ? "above" : "under", g.dockTop, pl.x, pl.y, pl.w, pl.h, scroll, max, dockSel >= 0 ? ", the dock chosen" : "");
+	fprintf(stderr, "list: %s, game %d of %d selected (y %d to %d, %s the dock), the last row's end %d (%s the dock), the dock's top %d (its pill %d,%d %dx%d), scrolled %d of %d%s%s%s\n",
+	        listMode ? "names" : "grid", sel - tabAt + 1, nTab, s.y, s.y + s.h, s.y + s.h <= g.dockTop ? "above" : "under", last.y + last.h,
+	        last.y + last.h <= g.dockTop ? "above" : "under", g.dockTop, pl.x, pl.y, pl.w, pl.h, scroll, max, dockSel >= 0 ? ", the dock chosen" : "",
+	        tab_bar() ? ", tab " : "", tab_bar() ? tabs[tab].name : "");
+	if (g.railW) fprintf(stderr, "list: %d letters down the side, %s lit\n", nLetters, letters[letter_at(sel)].s);
 }
 
 /* Y on the game list (or a tap on the top screen): SteamGridDB's picker for
@@ -7097,7 +7338,7 @@ static void list_haptics(int ls, int sel, bool starting, bool helpOpen, int help
 		haptics_menu(HP_DOCK, 0, dockSel);
 	} else {
 		int cols = list_geom(ls).cols;
-		haptics_menu(HP_LIST, sel < 0 ? 0 : sel / cols, sel < 0 ? 0 : sel % cols);
+		haptics_menu(HP(HP_LIST, tab), sel < 0 ? 0 : (sel - tabAt) / cols, sel < 0 ? 0 : (sel - tabAt) % cols);
 	}
 }
 
@@ -7676,16 +7917,20 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 	}
 	thumbs_forget();
 
-	int sel = nGames ? 0 : -1;
+	/* the game played last, in its tab; when RetroDS starts, the tab lit last (#194) */
+	static bool opened;
+	int lead = opened ? -1 : tabs_read(cfg), sel = tab_game();
 	const DiscSet* lastSet = discset_of(last);
 	for (int i = 0; i < nGames; ++i) {
 		const DiscSet* s = discset_of(games[i].path);
 		if (s && s->names) set_entry_path(cfg, &games[i], s); /* (the one just played) */
-		if (!strcmp(games[i].path, last) || (s && s == lastSet)) sel = i;
+		if (!strcmp(games[i].path, last) || (s && s == lastSet)) sel = i, tab_light(games[i].tab);
 	}
+	if (lead >= 0 && console_tab(tabs, nTabs, lead) >= 0 && console_tab(tabs, nTabs, lead) != tab) tab_light(console_tab(tabs, nTabs, lead)), sel = tab_game();
+	opened = true;
 	listMode = strcmp(cfg->libraryView, "grid") != 0;
 	int ls = ui_touch_screen();
-	int scroll = sel > 0 ? keep_visible(ls, sel, 0) : 0;
+	int scroll = sel > tabAt ? keep_visible(ls, sel, 0) : 0;
 	bool pressed = false, pressDock = false; /* (pressDock: the press began on the dock, #140) */
 	int scrolled = -1; /* where listScroll was last seen: `scroll` changed since is a list made again, put there at once */
 	scroll_set(&listScroll, 0);
@@ -7764,9 +8009,9 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 			bool ok;
 			if (retrodx_row_message(m, sizeof(m), &ok)) snprintf(integMsg, sizeof(integMsg), "%.290s", m), integOk = ok;
 		}
-		list_accent(retrodx_active() || (sel >= 0 && sel < nGames && retrodx_code(games[sel].code) && !settingsOpen && !supportedOpen &&
-		                                      !setupOpen && !updatesOpen) ||
-		            (settingsOpen && setPage == SP_INTEGRATIONS && paneSel == RDX_GROUP)); /* (Integrations' RetroDX: its green too) */
+		/* the color (#194): the chosen game's console's, or the player's; Integrations' RetroDX in its own */
+		if (retrodx_active() || (settingsOpen && setPage == SP_INTEGRATIONS && paneSel == RDX_GROUP)) console_accent_retrodx();
+		else console_accent(cfg, sel >= 0 && sel < nGames ? games[sel].console : CONSOLE_SNES, settingsOpen || supportedOpen || setupOpen || updatesOpen);
 
 		if (rdc_launch_active() && !rdc_launch_snapshot_due()) {
 			/* #171: RetroDC's start animation in place of the list (nothing
@@ -7823,7 +8068,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 		 * game list (logo_pause). */
 		{
 			ListGeom lg = list_geom(ls);
-			scroll_bounds(&listScroll, ls, (float) (lg.m * 2 + (nGames + lg.cols - 1) / lg.cols * lg.rowH - lg.gap), (float) lg.listH, 0);
+			scroll_bounds(&listScroll, ls, (float) (lg.m * 2 + (nTab + lg.cols - 1) / lg.cols * lg.rowH - lg.gap), (float) lg.listH, 0);
 			if (!pressed) scroll_drop(&listScroll);
 			if (scroll != scrolled) scroll_set(&listScroll, (float) scroll);
 			scroll = scrolled = scroll_at(&listScroll);
@@ -7929,12 +8174,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 		if (foldersOpen) {
 			if (settings_poll(cfg)) {
 				/* a new ROM folder: list it */
-				free_thumbs();
-				free_tiles();
-				scan(cfg);
-				thumbs_forget();
-				sel = nGames ? 0 : -1;
-				scroll = 0;
+				list_again(cfg, ls, &sel, &scroll);
 				snprintf(settingsMsg, sizeof(settingsMsg), trn("%d game found.", "%d games found.", nGames), nGames);
 			}
 			if (!pickPending && !folders_input(cfg, ls)) foldersOpen = false;
@@ -7965,12 +8205,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 			if (suGamesChanged || setRescan) {
 				/* (the folders, or Games shown: the list made again behind the setup) */
 				suGamesChanged = setRescan = false;
-				free_thumbs();
-				free_tiles();
-				scan(cfg);
-				thumbs_forget();
-				sel = nGames ? 0 : -1;
-				scroll = 0;
+				list_again(cfg, ls, &sel, &scroll);
 				if (setupStep == SU_GAMES) snprintf(suMsg, sizeof(suMsg), trn("%d game found.", "%d games found.", nGames), nGames), suMsgOk = nGames > 0;
 			}
 			if (!setup_input(cfg, ls)) {
@@ -8046,19 +8281,10 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 				else if (SDL_PointInRect(&pt, &bb) || !SDL_PointInRect(&pt, &panel)) supportedOpen = false;
 			}
 			if (flip) {
-				char keep[sizeof(games[0].path)] = "";
-				if (sel >= 0 && sel < nGames) snprintf(keep, sizeof(keep), "%s", games[sel].path);
 				cfg->showAll = !cfg->showAll;
 				setting_changed(cfg, config_setting("show_all"));
 				setRescan = false;
-				free_thumbs();
-				free_tiles();
-				scan(cfg);
-				thumbs_forget();
-				sel = nGames ? 0 : -1;
-				for (int i = 0; i < nGames && keep[0]; ++i)
-					if (!strcmp(games[i].path, keep)) sel = i;
-				scroll = sel >= 0 ? keep_visible(ls, sel, 0) : 0;
+				list_again(cfg, ls, &sel, &scroll);
 				supportedOpen = false;
 				fprintf(stderr, "library: %s\n", cfg->showAll ? "every game listed" : "only the supported games listed");
 			} else if (!supportedOpen) {
@@ -8120,12 +8346,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 				settingsOpen = false;
 				if (setRescan) {
 					setRescan = false;
-					free_thumbs();
-					free_tiles();
-					scan(cfg);
-					thumbs_forget();
-					sel = nGames ? 0 : -1;
-					scroll = 0;
+					list_again(cfg, ls, &sel, &scroll);
 				} else if (setPage == SP_HOME) {
 					/* closed from its first page: it goes back into its key */
 					ui_clear();
@@ -8158,12 +8379,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 		if (settingsOpen) {
 			if (settings_poll(cfg)) {
 				/* a new ROM folder: list it */
-				free_thumbs();
-				free_tiles();
-				scan(cfg);
-				thumbs_forget();
-				sel = nGames ? 0 : -1;
-				scroll = 0;
+				list_again(cfg, ls, &sel, &scroll);
 				snprintf(settingsMsg, sizeof(settingsMsg), trn("%d game found.", "%d games found.", nGames), nGames);
 			}
 			/* (a bug report's note being typed: nothing else is taken meanwhile) */
@@ -8239,6 +8455,12 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 			if (sel >= 0) scroll = scrolled = glide_visible(ls, sel);
 			continue;
 		}
+		if (tab_bar() && (btn_pressed(B_L) || btn_pressed(B_R))) {
+			/* L1 / R1: the tabs, going round (from the dock too: back up in the list) */
+			dockSel = -1;
+			tab_go(cfg, ls, (tab + (btn_pressed(B_R) ? 1 : nTabs - 1)) % nTabs, &sel, &scroll);
+			continue;
+		}
 		if (dockSel >= 0) {
 			if (btn_pressed(B_LEFT)) dockSel = SDL_max(0, dockSel - 1);
 			if (btn_pressed(B_RIGHT)) dockSel = SDL_min(DOCK_N - 1, dockSel + 1);
@@ -8278,10 +8500,10 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 		}
 
 		if (nGames && dockSel < 0) {
-			/* up/down: a row, left/right: a column, L/R: a screenful; Down
-			 * from the last row: the dock */
+			/* up/down: a row, left/right: a column, L/R: a screenful (with one
+			 * tab); Down from the last row: the dock */
 			int dir = 0;
-			if (btn_pressed(B_DOWN) && (sel < 0 || sel / g.cols == (nGames - 1) / g.cols)) {
+			if (btn_pressed(B_DOWN) && (sel < 0 || (sel - tabAt) / g.cols == (nTab - 1) / g.cols)) {
 				dockSel = DOCK_SETTINGS;
 				continue;
 			}
@@ -8295,13 +8517,20 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 				dir = btnNow[B_DOWN] ? g.cols : btnNow[B_UP] ? -g.cols : btnNow[B_RIGHT] ? 1 : -1;
 				listRepeat = true; /* (the top screen's art waits for the selection to rest, #98) */
 			}
+			if (held && g.railW && repeat > 90 && (btnNow[B_DOWN] || btnNow[B_UP])) {
+				/* a long tab, held a second and a half: a letter at a time, down its side (past the last one, by rows) */
+				int k = letter_at(sel), to = btnNow[B_DOWN] ? k + 1 : sel > letters[k].game ? k : k - 1;
+				if (to >= 0 && to < nLetters) {
+					dir = 0;
+					if (repeat % 9 == 0) letter_go(ls, to, &sel), scroll = scrolled = scroll_at(&listScroll);
+				}
+			}
 			listHeld = held;
 			if (btn_pressed(B_R)) dir = g.cols * g.visibleRows;
 			if (btn_pressed(B_L)) dir = -g.cols * g.visibleRows;
 			if (dir) {
 				sel += dir;
-				if (sel < 0) sel = 0;
-				if (sel >= nGames) sel = nGames - 1;
+				sel = SDL_clamp(sel, tabAt, tabAt + nTab - 1);
 				scroll = scrolled = glide_visible(ls, sel);
 			}
 			if (btn_pressed(B_A)) openFor = sel; /* (its page; START: Settings) */
@@ -8350,9 +8579,28 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 					pressed = false;
 					break;
 				}
+				if (on_tab_bar(ls, p.x, p.y)) {
+					int hit = tab_hit(ls, p.x, p.y);
+					if (hit != -3) {
+						fprintf(stderr, "library: the tabs' bar (a tap)\n");
+						dockSel = -1;
+						tab_go(cfg, ls, hit >= 0 ? hit : (tab + (hit == -2 ? 1 : nTabs - 1)) % nTabs, &sel, &scroll);
+						pressed = false;
+						break;
+					}
+				}
+				int letter = letter_hit(ls, &g, p.x, p.y, false);
+				if (letter >= 0 && !on_dock(ls, p.x, p.y)) {
+					railHeld = true, pressed = false, dockSel = -1;
+					letter_go(ls, letter, &sel), scroll = scrolled = scroll_at(&listScroll);
+					continue;
+				}
 				pressed = true;
-				pressDock = on_dock(ls, p.x, p.y); /* (a drag from there still scrolls; a tap chooses no game) */
+				pressDock = on_dock(ls, p.x, p.y) || on_tab_bar(ls, p.x, p.y); /* (a drag from there still scrolls; a tap chooses no game) */
 				scroll_down(&listScroll, p.y);
+			} else if (railHeld && p.kind >= 2) {
+				letter_go(ls, letter_hit(ls, &g, p.x, p.y, true), &sel), scroll = scrolled = scroll_at(&listScroll);
+				if (p.kind == 2) railHeld = false;
 			} else if (p.kind == 3 && pressed) {
 				scroll_move(&listScroll, p.y);
 				scroll = scrolled = scroll_at(&listScroll);
@@ -8361,10 +8609,10 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 				if (scroll_up(&listScroll, p.y)) continue; /* (a drag, or it was caught moving) */
 				/* (a game anywhere down the screen, beside or between the
 				 * dock's pieces too: the dock's own are its, #140) */
-				if (pressDock || on_dock(ls, p.x, p.y)) {
-					fprintf(stderr, "library: a tap on the dock, between its buttons: no game\n");
-				} else if (p.y >= g.headerH && p.y < screens[ls].rect.h) {
-					for (int i = 0; i < nGames; ++i) {
+				if (pressDock || on_dock(ls, p.x, p.y) || on_tab_bar(ls, p.x, p.y)) {
+					fprintf(stderr, "library: a tap on the %s, between its buttons: no game\n", on_tab_bar(ls, p.x, p.y) ? "tabs' bar" : "dock");
+				} else if (p.y < screens[ls].rect.h) {
+					for (int i = tabAt; i < tabAt + nTab; ++i) {
 						SDL_Rect t = tile_rect(&g, i, scroll);
 						if (p.x >= t.x && p.x < t.x + t.w && p.y >= t.y && p.y < t.y + t.h) {
 							sel = i;
@@ -8505,6 +8753,9 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 		if (nScreens > 1) draw_preview(cfg, ui_other_screen(), sel);
 		wipe_exit(cfg);
 	}
+	tab_keep(chosen >= 0 ? chosen : sel, scroll);
+	tabs_write(cfg);
+	railHeld = false;
 	ui_touch_follow(true);
 	if (achShown) ra_page_close(), achShown = false;
 	gallery_clip_stop();
