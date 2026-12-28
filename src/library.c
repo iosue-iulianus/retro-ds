@@ -7338,7 +7338,7 @@ static void list_haptics(int ls, int sel, bool starting, bool helpOpen, int help
 		haptics_menu(HP_DOCK, 0, dockSel);
 	} else {
 		int cols = list_geom(ls).cols;
-		haptics_menu(HP(HP_LIST, tab), sel < 0 ? 0 : (sel - tabAt) / cols, sel < 0 ? 0 : (sel - tabAt) % cols);
+		haptics_menu(tab_bar() ? HP(HP_LIST, tab) : HP_LIST, sel < 0 ? 0 : (sel - tabAt) / cols, sel < 0 ? 0 : (sel - tabAt) % cols);
 	}
 }
 
