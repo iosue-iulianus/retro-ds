@@ -37,6 +37,7 @@ static struct {
 static atomic_bool on, closing, blown, away;
 static atomic_int answer;
 static _Atomic float strength;
+static float loud = -34; /* dB: a blow is over this (what a voice's source gives; the raw one is quieter) */
 
 static void forget(void) {
 	volatile unsigned char* p = (volatile unsigned char*) &heard;
@@ -83,9 +84,9 @@ static bool piece(void) {
 		for (int k = 0; k < WIDE; ++k) sum += heard.power[LOW / BIN + band * WIDE + k], logs += logf(heard.power[LOW / BIN + band * WIDE + k]);
 		even += expf(logs / WIDE) / (sum / WIDE) / BANDS;
 	}
-	bool like = level > -34 && low / total > 0.55f && even > 0.48f && tone < 0.24f;
+	bool like = level > loud && low / total > 0.55f && even > 0.48f && tone < 0.24f;
 	heard.row = like ? heard.row + 1 : 0;
-	atomic_store(&strength, like ? fminf(1, fmaxf(0, (level + 34) / 24)) : 0);
+	atomic_store(&strength, like ? fminf(1, fmaxf(0, (level - loud) / 24)) : 0);
 	heard.n = 0;
 	return heard.row >= IN_A_ROW;
 }
@@ -147,6 +148,8 @@ static AAudioStream* open_stream(void) {
 	char raw[8] = "";
 	bool unprocessed = android_audio_property("android.media.property.SUPPORT_AUDIO_SOURCE_UNPROCESSED", raw, sizeof raw) && !strcmp(raw, "true");
 	if (preset) preset(b, unprocessed ? 9 : 6); /* (AAUDIO_INPUT_PRESET_UNPROCESSED, _VOICE_RECOGNITION) */
+	/* (Android asks of a device that the same sound is 16 dB lower on the raw one) */
+	loud = preset && unprocessed ? -50 : -34;
 	aaudio_result_t r = AAudioStreamBuilder_openStream(b, &s);
 	AAudioStreamBuilder_delete(b);
 	if (r != AAUDIO_OK) return NULL;
