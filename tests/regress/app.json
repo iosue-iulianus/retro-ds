@@ -771,7 +771,8 @@
    ],
    "never_log": [
     "console: .*(couldn't|didn't|not drawn)"
-   ]
+   ],
+   "heavy": true
   },
   {
    "id": "app-blow-talk",
@@ -978,7 +979,8 @@
    ],
    "never_log": [
     "console: .*(couldn't|didn't|not drawn)"
-   ]
+   ],
+   "heavy": true
   },
   {
    "id": "app-blow-wrong-code",
@@ -1119,7 +1121,8 @@
    ],
    "never_log": [
     "console: .*(couldn't|didn't|not drawn)"
-   ]
+   ],
+   "heavy": true
   },
   {
    "id": "app-start-saved",
