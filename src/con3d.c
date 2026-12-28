@@ -185,6 +185,7 @@ void con3d_picture(const SDL_Surface* face, const SDL_Surface* fold) {
 	F(void, glDeleteTextures, (GLsizei, const GLuint*)) \
 	F(void, glBindTexture, (GLenum, GLuint)) \
 	F(void, glTexImage2D, (GLenum, GLint, GLint, GLsizei, GLsizei, GLint, GLenum, GLenum, const void*)) \
+	F(void, glTexSubImage2D, (GLenum, GLint, GLint, GLint, GLsizei, GLsizei, GLenum, GLenum, const void*)) \
 	F(void, glTexParameteri, (GLenum, GLenum, GLint)) \
 	F(void, glGenerateMipmap, (GLenum)) \
 	F(void, glGenFramebuffers, (GLsizei, GLuint*)) \
@@ -229,7 +230,8 @@ static struct {
 	int w, h, samples;
 	GLuint buf[CON_COUNT][2], pic[CON_COUNT][MAX_PICTURES];
 	bool up[CON_COUNT], warm[CON_COUNT];
-	int sent[CON_COUNT]; /* how many of its pictures the GPU has so far */
+	int sent[CON_COUNT]; /* how many of its pictures the GPU has so far, */
+	int part[CON_COUNT]; /* and how many parts of the next one */
 	GLuint face, fold, quad;
 } g;
 static double lastMs;
@@ -534,6 +536,7 @@ static GLuint surface_texture(int unit, SDL_Surface* s, bool mips, bool repeat) 
 	return id;
 }
 
+static void bind(int unit, GLuint id);
 static bool make(SDL_Renderer* ren) {
 	if (g.ren != ren) memset(&g, 0, sizeof g), g.ren = ren, pictureNew = true;
 	if (g.ready || g.unusable) return g.ready;
@@ -610,13 +613,30 @@ static bool scene(int w, int h) {
 	return ok;
 }
 
-/* one of its pictures given to the GPU, or its shape once those are there; true: that was all */
+/* A picture in PICTURE_PARTS strips, then its smaller copies: 20 ms at once on the
+ * Duo, longer than a frame. True: all of it is there */
+#define PICTURE_PARTS 6
+static bool picture_part(GLuint* id, SDL_Surface* s, int part) {
+	if (s->format->format != SDL_PIXELFORMAT_RGBA32 || s->pitch != s->w * 4) return *id = surface_texture(U_BASE, s, true, true), true;
+	if (!part) *id = texture(U_BASE, s->w, s->h, NULL, false, true);
+	bind(U_BASE, *id);
+	if (part == PICTURE_PARTS) {
+		gl.glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR), gl.glGenerateMipmap(GL_TEXTURE_2D);
+		return true;
+	}
+	int y = s->h * part / PICTURE_PARTS, end = s->h * (part + 1) / PICTURE_PARTS;
+	gl.glTexSubImage2D(GL_TEXTURE_2D, 0, 0, y, s->w, end - y, GL_RGBA, GL_UNSIGNED_BYTE, (const Uint8*) s->pixels + y * s->pitch);
+	return false;
+}
+
+/* a part of one of its pictures given to the GPU, or its shape once those are there; true: that was all */
 static bool upload_step(int kind) {
 	Model* m = &models[kind];
 	if (g.up[kind]) return true;
 	int i = g.sent[kind];
 	if (i < m->pictures) {
-		g.pic[kind][i] = surface_texture(U_BASE, m->picture[i], true, true);
+		if (!picture_part(&g.pic[kind][i], m->picture[i], g.part[kind]++)) return false;
+		g.part[kind] = 0;
 		SDL_FreeSurface(m->picture[i]), m->picture[i] = NULL;
 		m->given = true;
 		++g.sent[kind];
@@ -652,7 +672,8 @@ static int read_ahead(void* kind) {
 static void ahead_end(void) {
 	if (ahead) SDL_WaitThread(ahead, NULL), ahead = NULL;
 }
-static bool ready_step(int kind) {
+/* hurry: as many steps as a part of a frame has room for (nothing is there yet that would stand still) */
+static bool ready_step(int kind, bool hurry) {
 	if (g.up[kind]) return true;
 	if (ahead) {
 		if (!SDL_AtomicGet(&aheadDone)) return false;
@@ -668,9 +689,10 @@ static bool ready_step(int kind) {
 		return false;
 	}
 	static double most;
-	if (!g.sent[kind]) most = 0;
+	if (!g.sent[kind] && !g.part[kind]) most = 0;
 	Uint64 t = SDL_GetPerformanceCounter();
 	bool all = upload_step(kind);
+	while (!all && hurry && (double) (SDL_GetPerformanceCounter() - t) < 0.008 * (double) SDL_GetPerformanceFrequency()) all = upload_step(kind);
 	most = SDL_max(most, (double) (SDL_GetPerformanceCounter() - t) * 1000. / (double) SDL_GetPerformanceFrequency());
 	if (all) fprintf(stderr, "console: %d given to the GPU in steps, %.0f ms the longest\n", kind, most);
 	return all;
@@ -926,7 +948,7 @@ bool con3d_draw(SDL_Renderer* ren, SDL_Rect dst, const Con3DPose* p) {
 	GLboolean blends = gl.glIsEnabled(GL_BLEND), cuts = gl.glIsEnabled(GL_SCISSOR_TEST);
 	gl.glDisable(GL_SCISSOR_TEST);
 
-	bool made = make(ren), ok = made && (p->wait ? ready_step(p->kind) : upload(p->kind)) && scene(dst.w, dst.h);
+	bool made = make(ren), ok = made && (p->wait ? ready_step(p->kind, true) : upload(p->kind)) && scene(dst.w, dst.h);
 	if (ok && pictureNew) {
 		if (g.face) gl.glDeleteTextures(1, &g.face);
 		if (g.fold) gl.glDeleteTextures(1, &g.fold);
@@ -975,7 +997,7 @@ bool con3d_draw(SDL_Renderer* ren, SDL_Rect dst, const Con3DPose* p) {
 		gl.glDisableVertexAttribArray(A_POS);
 		/* (the other consoles wanted, one step of one of them) */
 		for (int k = 0, step = p->wait; step && k < CON_COUNT; ++k)
-			if ((wanted >> k & 1) && !g.up[k] && !models[k].failed) ready_step(k), step = 0;
+			if ((wanted >> k & 1) && !g.up[k] && !models[k].failed) ready_step(k, false), step = 0;
 	}
 	gl.glDepthMask(GL_TRUE), gl.glDisable(GL_DEPTH_TEST);
 	gl.glBindFramebuffer(GL_FRAMEBUFFER, (GLuint) fb);
@@ -1015,10 +1037,10 @@ void con3d_keep(int kind) {
 			continue;
 		}
 		if (g.ready && k == CON_XBOX && g.loft) gl.glDeleteTextures(1, &g.loft), g.loft = 0;
-		if (g.ready && (g.up[k] || g.sent[k])) {
-			gl.glDeleteTextures(g.sent[k], g.pic[k]);
+		if (g.ready && (g.up[k] || g.sent[k] || g.part[k])) {
+			gl.glDeleteTextures(g.sent[k] + (g.part[k] > 0), g.pic[k]);
 			if (g.up[k]) gl.glDeleteBuffers(2, g.buf[k]);
-			g.up[k] = false, g.sent[k] = 0;
+			g.up[k] = false, g.sent[k] = g.part[k] = 0;
 		}
 		free_model(m);
 	}
