@@ -566,6 +566,21 @@ The menus as they are today are `docs/MENUS.md`; this is why.
   cartridge alone closes as its start undone: it spins down, shows its face
   again, then slides "off screen in an arc like the disc is being yanked
   away".
+- **Blow on the cartridge** (Dec 27 and 28, 2026, #268): once in a while a
+  Super Nintendo game doesn't start, until you blow on its cartridge. The
+  words are the owner's: "The game won't start. Blow on the cartridge", above
+  the cartridge in the glass pill; the cartridge low, right in front of the
+  player (picked of three). Only blowing: no scratched disc ("doesn't make too
+  much sense"), no wiping, no cotton swab. It waits 6 seconds. The switch is
+  **Easter Eggs**, on by default, and Up Up Down Down Left Right Left Right B A
+  START on a game's page brings it on purpose.
+- **The microphone's four rules** (Dec 28, 2026, #268), "we absolutely must get
+  this right": "No saved recordings whatsoever on the device"; "Recording
+  cleared out of memory when finished"; "mics are disabled any other time in
+  the app - no exceptions"; "No network traffic whatsoever". The one limit
+  accepted is Android's own short sound buffer. The permission is asked for a
+  second or two after the words are up, never as RetroDS opens: asked then,
+  "it'll ruin the easter egg". How they're met: `docs/MENUS.md`.
 - **The discs' and cartridges' pictures come from LaunchBox** (Dec 27, 2026,
   #267): the device fetches its own games', each once, and keeps them;
   RetroDS ships and hosts none ("as long as the devices only download once

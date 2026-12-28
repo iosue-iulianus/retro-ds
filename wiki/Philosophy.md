@@ -94,4 +94,6 @@ These principles are a guide, not a cage. An exception is fine when it makes a g
 
 One is on the way into a game: it starts in its own console, a 3D model, with its printed disc or cartridge label going in. Neither is in the game's data. They're real things, not art made up for the game, they're gone before it begins, and nothing of them is ever on a game's second screen. Resident Evil 2 on the Dreamcast goes one step further: its two discs are two games, Leon's and Claire's, so you choose between the two printed discs, as you'd have picked one up, and the game says its own name, from your disc, as it starts.
 
+Another is a joke about the console. Once in a while a Super Nintendo game won't start, and you blow on its cartridge, as everyone did. No game has that screen; it's over before the game begins, any button skips it, and Easter Eggs in the settings turns it off. If you let it, it listens for the blow with the microphone, only while those words are on the screen: nothing is recorded, kept or sent.
+
 The one exception to that is principle 2. The game stays the real game and your saves stay the console's, whatever a feature would gain by bending it.
