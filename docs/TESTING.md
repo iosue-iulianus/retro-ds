@@ -622,6 +622,8 @@ setup (RetrodxBridge's fields joined by `|`; default applied, 3x),
 `RETRODS_DEVICE="maker|model|chip"` the device, `RETRODS_TEST_XBOX_STYLE=1/0`
 the Duo's controller style. Nothing is downloaded; every request is
 logged (`retrodx: request ...`), and the `app-retrodx-*` cases check them.
+A Duo run with `--env RETRODS_TEST_RETRODX=...` has the same stand-in: the RetroDX on
+the Duo is never opened (without it, a started NFL 2K5 opens the real one).
 
 The 14 pictures of each page, side by side, are in
 `build/themes/sheets/<page>.png`, the findings in `build/themes/report.txt`.

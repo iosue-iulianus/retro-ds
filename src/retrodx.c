@@ -407,6 +407,16 @@ static const char* package(const Config* cfg) {
 
 /* ------------------------------------------------------------ the bridge (Java; a stand-in off Android) */
 
+/* the tests' stand-in for RetroDX's package (RETRODS_TEST_RETRODX): off Android always, and in
+ * a test run on the Duo that says so, which then never opens the player's RetroDX (#277) */
+static bool stand_in(void) {
+#ifdef __ANDROID__
+	return getenv("RETRODS_TEST_RETRODX") != NULL;
+#else
+	return true;
+#endif
+}
+
 /* A request to RetrodxBridge (lines joined by '\n'); out: its reply */
 static bool bridge(const char* req, char* out, size_t n) {
 	char shown[300];
@@ -416,9 +426,8 @@ static bool bridge(const char* req, char* out, size_t n) {
 	}
 	if (strncmp(req, "info\n", 5) != 0) fprintf(stderr, "retrodx: request %s\n", shown); /* (info: asked as the list draws) */
 #ifdef __ANDROID__
-	return android_retrodx(req, out, n);
-#else
-	/* the tests' stand-in for RetroDX's package (RETRODS_TEST_RETRODX) */
+	if (!stand_in()) return android_retrodx(req, out, n);
+#endif
 	out[0] = 0;
 	if (!strncmp(req, "info\n", 5)) {
 		const char* e = getenv("RETRODS_TEST_RETRODX");
@@ -429,14 +438,13 @@ static bool bridge(const char* req, char* out, size_t n) {
 		snprintf(out, n, "app"); /* (the stand-in RetroDX has no SETTINGS action yet) */
 	}
 	return true;
-#endif
 }
 
 /* A later answer (the setup's, a picked file), or false */
 static bool bridge_answer(char* out, size_t n) {
 #ifdef __ANDROID__
-	return android_take_retrodx_answer(out, n);
-#else
+	if (!stand_in()) return android_take_retrodx_answer(out, n);
+#endif
 	if (R.phase != PH_SETUP) return false;
 	/* the stand-in RetroDX answers at once: applied, unless the test says otherwise */
 	const char* e = getenv("RETRODS_TEST_RETRODX_SETUP");
@@ -447,7 +455,6 @@ static bool bridge_answer(char* out, size_t n) {
 	}
 	snprintf(out, n, "%s", a);
 	return true;
-#endif
 }
 
 static long long infoCode; /* (RetroDX's version code, as the last info read it) */
@@ -727,13 +734,11 @@ static int driver_thread(void* ud) {
 	char hex[65];
 	/* (already here and right: kept) */
 	bool have = stat(path, &st) == 0 && st.st_size == d->size && sha256_file_hex(path, hex) && !strcasecmp(hex, d->sha256);
-#ifndef __ANDROID__
 	if (getenv("RETRODS_TEST_RETRODX")) {
 		/* (the tests' stand-in RetroDX: nothing downloaded) */
 		fprintf(stderr, "retrodx: would download %s\n", d->url);
 		have = true;
 	}
-#endif
 	if (!have && !download_checked(d->url, path, d->size, d->sha256)) return 0;
 	SDL_LockMutex(R.lock);
 	snprintf(R.workPath, sizeof(R.workPath), "%s", path);
@@ -1408,13 +1413,11 @@ void retrodx_frame(Config* cfg) {
 	case PH_LAUNCHED:
 		/* (held until RetroDX's window covers RetroDS: retrodx_left; a launch that never came, after 8 s) */
 		if (ui_clock_ms() - R.launchedAt > 8000) finish(cfg, "RetroDX didn't come to the front");
-#ifndef __ANDROID__
 		/* (the tests' stand-in: in front after half a second, closed after so many ms) */
-		else if (getenv("RETRODS_TEST_RETRODX_PLAYED") && ui_clock_ms() - R.launchedAt > 500) retrodx_left();
+		else if (stand_in() && getenv("RETRODS_TEST_RETRODX_PLAYED") && ui_clock_ms() - R.launchedAt > 500) retrodx_left();
 		break;
 	case PH_AWAY:
-		if (ui_clock_ms() - R.leftAt >= (Uint32) atoi(getenv("RETRODS_TEST_RETRODX_PLAYED"))) retrodx_returned();
-#endif
+		if (stand_in() && getenv("RETRODS_TEST_RETRODX_PLAYED") && ui_clock_ms() - R.leftAt >= (Uint32) atoi(getenv("RETRODS_TEST_RETRODX_PLAYED"))) retrodx_returned();
 		break;
 	default:
 		break;
