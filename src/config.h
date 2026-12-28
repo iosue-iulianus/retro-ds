@@ -135,6 +135,7 @@ typedef struct Config {
 	bool testRun;         /* a scripted run in folders of its own (test_run; scripts/duo-run.sh): the save beside the ROM isn't carried over */
 	bool nameTags;        /* library keeps (USA), (En,Fr) etc. in game names */
 	bool showAll;         /* library lists games without a map profile too */
+	char openOn[12];      /* open_on (#269): consoles | games: what RetroDS opens on */
 	char accent[16];      /* the menus' colour: auto (each console's own, consoles.h) | red | purple | blue | teal | green | orange | pink (accent) */
 	bool lightTheme;      /* the light theme for the menus' buttons (theme = light) */
 	char startAnim[8];    /* game_start_animation (#95): console | disc | wipe | random | none (Off): what plays when a game starts or closes */

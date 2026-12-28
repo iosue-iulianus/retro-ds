@@ -14,6 +14,10 @@ on [GBA DS's GitHub](https://github.com/kyannon/gba-ds)).
   the disc or cartridge out, and the console spins away to the game list,
   which you can use meanwhile (a button skips the rest). Game start animation
   off means none of it.
+- **Your consoles, in 3D** (#269): RetroDS opens on the consoles you have games
+  for, the one you used last turning on the top screen. Spin it with a finger,
+  zoom in with two. A goes into its games, B comes back up. Rather start in the
+  games? Settings > Look and Feel > RetroDS opens on.
 - **NFL 2K5 starts in an Xbox** (#277), the chrome X shown in 2000: its disc
   goes down into the top right arm, the core lights green, and the green band
   hands over to RetroDX. Close the game and the disc comes back out. It takes

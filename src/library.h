@@ -13,6 +13,10 @@ bool library_run(Config* cfg, char* outPath, size_t outSize);
  * sign-in (a game closed from its achievements page to sign in, #84). */
 void library_open_integrations(void);
 
+/* The next library_run opens in the games, not on the consoles (#269): a
+ * frontend's game was there first. */
+void library_open_in_games(void);
+
 /* Words in the list's glass pill along the top of a screen, and what A does in
  * the hint pill at its bottom right, both this much there (0 to 1): for the
  * scene between a game's start and the game (blow.c). Then its pictures let go. */

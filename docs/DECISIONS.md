@@ -658,6 +658,14 @@ The menus as they are today are `docs/MENUS.md`; this is why.
   had one); the retail logo's X is in the core, the right way up. Decided on the
   mockup (the workspace's `ui-mockups/xbox-model/xbox-start-mockup-2.mp4`). It
   replaces RetroDX's painted logo; RetroDX's logo stays at the top left.
+- **The console menu** (Dec 28, 2026, #269), a floor above the tabs: *"on app
+  open start on consoles that can be spun and moved with touch -> then have the
+  tabbed interface we settled on earlier? Setting to start on the tabbed menu
+  instead?"* From the mockups (the workspace's `ui-mockups/console-menu-269/`):
+  the console's name in the corner, the tile growing into the list, a round
+  button at the bottom to go up, RetroDS opens on Consoles or Games. Closing a
+  game goes to the list, not the consoles. The consoles' logos are fetched by
+  each device from Wikimedia Commons, never packaged.
 - **RetroDX's launch animation is gone** (Dec 28, 2026, #277, above). As it was
   (Dec 13, 2026, #130): when RetroDS starts
   NFL 2K5 through RetroDX, the top screen plays RetroDX's own start, not

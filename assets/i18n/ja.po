@@ -4409,3 +4409,17 @@ msgstr "武器画面をいつでも表示。武器をタップすると切り替
 
 msgid "In a level, your bananas, KONG letters, animal tokens, lives and the bonus rooms found; on the map, the world's levels and the bonus rooms still to find."
 msgstr "ステージ中はバナナ、KONG の文字、アニマルトークン、残り人数、見つけたボーナスステージ。マップではそのワールドのステージと、まだ見つけていないボーナスステージ。"
+
+#: src/library.c (the console menu, #269)
+msgid "Consoles"
+msgstr "ゲーム機"
+
+msgid "RetroDS opens on"
+msgstr "RetroDS の開始画面"
+
+msgid "Consoles: the one used last, A goes into its games. Games: the list, on the tab used last."
+msgstr "ゲーム機：最後に使ったもの。A でそのゲームへ。ゲーム：最後に使ったタブのリスト。"
+
+msgid "%d game, plays in RetroDX"
+msgid_plural "%d games, play in RetroDX"
+msgstr[0] "%d 本、RetroDX で遊びます"

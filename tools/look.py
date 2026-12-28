@@ -330,7 +330,8 @@ def run(game, state="fresh", script="", out=None, settings=None, save=None, scal
     # (run_ahead: the app's default is 2 frames on the Duo and the Thor (Off elsewhere, #188), which shows the game's screen
     # two frames on; a test's pictures are of the real frame unless its
     # settings say otherwise. "run_ahead": None leaves the app's own default)
-    settings = dict({"run_ahead": 0}, **(settings or {}))
+    # (open_on: a test starts in the game list; the console menu's own say "consoles")
+    settings = dict({"run_ahead": 0, "open_on": "games"}, **(settings or {}))
     for k, v in settings.items():
         if v is None:
             continue

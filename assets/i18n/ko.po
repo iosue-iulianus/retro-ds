@@ -4409,3 +4409,17 @@ msgstr "무기 화면을 항상 표시합니다. 무기를 탭하면 그 무기�
 
 msgid "In a level, your bananas, KONG letters, animal tokens, lives and the bonus rooms found; on the map, the world's levels and the bonus rooms still to find."
 msgstr "스테이지에서는 바나나, KONG 글자, 동물 토큰, 목숨, 찾은 보너스 방을, 지도에서는 그 월드의 스테이지와 아직 찾지 못한 보너스 방을 보여 줍니다."
+
+#: src/library.c (the console menu, #269)
+msgid "Consoles"
+msgstr "게임기"
+
+msgid "RetroDS opens on"
+msgstr "RetroDS 시작 화면"
+
+msgid "Consoles: the one used last, A goes into its games. Games: the list, on the tab used last."
+msgstr "게임기: 마지막에 사용한 게임기, A로 그 게임으로. 게임: 마지막에 사용한 탭의 목록."
+
+msgid "%d game, plays in RetroDX"
+msgid_plural "%d games, play in RetroDX"
+msgstr[0] "게임 %d개, RetroDX에서 실행"

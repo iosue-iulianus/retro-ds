@@ -21,6 +21,7 @@ void config_defaults(Config* c) {
 	strcpy(c->stateFolder, "retrods");
 	strcpy(c->scale, "4:3");
 	strcpy(c->mapScale, "fit"); /* (the owner, Dec 7, 2026) */
+	strcpy(c->openOn, "consoles"); /* (the owner, Dec 28, 2026, #269) */
 	strcpy(c->accent, "auto"); /* (the owner, Dec 27, 2026, #194; red until then. A color stepped to in a menu is in prefs.cfg, red too: that's kept) */
 	strcpy(c->startAnim, "random"); /* (the owner, Dec 28, 2026: "so either will play"; Console until then) */
 	strcpy(c->raBannerStyle, "corner"); /* (the owner's defaults, Dec 12, 2026, #84) */
@@ -339,6 +340,7 @@ static bool set_option(Config* c, const char* key, const char* val) {
 	BOOL("replay_start", replayStart)
 	BOOL("show_all", showAll)
 	BOOL("left_stick_dpad", leftStickDpad)
+	STR("open_on", openOn)
 	STR("accent", accent)
 	if (!strcmp(key, "game_start_animation")) {
 		/* (Off is "none" since #273; "off" on the command line too) */
@@ -591,6 +593,7 @@ static const SettingChoice chSmwPanels[] = { { "black", "Black", 0 }, { "cream",
 static const SettingChoice chYiBackground[] = { { "chalk", "Chalkboard", 0 }, { "black", "Black", 0 } };
 static const SettingChoice chDkc3Backdrop[] = { { "tv", "Television", 0 }, { "mountains", "Mountains", 0 }, { "select", "File select", 0 }, { "world", "World map", 0 } };
 static const SettingChoice chTheme[] = { { "dark", "Dark", 0 }, { "light", "Light", 1 } };
+static const SettingChoice chOpenOn[] = { { "consoles", "Consoles", 0 }, { "games", "Games", 0 } };
 static const SettingChoice chAccent[] = {
 	{ "auto", "Automatic", 0 },
 	{ "red", "Red", 0 }, { "purple", "Purple", 0 }, { "blue", "Blue", 0 }, { "teal", "Teal", 0 }, { "green", "Green", 0 }, { "orange", "Orange", 0 }, { "pink", "Pink", 0 },
@@ -660,8 +663,9 @@ static const Setting settingsTable[] = {
 	{ "auto_load", "Auto-load", SF_BOOL, OFFB(autoLoad), ARR(chOnOff), 0, 0, 0, NULL, "Starting a game picks up where you closed it (Save on quit off: from your newest slot)." },
 	{ "quick_bar_hint", "Menu hint", SF_BOOL, OFFB(barHint), ARR(chOnOff), 0, 0, 0, NULL, "\"Tap the screen to open the menu\" at a game's start." },
 	{ "steamgriddb", "SteamGridDB art", SF_BOOL, OFFB(sgdbOn), ARR(chOnOff), 0, 0, 0, NULL, "Art from steamgriddb.com, with your own API key. Y on the game list picks a game's art." },
-	{ "launchbox", "Disc and cartridge art", SF_BOOL, OFFB(launchbox), ARR(chOnOff), 0, 0, 0, NULL, "The printed disc or cartridge label of each of your games, for its start animation. From the LaunchBox Games Database: each is downloaded once and kept." },
+	{ "launchbox", "Disc and cartridge art", SF_BOOL, OFFB(launchbox), ARR(chOnOff), 0, 0, 0, NULL, "The printed disc or cartridge label of each of your games, for its start animation, from the LaunchBox Games Database, and the consoles' logos, from Wikimedia Commons. Each is downloaded once and kept." },
 	{ "haptics", "Haptics", SF_BOOL, OFFB(haptics), ARR(chOnOff), 0, 0, 0, NULL, "A light tick as you move through the menus." },
+	{ "open_on", "RetroDS opens on", SF_STR, OFFB(openOn), ARR(chOpenOn), 0, 0, 0, NULL, "Consoles: the one used last, A goes into its games. Games: the list, on the tab used last." },
 	{ "pause_menu", "Pause menu", SF_STR, OFFB(pauseMenu), ARR(chPauseMenu), 0, 0, 0, NULL, "Compact: one slot's picture and lists. Gallery: a strip of every slot's picture." },
 	{ "steamgriddb_layout", "Top screen art", SF_STR, OFFB(sgdbLayout), ARR(chSgdbLayout), 0, 0, 0, NULL, "Fill: the art covers the top screen, sides cut off. Banner: all of it across the top. Only on games with a SteamGridDB hero." },
 	{ "steamgriddb_logo", "Game logo position", SF_STR, OFFB(sgdbLogo), ARR(chSgdbLogo), 0, 0, 0, NULL, "Where the game's logo goes. It moves aside for RetroDS's logo and the save-state picture." },

@@ -4409,3 +4409,17 @@ msgstr "隨時顯示武器畫面：點一下武器即可切換，點兩下 Sub T
 
 msgid "In a level, your bananas, KONG letters, animal tokens, lives and the bonus rooms found; on the map, the world's levels and the bonus rooms still to find."
 msgstr "在關卡中顯示香蕉、KONG 字母、動物代幣、生命數和已找到的獎勵房間；在地圖上顯示該世界的關卡和尚未找到的獎勵房間。"
+
+#: src/library.c (the console menu, #269)
+msgid "Consoles"
+msgstr "主機"
+
+msgid "RetroDS opens on"
+msgstr "RetroDS 開啟時顯示"
+
+msgid "Consoles: the one used last, A goes into its games. Games: the list, on the tab used last."
+msgstr "主機：上次使用的主機，按 A 進入其遊戲。遊戲：清單，上次使用的分頁。"
+
+msgid "%d game, plays in RetroDX"
+msgid_plural "%d games, play in RetroDX"
+msgstr[0] "%d 個遊戲，在 RetroDX 中執行"

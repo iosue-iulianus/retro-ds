@@ -9,6 +9,8 @@
 #include "ui.h"
 #include "logo.h"
 #include "brand.h"
+#include "conlogo.h"
+#include "conmenu.h"
 #include "consoles.h"
 #include "console_launch.h"
 #include "gamepic.h"
@@ -864,6 +866,7 @@ static void tabs_make(void) {
 	int n[CONSOLE_COUNT] = { 0 }, lead = nTabs ? tab_lead(tab) : 0;
 	for (int i = 0; i < nGames; ++i) ++n[games[i].console = console_of(games[i].path, games[i].code)];
 	nTabs = console_tabs(n, tabs);
+	conmenu_games(n);
 	for (int i = 0; i < nGames; ++i) games[i].tab = console_tab(tabs, nTabs, games[i].console);
 	if (nGames > 1) qsort(games, nGames, sizeof(*games), cmp_games); /* (none found: no list to sort, and no pointer to give qsort) */
 	tab_light(console_tab(tabs, nTabs, lead));
@@ -2160,7 +2163,7 @@ static SDL_Rect draw_hint_pill(const Config* cfg, int scr) {
 		/* (#170, the owner, Dec 18, 2026: A opens the game's page, X starts it straight away) */
 		want.h[want.n++] = (Hint) { HK_A, N_("Open") };
 		want.h[want.n++] = (Hint) { HK_X, N_("Play") };
-		want.h[want.n++] = (Hint) { HK_B, N_("Quit") };
+		want.h[want.n++] = (Hint) { HK_B, conmenu_there() ? N_("Consoles") : N_("Quit") }; /* (#269: up to the consoles, where there's a menu of them) */
 		if (sgdb_active(cfg)) want.h[want.n++] = (Hint) { HK_Y, N_("Art") }; /* (the art picker) */
 	}
 	SDL_Rect r = screens[scr].rect;
@@ -2245,7 +2248,9 @@ static int hint_tapped(const Pointer* pt) {
  * only", at the left) as glass pills along the art screen's bottom, over the
  * art. */
 static bool lookSample; /* a Look and Feel row's sample is drawn over the top screen: no note pill under it */
+static bool barLater; /* the bar is drawn after what's drawn over the screen (the way in and out of the console menu) */
 static void draw_glass_bar(const Config* cfg, int scr, const char* note) {
+	if (barLater) return;
 	float px = ui_px(scr);
 	int m = px * 6, ph = px * 15, py = glass_bar_top(scr), cy = py + ph / 2, in = px * 5;
 	SDL_Rect hints = draw_hint_pill(cfg, scr);
@@ -2578,12 +2583,19 @@ static void look_preview(const Config* cfg, int scr) {
  * right, the picture of where the game carries on from large in the middle
  * with when it was taken under it, the buttons along the bottom. With
  * SteamGridDB on and the game's hero downloaded: draw_preview_art. */
+static bool conShown; /* the console menu is up in the list's place (#269) */
+static void draw_console_top(const Config* cfg, int scr);
 static void draw_preview_screen(Config* cfg, int scr, int sel, bool look);
 static void draw_preview(Config* cfg, int scr, int sel) {
 	bool look = lookOpen;
 	lookOpen = false; /* (set again by the next frame's Look and Feel) */
 	sound_preview_idle(); /* (an Unlock sound played: its device closed once done) */
 	if (!look) lookRow = NULL;
+	if (conShown && !look) {
+		draw_console_top(cfg, scr);
+		previewNote = NULL;
+		return;
+	}
 	lookSample = look && look_has_preview();
 	draw_preview_screen(cfg, scr, sel, look);
 	previewNote = NULL;
@@ -2932,7 +2944,16 @@ static void tiles_for(int n) {
  * "SELECT Help  START Settings" (the owner, Dec 7, 2026). R2 (or Down from
  * the last row) moves to it, dockSel the one chosen (-1: the list has it) */
 static int dockSel = -1;
-enum { DOCK_THEME, DOCK_VIEW, DOCK_HELP, DOCK_SETTINGS, DOCK_N };
+enum { DOCK_THEME, DOCK_VIEW, DOCK_CONSOLES, DOCK_HELP, DOCK_SETTINGS, DOCK_N };
+/* the console menu has no list / grid button, and none up to itself (#269) */
+static bool dock_has(int i) {
+	return i == DOCK_VIEW ? !conShown : i == DOCK_CONSOLES ? !conShown && conmenu_there() : true;
+}
+static int dock_step(int i, int by) {
+	int to = i + by;
+	while (to > 0 && to < DOCK_N - 1 && !dock_has(to)) to += by;
+	return to < 0 || to >= DOCK_N ? i : to;
+}
 #define DOCK_PILL 15 /* the pill's height in ui_px units: the top screen's hint pill's */
 
 static int dock_h(int scr) {
@@ -3029,6 +3050,17 @@ static SDL_Rect view_button(int scr) {
 	return (SDL_Rect) { tb.x + tb.w + px * 3, tb.y, tb.w, tb.h };
 }
 
+/* and, right of that, up to the consoles (#269, the owner's pick 3A) */
+static SDL_Rect consoles_button(int scr) {
+	SDL_Rect vb = view_button(scr);
+	float px = ui_px(scr);
+	return (SDL_Rect) { vb.x + vb.w + px * 3, vb.y, vb.w, vb.h };
+}
+/* the last of the round ones there now */
+static SDL_Rect last_round_button(int scr) {
+	return dock_has(DOCK_CONSOLES) ? consoles_button(scr) : dock_has(DOCK_VIEW) ? view_button(scr) : theme_button(scr);
+}
+
 /* a moon (the dark theme is on) or a sun (the light one) */
 /* a round dock button: the hint pill's glass, or the accent when chosen;
  * the colours for its icon (the glass's face, for a cut-out) */
@@ -3103,6 +3135,18 @@ static void draw_view_button(int scr) {
 			ui_fill_round(scr, (SDL_Rect) { x0 + dot + gap, y - lh / 2, lw, lh }, ink, lh / 2);
 		}
 	}
+}
+
+/* A console from the front: its body, its lid's round, two sockets for pads */
+static void draw_consoles_button(int scr) {
+	if (!dock_has(DOCK_CONSOLES)) return;
+	SDL_Rect b = consoles_button(scr);
+	SDL_Color ink, mid;
+	dock_round(scr, b, dockSel == DOCK_CONSOLES, &ink, &mid);
+	int cx = b.x + b.w / 2, cy = b.y + b.h / 2, w = b.w * 54 / 100, h = b.h * 38 / 100, d = b.h * 24 / 100, s = SDL_max(2, b.h * 7 / 100);
+	ui_fill_round(scr, (SDL_Rect) { cx - w / 2, cy - h / 2, w, h }, ink, SDL_max(2, h / 5));
+	ui_fill_round(scr, (SDL_Rect) { cx - d / 2, cy - h / 2 + s / 2, d, d }, mid, d / 2);
+	for (int k = -1; k <= 1; k += 2) ui_fill_round(scr, (SDL_Rect) { cx + k * w * 36 / 100 - s / 2, cy + h / 2 - s * 2, s, s }, mid, s / 2);
 }
 
 /* library.cfg: the game list's own settings (and, on Android, the ROM and
@@ -3185,7 +3229,7 @@ static void draw_notice(int scr) {
 static SDL_Rect storage_note(int scr) {
 	if (!storageMsg[0]) return (SDL_Rect) { 0, 0, 0, 0 };
 	float px = ui_px(scr);
-	SDL_Rect vb = view_button(scr);
+	SDL_Rect vb = last_round_button(scr);
 	int l = vb.x + vb.w + px * 4, rr = dock_pill(scr).pill.x - px * 4, in = px * 5;
 	int w = SDL_min(rr - l, ui_font_width(TF_BOLD, px * 4, storageMsg) + in * 2);
 	if (w < vb.h) return (SDL_Rect) { 0, 0, 0, 0 };
@@ -3196,8 +3240,8 @@ static SDL_Rect storage_note(int scr) {
  * storage note): the dock's, never the game under it (#140) */
 static bool on_dock(int scr, int x, int y) {
 	SDL_Point pt = { x, y };
-	SDL_Rect tb = theme_button(scr), vb = view_button(scr), pl = dock_pill(scr).pill, sm = storage_note(scr);
-	return SDL_PointInRect(&pt, &tb) || SDL_PointInRect(&pt, &vb) || SDL_PointInRect(&pt, &pl) || (sm.w > 0 && SDL_PointInRect(&pt, &sm));
+	SDL_Rect tb = theme_button(scr), vb = view_button(scr), cb = consoles_button(scr), pl = dock_pill(scr).pill, sm = storage_note(scr);
+	return SDL_PointInRect(&pt, &tb) || (dock_has(DOCK_VIEW) && SDL_PointInRect(&pt, &vb)) || (dock_has(DOCK_CONSOLES) && SDL_PointInRect(&pt, &cb)) || SDL_PointInRect(&pt, &pl) || (sm.w > 0 && SDL_PointInRect(&pt, &sm));
 }
 
 /* "Single screen only" on a game's row or tile (on: the selected one): a
@@ -3300,8 +3344,14 @@ static Scroll listScroll = { .name = "the game list" }; /* (its place is the loo
 static int behindSystemSel; /* System's row that opened one (settings_activate) */
 enum { BW_SETTINGS, BW_FOLDERS, BW_SETUP, BW_GAMEPAGE /* (a game's page: its Settings for this game, #170) */ };
 static int behindPage = BW_SETTINGS; /* what a page drawn elsewhere was opened from (page_behind) */
+static void draw_dock(int scr);
+static void draw_consoles(int scr);
 static void draw_list(Config* cfg, int scr, int sel, int scroll) {
 	behindCfg = cfg, behindSel = sel, behindScroll = scroll;
+	if (conShown) {
+		draw_consoles(scr);
+		return;
+	}
 	SDL_Rect r = screens[scr].rect;
 	float px = ui_px(scr);
 	ListGeom g = list_geom(scr);
@@ -3475,7 +3525,12 @@ static void draw_list(Config* cfg, int scr, int sel, int scroll) {
 	ui_clip(scr, NULL);
 	draw_letters(scr, &g, sel, scroll);
 	draw_tab_bar(scr);
-	/* the dock, floating over the list (no bar behind it, #140) */
+	draw_dock(scr);
+}
+
+/* the dock, floating over the list (no bar behind it, #140), or the console menu */
+static void draw_dock(int scr) {
+	float px = ui_px(scr);
 	SDL_Rect sm = storage_note(scr);
 	if (sm.w > 0) {
 		/* (in a glass pill of its own, as the dock's: over a game's row) */
@@ -3486,8 +3541,109 @@ static void draw_list(Config* cfg, int scr, int sel, int scroll) {
 		ui_font_text(scr, TF_BOLD, sm.x + sm.w / 2, sm.y + sm.h / 2, px * 4, line, C_GOLD, 0);
 	}
 	draw_theme_button(scr);
-	draw_view_button(scr);
+	if (dock_has(DOCK_VIEW)) draw_view_button(scr);
+	draw_consoles_button(scr);
 	draw_dock_pill(scr);
+}
+
+/* ---- the console menu (#269; conmenu.h; docs/MENUS.md): the floor above the list, drawn in its
+ * place while conShown. What opens over the list (Settings, Help, an update) opens over it too. */
+#define CON_ANIM_MS 400
+static struct {
+	int dir; /* 1 into the games, -1 up to the consoles, 0 at rest */
+	Uint32 at;
+	SDL_Texture* list[2]; /* the list's screen, as it will be or as it was */
+	int w, h;
+} conAnim;
+
+static int con_bottom(int scr) {
+	return screens[scr].rect.h - (int) (ui_px(scr) * DOCK_ROOM);
+}
+static void draw_consoles(int scr) {
+	ui_fill(scr, (SDL_Rect) { 0, 0, screens[scr].rect.w, screens[scr].rect.h }, C_BG);
+	conmenu_draw_tiles(scr, con_bottom(scr), dockSel >= 0);
+	draw_dock(scr);
+}
+/* the other screen's console, its words and RetroDS's logo for it, so much of them (over what's there) */
+static void draw_console_much(int scr, float much, float nearer) {
+	float px = ui_px(scr);
+	conmenu_draw_console(scr, much, nearer);
+	int gameH = (int) (px * 18) * 3 / 2, ourH = gameH * 4 / 5, m = px * 6;
+	SDL_Rect our = { m, m + (gameH - ourH) / 2, brandW[BRAND_LOGO] * ourH / SDL_max(1, brandH[BRAND_LOGO]), ourH };
+	if (much >= 1) draw_list_logo(scr, conmenu_console(), false, our);
+	else console_logo_draw(scr, conmenu_console(), false, our, false, alpha_of(much));
+	conmenu_draw_words(scr, much);
+}
+static void draw_console_top(const Config* cfg, int scr) {
+	SDL_Rect all = { 0, 0, screens[scr].rect.w, screens[scr].rect.h };
+	wipe_brand_at(-1, (SDL_Rect) { 0, 0, 0, 0 }, CONSOLE_SNES);
+	load_brand();
+	ui_fill(scr, all, (SDL_Color) { 0, 0, 0, 255 }); /* (black in both themes: the console is light on it) */
+	ui_dark_layer(scr, all);
+	draw_console_much(scr, 1, 1);
+	if (!hintsAsked.n) hint(HK_A, N_("Games")), hint(HK_B, N_("Quit"));
+	draw_glass_bar(cfg, scr, NULL);
+}
+
+/* The way in and out (the owner's pick 2B): the chosen console's tile grows into the game list,
+ * as a game's row grows into its page; on the other screen the console comes at the player and
+ * goes as the game's art comes in. Up is the same, the other way. */
+static float con_anim_k(void) {
+	float t = SDL_clamp((float) (ui_clock_ms() - conAnim.at) / CON_ANIM_MS, 0.f, 1.f);
+	return conAnim.dir > 0 ? t : 1 - t;
+}
+static void con_anim_end(void) {
+	if (conAnim.dir > 0) conmenu_close(false);
+	conAnim.dir = 0;
+	ui_free_image(conAnim.list);
+}
+static void draw_con_anim(int ls) {
+	SDL_Rect b = screens[ls].rect, t = conmenu_tile(ls, con_bottom(ls)), all = { 0, 0, b.w, b.h };
+	float k = con_anim_k(), e = wipe_ease(k), px = ui_px(ls), full = wipe_ease(k / 0.4f), out = 1 - wipe_ease(k / 0.55f);
+	bool was = conShown;
+	conShown = true;
+	draw_consoles(ls);
+	conShown = was;
+	ui_dim(ls, alpha_of(e * 200 / 255.f));
+	SDL_Rect g = { (int) (t.x * (1 - e)), (int) (t.y * (1 - e)), (int) (t.w + (b.w - t.w) * e), (int) (t.h + (b.h - t.h) * e) };
+	int rad = (int) (ui_key_radius(t, (int) (px * 3)) * (1 - e * e)), rim = SDL_max(2, (int) (px * 0.8f));
+	SDL_Color key = ui_key_mid(KEY_SEL), bg = C_BG;
+	SDL_Color in = { (Uint8) (key.r + (bg.r - key.r) * full), (Uint8) (key.g + (bg.g - key.g) * full), (Uint8) (key.b + (bg.b - key.b) * full), 255 };
+	ui_fill_round(ls, (SDL_Rect) { g.x - rim, g.y - rim, g.w + rim * 2, g.h + rim * 2 }, key, rad + rim);
+	ui_fill_round(ls, g, in, rad);
+	conmenu_draw_logo(ls, t, conmenu_console(), true, out);
+	int edge = rad / 3;
+	SDL_Rect clip = { b.x + g.x + edge, b.y + g.y + edge, g.w - edge * 2, g.h - edge * 2 };
+	ui_clip(ls, &clip);
+	ui_image_alpha(ls, conAnim.list, conAnim.w, conAnim.h, "stretch", &all, alpha_of(wipe_ease((k - 0.35f) / 0.6f)));
+	ui_clip(ls, NULL);
+}
+static void draw_con_anim_top(Config* cfg, int os, int sel) {
+	SDL_Rect all = { 0, 0, screens[os].rect.w, screens[os].rect.h };
+	float k = con_anim_k(), e = wipe_ease(k);
+	bool was = conShown;
+	conShown = false, barLater = true;
+	draw_preview(cfg, os, sel);
+	conShown = was, barLater = false;
+	ui_fill(os, all, (SDL_Color) { 0, 0, 0, alpha_of(1 - wipe_ease((k - 0.3f) / 0.7f)) });
+	draw_console_much(os, 1 - wipe_ease(k / 0.75f), 1 + 1.1f * e * e);
+	if (conShown) hint(HK_A, N_("Games")), hint(HK_B, N_("Quit")); /* (where it's going) */
+	draw_glass_bar(cfg, os, NULL);
+}
+/* starts it, conShown already where it goes; the list's screen is kept as a picture for it */
+static void con_anim_start(Config* cfg, int ls, int sel, int scroll) {
+	Uint32 t0 = SDL_GetTicks();
+	bool up = conShown;
+	ui_free_image(conAnim.list);
+	conShown = false;
+	ui_clear();
+	draw_list(cfg, ls, sel, scroll);
+	bool ok = ui_snapshot_screen(ls, conAnim.list, &conAnim.w, &conAnim.h);
+	ui_clear();
+	conShown = up;
+	conAnim.dir = !ok ? 0 : up ? -1 : 1, conAnim.at = ui_clock_ms();
+	fprintf(stderr, "consoles: %s (the list kept in %u ms)\n", up ? "up from the games" : "into the games", SDL_GetTicks() - t0);
+	if (!ok && !up) con_anim_end();
 }
 
 /* ------------------------------------------------------------ settings */
@@ -4025,7 +4181,7 @@ static const PaneGroup integrations[] = {
  * and RetroAchievements' look in a group of its own (#84). */
 static const PaneGroup appearanceGroups[] = {
 	{ N_("Theme"), { "theme", "accent" } },
-	{ N_("Menus"), { "quick_bar_hint", "pause_menu", "name_tags", "game_start_animation", "easter_eggs", "haptics" }, NULL, 0, PICS_PAUSE },
+	{ N_("Menus"), { "open_on", "quick_bar_hint", "pause_menu", "name_tags", "game_start_animation", "easter_eggs", "haptics" }, NULL, 0, PICS_PAUSE },
 	{ N_("Library Art"), { "steamgriddb_layout", "steamgriddb_tiles", "steamgriddb_save" } },
 	{ N_("Library Logos"), { "steamgriddb_logo", "steamgriddb_logo_size", "steamgriddb_bounce", "steamgriddb_brand", "steamgriddb_brand_size" } },
 	{ N_("Achievements"), { "ra_banner_style", "ra_banner_position", "ra_unlock_sound_common", "ra_unlock_sound_rare", "ra_page" }, NULL, 0, PICS_RA },
@@ -7330,6 +7486,10 @@ static bool openIntegrations;
 void library_open_integrations(void) {
 	openIntegrations = true;
 }
+static bool conFirst = true; /* RetroDS opens on the consoles (open_on), and hasn't yet */
+void library_open_in_games(void) {
+	conFirst = false;
+}
 
 /* Menu haptics (#109): what's selected on the game list or in what's open
  * over it, told once a turn of the loop (haptics_menu): the game, a dock
@@ -7387,6 +7547,8 @@ static void list_haptics(int ls, int sel, bool starting, bool helpOpen, int help
 		haptics_menu(HP(HP_PAGE, setPage), setSel, 0);
 	} else if (dockSel >= 0) {
 		haptics_menu(HP_DOCK, 0, dockSel);
+	} else if (conShown) {
+		haptics_menu(HP_CONSOLES, conmenu_place() / 2, conmenu_place() % 2);
 	} else {
 		int cols = list_geom(ls).cols;
 		haptics_menu(tab_bar() ? HP(HP_LIST, tab) : HP_LIST, sel < 0 ? 0 : (sel - tabAt) / cols, sel < 0 ? 0 : (sel - tabAt) % cols);
@@ -7967,6 +8129,79 @@ static void vmusync_open(const Config* cfg, const char* first) {
 	free(gp);
 }
 
+/* The console menu comes up (at once: RetroDS opening), its console the chosen game's */
+static void con_show(Config* cfg, int ls, int sel, int scroll, bool atOnce) {
+	if (sel >= 0) conmenu_choose(games[sel].console);
+	conmenu_rest();
+	dockSel = -1;
+	conShown = true;
+	ui_set_pinch(true);
+	if (atOnce) fprintf(stderr, "consoles: RetroDS opens on them, %s chosen\n", console_key(conmenu_console()));
+	else con_anim_start(cfg, ls, sel, scroll);
+}
+/* into the chosen console's games: its tab, on the game chosen there last if it's that
+ * console's, else the console's first (a shared tab) */
+static void con_enter(Config* cfg, int ls, int* sel, int* scroll) {
+	int c = conmenu_console(), t = console_tab(tabs, nTabs, c);
+	if (t >= 0 && t != tab) tab_go(cfg, ls, t, sel, scroll);
+	if (*sel < 0 || games[*sel].console != c)
+		for (int i = tabAt; i < tabAt + nTab; ++i)
+			if (games[i].console == c) {
+				*sel = i, *scroll = keep_visible(ls, i, 0);
+				break;
+			}
+	scroll_set(&listScroll, (float) *scroll);
+	tab_keep(*sel, *scroll), tabs_write(cfg);
+	dockSel = -1;
+	conShown = false;
+	ui_set_pinch(false);
+	fprintf(stderr, "consoles: into %s's games, %s chosen\n", console_key(c), *sel >= 0 ? games[*sel].name : "none");
+	con_anim_start(cfg, ls, *sel, *scroll);
+}
+/* The console menu's buttons and touches; the dock's button a tap was on, or -1 */
+enum { CON_STAY, CON_ENTER, CON_QUIT };
+static int con_input(int ls, int* go) {
+	int bottom = con_bottom(ls), dock = -1;
+	static bool turning; /* a finger on the other screen */
+	*go = CON_STAY;
+	if (dockSel < 0) {
+		int dx = btn_pressed(B_RIGHT) - btn_pressed(B_LEFT), dy = btn_pressed(B_DOWN) - btn_pressed(B_UP);
+		if ((dx || dy) && !conmenu_move(dx, dy) && dy > 0) dockSel = DOCK_SETTINGS;
+		if (btn_pressed(B_A)) *go = CON_ENTER;
+		if (btn_pressed(B_B) || btn_released(B_HOME)) *go = CON_QUIT;
+	}
+	Pointer p;
+	while (ui_next_pointer(&p)) {
+		if (p.screen != ls) {
+			int hk = hint_tapped(&p);
+			if (hk == HK_A) *go = CON_ENTER;
+			else if (hk == HK_B) *go = CON_QUIT;
+			else if (p.kind == 1 || turning) conmenu_touch(&p), turning = p.kind != 2;
+			continue;
+		}
+		if (p.kind != 1) continue;
+		SDL_Point pt = { p.x, p.y };
+		SDL_Rect tb = theme_button(ls), gb = games_button(ls), sb = settings_button(ls);
+		if (SDL_PointInRect(&pt, &tb)) dock = DOCK_THEME;
+		else if (SDL_PointInRect(&pt, &gb)) dock = DOCK_HELP;
+		else if (SDL_PointInRect(&pt, &sb)) dock = DOCK_SETTINGS;
+		if (dock >= 0) {
+			fprintf(stderr, "consoles: the dock, button %d (a tap)\n", dock);
+			break;
+		}
+		int hit = conmenu_hit(ls, bottom, p.x, p.y);
+		if (hit >= 0) dockSel = -1, conmenu_choose(hit), *go = CON_ENTER;
+	}
+	return dock;
+}
+/* a button pressed on the way in or out: it's there at once, and takes the press */
+static void con_anim_tick(void) {
+	if (!conAnim.dir) return;
+	bool any = btn_released(B_HOME);
+	for (int i = 0; i < B_COUNT; ++i) any = any || (i != B_HOME && btn_pressed(i));
+	if (any || ui_clock_ms() - conAnim.at >= CON_ANIM_MS) con_anim_end();
+}
+
 bool library_run(Config* cfg, char* outPath, size_t outSize) {
 	static const PageHost pages = { page_behind, page_other_screen, page_hint, page_header_screen, settings_head_pad, draw_shoulders };
 	page_host(&pages);
@@ -7974,6 +8209,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 	haptics_none(); /* (the list as it opens, or back from a game: no tick) */
 	sgdb_init(cfg);
 	gamepic_init(cfg), gamepic_pause(false);
+	conlogo_init(cfg);
 	bool picOn = cfg->launchbox;
 	int picSel = -1; /* the game whose disc or label was asked for first */
 	ui_touch_follow(false); /* (the list stays on its screen, whichever is tapped) */
@@ -8035,6 +8271,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 	int settingsSel = 0;
 	settingsMsg[0] = 0;
 	updatesOpen = false;
+	bool openedInSettings = openIntegrations;
 	if (openIntegrations) {
 		/* (a game closed to sign in to RetroAchievements: Integrations at its row, #84) */
 		openIntegrations = false;
@@ -8045,6 +8282,10 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 		dockWas = 2;
 	}
 	if (setup_due(cfg)) setup_go(cfg, cfg->setupStep); /* (a fresh install's first start, or asked for: #81) */
+	/* on the consoles, when RetroDS starts (#269): never back from a game, nor after one a frontend
+	 * sent (library_open_in_games). After the setup where that comes first: its games are chosen there */
+	conShown = false, conAnim.dir = 0;
+	conFirst = conFirst && !openedInSettings && strcmp(cfg->openOn, "games");
 	update_auto_check(); /* in the background, at most every ten minutes (update.c) */
 	ui_on_foreground(on_front); /* and when RetroDS comes back to the front (a game sets its own) */
 	ui_on_background(retrodx_left); /* (NFL 2K5 started in RetroDX: its window over RetroDS, #128) */
@@ -8060,9 +8301,15 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 	for (int i = 0; i < nGames; ++i) want_pictures(&games[i], false);
 	while (!quit && chosen < 0) {
 		page_tick();
+		if (conFirst && !setupOpen) {
+			conFirst = false;
+			if (conmenu_there()) con_show(cfg, ls, sel, scroll, true);
+		}
+		if (conShown && !conmenu_there()) conShown = false, conAnim.dir = 0, ui_set_pinch(false), conmenu_close(false); /* (its games gone: a folder changed) */
+		conmenu_want_logos();
 		if (cfg->launchbox != picOn) { /* (switched in Settings) */
 			picOn = cfg->launchbox, picSel = -1;
-			gamepic_init(cfg);
+			gamepic_init(cfg), conlogo_init(cfg);
 			for (int i = 0; i < nGames; ++i) want_pictures(&games[i], false);
 		}
 		if (sel != picSel && sel >= 0 && sel < nGames) picSel = sel, want_pictures(&games[sel], true);
@@ -8087,6 +8334,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 		list_haptics(ls, sel, waiting >= 0, supportedOpen, supportedSel, settingsOpen, settingsSel);
 		ui_tick();
 		ui_read_buttons();
+		con_anim_tick();
 		ra_idle(); /* sign-in answers (at start-up, or from Settings) */
 		ls = ui_touch_screen();
 		ListGeom g = list_geom(ls);
@@ -8098,7 +8346,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 		}
 		/* the color (#194): the chosen game's console's, or the player's; Integrations' RetroDX in its own */
 		if (retrodx_active() || (settingsOpen && setPage == SP_INTEGRATIONS && paneSel == RDX_GROUP)) console_accent_retrodx();
-		else console_accent(cfg, sel >= 0 && sel < nGames ? games[sel].console : CONSOLE_SNES, settingsOpen || supportedOpen || setupOpen || updatesOpen);
+		else console_accent(cfg, conShown || conAnim.dir ? conmenu_console() : sel >= 0 && sel < nGames ? games[sel].console : CONSOLE_SNES, settingsOpen || supportedOpen || setupOpen || updatesOpen);
 
 		if (vmusync_page_is_open()) {
 			/* #175: the VMU Pro sync's page in place of the list */
@@ -8271,6 +8519,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 					/* Done: the setup's last page, then the band across both screens to the list */
 					suDone = false;
 					setupOpen = true;
+					if (conFirst && conmenu_there()) conFirst = false, con_show(cfg, ls, sel, scroll, true); /* (what the band leaves) */
 					setup_end(cfg, ls, sel, scroll);
 					setupOpen = false;
 				}
@@ -8511,27 +8760,32 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 			if (sel >= 0) scroll = scrolled = glide_visible(ls, sel);
 			continue;
 		}
-		if (tab_bar() && (btn_pressed(B_L) || btn_pressed(B_R))) {
+		if (!conShown && tab_bar() && (btn_pressed(B_L) || btn_pressed(B_R))) {
 			/* L1 / R1: the tabs, going round (from the dock too: back up in the list) */
 			dockSel = -1;
 			tab_go(cfg, ls, (tab + (btn_pressed(B_R) ? 1 : nTabs - 1)) % nTabs, &sel, &scroll);
 			continue;
 		}
+		int dockUse = -1; /* the dock's button pressed */
 		if (dockSel >= 0) {
-			if (btn_pressed(B_LEFT)) dockSel = SDL_max(0, dockSel - 1);
-			if (btn_pressed(B_RIGHT)) dockSel = SDL_min(DOCK_N - 1, dockSel + 1);
+			if (btn_pressed(B_LEFT)) dockSel = dock_step(dockSel, -1);
+			if (btn_pressed(B_RIGHT)) dockSel = dock_step(dockSel, 1);
 			if (btn_pressed(B_UP) || btn_pressed(B_B) || btn_released(B_HOME)) {
 				dockSel = -1;
 				if (sel >= 0) scroll = scrolled = glide_visible(ls, sel);
 				continue;
 			}
-			if (btn_pressed(B_A)) {
-				if (dockSel == DOCK_THEME) toggle_theme(cfg);
-				else if (dockSel == DOCK_VIEW) toggle_view(cfg), scroll = sel >= 0 ? keep_visible(ls, sel, 0) : 0;
-				else if (dockSel == DOCK_HELP) supportedOpen = true, supportedSel = 1, help_show(HELP_GAMES);
-				else settingsOpen = true, setPage = SP_HOME, setSel = 0, settingsSel = 0, settingsMsg[0] = 0, integMsg[0] = 0;
-				continue;
-			}
+			if (btn_pressed(B_A)) dockUse = dockSel;
+		}
+		int conGo = CON_STAY;
+		if (conShown && dockUse < 0) dockUse = con_input(ls, &conGo);
+		if (dockUse >= 0) {
+			if (dockUse == DOCK_THEME) toggle_theme(cfg);
+			else if (dockUse == DOCK_VIEW) toggle_view(cfg), scroll = sel >= 0 ? keep_visible(ls, sel, 0) : 0;
+			else if (dockUse == DOCK_CONSOLES) con_show(cfg, ls, sel, scroll, false);
+			else if (dockUse == DOCK_HELP) supportedOpen = true, supportedSel = 1, help_show(HELP_GAMES);
+			else settingsOpen = true, setPage = SP_HOME, setSel = 0, settingsSel = 0, settingsMsg[0] = 0, integMsg[0] = 0;
+			continue;
 		}
 		if (btn_pressed(B_SELECT)) {
 			supportedOpen = true, supportedSel = 1, help_show(HELP_GAMES);
@@ -8544,6 +8798,13 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 			settingsMsg[0] = 0;
 			integMsg[0] = 0;
 			continue;
+		}
+		if (conShown) {
+			/* (the console menu: the list's own buttons and touches aren't there) */
+			pressed = false;
+			if (conGo == CON_ENTER) con_enter(cfg, ls, &sel, &scroll), scrolled = scroll;
+			if (conGo == CON_QUIT) quit = true;
+			goto started;
 		}
 		if (btn_pressed(B_Y) && cfg->sgdbOn) {
 			if (!open_art_picker(cfg, sel)) {
@@ -8592,7 +8853,12 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 			if (btn_pressed(B_A)) openFor = sel; /* (its page; START: Settings) */
 			if (btn_pressed(B_X) && sel >= 0) chosen = sel, pageStartItem = -1; /* (played straight away) */
 		}
-		if (dockSel < 0 && (btn_pressed(B_B) || btn_released(B_HOME))) quit = true;
+		if (dockSel < 0 && (btn_pressed(B_B) || btn_released(B_HOME))) {
+			/* (#269: up to the consoles, where there's a menu of them; it quits from there) */
+			if (!conmenu_there()) quit = true;
+			else con_show(cfg, ls, sel, scroll, false);
+			if (!quit) goto started;
+		}
 
 		Pointer p;
 		while (ui_next_pointer(&p)) {
@@ -8602,8 +8868,14 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 				continue;
 			}
 			if (p.kind == 1) {
-				SDL_Rect sb = settings_button(ls), vb = view_button(ls), tb = theme_button(ls), gb = games_button(ls);
+				SDL_Rect sb = settings_button(ls), vb = view_button(ls), tb = theme_button(ls), gb = games_button(ls), cb = consoles_button(ls);
 				SDL_Point pt = { p.x, p.y };
+				if (dock_has(DOCK_CONSOLES) && SDL_PointInRect(&pt, &cb)) {
+					fprintf(stderr, "library: the dock's consoles button (a tap)\n");
+					con_show(cfg, ls, sel, scroll, false);
+					pressed = false;
+					break;
+				}
 				if (SDL_PointInRect(&pt, &gb)) {
 					/* Help: Supported Games, General */
 					fprintf(stderr, "library: the dock's Help (a tap)\n");
@@ -8715,13 +8987,15 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 		}
 
 		list_mark(LP_INPUT);
-		if (ui_script_shot_pending()) list_shot_note(ls, sel, scroll);
+		if (ui_script_shot_pending() && !conShown && !conAnim.dir) list_shot_note(ls, sel, scroll);
 		dockWas = 0;
 		dock_anim_tick();
 		if (dockAnim.dir > 0) dockAnim.dir = 0; /* (a panel that closed on its way in) */
 		ui_clear();
 		bool keyOut = wipe_key_out() && wipe_snapshot_due(); /* (the frame kept for the start: its key bare) */
-		if (pageAnim.dir) {
+		if (conAnim.dir) {
+			draw_con_anim(ls);
+		} else if (pageAnim.dir) {
 			draw_page_anim(ls);
 		} else if (pageShown) {
 			gamepage_bare(keyOut ? pageStartItem : -1);
@@ -8763,6 +9037,8 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 			gamepage_draw_gallery_pic(os, area);
 			draw_glass_bar(cfg, os, gSub);
 			gallery_clip(os, area);
+		} else if (nScreens > 1 && conAnim.dir) {
+			draw_con_anim_top(cfg, ui_other_screen(), sel);
 		} else if (nScreens > 1) {
 			draw_preview(cfg, ui_other_screen(), sel);
 			if (dockAnim.dir < 0 && !pageShown) draw_dock_anim_other(ui_other_screen()); /* (Settings' header going) */
@@ -8785,6 +9061,10 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 	}
 	tab_keep(chosen >= 0 ? chosen : sel, scroll);
 	tabs_write(cfg);
+	conAnim.dir = 0, conShown = false;
+	ui_free_image(conAnim.list);
+	ui_set_pinch(false);
+	if (chosen >= 0) conmenu_close(!wipe_speaks()); /* (a console's start keeps its own) */
 	railHeld = false;
 	ui_touch_follow(true);
 	if (achShown) ra_page_close(), achShown = false;
