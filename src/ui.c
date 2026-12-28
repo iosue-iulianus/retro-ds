@@ -3885,10 +3885,10 @@ static void accent_build(void) {
 	}
 	/* The colors that are a picked one, not purple turned: RetroDX's green (the owner's pick, Dec 14, 2026, B of
 	 * ui-mockups/retrodx-green: "closer to OG and 360"): the paint's own (retrodx_launch_data.c's rdxGreen); the
-	 * Dreamcast's orange (turned, it was brown; white on it 3.4:1) and the PlayStation's blue (5.7:1) (Dec 27, 2026,
+	 * Dreamcast's orange (turned, it was brown; a hair deeper than its band's, 228, 100, 10, so a row's text on it is 3:1) and the PlayStation's blue (5.7:1) (Dec 27, 2026,
 	 * #194). Deep, their lit tones deeper still, no pastel, as red's */
 	static const struct { const char* id; SDL_Color base; } picked[] = {
-		{ "retrodx", { 94, 146, 20, 255 } }, { "orange", { 228, 100, 10, 255 } }, { "blue", { 31, 95, 214, 255 } },
+		{ "retrodx", { 94, 146, 20, 255 } }, { "orange", { 220, 95, 9, 255 } }, { "blue", { 31, 95, 214, 255 } },
 	};
 	for (size_t k = 0; k < sizeof(picked) / sizeof(picked[0]); ++k) {
 		if (strcmp(accents[accentIdx].id, picked[k].id)) continue;
@@ -3958,8 +3958,10 @@ bool ui_theme_light(void) {
 SDL_Color ui_value_color(bool selected) {
 	/* the highlight (a pale tint of the colour: light purple on purple),
 	 * except red's, which is gold (pale red is pink): there the value is red,
-	 * and white on the selected row, red on red not reading */
-	if (strcmp(accents[accentIdx].id, "red")) return ui_accent_color(AC_HI);
+	 * and white on the selected row, red on red not reading
+	 * (and white on the Dreamcast's orange too, bright enough for its tint not to read on it) */
+	SDL_Color tint = ui_accent_color(AC_HI);
+	if (strcmp(accents[accentIdx].id, "red") && !(selected && contrast(tint, ui_accent_color(AC_SEL_MID)) < 3)) return tint;
 	if (selected) return (SDL_Color) { 255, 255, 255, 255 };
 	return themeLight ? ui_accent_color(AC_SEL_MID) : ui_accent_color(AC_SEL_RING);
 }

@@ -533,8 +533,8 @@ The menus as they are today are `docs/MENUS.md`; this is why.
   a press more each time, and they break the hero art.
 - **Color is Automatic by default** (Dec 27, 2026, #194): the chosen game's
   console's own, blue on a PlayStation game in the shared tab too ("one rule
-  everywhere"). A color a player chose is kept. The Dreamcast's orange (228,
-  100, 10) and the PlayStation's blue (31, 95, 214) are the ones Orange and
+  everywhere"). A color a player chose is kept. The Dreamcast's orange (220, 95,
+  9 in the menus, so a row's text reads on it at 3:1; its band is 228, 100, 10) and the PlayStation's blue (31, 95, 214) are the ones Orange and
   Blue give too: turned from purple, Orange came out brown. The logo follows
   the console whatever Color is: RetroDS's in blue (46, 123, 255, brighter
   than the keys, to read over dark art), RetroDC's, RetroDX's. The word
