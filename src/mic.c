@@ -1,5 +1,6 @@
 /* The microphone: see mic.h, and its rules, first. Nothing here may write a
  * file, send, or log: tools/mic_check.py reads this file and fails if it could. */
+#define _GNU_SOURCE /* (RTLD_DEFAULT, in the desktop Android build) */
 #include "mic.h"
 #include "netgate.h"
 

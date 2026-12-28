@@ -70,7 +70,7 @@ APP_SRC    := src/main.c src/config.c src/i18n.c src/i18n_data.c src/font.c src/
 # (the system's EGL, GLES and curl) from build.sh
 ifneq ($(ANDROIDTEST),)
 AT_DIR     := tools/androidtest
-APP_SRC    := $(AT_DIR)/stubs_gpu.c $(AT_DIR)/stubs_ra.c $(AT_DIR)/stubs_extra.c $(AT_DIR)/stub_main.c $(AT_DIR)/stubs_update.c $(AT_DIR)/stubs_clip.c \
+APP_SRC    := $(AT_DIR)/stubs_gpu.c $(AT_DIR)/stubs_ra.c $(AT_DIR)/stubs_extra.c $(AT_DIR)/stub_main.c $(AT_DIR)/stubs_update.c $(AT_DIR)/stubs_clip.c $(AT_DIR)/stubs_mic.c \
               $(filter-out src/clip.c,$(APP_SRC))
 APP_EXTRA  := $(ANDROIDTEST_FLAGS) -D__ANDROID__ -Isrc -I$(AT_DIR)/include
 LIBS       += $(ANDROIDTEST_LIBS)

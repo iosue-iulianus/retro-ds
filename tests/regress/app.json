@@ -834,7 +834,8 @@
    ],
    "never_log": [
     "console: .*(couldn't|didn't|not drawn)"
-   ]
+   ],
+   "heavy": true
   },
   {
    "id": "app-blow-odds",
@@ -901,7 +902,8 @@
    ],
    "never_log": [
     "console: .*(couldn't|didn't|not drawn)"
-   ]
+   ],
+   "heavy": true
   },
   {
    "id": "app-blow-first-start",
