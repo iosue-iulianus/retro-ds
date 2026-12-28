@@ -6,6 +6,7 @@
 
 #include "brand.h"
 #include "retrodx_launch_data.h"
+#include "consoles.h"
 #include "ui.h"
 #include "wipe.h"
 
@@ -50,7 +51,8 @@ static Config* cfg;
 static int top = 0;   /* the screen it plays on */
 static SDL_Texture* snap[2][2];
 static int snapW[2], snapH[2];
-static int fromScr = -1;
+static int fromScr = -1, fromConsole;
+static SDL_Rect fromList; /* (RetroDS's logo's place on the list; RetroDX's there is wider, RetroDS's inside it smaller) */
 static SDL_Rect fromRect; /* where the list drew the logo (fromScr < 0: not drawn) */
 static bool reportedPaint, reportedEnd;
 static double loadMs; /* (the art's decoding, logged: it's at the press) */
@@ -316,7 +318,7 @@ void rdx_launch_snapshot(void) {
 	fromScr = -1;
 	int scr;
 	SDL_Rect r;
-	if (wipe_brand_where(&scr, &r) && scr == top && r.w > 0) fromScr = scr, fromRect = r;
+	if (wipe_brand_where(&scr, &r, &fromConsole) && scr == top && r.w > 0) fromScr = scr, fromList = r, fromRect = console_logo_inner(fromConsole, r);
 	t0 = ui_clock();
 	static const char* const sizes[] = { "Small", "Medium", "Large" };
 	int sz = cfg->sgdbBrandSize;
@@ -361,6 +363,8 @@ static void draw_logo(double t) {
 	int m = 0;
 	while (m + 1 < MIPS && logoW[m + 1] >= r.w) ++m;
 	ui_image_alpha(top, logoTex[m], logoW[m], logoH[m], "stretch", &r, (Uint8) (show * 255 + 0.5f));
+	/* (the list has RetroDX's own logo there, #194: its paint goes, to be sprayed on again) */
+	if (fromScr >= 0 && fromConsole != CONSOLE_SNES) console_logo_draw(top, fromConsole, false, fromList, false, (Uint8) (255 * (1 - smoother(prog(t, 0, T_FADE1)))));
 }
 
 static void draw_paint(double t) {

@@ -553,21 +553,25 @@ def soak_script(case, rng, short=False):
 CLOSE_GAME = "TAP:bottom:0.62,0.74"
 
 
-def switch_script(case, n):
+def switch_script(case, n, dc=0):
     """the game-switch case's lines (#166): from the game list, each of its
     n games in turn started (X: A opens a game's page, #170), played "play" ticks, and closed through the
     pause menu's Close game (asked, then confirmed), the next one chosen
     (RIGHT); then back to the first (LEFT) for the next of "rounds" rounds.
+    dc: how many of them are Dreamcast games, in a tab of their own after the
+    others' (#194): R1 there, and R1 round to the first.
     The app logs its memory after each close (main.c's log_memory)."""
     s = case["switch"]
-    lines = ["60 -"]
+    lines, first = ["60 -"], n - dc
     for r in range(s.get("rounds", 40)):
         for i in range(n):
             # (the list's ticks are what's slow here: the PC's software renderer at the Duo's sizes)
             lines += ["+2 X", "+4 -", "+%d HOME" % s.get("play", 120), "+4 -", "+20 " + CLOSE_GAME, "+10 " + CLOSE_GAME, "+30 -"]
             if i < n - 1:
-                lines += ["+2 RIGHT", "+4 -"]
-        lines += ["+2 LEFT", "+4 -"] * (n - 1)
+                lines += ["+2 R" if i == first - 1 else "+2 RIGHT", "+4 -"]
+        if dc:
+            lines += ["+2 LEFT", "+4 -"] * (dc - 1) + ["+2 R", "+4 -"]
+        lines += ["+2 LEFT", "+4 -"] * (first - 1)
     return lines + ["+10 SHOT:switch-end"]
 
 
@@ -657,7 +661,8 @@ def run_app(case, args, workdir, res):
         b = case["before"]
         home = os.path.join(workdir, "home")
         look.run(tag, b.get("state", "fresh"), "\n".join(b.get("script", ["200 SHOT:before"])), out=os.path.join(workdir, "before"),
-                 save=b.get("save"), settings=b.get("settings"), timeout=case.get("timeout", args.timeout), env_extra=env, logos=cache, home=home, fill_discs=case.get("fill_discs"))
+                 save=b.get("save"), settings=b.get("settings"), timeout=case.get("timeout", args.timeout), env_extra=env, logos=cache, home=home, fill_discs=case.get("fill_discs"),
+                 list_games=case.get("list_games"))
         before_files(case, b, home, os.path.join(workdir, "before"))
     # ("test_rom": the game is a made-up Super Nintendo ROM of that file name, a game RetroDS doesn't know,
     # and "test_logo" a made-up logo for it, the player's "own" or a "scraped" one; "test_patch": a made-up
@@ -668,7 +673,7 @@ def run_app(case, args, workdir, res):
     others = [t for t in games.GAMES if t != tag] if case.get("more_games") == "all" else ("sm", "alttp", "yi", "ff6")
     extra = [x for x in (games.rom(t) for t in others if t != tag) if x] if case.get("more_games") else None
     if "switch" in case:
-        script += switch_script(case, 1 + len(extra or []))
+        script += switch_script(case, 1 + len(extra or []), sum(1 for t in others if t.startswith("dc") and games.rom(t)))
         res["notes"].append("%d games, %d rounds" % (1 + len(extra or []), case["switch"].get("rounds", 40)))
     # ("mock": "update": tools/update_mock.py answering as GitHub with a newer release, the
     # theme check's, "mock_notes" its release notes; "paced": at the game's own speed, for what
@@ -695,7 +700,7 @@ def run_app(case, args, workdir, res):
                      fill_games=case.get("fill_games", 0), paced=case.get("paced", False), folders=case.get("folders"), disc=disc,
                      fill_discs=case.get("fill_discs"),
                      test_rom=case.get("test_rom"), test_logo=case.get("test_logo"), test_patch=case.get("test_patch"),
-                     made_files=case.get("made_files"))
+                     made_files=case.get("made_files"), list_games=case.get("list_games"))
     finally:
         if srv:
             srv.terminate()

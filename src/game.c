@@ -7,6 +7,7 @@
 #include "i18n.h"
 #include "android.h"
 #include "brand.h"
+#include "consoles.h"
 #include "disc.h"
 #include "discset.h"
 #include "emu.h"
@@ -4113,6 +4114,7 @@ enum GameExit game_run(Config* c, const char* rom, bool fromLibrary) {
 		fprintf(stderr, "game settings: %d from %s\n", n, p.settings);
 		ui_layout_pictures();
 	}
+	console_accent(c, console_of(rom, NULL), true); /* (Color on Automatic: this game's console's, #194) */
 	enum GameExit x = game_run_inner(c, rom, fromLibrary);
 	wipe_cancel(); /* (#95: a game that didn't open: no band waiting for it) */
 	startvoice_stop();

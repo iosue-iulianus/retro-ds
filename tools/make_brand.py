@@ -5,6 +5,8 @@
     tools/make_brand.py --logo-only              only the logos, in the existing file
     tools/make_brand.py --shoulders BARLOW_BOLD_ITALIC.ttf
                                                  only the shoulder keys, in the existing file
+    tools/make_brand.py --consoles               only the game list's logos for a PlayStation, a
+                                                 Dreamcast and an Xbox game, in the existing file
 
 The logo is a picture, assets/brand/retrods-logo.png (transparent; made from
 assets/brand/source/ by tools/logo_transparent.py), not drawn here; for the
@@ -19,15 +21,23 @@ owner, #123: Barlow instead of Futura, all four italic), with --shoulders: Barlo
 Barlow Project's (SIL OFL, as assets/fonts' Barlow), from
 https://github.com/google/fonts/raw/main/ofl/barlow/Barlow-BoldItalic.ttf .
 
+The game list's logo follows the selected game's console (#194), and those
+are made here, by --consoles, from the pictures in assets/brand/: RetroDS's
+own with its red made blue (PLAYSTATION: a brighter blue than the keys', so
+it reads over dark art); RetroDC's, RETRO in its orange and the finished
+boxes of RetroDC's logo (retrodc-paint.png), without "beta"; RetroDX's,
+RetroDS's with the paint over it (retrodx-paint.png, retrodx-place.txt).
+
 Menu and other UI text isn't here: the app draws it in Barlow (assets/fonts,
 embedded by tools/embed_fonts.py).
 
-Needs Pillow.
+Needs Pillow and numpy.
 """
 import io
 import os
 import sys
 
+import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -150,13 +160,63 @@ def logo_image(path=LOGO):
     return scale_h(Image.open(path).convert("RGBA"), 192)
 
 
+PLAYSTATION = (46, 123, 255)  # the logo over a PlayStation game (the owner's pick, Dec 27, 2026)
+DREAMCAST = (0xF4, 0x7A, 0x20)  # RetroDC's orange
+
+
+def logo_psx(path):
+    img = np.array(Image.open(path).convert("RGBA"))
+    red = img[..., 0].astype(int) - img[..., 1] > 60
+    img[red, :3] = PLAYSTATION
+    return scale_h(Image.fromarray(img), 192)
+
+
+def logo_dc():
+    """on RetroDS's logo's own canvas (its boxes a little nearer RETRO), so the two change places"""
+    logo = np.array(Image.open(LOGO).convert("RGBA"))
+    logo[..., :3] = DREAMCAST
+    paint = Image.open(os.path.join(ROOT, "assets", "brand", "retrodc-paint.png")).convert("RGBA")
+    k = logo.shape[0] / 428  # (the logo is 428 high on the animation's frame, at 440, 326; "beta" is under it)
+    boxes = paint.crop((1165, 326, 1165 + 315, 326 + 428)).resize((round(315 * k), logo.shape[0]), Image.LANCZOS)
+    out = Image.new("RGBA", (logo.shape[1], logo.shape[0]))
+    out.paste(Image.fromarray(logo).crop((0, 0, 1244, logo.shape[0])), (0, 0))
+    out.alpha_composite(boxes, (1244, 0))
+    return scale_h(out, 192)
+
+
+def logo_dx(path):
+    """RetroDS's logo with the paint over it; and that logo's place in the picture, in thousandths
+    of its width and height (src/consoles.c)"""
+    with open(os.path.join(ROOT, "assets", "brand", "retrodx-place.txt")) as f:
+        k, tx, ty = (float(v) for v in f.read().split())
+    logo = Image.open(path).convert("RGBA")
+    w, h = round(logo.width * k), round(logo.height * k)
+    out = Image.new("RGBA", (1920, 1080))
+    out.alpha_composite(logo.resize((w, h), Image.LANCZOS), (round(tx), round(ty)))
+    out.alpha_composite(Image.open(os.path.join(ROOT, "assets", "brand", "retrodx-paint.png")).convert("RGBA"))
+    x0, y0, x1, y1 = Image.fromarray((np.array(out)[..., 3] > 40).astype(np.uint8) * 255).getbbox()
+    at = [round(1000 * v) for v in ((round(tx) - x0) / (x1 - x0), (round(ty) - y0) / (y1 - y0), w / (x1 - x0), h / (y1 - y0))]
+    return scale_h(out.crop((x0, y0, x1, y1)), 176), at
+
+
+def replace_consoles():
+    dx, at = logo_dx(LOGO)
+    dx_light, _ = logo_dx(LOGO_LIGHT)
+    print("RetroDS's logo in RetroDX's:", at)
+    replace((("logo_psx", logo_psx(LOGO)), ("logo_psx_light", logo_psx(LOGO_LIGHT)), ("logo_dc", logo_dc()),
+             ("logo_dx", dx), ("logo_dx_light", dx_light)))
+
+
 def replace_logo():
-    """Only the logos' arrays in the existing src/brand_data.c (the light
-    one added after the last image, and to the table, if it isn't there)."""
+    replace((("logo", logo_image(LOGO)), ("logo_light", logo_image(LOGO_LIGHT))))
+
+
+def replace(images):
+    """Only these images' arrays in the existing src/brand_data.c (one that
+    isn't there yet added after the last, and to the table)."""
     with open(OUT) as f:
         text = f.read()
-    for name, path in (("logo", LOGO), ("logo_light", LOGO_LIGHT)):
-        img = logo_image(path)
+    for name, img in images:
         arr = "\n".join(c_array(name, png_bytes(img))) + "\n"
         head = f"static const unsigned char {name}_png["
         if head in text:
@@ -174,34 +234,18 @@ def replace_logo():
 
 
 def replace_shoulders(font):
-    """Only the shoulder keys' arrays in the existing src/brand_data.c, the
-    size L1 / R1 were: L1 R1 L2 R2 in Barlow Bold Italic (the owner, Dec 13,
-    2026, #123: all four italic, from a mockup of italic and upright); the
-    ones not there yet added after the last image, and to the table."""
-    with open(OUT) as f:
-        text = f.read()
-    for label in ("L1", "R1", "L2", "R2"):
-        name = f"btn_{label.lower()}"
-        img = pill(font, label)
-        arr = "\n".join(c_array(name, png_bytes(img))) + "\n"
-        head = f"static const unsigned char {name}_png["
-        if head in text:
-            start = text.index(head)
-            end = text.index("};\n", start) + 3
-            text = text[:start] + arr + text[end:]
-        else:
-            table = text.index("const BrandImage brandImages")
-            text = text[:table] + arr + "\n" + text[table:]
-            close = text.index("};", text.index("const BrandImage brandImages"))
-            text = text[:close] + f"\t[BRAND_{name.upper()}] = {{ {name}_png, sizeof({name}_png) }},\n" + text[close:]
-        print(f"{name}: {img.width}x{img.height}")
-    with open(OUT, "w") as f:
-        f.write(text)
+    """Only the shoulder keys' arrays, the size L1 / R1 were: L1 R1 L2 R2 in
+    Barlow Bold Italic (the owner, Dec 13, 2026, #123: all four italic, from a
+    mockup of italic and upright)."""
+    replace([(f"btn_{label.lower()}", pill(font, label)) for label in ("L1", "R1", "L2", "R2")])
 
 
 def main():
     if sys.argv[1:] == ["--logo-only"]:
         replace_logo()
+        return
+    if sys.argv[1:] == ["--consoles"]:
+        replace_consoles()
         return
     if len(sys.argv) == 3 and sys.argv[1] == "--shoulders":
         replace_shoulders(sys.argv[2])

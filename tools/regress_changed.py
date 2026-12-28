@@ -103,6 +103,7 @@ SHORT_CASES = ["ff6-touch-outside-battle",    # touches reach a game's second sc
 TOOLS = {
     "tools/update_mock.py": ["app-update-*"],                    # checks_app.py's updver
     "tools/dc_disc.py": ["app-list-discs-*", "app-sgdb-no-answer", "dc-set-*", "dc-re2*"],   # look.py's fill_discs
+    "tools/list_games.py": ["app-tabs-*"],   # look.py's list_games
     "tools/gamepic_check.c": ["app-disc-pictures"], "tools/con3d_check.c": ["app-console-start"],
     "tools/make_launchbox.py": ["app-disc-pictures"], "tools/make_consoles.py": ["app-console-*"], "assets/launchbox.table": ["app-disc-pictures"], 
     **{"assets/consoles/" + f: ["app-console-*"] for f in ("CREDITS.md", "dreamcast.con", "light.con", "playstation.con", "super-nintendo-us.con")},

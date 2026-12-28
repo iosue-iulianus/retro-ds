@@ -4608,7 +4608,7 @@ msgid "The menu"
 msgstr ""
 
 #: src/config.c
-msgid "The menus' color for what's selected."
+msgid "The menus' color for what's selected. Automatic: each console's own."
 msgstr ""
 
 #: src/library.c
