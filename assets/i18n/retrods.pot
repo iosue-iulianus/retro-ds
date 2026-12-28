@@ -1058,7 +1058,7 @@ msgstr ""
 msgid "Checking for a new version..."
 msgstr ""
 
-#: src/folderpick.c src/gamesettings.c src/library.c src/page.c
+#: src/folderpick.c src/gamesettings.c src/library.c
 msgid "Choose"
 msgstr ""
 
