@@ -1694,6 +1694,15 @@ msgstr "Un seul écran : se joue normalement"
 msgid "Skip"
 msgstr "Ignorer"
 
+msgid "The game won't start. Blow on the cartridge"
+msgstr "Le jeu ne démarre pas. Soufflez sur la cartouche"
+
+msgid "Easter Eggs"
+msgstr "Easter Eggs"
+
+msgid "Small surprises, once in a while."
+msgstr "De petites surprises, de temps en temps."
+
 msgid "Skip this version"
 msgstr "Ignorer cette version"
 

@@ -15,6 +15,7 @@ void ui_stick_dpad(bool on) {
 #include "android.h"
 #include "clip.h"
 #include "con3d.h"
+#include "mic.h"
 #include "crt.h"
 #include "brand.h"
 #include "icons.h"
@@ -1522,6 +1523,7 @@ bool ui_events(void) {
 		case SDL_APP_WILLENTERBACKGROUND:
 			/* now: SDL stops this thread at its next event pump (Android) */
 			fprintf(stderr, "going to the background\n");
+			mic_close_now(); /* (#268: whatever was going on) */
 			if (backgroundFn) backgroundFn();
 #ifdef __ANDROID__
 			android_second_restore(); /* SDL puts its own surfaces away for the pause */

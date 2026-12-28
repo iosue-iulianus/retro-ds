@@ -9,6 +9,8 @@
 #include "i18n.h"
 #include "clocks.h"
 #include "emu.h"
+#include "mic.h"
+#include "netgate.h"
 #include "paths.h"
 #include "profiles.h"
 
@@ -366,9 +368,10 @@ int android_http(const char* url, const char* contentType, const char* post, con
 	if (body) *body = NULL;
 	if (len) *len = 0;
 	JNIEnv* env = (JNIEnv*) SDL_AndroidGetJNIEnv(); /* attaches this thread if needed */
-	if (!env || !httpClass || !httpRequest) return -1;
+	if (!env || !httpClass || !httpRequest || !net_begin()) return -1;
 	if ((*env)->PushLocalFrame(env, 16) < 0) {
 		(*env)->ExceptionClear(env);
+		net_end();
 		return -1;
 	}
 	jstring jurl = (*env)->NewStringUTF(env, url);
@@ -404,6 +407,7 @@ int android_http(const char* url, const char* contentType, const char* post, con
 		}
 	}
 	(*env)->PopLocalFrame(env, NULL);
+	net_end();
 	return code;
 }
 
@@ -613,6 +617,45 @@ void android_reopen_ask(void) {
 	/* (SDL's: Android's own dialog, and this thread waits for its answer) */
 	bool yes = SDL_AndroidRequestPermission("android.permission.POST_NOTIFICATIONS") == SDL_TRUE;
 	fprintf(stderr, "update: asked about notifications (for \"RetroDS was updated. Tap to open.\"): %s\n", yes ? "allowed" : "not allowed");
+}
+
+/* ------------------------------------------------------------- what the microphone's file asks (mic.c, #268) */
+
+bool android_allowed(const char* permission) {
+	JNIEnv* env = (JNIEnv*) SDL_AndroidGetJNIEnv();
+	jobject activity = (jobject) SDL_AndroidGetActivity();
+	if (!env || !activity) return false;
+	jclass cls = (*env)->GetObjectClass(env, activity);
+	jmethodID m = (*env)->GetMethodID(env, cls, "checkSelfPermission", "(Ljava/lang/String;)I");
+	jstring js = (*env)->NewStringUTF(env, permission);
+	bool yes = m && js && (*env)->CallIntMethod(env, activity, m, js) == 0; /* (PERMISSION_GRANTED) */
+	if ((*env)->ExceptionCheck(env)) (*env)->ExceptionClear(env), yes = false;
+	if (js) (*env)->DeleteLocalRef(env, js);
+	(*env)->DeleteLocalRef(env, cls), (*env)->DeleteLocalRef(env, activity);
+	return yes;
+}
+
+bool android_audio_property(const char* name, char* out, size_t size) {
+	out[0] = 0;
+	JNIEnv* env = (JNIEnv*) SDL_AndroidGetJNIEnv(); /* (a worker thread: attached here) */
+	jobject activity = (jobject) SDL_AndroidGetActivity();
+	if (!env || !activity || (*env)->PushLocalFrame(env, 8) < 0) return false;
+	jmethodID service = (*env)->GetMethodID(env, (*env)->GetObjectClass(env, activity), "getSystemService", "(Ljava/lang/String;)Ljava/lang/Object;");
+	jobject audio = service ? (*env)->CallObjectMethod(env, activity, service, (*env)->NewStringUTF(env, "audio")) : NULL;
+	jmethodID get = audio && !(*env)->ExceptionCheck(env) ? (*env)->GetMethodID(env, (*env)->GetObjectClass(env, audio), "getProperty", "(Ljava/lang/String;)Ljava/lang/String;") : NULL;
+	jstring v = get ? (jstring) (*env)->CallObjectMethod(env, audio, get, (*env)->NewStringUTF(env, name)) : NULL;
+	if ((*env)->ExceptionCheck(env)) (*env)->ExceptionClear(env), v = NULL;
+	const char* s = v ? (*env)->GetStringUTFChars(env, v, NULL) : NULL;
+	if (s) snprintf(out, size, "%s", s), (*env)->ReleaseStringUTFChars(env, v, s);
+	(*env)->PopLocalFrame(env, NULL);
+	(*env)->DeleteLocalRef(env, activity);
+	return out[0] != 0;
+}
+
+/* (RetroDsActivity's onPause and onResume, on Android's thread: no waiting for the game's) */
+JNIEXPORT void JNICALL Java_io_github_iosue_1iulianus_retrods_RetroDsActivity_nativeInFront(JNIEnv* env, jclass cls, jboolean front) {
+	(void) env, (void) cls;
+	mic_front(front);
 }
 
 /* ------------------------------------------------------------- RetroDX's handoff (#128) */

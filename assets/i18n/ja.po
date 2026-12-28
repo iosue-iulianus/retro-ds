@@ -1690,6 +1690,15 @@ msgstr "1 画面のみ: 通常どおりプレイできます"
 msgid "Skip"
 msgstr "スキップ"
 
+msgid "The game won't start. Blow on the cartridge"
+msgstr "ゲームが起動しません。カセットにフーフーしてください"
+
+msgid "Easter Eggs"
+msgstr "イースターエッグ"
+
+msgid "Small surprises, once in a while."
+msgstr "ときどき、ちょっとしたサプライズがあります。"
+
 msgid "Skip this version"
 msgstr "このバージョンをスキップ"
 

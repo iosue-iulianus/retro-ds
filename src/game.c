@@ -24,6 +24,7 @@
 #include "bezel.h"
 #include "sound.h"
 #include "startvoice.h"
+#include "blow.h"
 #include "audiorate.h"
 #include "haptics.h"
 #include "ra.h"
@@ -2377,6 +2378,7 @@ static void played_write(void) {
 }
 
 static void on_background(void) {
+	if (blow_asking()) return; /* (#268: Android's question over a game about to start) */
 	auto_save();
 	played_write();
 	playMark = 0; /* (not counted while RetroDS isn't in front) */
@@ -2391,6 +2393,7 @@ static void on_background(void) {
 
 /* Back from Home / the app switcher: paused, rather than straight into the action. */
 static void on_foreground(void) {
+	if (blow_asking()) return;
 	played_begin();
 	if (!menuOpen) open_menu();
 }

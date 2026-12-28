@@ -63,6 +63,10 @@ int android_take_picked_folder(char* out, size_t size);
  * there was no answer; *body is malloc'd and 0-terminated. */
 int android_http(const char* url, const char* contentType, const char* post, const char* userAgent, const char* headers,
                  const char* outPath, char** body, size_t* len);
+/* The player has allowed this (an android.permission's name); and one of the
+ * sound service's properties (false: none) */
+bool android_allowed(const char* permission);
+bool android_audio_property(const char* name, char* out, size_t size);
 /* Updates: stops (true) a download to a file, or lets the next one run. */
 void android_http_cancel(bool on);
 /* Tells Android's media store about a picture or video just written (any

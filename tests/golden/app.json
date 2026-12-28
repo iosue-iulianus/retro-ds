@@ -13,10 +13,10 @@
   "screens": "7ff9c7945ac85ef615d5ca479da35d5e0c3065e2c04f355e796c79f41f08440b"
  },
  "app-haptics-no-vibrator": {
-  "rows": "e842c739fe63dbc322f92d47eac521e5ce687e6eeae0b72fde9995e30f2b8d75"
+  "rows": "d387adb05702af53e42845ab3ee76f973899a3a63cefa6a0b24a8cf5eb2ba966"
  },
  "app-haptics-settings": {
-  "row": "25e39b7b3a98667a5aa85e781f041a619f6091dce74f179f2d4a632b92ada909"
+  "row": "fcb16491d0f1de25834faf36907b4e3470a6293f187af31489ba082271819af6"
  },
  "app-hints-follow-settings": {
   "help": "888aa321bcc6458db232c3ba707c4ab9976cd9b1684417f576378d0ba01c51fa",
@@ -93,7 +93,7 @@
   "system": "0894fb20dcdf5be6c3e1f62bc671a51d02ec8a783e8d8483d37e81953ea476c8"
  },
  "app-setup-walk": {
-  "art": "2f5294a761b85644ececc0e1cef76df9dc9ee1abbe43bb1232ba554cbebcd51d",
+  "art": "5431da8f7140831cde9055a0fe9658083fe2e96eef0c354551e0ce4dbf994e8b",
   "done": "7abb8a0b54cfe4e4102fb094c8a721213e55ca658313e0bb70ee305f00e5d27f",
   "games": "de96c89b06662a3e3b23699cb79f42b341c6362e2f5e8c752392b856220bf3a6",
   "pause": "cf4c79802f1fc2680108582fa7ea329c01584b62caba7b96a91d1d3e6b634aa4",

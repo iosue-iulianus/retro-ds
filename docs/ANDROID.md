@@ -181,6 +181,25 @@ holds the window one way; with two displays it is always landscape.
   (`controllers.txt`).
 - Touch on the game screen opens the menu, as on the desktop.
 
+## The microphone (#268)
+
+`RECORD_AUDIO` is in the manifest for one scene, Blow on the cartridge
+([its rules](MENUS.md)), so Android lists the microphone among RetroDS's
+permissions for everyone. `src/mic.c` is the only file that opens it: AAudio,
+one channel at 16,000 a second, read in 50 ms pieces on a thread of its own;
+the unprocessed source where the device has one, else voice recognition's (the
+others are cleaned of wind and breath). Not in low latency mode, where AAudio
+keeps buffers of its own in the app.
+
+Android's question is an activity over RetroDS: `onPause`, but no `onStop`, so
+SDL goes on. `RetroDsActivity`'s `onPause` tells `mic.c` at once
+(`nativeInFront`), on Android's thread, whatever the game's is doing: the
+microphone closes, and doesn't open until `onResume`.
+
+To see when it was open on a device: `adb shell dumpsys media.audio_flinger`
+(its record threads), `adb shell cmd appops get io.github.iosue_iulianus.retrods
+RECORD_AUDIO`.
+
 ## Updates
 
 Settings > System > Updates, and a check each time the game list opens or

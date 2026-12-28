@@ -25,6 +25,10 @@
          open." (Android 10 and later let no app open itself then; asked for
          when the player chooses Update now, Android 13 and later; #89) -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Blow on the cartridge (#268): asked for only when its words are on the
+         screen, and used only then; nothing is recorded, kept or sent (mic.c) -->
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
 
     <!-- RetroDX (#128): RetroDS finds it by its package (its debug build for the tests) -->
     <queries>

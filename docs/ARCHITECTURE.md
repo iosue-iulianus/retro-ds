@@ -545,6 +545,12 @@ its RAM, its stick): they are about the core, not about a second screen.
   `tile_hero`) with the logo where `tile_logo_rect` puts it; from one
   game to the next the hero, logo and picture fade: `art_stash`; a game with no hero
   keeps the same layout over plain black); off, the top screen is as before.
+- `blow.c`, `mic.c`, `netgate.c` (#268): the scene between a Super
+  Nintendo game's start and the game (`docs/MENUS.md`, Blow on the
+  cartridge); the microphone, which only `mic.c` may open, under the owner's
+  four rules (`tools/mic_check.py`, `make test-mic`); and the gate every
+  request to the network goes through, held shut meanwhile: `net_begin` and
+  `net_end` round a new one.
 - `con3d.c`, `con3d_data.c`, `console_pose.c`, `console_launch.c`: the 3D
   consoles (#267), drawn live by SDL's OpenGL ES 2 renderer as `crt.c` does
   (flush, own framebuffers, every state put back). A `Con3DPose` is one

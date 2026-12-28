@@ -1,4 +1,5 @@
 #include "vmupro.h"
+#include "netgate.h"
 
 #include <arpa/inet.h>
 #include <errno.h>
@@ -50,7 +51,7 @@ static void lost(VmuPro* v, const char* doing) {
 
 /* one message there, its answer back into in (at most in_max bytes; its
  * length in *in_n). The answer's letter is the question's in lower case. */
-static bool ask(VmuPro* v, char what, const uint8_t* a, size_t a_n, const uint8_t* b, size_t b_n,
+static bool ask_now(VmuPro* v, char what, const uint8_t* a, size_t a_n, const uint8_t* b, size_t b_n,
                 uint8_t* in, size_t in_max, size_t* in_n) {
 	if (v->sock < 0) {
 		snprintf(v->error, sizeof(v->error), "not connected to the VMU Pro");
@@ -77,6 +78,13 @@ static bool ask(VmuPro* v, char what, const uint8_t* a, size_t a_n, const uint8_
 	}
 	*in_n = n;
 	return true;
+}
+
+static bool ask(VmuPro* v, char what, const uint8_t* a, size_t a_n, const uint8_t* b, size_t b_n, uint8_t* in, size_t in_max, size_t* in_n) {
+	if (!net_begin()) return false;
+	bool ok = ask_now(v, what, a, a_n, b, b_n, in, in_max, in_n);
+	net_end();
+	return ok;
 }
 
 static void timeouts(int sock, int ms) {
@@ -125,7 +133,7 @@ static bool greet(VmuPro* v, int timeout_ms) {
 	return true;
 }
 
-bool vmupro_connect(VmuPro* v, const char* host, int port, int timeout_ms) {
+static bool connect_now(VmuPro* v, const char* host, int port, int timeout_ms) {
 	memset(v, 0, sizeof(*v));
 	v->sock = -1;
 	struct in_addr a;
@@ -148,6 +156,13 @@ bool vmupro_connect(VmuPro* v, const char* host, int port, int timeout_ms) {
 	return greet(v, timeout_ms);
 }
 
+bool vmupro_connect(VmuPro* v, const char* host, int port, int timeout_ms) {
+	if (!net_begin()) return memset(v, 0, sizeof(*v)), v->sock = -1, false;
+	bool ok = connect_now(v, host, port, timeout_ms);
+	net_end();
+	return ok;
+}
+
 /* this device's own address on its network: the route out's (no packet is
  * sent to connect a UDP socket) */
 static bool own_address(uint32_t* addr) {
@@ -163,7 +178,7 @@ static bool own_address(uint32_t* addr) {
 	return ok && *addr && (*addr >> 24) != 127;
 }
 
-bool vmupro_find(int port, int timeout_ms, char* found, size_t size) {
+static bool find_now(int port, int timeout_ms, char* found, size_t size) {
 	uint32_t me;
 	found[0] = 0;
 	if (!own_address(&me)) return false;
@@ -207,6 +222,14 @@ bool vmupro_find(int port, int timeout_ms, char* found, size_t size) {
 	for (int i = 0; i < n; ++i)
 		if (p[i].fd >= 0) close(p[i].fd);
 	return done;
+}
+
+bool vmupro_find(int port, int timeout_ms, char* found, size_t size) {
+	found[0] = 0;
+	if (!net_begin()) return false;
+	bool ok = find_now(port, timeout_ms, found, size);
+	net_end();
+	return ok;
 }
 
 /* a card's name in a message: the id's length, the id, the channel */

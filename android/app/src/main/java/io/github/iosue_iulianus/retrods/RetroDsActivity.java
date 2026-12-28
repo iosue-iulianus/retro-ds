@@ -710,11 +710,32 @@ public class RetroDsActivity extends SDLActivity {
     /* the clip playing in a game's gallery (#170) */
     private ClipPlayer clip;
 
-    /** RetroDS leaves the front (the share sheet, Home): a clip playing in the gallery stops. */
+    /**
+     * RetroDS leaves the front (the share sheet, Home): a clip playing in the gallery stops, and
+     * the microphone closes if it's open (#268): at once, whatever the game's thread is doing.
+     */
     @Override
     protected void onPause() {
+        inFront(false);
         clipStopNow();
         super.onPause();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        inFront(true);
+    }
+
+    /** src/android.c, to mic.c's mic_front. */
+    private static native void nativeInFront(boolean front);
+
+    private static void inFront(boolean front) {
+        try {
+            nativeInFront(front);
+        } catch (UnsatisfiedLinkError e) {
+            /* (the native library isn't loaded: no microphone either) */
+        }
     }
 
     /**

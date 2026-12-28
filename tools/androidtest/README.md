@@ -54,6 +54,10 @@ Run it like the desktop app, with these on top:
   System page) and Save Clip show as on a device, but nothing is recorded
   (`stubs_clip.c`: the encoder is the NDK's); `STUB_CLIPS=0`, unavailable.
   `STUB_MEDIA=DIR` stands for Pictures/RetroDS (else the state folder's).
+- `STUB_MIC=blow@1.5` (or `quiet`, `broken`): a microphone, for Blow on the
+  cartridge (#268; `stubs_mic.c`), so `mic.c`'s Android half runs here; in
+  real time, so without `RETRODS_SYNC`. Not allowed yet with
+  `STUB_MIC_ASK=yes` or `no`, which answers Android's question.
 - `STUB_GAP_MM`: the screens' gap Android gives by the model's name (the Duo's).
 - Menu haptics (#109): the "device" vibrates unless `STUB_VIBRATOR=0`;
   each request is a line, `stub: menu ticks 3, in 0 ms, 45 ms apart`.
