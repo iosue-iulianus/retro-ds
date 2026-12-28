@@ -3237,7 +3237,7 @@ static void draw_letters(int scr, const ListGeom* g, int sel, int scroll) {
 		if (k == lit) {
 			/* (as tall as leaves the letters beside it whole) */
 			int h = r.h * 118 / 100;
-			ui_fill_round(scr, (SDL_Rect) { r.x + (int) px, cy - h / 2, r.w - (int) (px * 2), h }, ui_key_mid(KEY_SEL), h * 2 / 5);
+			ui_key(scr, (SDL_Rect) { r.x + (int) px, cy - h / 2, r.w - (int) (px * 2), h }, h * 2 / 5, KEY_SEL);
 		}
 		ui_font_text(scr, TF_BOLD, r.x + r.w / 2, cy, cap, letters[k].s, k == lit ? ui_ink_on(ui_key_mid(KEY_SEL)) : ui_accent_color(ui_theme_light() ? AC_SEL_MID : AC_SEL_RING), 0);
 	}
