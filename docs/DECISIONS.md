@@ -394,7 +394,7 @@ The menus as they are today are `docs/MENUS.md`; this is why.
   banner, the game's logo and the Continue picture large; the font
   Barlow (Jost's italics were "too italicised"); Save state and Load
   state big, each with Undo (a load keeps the game as it was, a save over
-  a slot keeps the old one); the accent red by default, the logo's red
+  a slot keeps the old one); the accent red by default (Automatic since #194, below), the logo's red
   exactly (`#E00D1D`), no pale tints of it; surfaces neutral for every
   accent (OLED black in dark, white in light); GBA DS's quick bar off
   ("looks really bad"): a tap, L3 or the hotkey opens the pause menu
@@ -521,6 +521,22 @@ The menus as they are today are `docs/MENUS.md`; this is why.
   the sign-in. Subsets are shown, a chip per set. Unlock sounds (Dec 12):
   common and rare (fewer than 1 in 10 players), Green by default, Blue or
   Off.
+- **The game list by tabs, in words** (Dec 27, 2026, #194): SNES / PSX,
+  Dreamcast, Xbox. The first design (Dec 21) had each family's logo as a tab;
+  drawn by the app at the Duo's size the owner found them "hard to read and I
+  think will just confuse people". SNES and PSX share a tab until 4
+  PlayStation games are listed: a tab with one game in it is odd. The bar
+  floats in the dock's glass, no band. Folders for each system were dropped:
+  a press more each time, and they break the hero art.
+- **Color is Automatic by default** (Dec 27, 2026, #194): the chosen game's
+  console's own, blue on a PlayStation game in the shared tab too ("one rule
+  everywhere"). A color a player chose is kept. The Dreamcast's orange (228,
+  100, 10) and the PlayStation's blue (31, 95, 214) are the ones Orange and
+  Blue give too: turned from purple, Orange came out brown. The logo follows
+  the console whatever Color is: RetroDS's in blue (46, 123, 255, brighter
+  than the keys, to read over dark art), RetroDC's, RetroDX's. The word
+  "RetroDC" is nowhere in the app: players would think it's another app to
+  install, as RetroDX is; in posts, "Dreamcast games in RetroDS".
 - **The game start animation** (Dec 10, 2026, #95): the reels' slanted
   red wipe across both screens when a game starts and closes, two
   variants picked at random, paced to the game's load by default.

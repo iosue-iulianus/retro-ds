@@ -252,6 +252,44 @@ This game pages, with no bar, they do nothing.
 The game list's Settings has no bar: everything changed there is for all
 games.
 
+## The game list's tabs
+
+(#194; the owner's picks, Dec 27, 2026, from pictures the app drew.
+`consoles.c` says which tabs there are and what each console looks like;
+`library.c` keeps the games sorted by tab, then by name.)
+
+- **Words, in this order: SNES / PSX, Dreamcast, Xbox.** A tab is there only
+  when it has games. With one tab there's no bar, and L1 / R1 go a screenful
+  up and down. PlayStation games have a tab of their own, PSX, from four on
+  (`CONSOLE_PSX_OWN_TAB`); single-screen ones count when they're listed. With
+  games of only one of the two, the first tab says just SNES, or just PSX.
+- **The bar floats over the games** as the dock does: the lit tab a key in the
+  menus' color, the others in the dock's glass, L1 and R1's keys at the ends
+  (on glass too in the light theme). The games scroll on under it; a name
+  behind it fades out. The chosen game always stops below it. A touch on the
+  bar is the bar's, never the game's under it; a drag from there scrolls.
+- **L1 / R1 go round the tabs,** from the dock too; a tap on a tab, or on
+  either key. Each tab keeps its game. RetroDS opens on the tab lit last,
+  with the last game played chosen if it's in that tab
+  (`states/list_tabs.txt`); back from a game, on that game.
+- **A list longer than three screenfuls has its letters down the right side,**
+  the chosen game's lit; with that game scrolled off the screen, the first
+  one's showing. # is a digit or a sign, "…" a letter of another alphabet. A
+  tap, or a finger drawn along them, goes to a letter's first game. Up or Down
+  held for a second and a half goes a letter at a time.
+- **The top screen's logo is the console's,** whatever Color is: RetroDS's,
+  blue for a PlayStation game; RetroDC's for a Dreamcast one; RetroDX's for
+  NFL 2K5. It fades from one to the other, and is the one over a game's
+  start and closing too, its underline the color of the logo it leaves.
+
+**Color: Automatic** (the default) is the chosen game's console's own: red,
+blue, orange, and RetroDX's green for an Xbox game. It's the list's, the
+game's page's, the start animation's band's and the pause menu's; Settings
+and Help have the chosen game's. A player who once stepped Color to one of
+the others keeps it, red too: only then is `accent` in `states/prefs.cfg`.
+NFL 2K5's list tile and page are RetroDX's green with a color chosen too
+(#128). No text says "RetroDC": players would look for another app.
+
 ## The game list's Settings
 
 START on the game list, or the dock's pill. The first page is seven tiles
@@ -505,7 +543,7 @@ ES-DE isn't installed. RetroAchievements' group has its sign-in and a row,
 Achievements group (its look is there, as SteamGridDB's art's is; #84).
 
 **A game's console** (#267; `console_launch.c`, its motion in
-`console_pose.c`): on the top screen, over the list as it fades, RetroDS's
+`console_pose.c`): on the top screen, over the list as it fades, the
 logo staying where the list has it. The start: the game's logo glides to the
 middle and becomes the console; on a disc console the open button is pressed,
 the lid opens, the disc goes in, the lid shuts, a moment, the power button,
