@@ -1505,7 +1505,7 @@
     {
      "type": "log",
      "what": "the ticks asked for, and no others",
-     "match": "\\A(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 1\\.0,\\ item\\ 1,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 3\\ ticks\\ \\(menu\\ 1\\.0,\\ item\\ 4,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 4\\ ticks\\ \\(menu\\ 1\\.0,\\ item\\ 0,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick,\\ held\\ back\\ \\(menu\\ 1\\.0,\\ item\\ 1,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 1\\.0,\\ item\\ 2,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 1\\.0,\\ item\\ 3,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 1\\.0,\\ item\\ 4,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 2\\.0,\\ item\\ 0,3\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 1\\.0,\\ item\\ 4,0\\)\\n(?:(?!haptics:).*\\n?)*\\Z"
+     "match": "\\A(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 1\\.0,\\ item\\ 1,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 3\\ ticks\\ \\(menu\\ 1\\.0,\\ item\\ 4,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 4\\ ticks\\ \\(menu\\ 1\\.0,\\ item\\ 0,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick,\\ held\\ back\\ \\(menu\\ 1\\.0,\\ item\\ 1,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 1\\.0,\\ item\\ 2,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 1\\.0,\\ item\\ 3,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 1\\.0,\\ item\\ 4,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 2\\.0,\\ item\\ 0,4\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 1\\.0,\\ item\\ 4,0\\)\\n(?:(?!haptics:).*\\n?)*\\Z"
     }
    ],
    "never_log": [],
@@ -2192,7 +2192,7 @@
   {
    "id": "app-tabs-remembered",
    "rules": [],
-   "expect": "#194: RetroDS closed on the Dreamcast tab with its fourth game chosen opens there the next time, that game chosen; the other tab has its own game still.",
+   "expect": "#194: RetroDS closed (B goes up to the consoles, #269) from the Dreamcast tab with its fourth game chosen opens there the next time, that game chosen; the other tab has its own game still.",
    "state": "list",
    "settings": {
     "library_view": "list"
@@ -2271,6 +2271,434 @@
      "match": "^library: the tab Dreamcast, 2 of 3"
     }
    ]
+  },
+  {
+   "id": "app-consoles-walk",
+   "rules": [],
+   "expect": "#269, RetroDS opens on the consoles (docs/MENUS.md, The console menu). At first: four tiles in the middle of the bottom screen, Super Nintendo's lit red, the names in words (a test fetches no logos), the dock without the list / grid button; the top screen black with the Super Nintendo in 3D right of the middle, lit, its name and \"3 games\" at the bottom left, A Games and B Quit. PlayStation: blue. Xbox, under it: green, \"1 game, plays in RetroDX\". Dreamcast: orange; A goes into its games, the Dreamcast tab lit (at games); B comes back up to it (at up), and B there quits. At closing the band is coming in over the consoles.",
+   "state": "list",
+   "settings": {
+    "show_all": "1",
+    "library_view": "list",
+    "open_on": "consoles",
+    "rom_dir_xbox": "{xbox}",
+    "game_start_animation_test": 1
+   },
+   "env": {
+    "SDL_RENDER_DRIVER": "opengles2"
+   },
+   "list_games": {
+    "snes": 2,
+    "psx": [
+     "Alpha",
+     "Beta"
+    ],
+    "dc": 8
+   },
+   "golden": [],
+   "script": [
+    "90 SHOT:first",
+    "+20 RIGHT",
+    "+4 -",
+    "+40 SHOT:psx",
+    "+20 DOWN",
+    "+4 -",
+    "+40 SHOT:xbox",
+    "+20 LEFT",
+    "+4 -",
+    "+40 SHOT:dc",
+    "+20 A",
+    "+4 -",
+    "+60 SHOT:games",
+    "+20 B",
+    "+4 -",
+    "+60 SHOT:up",
+    "+20 B",
+    "+4 -",
+    "+4 SHOT:closing"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "opens on the consoles",
+     "match": "^consoles: RetroDS opens on them, snes chosen"
+    },
+    {
+     "type": "log",
+     "what": "the D-pad through the four",
+     "match": "^consoles: PlayStation, 2 of 4: 2 game\\(s\\)\\n(.*\\n)*^consoles: Xbox, 4 of 4: 1 game\\(s\\)\\n(.*\\n)*^consoles: Dreamcast, 3 of 4: 8 game\\(s\\)"
+    },
+    {
+     "type": "log",
+     "what": "into the Dreamcast's games and back up",
+     "match": "^consoles: into dreamcast's games, .*\\n(.*\\n)*^list: names, game 1 of 8 selected .*, tab Dreamcast\\n(.*\\n)*^consoles: up from the games"
+    },
+    {
+     "type": "log",
+     "what": "the hints change with it",
+     "match": "^hints: A Open, X Play, B Consoles\\n(.*\\n)*^hints: A Games, B Quit"
+    },
+    {
+     "type": "log",
+     "what": "B quits",
+     "match": "closing: the band wipes RetroDS away"
+    }
+   ],
+   "never_log": [
+    "console: .*(couldn't|didn't|not drawn)"
+   ]
+  },
+  {
+   "id": "app-consoles-shared-tab",
+   "rules": [],
+   "expect": "#269: with two PlayStation games, Super Nintendo and PlayStation share a tab but each have a tile. Into PlayStation's: the shared tab, Alpha chosen, its first. Down twice to Beta, B up (PlayStation lit), A in again: Beta still. Up, Left, A: a Super Nintendo game.",
+   "state": "list",
+   "settings": {
+    "show_all": "1",
+    "library_view": "list",
+    "open_on": "consoles"
+   },
+   "env": {
+    "SDL_RENDER_DRIVER": "opengles2"
+   },
+   "list_games": {
+    "snes": 2,
+    "psx": [
+     "Alpha",
+     "Beta"
+    ]
+   },
+   "golden": [],
+   "script": [
+    "60 -",
+    "+20 RIGHT",
+    "+4 -",
+    "+20 A",
+    "+4 -",
+    "+40 SHOT:alpha",
+    "+20 DOWN",
+    "+4 -",
+    "+20 DOWN",
+    "+4 -",
+    "+20 B",
+    "+4 -",
+    "+40 SHOT:up",
+    "+20 A",
+    "+4 -",
+    "+40 SHOT:beta",
+    "+40 B",
+    "+4 -",
+    "+40 LEFT",
+    "+4 -",
+    "+20 A",
+    "+4 -",
+    "+40 SHOT:snes"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the first PlayStation game",
+     "match": "^consoles: into psx's games, Alpha chosen"
+    },
+    {
+     "type": "log",
+     "what": "its game kept",
+     "match": "^consoles: into psx's games, Alpha chosen\\n(.*\\n)*^consoles: into psx's games, Beta chosen"
+    },
+    {
+     "type": "log",
+     "what": "the Super Nintendo's",
+     "match": "^consoles: into snes's games, (A game|B game|Super)"
+    }
+   ],
+   "never_log": [
+    "console: .*(couldn't|didn't|not drawn)"
+   ]
+  },
+  {
+   "id": "app-consoles-one",
+   "rules": [],
+   "expect": "#269: games for one console only: no console menu. RetroDS opens in the list, no console button in the dock, the hint is B Quit, and B quits.",
+   "state": "list",
+   "settings": {
+    "show_all": "1",
+    "library_view": "list",
+    "open_on": "consoles",
+    "game_start_animation_test": 1
+   },
+   "list_games": {
+    "snes": 3
+   },
+   "golden": [
+    "list"
+   ],
+   "script": [
+    "60 SHOT:list",
+    "+20 B",
+    "+4 -",
+    "+4 SHOT:closing"
+   ],
+   "checks": [
+    {
+     "type": "no_log",
+     "what": "no menu",
+     "match": "^consoles: "
+    },
+    {
+     "type": "log",
+     "what": "B quits",
+     "match": "closing: the band wipes RetroDS away"
+    }
+   ],
+   "never_log": []
+  },
+  {
+   "id": "app-consoles-open-on-games",
+   "rules": [],
+   "expect": "#269, RetroDS opens on: Games. It opens in the list, a round console button third at the bottom left, B Consoles among the hints. A tap on that button goes up to the consoles; a tap on Dreamcast's tile goes into its games. R2, then Left three times: along the dock to the console button, A goes up.",
+   "state": "list",
+   "settings": {
+    "show_all": "1",
+    "library_view": "list",
+    "open_on": "games"
+   },
+   "env": {
+    "SDL_RENDER_DRIVER": "opengles2"
+   },
+   "list_games": {
+    "snes": 2,
+    "psx": [
+     "Alpha",
+     "Beta"
+    ],
+    "dc": 8
+   },
+   "golden": [
+    "list"
+   ],
+   "script": [
+    "60 SHOT:list",
+    "+4 TAP:bottom:0.193,0.94",
+    "+60 SHOT:up",
+    "+4 TAP:bottom:0.25,0.54",
+    "+60 SHOT:dc",
+    "+20 R2",
+    "+4 -",
+    "+20 LEFT",
+    "+4 -",
+    "+20 LEFT",
+    "+4 -",
+    "+10 SHOT:dock",
+    "+20 A",
+    "+4 -",
+    "+60 SHOT:up2"
+   ],
+   "checks": [
+    {
+     "type": "no_log",
+     "what": "not on the consoles",
+     "match": "RetroDS opens on them"
+    },
+    {
+     "type": "log",
+     "what": "the button, a tile, the button by the pad",
+     "match": "^library: the dock's consoles button \\(a tap\\)\\n(.*\\n)*^consoles: up from the games.*\\n(.*\\n)*^consoles: into dreamcast's games.*\\n(.*\\n)*^consoles: up from the games"
+    }
+   ],
+   "never_log": [
+    "console: .*(couldn't|didn't|not drawn)"
+   ]
+  },
+  {
+   "id": "app-consoles-touch",
+   "rules": [],
+   "expect": "#269: a finger on the top screen. Drawn to the right, the console's front goes with it (at held, turned about a sixth round), let go still moving it carries on (at after, further round). Two fingers apart: close up, the words gone (at close). Two seconds later it's back to its size, the words there (at back). A tap on the hint A Games goes in.",
+   "state": "list",
+   "settings": {
+    "show_all": "1",
+    "library_view": "list",
+    "open_on": "consoles"
+   },
+   "env": {
+    "SDL_RENDER_DRIVER": "opengles2"
+   },
+   "list_games": {
+    "snes": 2,
+    "psx": [
+     "Alpha",
+     "Beta"
+    ],
+    "dc": 8
+   },
+   "golden": [],
+   "script": [
+    "90 PTR:1,0,700,500",
+    "+1 PTR:3,0,800,500",
+    "+1 PTR:3,0,900,500",
+    "+1 PTR:3,0,1000,500",
+    "+1 SHOT:held",
+    "+1 PTR:3,0,1100,500",
+    "+1 PTR:2,0,1100,500",
+    "+40 SHOT:after",
+    "+10 PINCH:top:0.5,0.5,0.1,0.35",
+    "+12 SHOT:close",
+    "+360 SHOT:back",
+    "+4 TAP:top:0.8,0.94",
+    "+60 SHOT:games"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "a flick carries on",
+     "match": "^consoles: turned by a finger to \\d+ degrees, let go at [1-9]\\d\\d+ a second, zoom 1.00"
+    },
+    {
+     "type": "log",
+     "what": "two fingers zoom",
+     "match": "let go at -?\\d+ a second, zoom 2.40"
+    },
+    {
+     "type": "log",
+     "what": "the hint is tapped",
+     "match": "^consoles: into snes's games"
+    }
+   ],
+   "never_log": [
+    "console: .*(couldn't|didn't|not drawn)"
+   ]
+  },
+  {
+   "id": "app-consoles-settings",
+   "rules": [],
+   "expect": "#269: Settings and Help open over the consoles as over the list, and B goes back to them. At row: Look and Feel, Menus, its first row RetroDS opens on, Consoles. At back: the consoles still. Then Down from the last row goes to the dock (at dock: the tile lit less, Settings lit), Left twice to the theme button, and A makes it light: white below, the top screen black as before (at light).",
+   "state": "list",
+   "settings": {
+    "show_all": "1",
+    "library_view": "list",
+    "open_on": "consoles"
+   },
+   "env": {
+    "SDL_RENDER_DRIVER": "opengles2"
+   },
+   "list_games": {
+    "snes": 2,
+    "psx": [
+     "Alpha",
+     "Beta"
+    ],
+    "dc": 8
+   },
+   "golden": [
+    "row"
+   ],
+   "script": [
+    "60 -",
+    "+20 START",
+    "+4 -",
+    "+30 SHOT:settings",
+    "+20 RIGHT",
+    "+4 -",
+    "+20 A",
+    "+4 -",
+    "+20 DOWN",
+    "+4 -",
+    "+20 A",
+    "+4 -",
+    "+20 SHOT:row",
+    "+20 B",
+    "+4 -",
+    "+20 B",
+    "+4 -",
+    "+20 B",
+    "+4 -",
+    "+40 SHOT:back",
+    "+20 DOWN",
+    "+4 -",
+    "+20 DOWN",
+    "+4 -",
+    "+20 SHOT:dock",
+    "+20 LEFT",
+    "+4 -",
+    "+20 LEFT",
+    "+4 -",
+    "+20 A",
+    "+4 -",
+    "+40 SHOT:light"
+   ],
+   "checks": [
+    {
+     "type": "no_log",
+     "what": "nothing goes into the games",
+     "match": "^consoles: into"
+    }
+   ],
+   "never_log": [
+    "console: .*(couldn't|didn't|not drawn)"
+   ]
+  },
+  {
+   "id": "app-consoles-after-game",
+   "rules": [],
+   "expect": "#269: a game started from the list with X and closed again: back in the list, on that game, never the consoles (at list); B then goes up.",
+   "state": "list",
+   "settings": {
+    "show_all": "1",
+    "library_view": "list",
+    "open_on": "consoles",
+    "game_start_animation": "wipe"
+   },
+   "env": {
+    "SDL_RENDER_DRIVER": "opengles2"
+   },
+   "list_games": {
+    "dc": 8
+   },
+   "golden": [],
+   "script": [
+    "60 -",
+    "+20 A",
+    "+4 -",
+    "+60 X",
+    "+1 -",
+    "+300 HOME",
+    "+6 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 A",
+    "+4 -",
+    "+10 A",
+    "+2 -",
+    "+120 SHOT:list",
+    "+20 B",
+    "+4 -",
+    "+60 SHOT:up"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the list after the game",
+     "match": "^starting .*\\n(.*\\n)*^list: names, game 1 of 1 selected.*\\n(.*\\n)*^consoles: up from the games"
+    },
+    {
+     "type": "no_log",
+     "what": "opened on once",
+     "match": "RetroDS opens on them(.|\\n)*RetroDS opens on them"
+    }
+   ],
+   "never_log": [
+    "console: .*(couldn't|didn't|not drawn)"
+   ]
+  },
+  {
+   "id": "app-consoles-logos",
+   "rules": [],
+   "check": "conlogos",
+   "expect": "#269: the consoles' logos from a stand-in server with made-up ones: each picture asked for once and kept in art/consoles, only those of the consoles there are games for, and drawn on their tiles in place of the words; a second start asks for nothing; one that isn't there (404) leaves the name and isn't asked for again; none asked for with Disc and cartridge art off, or with one console.",
+   "never_log": []
   },
   {
    "id": "app-scroll-flick",
@@ -2615,7 +3043,7 @@
   {
    "id": "app-haptics-settings",
    "rules": [],
-   "expect": "#109: Settings ticks once for each move: START (its first page), Right (Look and Feel's tile), A (the page), Down (Menus), A (its rows), Down five times to Haptics, the last of Menus' rows, On (row: its note 'A light tick as you move through the menus.'). Left switches it Off: no tick for that, nor for Up and Down after it. A switches it On again: a tick. Then one each for B to the groups, B to the first page and B to the game list.",
+   "expect": "#109: Settings ticks once for each move: START (its first page), Right (Look and Feel's tile), A (the page), Down (Menus), A (its rows), Down six times to Haptics, the last of Menus' rows, On (row: its note 'A light tick as you move through the menus.'). Left switches it Off: no tick for that, nor for Up and Down after it. A switches it On again: a tick. Then one each for B to the groups, B to the first page and B to the game list.",
    "state": "list",
    "golden": [
     "row"
@@ -2630,6 +3058,8 @@
     "+6 DOWN",
     "+4 -",
     "+6 A",
+    "+4 -",
+    "+6 DOWN",
     "+4 -",
     "+6 DOWN",
     "+4 -",
@@ -2668,7 +3098,7 @@
     {
      "type": "log",
      "what": "the ticks asked for, and no others",
-     "match": "\\A(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 4\\.0,\\ item\\ 0,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 4\\.0,\\ item\\ 0,1\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 6\\.33,\\ item\\ 0,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 6\\.33,\\ item\\ 1,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 6\\.35,\\ item\\ 0,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 6\\.35,\\ item\\ 1,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 6\\.35,\\ item\\ 2,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 6\\.35,\\ item\\ 3,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 6\\.35,\\ item\\ 4,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 6\\.35,\\ item\\ 5,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 6\\.35,\\ item\\ 5,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 6\\.33,\\ item\\ 1,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 4\\.0,\\ item\\ 0,1\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 1\\.0,\\ item\\ 0,0\\)\\n(?:(?!haptics:).*\\n?)*\\Z"
+     "match": "\\A(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 4\\.0,\\ item\\ 0,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 4\\.0,\\ item\\ 0,1\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 6\\.33,\\ item\\ 0,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 6\\.33,\\ item\\ 1,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 6\\.35,\\ item\\ 0,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 6\\.35,\\ item\\ 1,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 6\\.35,\\ item\\ 2,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 6\\.35,\\ item\\ 3,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 6\\.35,\\ item\\ 4,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 6\\.35,\\ item\\ 5,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 6\\.35,\\ item\\ 6,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 6\\.35,\\ item\\ 6,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 6\\.33,\\ item\\ 1,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 4\\.0,\\ item\\ 0,1\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 1\\.0,\\ item\\ 0,0\\)\\n(?:(?!haptics:).*\\n?)*\\Z"
     },
     {
      "type": "differs",
@@ -2689,7 +3119,7 @@
   {
    "id": "app-haptics-no-vibrator",
    "rules": [],
-   "expect": "#109: on a device that can't vibrate (RETRODS_HAPTICS=0 here) Look and Feel's Menus has no Haptics row: five rows, Game start animation chosen here and Easter Eggs the last. Nothing asks for a tick.",
+   "expect": "#109: on a device that can't vibrate (RETRODS_HAPTICS=0 here) Look and Feel's Menus has no Haptics row: six rows, Game names chosen here and Easter Eggs the last. Nothing asks for a tick.",
    "state": "list",
    "env": {
     "RETRODS_HAPTICS": "0"

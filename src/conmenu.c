@@ -73,10 +73,11 @@ int conmenu_hit(int scr, int bottom, int x, int y) {
 	}
 	return -1;
 }
-void conmenu_draw_logo(int scr, SDL_Rect t, int console, bool lit, float much) {
+void conmenu_draw_logo(int scr, SDL_Rect t, int console, int key, float much) {
 	Uint8 a = (Uint8) (255 * SDL_clamp(much, 0.f, 1.f));
-	if (!a || conlogo_draw(scr, console, t, lit, false, a)) return;
-	SDL_Color ink = lit ? ui_ink_on(ui_key_mid(KEY_SEL)) : ui_theme_light() ? ui_key_ink() : (SDL_Color) { 236, 236, 244, 255 };
+	SDL_Color ink = ui_ink_on(ui_key_mid(key));
+	bool pale = ink.r < 128; /* (KEY_LIT is, in some colors) */
+	if (!a || conlogo_draw(scr, console, t, pale ? ON_LIGHT : key == KEY_PLAIN ? ON_DARK : ON_COLOR, a)) return;
 	ink.a = a;
 	ui_font_text(scr, TF_BOLD, t.x + t.w / 2, t.y + t.h / 2, ui_px(scr) * 6, names[console], ink, 0);
 }
@@ -84,8 +85,9 @@ void conmenu_draw_tiles(int scr, int bottom, bool away) {
 	for (int i = 0; i < n; ++i) {
 		SDL_Rect t = tile_at(scr, bottom, i);
 		bool on = have[i] == chosen;
-		ui_key(scr, t, ui_px(scr) * 3, !on ? KEY_PLAIN : away ? KEY_LIT : KEY_SEL);
-		conmenu_draw_logo(scr, t, have[i], on, 1);
+		int key = !on ? KEY_PLAIN : away ? KEY_LIT : KEY_SEL;
+		ui_key(scr, t, ui_px(scr) * 3, key);
+		conmenu_draw_logo(scr, t, have[i], key, 1);
 	}
 }
 
@@ -178,7 +180,7 @@ void conmenu_draw_console(int scr, float much, float nearer) {
 	if (!ui_con3d_can(scr)) {
 		/* (nothing here can draw it: its logo, large) */
 		SDL_Rect at = { r.w * 24 / 100, r.h * 22 / 100, r.w * 70 / 100, r.h * 40 / 100 };
-		conlogo_draw(scr, chosen, at, false, true, (Uint8) (255 * SDL_clamp(much, 0.f, 1.f)));
+		conlogo_draw(scr, chosen, at, ON_DARK, (Uint8) (255 * SDL_clamp(much, 0.f, 1.f)));
 		return;
 	}
 	static int waits, was = -1;

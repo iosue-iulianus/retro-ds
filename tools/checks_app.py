@@ -196,7 +196,78 @@ def disc_pictures(rom, data, out):
             report("discpics", got.get(p) == want and (want == "none") == f.startswith("Nothing"), "%s: %s%s" % (f, got.get(p), "" if got.get(p) == want else ", wanted " + want))
 
 
+def console_logos(rom, data, out):
+    """The console menu's logos (#269, src/conlogo.c) from a stand-in for Wikimedia Commons, made-up
+    pictures of the same shapes: what's asked for and when, what's kept, and that they're drawn."""
+    import io
+    import threading
+    from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+    import numpy as np
+    from PIL import Image, ImageDraw
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import look
+    asked, missing = [], set()
+
+    def picture(name):
+        tall = "Dreamcast" in name
+        im = Image.new("RGBA", (960, 720 if tall else 200), (0, 0, 0, 0))
+        d = ImageDraw.Draw(im)
+        if tall:
+            d.ellipse((230, 0, 730, 500), fill=(234, 84, 4, 255))
+            d.rectangle((0, 560, 959, 719), fill=(0, 0, 0, 255))
+        else:
+            d.rectangle((0, 0, 959, 199), fill=(0, 0, 0, 255) if "wordmark" in name else (252, 12, 24, 255))
+        b = io.BytesIO()
+        im.save(b, "PNG")
+        return b.getvalue()
+
+    class Handler(BaseHTTPRequestHandler):
+        def do_GET(self):
+            name = self.path.split("/")[-1].split("?")[0]
+            asked.append(name)
+            gone = any(m in name for m in missing)
+            b = b"" if gone else picture(name)
+            self.send_response(404 if gone else 200)
+            self.send_header("Content-Length", str(len(b)))
+            self.end_headers()
+            self.wfile.write(b)
+
+        def log_message(self, *a):
+            pass
+
+    srv = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+
+    def start(name, home, games_=None, **settings):
+        del asked[:]
+        os.makedirs(os.path.join(out, home), exist_ok=True)
+        # (paced: the answers come in the wall's time, not the script's)
+        r = look.run("smw", "list", "240 SHOT:menu", out=os.path.join(out, name), home=os.path.join(out, home), paced=True, list_games=games_ or {"psx": ["Alpha"], "dc": 3},
+                     settings=dict({"show_all": 1, "open_on": "consoles"}, **settings), env_extra={"SDL_RENDER_DRIVER": "opengles2", "RETRODS_CONLOGO_URL": "http://127.0.0.1:%d" % srv.server_port})
+        return sorted(asked), np.asarray(r["windows"]["menu"].convert("RGB")).astype(int)
+
+    try:
+        first, a = start("first", "home")
+        want = ["Dreamcast_logo_NTSC.svg", "PlayStation_wordmark_(1994-2009).svg", "Playstation_logo_colour.svg", "Super_Nintendo_Entertainment_System_logo.svg"]
+        report("conlogos", first == want, "the first start asks for %s" % ", ".join(first))
+        kept = sorted(f for f in os.listdir(os.path.join(out, "home", "art", "consoles")) if f.endswith(".png"))
+        report("conlogos", kept == ["dreamcast.png", "psx-name.png", "psx-symbol.png", "snes.png"], "kept: %s" % ", ".join(kept))
+        swirl = int((np.abs(a[1080:] - (234, 84, 4)).max(2) < 12).sum())
+        report("conlogos", swirl > 3000, "the Dreamcast's mark on its tile: %d pixels of its orange" % swirl)
+        again, b = start("again", "home")
+        report("conlogos", not again and int((np.abs(b[1080:] - (234, 84, 4)).max(2) < 12).sum()) > 3000, "a second start asks for %s, and has them" % (again or "nothing"))
+        missing.add("Dreamcast")
+        gone, c = start("gone", "home-gone")
+        later, _ = start("gone-again", "home-gone")
+        report("conlogos", len(gone) == 4 and not later and not (np.abs(c[1080:] - (234, 84, 4)).max(2) < 12).any(), "one that isn't there: its name; the next start asks for %s" % (later or "nothing"))
+        report("conlogos", not start("off", "home-off", launchbox=0)[0], "Disc and cartridge art off: nothing asked for")
+        report("conlogos", not start("one", "home-one", {"snes": 2})[0], "one console: nothing asked for")
+    finally:
+        srv.shutdown()
+
+
 CHECKS = {
+    "conlogos": ("smw", console_logos),
     "discpics": ("smw", disc_pictures),
     "startsaved": ("smw", start_saved),
     "updver": ("smw", update_version),

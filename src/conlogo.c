@@ -187,7 +187,6 @@ void conlogo_want(int console) {
 }
 
 /* ---- drawn */
-enum { ON_DARK, ON_LIGHT, ON_COLOR, GROUNDS };
 static struct {
 	SDL_Texture* tex[2];
 	int w, h, forW;
@@ -210,7 +209,7 @@ static void ink_for(SDL_Surface* s, int console, int ground) {
 	}
 }
 
-bool conlogo_draw(int screen, int console, SDL_Rect tile, bool lit, bool dark, Uint8 alpha) {
+bool conlogo_draw(int screen, int console, SDL_Rect tile, int ground, Uint8 alpha) {
 	pthread_mutex_lock(&L);
 	SDL_Surface* s = state[console] == READY ? logo[console] : NULL; /* (never freed once it's there) */
 	pthread_mutex_unlock(&L);
@@ -219,7 +218,6 @@ bool conlogo_draw(int screen, int console, SDL_Rect tile, bool lit, bool dark, U
 	int w = tile.w * wide[console] / 100, h = w * s->h / s->w;
 	if (h > tile.h * 3 / 4) h = tile.h * 3 / 4, w = h * s->w / s->h;
 	if (w < 1 || h < 1) return true;
-	int ground = lit ? ON_COLOR : dark || !ui_theme_light() ? ON_DARK : ON_LIGHT;
 	SDL_Texture** tex = drawn[console][ground].tex;
 	if (drawn[console][ground].forW != w || !(tex[0] || tex[1])) {
 		ui_free_image(tex);

@@ -120,6 +120,8 @@ MARKS = {
     "setup-achievements": "Sign in",
     "setup-updates": "Check now",
     "setup-done": "Done",
+    "consoles": "PlayStation",
+    "consoles-dock": "PlayStation",
     "retrodx-list": "Beta",
     "retrodx-install": "Install",
     "retrodx-driver": "The system driver",
@@ -228,9 +230,9 @@ def press(b, gap=10):
     return ["+%d %s" % (gap, b), "+4 -"]
 
 
-# the list as names or as a grid: the dock's list / grid button (R2 down to the dock, on Settings;
-# Left twice; A; L2 back up). X switched them until #170: it starts the game now
-VIEW = press("R2") + press("LEFT") + press("LEFT") + press("A") + press("L2")
+# the list as names or as a grid: a tap on the dock's list / grid button (by the D-pad the way there
+# depends on the consoles there are games for, #269). X switched them until #170: it starts the game now
+VIEW = ["+10 TAP:bottom:0.12,0.94", "+14 -"]
 # a test's clock for a game's page (RETRODS_NOW): Dec 1, 2026, 4:00 PM where the tests run (TZ EST5)
 GAME_PAGE_NOW = 1796158800
 
@@ -353,6 +355,14 @@ RUNS = [
         "name": "setup-files", "game": "smw", "state": "list", "settings": {"setup_show": "1", "setup_files_test": "1"},
         "pages": [("setup-files", "the setup's Your files (All files access: Not now, Allow lit)")],
         "script": ["60 SHOT:setup-files"],
+    },
+    {
+        # the console menu (#269): the top screen is black in both themes; the consoles' names (no logos fetched)
+        "name": "consoles", "game": "smw", "state": "list", "list_games": {"psx": ["Alpha"], "dc": 3}, "settings": {"open_on": "consoles", "show_all": "1"},
+        "env": {"SDL_RENDER_DRIVER": "opengles2"},
+        "pages": [("consoles", "the console menu, the second of three chosen, its console in 3D"),
+                  ("consoles-dock", "the console menu with its dock chosen: the tile lit less")],
+        "script": ["60 -"] + press("RIGHT") + ["+30 SHOT:consoles"] + press("R2") + ["+10 SHOT:consoles-dock"],
     },
     {
         # NFL 2K5 in RetroDX (#128): its tile chosen (green, Beta), then its one-time setup's first page with

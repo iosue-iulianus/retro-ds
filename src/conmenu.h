@@ -30,8 +30,8 @@ SDL_Rect conmenu_tile(int scr, int bottom);         /* the chosen one's */
 int conmenu_hit(int scr, int bottom, int x, int y); /* the console at a point, -1: none */
 /* away: the dock has the selection, the chosen tile lit less */
 void conmenu_draw_tiles(int scr, int bottom, bool away);
-/* a console's logo, or its name until there's one, in a tile */
-void conmenu_draw_logo(int scr, SDL_Rect tile, int console, bool lit, float much);
+/* a console's logo, or its name until there's one, in a tile drawn as that key (ui.h's KEY_) */
+void conmenu_draw_logo(int scr, SDL_Rect tile, int console, int key, float much);
 
 /* ---- the other screen: the console, on black */
 /* much: 0 to 1; nearer: 1 as it stands, more as it comes at the player */

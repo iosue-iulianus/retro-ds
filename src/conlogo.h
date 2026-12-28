@@ -16,9 +16,10 @@ void conlogo_init(const Config* c);
 /* The logo of one of consoles.h's is needed: read, or fetched if it isn't here.
  * Cheap once it was asked for */
 void conlogo_want(int console);
-/* Drawn in the middle of a tile. lit: on the console's own color, else on the
- * theme's plain key (dark, whatever the theme is: on black). False: none there */
-bool conlogo_draw(int screen, int console, SDL_Rect tile, bool lit, bool dark, Uint8 alpha);
+/* Drawn in the middle of a tile, in the colors for what it's on: something dark,
+ * something light, or a deep color. False: none there */
+enum { ON_DARK, ON_LIGHT, ON_COLOR, GROUNDS };
+bool conlogo_draw(int screen, int console, SDL_Rect tile, int ground, Uint8 alpha);
 /* its textures let go (made again when next drawn) */
 void conlogo_free(void);
 

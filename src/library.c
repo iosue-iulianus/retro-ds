@@ -3611,7 +3611,7 @@ static void draw_con_anim(int ls) {
 	SDL_Color in = { (Uint8) (key.r + (bg.r - key.r) * full), (Uint8) (key.g + (bg.g - key.g) * full), (Uint8) (key.b + (bg.b - key.b) * full), 255 };
 	ui_fill_round(ls, (SDL_Rect) { g.x - rim, g.y - rim, g.w + rim * 2, g.h + rim * 2 }, key, rad + rim);
 	ui_fill_round(ls, g, in, rad);
-	conmenu_draw_logo(ls, t, conmenu_console(), true, out);
+	conmenu_draw_logo(ls, t, conmenu_console(), KEY_SEL, out);
 	int edge = rad / 3;
 	SDL_Rect clip = { b.x + g.x + edge, b.y + g.y + edge, g.w - edge * 2, g.h - edge * 2 };
 	ui_clip(ls, &clip);
@@ -9064,7 +9064,8 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 	conAnim.dir = 0, conShown = false;
 	ui_free_image(conAnim.list);
 	ui_set_pinch(false);
-	if (chosen >= 0) conmenu_close(!wipe_speaks()); /* (a console's start keeps its own) */
+	if (chosen >= 0 && !wipe_speaks()) conmenu_close(true); /* (a console's start keeps its own, and lets the rest go) */
+	conlogo_free();
 	railHeld = false;
 	ui_touch_follow(true);
 	if (achShown) ra_page_close(), achShown = false;

@@ -6,6 +6,15 @@
   "entering": "71a6f4c60303feded40c3ee5250815ce55f7244dd44cdeaff8d184978938e1f1",
   "wiping": "b35eafdd7d9bc2c8059c792a98e83ee352a6c4279f85f3bf72a47baa966afa6a"
  },
+ "app-consoles-one": {
+  "list": "0041260dd39ed0ecce181f7790d37e941f730540eec9aeeaf0f1a363df8299d1"
+ },
+ "app-consoles-open-on-games": {
+  "list": "6f103dcc0ab06dc4cdaceee88389f12c97ba47ebb586b9cf26a0c4d7e1e64acd"
+ },
+ "app-consoles-settings": {
+  "row": "0afc11c1476a9708a48d4a73b9747057d2b97f12b3eb091107f26122698498b3"
+ },
  "app-gap-automatic": {
   "screens": "e729c09ab74606281f088c00b2acd58a41208ec4d04cc25d47a80d97de42e504"
  },
@@ -13,10 +22,10 @@
   "screens": "7ff9c7945ac85ef615d5ca479da35d5e0c3065e2c04f355e796c79f41f08440b"
  },
  "app-haptics-no-vibrator": {
-  "rows": "d387adb05702af53e42845ab3ee76f973899a3a63cefa6a0b24a8cf5eb2ba966"
+  "rows": "f8ed78a4516559e59a318c17b94a1d1f2265e03d5aa6e75d7b3a04763d5bd996"
  },
  "app-haptics-settings": {
-  "row": "fcb16491d0f1de25834faf36907b4e3470a6293f187af31489ba082271819af6"
+  "row": "c5e0ec50759155ac827c2b84aa9f029626c1f921f07a3a0eaa9a761db618d828"
  },
  "app-hints-follow-settings": {
   "help": "888aa321bcc6458db232c3ba707c4ab9976cd9b1684417f576378d0ba01c51fa",
@@ -92,19 +101,19 @@
   "wiping": "9bc3278f5d021831a37b899a1cd2f85417c93a8992d6a42b4626e71693a4c756"
  },
  "app-tabs-color-chosen": {
-  "dc": "e6c812ad17d87fbd405493dc764103dd4cc426dbaa155788527f8bcb82cddb6a",
-  "xbox": "5e6f810e08bf6c2a73f62e88e5554a59948a47d68f67892d640abb8f51cc791b"
+  "dc": "cf6e065c28b00db436399cb9e7df24793fdb8b3febc8760302360f7587cec962",
+  "xbox": "dfef8f776dfb868300e205b86694437f7cdfe69ed6063bfa00dc2304269dff9d"
  },
  "app-tabs-taps": {
-  "four": "afe36993975316397472a3fc4f2ddd4031857f91f0790b8dcef63e2c3e983f4e",
-  "letter": "db8fe1af7c86797b4950162a86f2545fae357d65ac5197aa7d264667691e0a79",
-  "under": "665fee38d9cc67da085ec05840a05e23546b3c02c95bf49ef8fd7cfb9acf0ff5"
+  "four": "6c0f221829eada2b81e60ef1bb639614994db11248ada1e97daf41221cdcd301",
+  "letter": "3b13963175c9eabc608056047e34dd27a555f495307ac84ca96fd473f54e1f08",
+  "under": "b01270bc80881577aa4849f176375d83271ff577945b9cec5ce4b8b34cc96202"
  },
  "app-tabs-walk": {
-  "dc": "dec3d93451c25d291c5f706d142223528a354f5aa346232250297bb0a96e77cb",
-  "first": "0d5d043061c43cea19d99ba24d33f8db1c6473940d007882e5026ec51b6d1d43",
-  "psx": "9a756fc23667a1b5974baa433121c60ebffa7581752de2a155c107fff0acdf07",
-  "xbox": "61ba57230f1f28424f9a0cc474baa5dbd8e4edff6ea1f075005fdd35fb727add"
+  "dc": "4b47abab9aa4feacfed91fb7129f7010d1887ab33ff9329c27a68f7d53e7819f",
+  "first": "bfec11de55aae633a8e25b330e43d57cd61e9d520a3e3fd1da56c30f7f0c69ac",
+  "psx": "c4e72e34bc8fbb935f61694a4a977e18d01bd54232c3b91a6efb698a4cd2d2ad",
+  "xbox": "16c52e707d9bf11daf468766c7c421fbf0b6eaa1af56f426ab6a93be82d582fd"
  },
  "app-unknown-snes-name": {
   "name": "6f7d51f3d9474f7aea315a445d845fce7647ec48d23c80bcb0fb1e52f7e3ffc6"
