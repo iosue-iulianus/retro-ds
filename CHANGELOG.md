@@ -14,6 +14,11 @@ on [GBA DS's GitHub](https://github.com/kyannon/gba-ds)).
   the disc or cartridge out, and the console spins away to the game list,
   which you can use meanwhile (a button skips the rest). Game start animation
   off means none of it.
+- **Easter Eggs** (#268): once in a while, a Super Nintendo game may need a
+  little help to start. Any button skips it, and Settings > Look and Feel >
+  Easter Eggs turns it off. It's why Android now lists the **microphone**
+  among RetroDS's permissions: RetroDS asks only when it comes up, and works
+  without. Nothing is recorded, kept or sent.
 - **Your games' real discs and cartridge labels** (#267), from the LaunchBox
   Games Database: each is downloaded once, while you're in the game list, and
   kept on your device. A game it has none for gets its logo on a dark label.
