@@ -1975,7 +1975,8 @@
    },
    "env": {
     "SDL_RENDER_DRIVER": "opengles2"
-   }
+   },
+   "heavy": true
   },
   {
    "id": "dc-re2-picture",
