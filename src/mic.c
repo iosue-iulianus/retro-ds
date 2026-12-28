@@ -24,7 +24,7 @@
 #define TOP 4000          /* nothing above is looked at */
 #define BIN (RATE / PIECE)
 #define IN_A_ROW 6
-#define OPEN_AT_MOST 8 /* seconds */
+#define OPEN_AT_MOST 17 /* seconds: a little over what blow.c waits, whatever becomes of it */
 
 /* all there ever is of the sound, and of what's worked out of it */
 static struct {

@@ -612,7 +612,7 @@ button than the code's and it's off: the B closes the page after all. The
 device's Back, HOME and the hint pill's Back are never held back.
 
 Any button or touch, from the television on, skips straight to the game,
-which has loaded behind it. No blow in 6 seconds, and the cartridge sways by
+which has loaded behind it. No blow in 15 seconds, and the cartridge sways by
 itself for about two seconds and the game starts; so too without a
 microphone, or with the question answered no. The day it last came and a no
 are in `states/surprise.cfg`.
@@ -628,8 +628,8 @@ this right"). Nobody may loosen one without the owner:
    worked out of it, are zeroed before the microphone closes.
 3. **Mics are disabled any other time in the app, no exceptions.** Only `mic.c`
    can open one, only once the words are up and the cartridge lies flat. It closes at a blow, a
-   skip, the 6 seconds, RetroDS leaving the front, an error; and by itself
-   after 8 seconds, whatever the rest of the app does. The game doesn't begin
+   skip, the 15 seconds, RetroDS leaving the front, an error; and by itself
+   after 17 seconds, whatever the rest of the app does. The game doesn't begin
    until it's closed.
 4. **No network traffic whatsoever.** While it's open nothing of RetroDS's own
    uses the network (`netgate.c`): new requests wait, and with one still going
@@ -643,7 +643,7 @@ the gate.
 
 Android's own question comes 1.5 s after the words are up, before the cartridge
 lies flat, the first time only
-(never as RetroDS opens). It doesn't count as leaving RetroDS, a skip or the 6
+(never as RetroDS opens). It doesn't count as leaving RetroDS, a skip or the 15
 seconds. After a no RetroDS never asks again; allowed later in Android's
 settings, it's used.
 

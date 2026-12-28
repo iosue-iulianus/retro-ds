@@ -29,7 +29,7 @@ int mic_answer(void);
 bool mic_open(void);
 /* it may still be open: true until it's closed and the sound is zeroed */
 bool mic_on(void);
-/* a blow was heard: it closes by itself then, as it does after 8 s or an error */
+/* a blow was heard: it closes by itself then, as it does after 17 s or an error */
 bool mic_blown(void);
 /* how strong what it hears now, or the blow, is: 0 to 1, 0 for what isn't like a blow */
 float mic_strength(void);

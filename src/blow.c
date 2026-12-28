@@ -26,7 +26,7 @@
 #define READ 1.5       /* once they're there: Android's question, the first time; then it lies flat */
 #define LAY 0.5        /* turned flat, its contacts to the player */
 #define ALONE_AT 1.1   /* after it began to, with no microphone: it sways by itself */
-#define WAIT 6.0       /* a blow is waited for, once it's flat */
+#define WAIT 15.0      /* a blow is waited for, once it's flat */
 #define QUIET 2.5      /* and the network's end, before it's given up */
 #define SWAY 2.2       /* from side to side */
 #define UP 0.42        /* upright again */
@@ -180,7 +180,7 @@ static void sway(float hard) {
 }
 
 /* the words read, and the microphone asked about; then flat, and only then it's
- * opened, once the network is quiet, and listened to until a blow or the 6 seconds */
+ * opened, once the network is quiet, and listened to until a blow or the 15 seconds */
 static void listen(void) {
 	double w = S.t - TV;
 	if (S.sway >= 0 || S.skip >= 0 || w < WORDS * 2 + READ) return;

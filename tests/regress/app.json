@@ -812,9 +812,9 @@
     "+3 START",
     "+2 -",
     "+315 SHOT:asked",
-    "+448 SHOT:itself"
+    "+988 SHOT:itself"
    ],
-   "expect": "#268: the microphone's question comes after the words are up and is answered yes; someone talks and nobody blows. At asked the words are still there; after 6 seconds, at itself, the cartridge, flat, has slid to one side by itself.",
+   "expect": "#268: the microphone's question comes after the words are up and is answered yes; someone talks and nobody blows. At asked the words are still there; after 15 seconds, at itself, the cartridge, flat, has slid to one side by itself.",
    "checks": [
     {
      "type": "log",
@@ -823,8 +823,8 @@
     },
     {
      "type": "log",
-     "what": "6 seconds, then it closes",
-     "match": "easter eggs: no blow in 6 s(.|\\n)*easter eggs: the microphone is closed"
+     "what": "15 seconds, then it closes",
+     "match": "easter eggs: no blow in 15 s(.|\\n)*easter eggs: the microphone is closed"
     },
     {
      "type": "no_log",
