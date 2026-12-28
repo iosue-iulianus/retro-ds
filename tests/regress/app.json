@@ -559,11 +559,12 @@
     "+10 A",
     "+2 -",
     "+22 SHOT:band",
-    "+30 SHOT:up",
-    "+22 SHOT:turning",
+    "+22 SHOT:dark",
+    "+22 SHOT:up",
+    "+24 SHOT:pulled",
     "+90 SHOT:list"
    ],
-   "expect": "#273, Random, which picked the disc or cartridge: the game closed gets the same one it started with, not a second pick. At band, the red band on its way back over the cartridge, down and lit, the game left of it; at up, the cartridge back in the middle facing the player, its light gone; at turning, it turns round clockwise; at list, the list as it was, on both screens. RetroDS's logo is there all the while, and the list on the bottom screen from the band on.",
+   "expect": "#273, Random, which picked the disc or cartridge: the game closed gets the same one it started with, not a second pick. At band, the red band on its way back over the cartridge, down and lit, the game left of it; at dark, its light gone, still down; at up, up out of its slot, in the middle, facing the player; at pulled, on its way off the screen on an arc, up and to the right; at list, the list as it was, on both screens. RetroDS's logo is there all the while, and the list on the bottom screen from the band on.",
    "checks": [
     {
      "type": "log",

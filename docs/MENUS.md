@@ -491,7 +491,7 @@ key are on Integrations (#90); RetroAchievements' look is its own group,
 | | A game starting | A game closing |
 |---|---|---|
 | **Console** (the default) | its console, the disc or cartridge going in (below) | the same undone |
-| **Disc or cartridge** | that alone, large, without the console | the band back to it, then it turns round and fades |
+| **Disc or cartridge** | that alone, large, without the console | the band back to it, then it faces the player and is pulled off screen |
 | **Wipe** | the color band alone, 1 s, from the key the game was started with | the band back |
 | **Random** | Console, or Disc or cartridge | the one it started with |
 | **Off** | straight into the game | straight to the list |
@@ -531,10 +531,12 @@ begins.
 mockup, Dec 27, 2026): it comes up large in the middle, facing the player. A
 disc lies back and spins up over a light in the console's color, the wipe from
 1.85 s; a cartridge is lifted a little, then pushed down past the screen's
-edge, its light reaching the bottom corners, the wipe from 1.3 s. Closing, 1.9 s
-and the list's fade: the band goes back over it, its light goes as it comes up
-to the middle (the disc slowing, its label upright as it stops), and it turns
-round clockwise, faster and faster, and is gone.
+edge, its light reaching the bottom corners, the wipe from 1.3 s. Closing is the
+start the other way (2.3 s with a disc, 1.9 s with a cartridge): the band goes
+back over it, its light goes and the disc spins down to a stop where it lies,
+its label upright; it stands up to face the player (a cartridge comes up out of
+its slot), and after a moment it's pulled off the screen on an arc, to the
+right.
 
 **From a frontend** the list wasn't there: the game's code is read as it
 starts, so its own disc or label goes in, of a set the disc that was sent.

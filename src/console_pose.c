@@ -211,27 +211,39 @@ static double spin_at(int kind) {
 	return open_at(kind) + b->lead + (b->open - b->spin) / b->rate;
 }
 
-/* Alone: the light goes as it comes back up to the middle, facing the player (a
- * disc slowing down, its label upright as it stops), then it turns round,
- * faster and faster, clockwise from above as a console does, and is gone */
-#define ALONE_UP 0.55
+/* Alone, the start the other way (the owner, Dec 28, 2026: "after it stops spinning
+ * show the face again and then slide it off screen in an arc like the disc is being
+ * yanked away"): the light goes and a disc slows to a stop where it lies, its label
+ * upright; it stands up to face the player, a cartridge comes up out of its slot; a
+ * moment, and it's pulled away, faster and faster, on an arc off the right */
+static const double aloneStops[2] = { 0.3, 0.7 }; /* a cartridge's light gone; a disc still */
+#define ALONE_FACE 0.42 /* up to the middle */
+#define ALONE_HOLD 0.16 /* its face seen */
+#define ALONE_YANK 0.5
+static double alone_faces_at(int kind) {
+	return CLOSE_AT + aloneStops[consoles[kind].disc > 0];
+}
+static double alone_yank_at(int kind) {
+	return alone_faces_at(kind) + ALONE_FACE + ALONE_HOLD;
+}
 static Con3DPose alone_pose_close(int kind, double t) {
 	Con3DPose p = alone_at(kind);
-	double up = (t - CLOSE_AT) / ALONE_UP, stops = CLOSE_AT + ALONE_UP;
-	alone_place(&p, 1 - ease(up), 1 - ease(up * 1.3));
+	double stops = CLOSE_AT + aloneStops[1];
+	alone_place(&p, 1 - ease((t - alone_faces_at(kind)) / ALONE_FACE), 1 - ease((t - CLOSE_AT) / 0.32));
 	if (consoles[kind].disc > 0) {
-		float left = (float) (t < stops ? stops - t : 0), slow = 0.6f, fast = 5 * 2 * PI_F;
+		float left = (float) (t < stops ? stops - t : 0), slow = (float) aloneStops[1], fast = 5 * 2 * PI_F;
 		p.discSpin = left < slow ? fast * left * left / (2 * slow) : fast * (left - slow / 2);
 	}
-	float k = clamp01((float) ((t - stops + 0.1) / SPIN_LEN));
-	p.turn = -2 * PI_F * 1.25f * k * k;
-	p.grow *= 1 - 0.3f * k * k;
-	p.cover = 1 - ease((k - 0.5) / 0.5);
+	/* the arc: round a point above it, to the right and up, turning as it's pulled and coming nearer */
+	float k = clamp01((float) ((t - alone_yank_at(kind)) / ALONE_YANK)), far = 78 * RAD * k * k, reach = 2.5f;
+	p.at[0] = reach * sinf(far), p.at[1] += reach * (1 - cosf(far)), p.at[2] = 0.35f * k * k;
+	p.turn = 38 * RAD * k;
+	if (consoles[kind].disc > 0) p.discSpin += far * 0.8f;
 	return p;
 }
 
 double console_close_len(int kind, bool alone) {
-	if (alone) return CLOSE_AT + ALONE_UP - 0.1 + SPIN_LEN;
+	if (alone) return alone_yank_at(kind) + ALONE_YANK;
 	return spin_at(kind) + SPIN_LEN;
 }
 
