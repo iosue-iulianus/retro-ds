@@ -214,7 +214,9 @@ SDL_Rect page_question(int scr, const char* title, const char* why, const char* 
 	int qh = px * 20 + th + px * 8 + px * 16 + px * 14;
 	SDL_Rect q = { p.x + px * 10, p.y + p.h / 2 - qh / 2, qw, qh };
 	ui_panel(scr, q, px * 4);
-	ui_label(scr, q.x + q.w / 2, q.y + px * 11, px * 7, title, PAGE_TEXT);
+	int cap = px * 7, w = ui_label_width(scr, cap, title), room = qw - px * 12;
+	if (w > room && w > 0) cap = cap * room / w; /* (a long one smaller, inside the box) */
+	ui_label(scr, q.x + q.w / 2, q.y + px * 11, cap, title, PAGE_TEXT);
 	int y = q.y + px * 20;
 	if (why) y = ui_font_wrap(scr, TF_BODY, q.x + px * 10, y, tw, px * 4, why, PAGE_TEXT);
 	if (note) ui_font_wrap(scr, TF_BODY, q.x + px * 10, y + px * 2, tw, px * 4, note, PAGE_DIM);
@@ -239,10 +241,11 @@ static void ask_draw(int scr, const PageAsk* a, int sel) {
 	}
 }
 
-int page_ask(const PageAsk* a, void (*behind)(int scr)) {
+int page_ask(const PageAsk* a, void (*behind)(int scr), void (*other)(int scr)) {
 	int sel = SDL_clamp(a->sel, 0, a->n - 1), said = -2;
 	bool waitRelease = true; /* (the press that asked) */
-	fprintf(stderr, "asked: %s: %s%s%s%s%s, %s chosen first\n", a->title, a->key[0], a->n > 1 ? " / " : "", a->n > 1 ? a->key[1] : "", a->n > 2 ? " / " : "",
+	const char* about = a->about ? a->about : a->title;
+	fprintf(stderr, "asked: %s: %s%s%s%s%s, %s chosen first\n", about, a->key[0], a->n > 1 ? " / " : "", a->n > 1 ? a->key[1] : "", a->n > 2 ? " / " : "",
 	        a->n > 2 ? a->key[2] : "", a->key[sel]);
 	while (said == -2) {
 		if (!ui_events()) return -1;
@@ -271,10 +274,10 @@ int page_ask(const PageAsk* a, void (*behind)(int scr)) {
 		else ui_fill(scr, (SDL_Rect) { 0, 0, screens[scr].rect.w, screens[scr].rect.h }, (SDL_Color) { 0, 0, 0, 255 });
 		ui_inactive(false);
 		ask_draw(scr, a, sel);
-		if (nScreens > 1 && behind) page_other(ui_other_screen(), PH_A, N_("Choose"), PH_B, N_("Back"), -1);
+		if (nScreens > 1 && other) other(ui_other_screen());
 		page_present();
 		SDL_Delay(15);
 	}
-	fprintf(stderr, "asked: %s: %s\n", a->title, said < 0 ? "no answer" : a->key[said]);
+	fprintf(stderr, "asked: %s: %s\n", about, said < 0 ? "no answer" : a->key[said]);
 	return said;
 }

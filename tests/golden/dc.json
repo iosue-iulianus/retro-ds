@@ -10,6 +10,9 @@
  "dc-re2": {
   "menu": "d326ceffdf14a56bfac7097148fab855971d56f42f6fddfeb0138a724902e261"
  },
+ "dc-re2-name-tags": {
+  "asked": "dd93b4459be8e5e7e9a41ab155f2243c6236990e3e91c3a309530789d72dc558"
+ },
  "dc-run-ahead": {
   "x": "406717f21ec0e322825500cafe00616292f03b8b9214a8a1e8f38e5c1b8ccf3f"
  },
@@ -40,7 +43,7 @@
   "list": "f992c7f90056203c69a356cbc4ca1f85b2401a7cb611e0790688042fa3e8fccd"
  },
  "dc-set-two-cards": {
-  "asked": "9f3964861c615a15b34d5e803051b98a133587dc70f508ca19609a8a60611d81"
+  "asked": "b8a0c7ac1d80d9528d455c32ca937bafe50d3bb16cba9f0a5676a9b2ba28c1b5"
  },
  "dc-set-undo": {
   "undo": "01e6e6397dd65dbe46b4dec75a8e8115fb6022b1fcebf8bac32aabbe0fed56f5"

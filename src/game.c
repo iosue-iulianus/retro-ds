@@ -4090,7 +4090,7 @@ static bool disc_card(void) {
 		snprintf(name, sizeof(name), "%.159s", gp.base);
 		vmusync_tidy_name(name);
 		discset_strip_name(name);
-		ok = discset_ask_card(cfg, &discSetNow, cards, name, NULL);
+		ok = discset_ask_card(cfg, &discSetNow, cards, name, NULL, NULL);
 	}
 	char file[300];
 	const char* slash = strrchr(gp.sav, '/');

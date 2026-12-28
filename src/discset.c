@@ -301,7 +301,7 @@ static void day(long long date, char* out, size_t n) {
 	else snprintf(out, n, "%s %d, %d", tr(mon[m - 1]), d, y);
 }
 
-bool discset_ask_card(const Config* cfg, const DiscSet* s, DiscCards* cards, const char* name, void (*behind)(int scr)) {
+bool discset_ask_card(const Config* cfg, const DiscSet* s, DiscCards* cards, const char* name, void (*behind)(int scr), void (*other)(int scr)) {
 	/* (the ones with saves: the two newest, should three discs each have one) */
 	int at[DISC_SET_MAX], n = 0;
 	for (int i = 0; i < cards->n; ++i) {
@@ -315,7 +315,7 @@ bool discset_ask_card(const Config* cfg, const DiscSet* s, DiscCards* cards, con
 		int t = at[0];
 		at[0] = at[1], at[1] = t;
 	}
-	PageAsk a = { .title = name, .n = 3,
+	PageAsk a = { .title = tr("Choose VMU card"), .about = name, .n = 3,
 	              .why = tr("Two of its discs have a VMU card with saves. A game uses one card for all its discs, as on the console. Which one should it use?"),
 	              .note = tr("The other card stays where it is, unchanged. VMU cards shows both, to copy saves across or to use the other one.") };
 	for (int k = 0; k < 2; ++k) {
@@ -327,7 +327,7 @@ bool discset_ask_card(const Config* cfg, const DiscSet* s, DiscCards* cards, con
 		else snprintf(a.under[k], sizeof(a.under[k]), tr("%d saves, the newest %s"), c->saves, date);
 	}
 	snprintf(a.key[2], sizeof(a.key[2]), "%s", tr("Not now"));
-	int k = page_ask(&a, behind);
+	int k = page_ask(&a, behind, other);
 	if (k != 0 && k != 1) return false;
 	cards->use = at[k], cards->ask = false;
 	discset_use_card(cfg, s, cards->card[at[k]].dir);

@@ -74,8 +74,8 @@ typedef struct {
 } DiscCards;
 void discset_cards(const Config* cfg, const DiscSet* s, DiscCards* out);
 /* the player asked which one (cards->use set, and kept): false when it was
- * put off. name: the game's; behind: page_ask's */
-bool discset_ask_card(const Config* cfg, const DiscSet* s, DiscCards* cards, const char* name, void (*behind)(int scr));
+ * put off. name: the game's; behind and other: page_ask's */
+bool discset_ask_card(const Config* cfg, const DiscSet* s, DiscCards* cards, const char* name, void (*behind)(int scr), void (*other)(int scr));
 void discset_use_card(const Config* cfg, const DiscSet* s, const char* dir);
 
 /* What was saved under a later disc's name brought to the game (DC-18): its

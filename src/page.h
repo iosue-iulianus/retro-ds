@@ -87,16 +87,18 @@ SDL_Rect page_question(int scr, const char* title, const char* why, const char* 
 
 /* The same asked and waited for, in a loop of its own: its keys, a line
  * under each ("" for none), the one chosen first. behind draws the list's
- * screen under it (NULL: black, a game started without the list). Returns
+ * screen under it, other the other screen, which stays as it was but for
+ * its hints (both NULL: black, a game started without the list). Returns
  * the key, or -1 when it's put off (B, or RetroDS closing). Data only, so a
  * game's own way of asking (#263) can take its place. */
 #define PAGE_ASK_KEYS 3
 typedef struct {
 	const char *title, *why, *note;
+	const char* about; /* the game it's asked for, for the log: its name can be a whole file name, too long for a title */
 	int n, sel;
 	char key[PAGE_ASK_KEYS][64], under[PAGE_ASK_KEYS][96];
 } PageAsk;
-int page_ask(const PageAsk* a, void (*behind)(int scr));
+int page_ask(const PageAsk* a, void (*behind)(int scr), void (*other)(int scr));
 
 /* the frame shown, after a script's picture of it if one is due (a Duo run's: on Android
  * the game list's and the game's loops take them, not ui_present) */

@@ -2286,6 +2286,152 @@
    "env": {
     "RETRODS_NOW": "1798400000"
    }
+  },
+  {
+   "id": "dc-re2-name-tags",
+   "rules": [
+    "DC-19"
+   ],
+   "expect": "#259: name tags on and a file name as long as the real one's: the box still says Choose disc over Leon and Claire, all inside it. (On the owner's Duo the whole file name was the title, and ran off the screen.)",
+   "state": "list",
+   "golden": [
+    "asked"
+   ],
+   "settings": {
+    "save_dir": "",
+    "game_start_animation": "off",
+    "name_tags": 1
+   },
+   "env": {
+    "RETRODS_NOW": "1798400000"
+   },
+   "fill_discs": {
+    "sets": [
+     {
+      "name": "A Resident Evil 2 v1.001 (2000)(Capcom)(NTSC)(US)",
+      "i": "T1205N",
+      "of": 2,
+      "discs": [
+       1,
+       2
+      ]
+     }
+    ]
+   },
+   "script": [
+    "30 X",
+    "+4 -",
+    "+20 SHOT:asked"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "asked",
+     "match": "^asked: A Resident Evil 2 v1\\.001 .*: Leon / Claire, Leon chosen first"
+    }
+   ]
+  },
+  {
+   "id": "dc-set-question-top",
+   "rules": [
+    "DC-17"
+   ],
+   "expect": "#259: a question before a game leaves the top screen as it was, over the list and over the game's page: the game's logo and picture, RetroDS's own logo in its corner; only the hints change. (On the owner's Duo the art gave way to Settings' heading.)",
+   "state": "list",
+   "golden": [],
+   "settings": {
+    "save_dir": "",
+    "game_start_animation": "off"
+   },
+   "env": {
+    "RETRODS_NOW": "1798400000"
+   },
+   "fill_discs": {
+    "sets": [
+     {
+      "name": "A Two Disc Test",
+      "i": 7,
+      "of": 2,
+      "discs": [
+       1,
+       2
+      ],
+      "cards": {
+       "1": 3,
+       "2": 2
+      }
+     }
+    ]
+   },
+   "script": [
+    "60 SHOT:list",
+    "+4 X",
+    "+4 -",
+    "+20 SHOT:list-asked",
+    "+8 B",
+    "+4 -",
+    "+20 A",
+    "+4 -",
+    "+60 SHOT:page",
+    "+8 A",
+    "+4 -",
+    "+20 SHOT:page-asked"
+   ],
+   "checks": [
+    {
+     "type": "same",
+     "what": "over the list: the top screen as it was, above the hints",
+     "a": {
+      "shot": "list",
+      "screen": "top",
+      "rect": [
+       0,
+       0,
+       1920,
+       940
+      ]
+     },
+     "b": {
+      "shot": "list-asked",
+      "screen": "top",
+      "rect": [
+       0,
+       0,
+       1920,
+       940
+      ]
+     }
+    },
+    {
+     "type": "same",
+     "what": "over the game's page",
+     "a": {
+      "shot": "page",
+      "screen": "top",
+      "rect": [
+       0,
+       0,
+       1920,
+       940
+      ]
+     },
+     "b": {
+      "shot": "page-asked",
+      "screen": "top",
+      "rect": [
+       0,
+       0,
+       1920,
+       940
+      ]
+     }
+    },
+    {
+     "type": "log",
+     "what": "asked both times",
+     "match": "^asked: A Two Disc Test: no answer(.|\\n)*^asked: A Two Disc Test: Disc 1's card"
+    }
+   ]
   }
  ]
 }

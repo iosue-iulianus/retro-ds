@@ -378,8 +378,10 @@ are any.
   kept before a state is loaded in the middle of a game, for every
   Dreamcast game.
 - **Resident Evil 2** (Dec 27, 2026, #259): one game in the list that asks
-  Leon or Claire, at Continue too. The box is its title and the two names:
-  the line "Whose game?" was taken out. The game's own art and voice are
+  Leon or Claire, at Continue too. The box is a title and the two names:
+  the line "Whose game?" was taken out. The title is "Choose disc" (Dec 28,
+  from the Duo), not the game's name, which with name tags on is the whole
+  file name and ran out of the box; it would do for any other such game. The game's own art and voice are
   #263's.
 
 ## The app's look and menus

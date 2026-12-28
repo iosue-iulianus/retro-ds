@@ -1066,6 +1066,10 @@ msgstr ""
 msgid "Choose a folder in Android's file picker..."
 msgstr ""
 
+#: src/library.c
+msgid "Choose disc"
+msgstr ""
+
 #: src/pause_menu.c
 msgid "Choose it again to close RetroDS: unsaved progress is lost"
 msgstr ""
@@ -1112,6 +1116,10 @@ msgstr ""
 
 #: src/sgdb_ui.c
 msgid "Choose the game: its art is looked up again."
+msgstr ""
+
+#: src/discset.c
+msgid "Choose VMU card"
 msgstr ""
 
 #: src/folderpick.c

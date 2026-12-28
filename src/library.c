@@ -7432,13 +7432,18 @@ static bool page_use(Config* cfg, int item) {
 
 static struct {
 	Config* cfg;
-	int scroll;
+	int game, scroll;
 } askOver;
 static void ask_behind(int scr) {
 	/* (nothing chosen under a question: the question's key is the chosen one, as on the VMU cards page) */
 	int was = gamepage_sel();
 	if (pageShown) gamepage_select(-1), draw_game_page(scr), gamepage_select(was);
 	else draw_list(askOver.cfg, scr, -1, askOver.scroll);
+}
+/* the game's art, its logo and what the page says of it, as they were */
+static void ask_other(int scr) {
+	hints_begin(), hint(HK_A, N_("Choose")), hint(HK_B, N_("Back"));
+	draw_preview(askOver.cfg, scr, askOver.game);
 }
 
 /* Which of the games under one number (Resident Evil 2: Leon or Claire,
@@ -7449,11 +7454,11 @@ static bool ask_discs(Config* cfg, int game, int scroll) {
 	GameEntry* g = &games[game];
 	const DiscSet* s = discset_of(g->path);
 	if (!s) return true;
-	askOver.cfg = cfg, askOver.scroll = scroll;
+	askOver.cfg = cfg, askOver.game = game, askOver.scroll = scroll;
 	scroll_drop(&listScroll); /* (a finger still on the list: its lift goes to the question) */
 	bool oneState = pageShown && pageStartItem >= GP_STATE && pageStartItem < GP_ACH; /* (a state chosen: it's its own game's) */
 	if (s->names && s->of == 2 && discset_there(s) == 2 && !oneState) {
-		PageAsk a = { .title = g->name, .n = 2, .sel = discset_in(cfg, s) - 1 };
+		PageAsk a = { .title = tr("Choose disc"), .about = g->name, .n = 2, .sel = discset_in(cfg, s) - 1 };
 		char state[2][1024] = { "", "" };
 		time_t when[2];
 		bool any = false;
@@ -7464,7 +7469,7 @@ static bool ask_discs(Config* cfg, int game, int scroll) {
 			else if (any) snprintf(a.under[k], sizeof(a.under[k]), "%s", tr("A new game"));
 			else snprintf(a.under[k], sizeof(a.under[k]), tr("Disc %d"), k + 1);
 		}
-		int k = page_ask(&a, ask_behind);
+		int k = page_ask(&a, ask_behind, ask_other);
 		if (k < 0) return false;
 		snprintf(g->path, sizeof(g->path), "%s", s->path[k]);
 		if (pageShown) snprintf(cfg->loadState, sizeof(cfg->loadState), "%.*s", (int) sizeof(cfg->loadState) - 1, state[k]);
@@ -7472,7 +7477,7 @@ static bool ask_discs(Config* cfg, int game, int scroll) {
 	DiscCards* cards = malloc(sizeof(*cards));
 	if (!cards) return true;
 	discset_cards(cfg, s, cards);
-	bool ok = !cards->ask || discset_ask_card(cfg, s, cards, g->name, ask_behind);
+	bool ok = !cards->ask || discset_ask_card(cfg, s, cards, g->name, ask_behind, ask_other);
 	free(cards);
 	return ok;
 }
