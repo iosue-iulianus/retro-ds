@@ -959,7 +959,7 @@ def run_page(run, page, combos, out, work, logos=None):
             regress.before_files(run, b, home, os.path.join(work, "before-" + page))
         r = look.run(run["game"], run["state"], script, out=os.path.join(out, "pages", page), settings=settings,
                      paced=run.get("paced", False), env_extra=env, extra_roms=extra, timeout=300,
-                     logos=logos, fill_games=run.get("fill_games", 0), home=home, fill_discs=run.get("fill_discs"))
+                     logos=logos, fill_games=run.get("fill_games", 0), home=home, fill_discs=run.get("fill_discs"), list_games=run.get("list_games"))
     finally:
         if srv:
             srv.terminate()
