@@ -55,6 +55,9 @@ void wipe_snapshot(void);
 void wipe_cancel(void);
 /* An animation is playing (or waiting to) */
 bool wipe_active(void);
+/* A start with time for the game's own voice (startvoice.h): its console, or its
+ * disc alone, which wait for it. Not Wipe, which is 1 s, nor Off */
+bool wipe_speaks(void);
 /* The whole picture of the start before the wipe (the kept list or black,
  * the band): draw it in place of anything else, then present */
 void wipe_draw_full(void);

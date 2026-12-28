@@ -267,6 +267,14 @@ else
   failed+=("test-audiorate ($log/audiorate.log)"); parts+=("sound rate FAILED"); grep FAIL "$log/audiorate.log" | head
 fi
 
+step "a game's voice read from its disc, issue #263 (make test-sap)"
+if make -j"$jobs" test-sap > "$log/sap.log" 2>&1; then
+  n=$(sed -n 's/^\([0-9]* of [0-9]*\) passed$/\1/p' "$log/sap.log" | tail -n 1)
+  parts+=("voice $n"); echo "passed ($n)"
+else
+  failed+=("test-sap ($log/sap.log)"); parts+=("voice FAILED"); grep FAIL "$log/sap.log" | head
+fi
+
 step "the updater's versions, issue #159 (make test-version: a beta is offered its release)"
 if make -j"$jobs" test-version > "$log/version.log" 2>&1; then
   n=$(sed -n 's/^\([0-9]* of [0-9]*\) passed$/\1/p' "$log/version.log" | tail -n 1)

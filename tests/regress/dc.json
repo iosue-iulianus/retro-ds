@@ -1651,9 +1651,10 @@
    "rules": [
     "DC-19"
    ],
-   "expect": "#259: two games under one number (Resident Evil 2's, on made-up discs): one entry; starting it asks Leon or Claire. Claire was played last (the start before), so she's chosen first, with when she was last saved; Leon has no state yet and starts a new game, on his own disc, with states of his own and no Change disc in his menu. (The menu's time of day, bottom left, is left out of the comparison.)",
+   "expect": "#259, #263: two games under one number (Resident Evil 2's, on made-up discs): one entry; starting it shows the two discs, LEON and CLAIRE under them. Claire was played last (the start before), so hers is chosen first, with when she was last played; Leon's says Not started yet and starts a new game, on his own disc, with states of his own and no Change disc in his menu. (The menu's time of day, bottom left, and when the top screen says Claire's was saved are the real clock's: left out of the comparison.)",
    "state": "list",
    "golden": [
+    "asked",
     "menu"
    ],
    "settings": {
@@ -1739,6 +1740,12 @@
      1970,
      460,
      2040
+    ],
+    [
+     700,
+     890,
+     1220,
+     960
     ]
    ]
   },
@@ -1988,7 +1995,7 @@
     "DC-19",
     "DC-21"
    ],
-   "expect": "#259, #267: Resident Evil 2's number on made-up discs: Claire chosen, her own disc goes into the console (blue), not Leon's (red).",
+   "expect": "#259, #267: Resident Evil 2's number on made-up discs: Claire chosen, her own disc goes into the console (blue), not Leon's (red). The disc has no voice on it: the same start without one.",
    "fill_discs": {
     "sets": [
      {
@@ -2049,6 +2056,11 @@
      "type": "log",
      "what": "by its own code",
      "match": "^console: the picture of the disc T1205N-2"
+    },
+    {
+     "type": "log",
+     "what": "no voice, and it starts all the same",
+     "match": "^voice: none on this disc"
     }
    ],
    "state": "list",
@@ -2296,7 +2308,7 @@
    "rules": [
     "DC-19"
    ],
-   "expect": "#259: name tags on and a file name as long as the real one's: the box still says Choose disc over Leon and Claire, all inside it. (On the owner's Duo the whole file name was the title, and ran off the screen.)",
+   "expect": "#259, #263: name tags on and a file name as long as the real one's: the title over the two discs is the game's own name, inside the box.",
    "state": "list",
    "golden": [
     "asked"
@@ -2332,6 +2344,501 @@
      "type": "log",
      "what": "asked",
      "match": "^asked: A Resident Evil 2 v1\\.001 .*: Leon / Claire, Leon chosen first"
+    }
+   ]
+  },
+  {
+   "id": "dc-re2-discs",
+   "rules": [
+    "DC-19"
+   ],
+   "expect": "#263: a picture kept for each disc (made up: Leon's red, Claire's blue): Leon's in color with a glowing edge in the player's Color, Claire's dark; then Right: hers in color, his dark. Nothing saved for either: Not started yet under both.",
+   "state": "list",
+   "golden": [
+    "asked",
+    "claire"
+   ],
+   "settings": {
+    "save_dir": "",
+    "game_start_animation": "off"
+   },
+   "env": {
+    "RETRODS_NOW": "1798400000"
+   },
+   "fill_discs": {
+    "sets": [
+     {
+      "name": "A Resident Evil 2 Test",
+      "i": "T1205N",
+      "of": 2,
+      "discs": [
+       1,
+       2
+      ],
+      "colors": {
+       "1": [
+        230,
+        30,
+        30
+       ],
+       "2": [
+        30,
+        90,
+        230
+       ]
+      }
+     }
+    ]
+   },
+   "script": [
+    "30 X",
+    "+4 -",
+    "+20 SHOT:asked",
+    "+4 RIGHT",
+    "+4 -",
+    "+16 SHOT:claire"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "their own pictures",
+     "match": "^discs: their own pictures"
+    }
+   ]
+  },
+  {
+   "id": "dc-re2-discs-thor",
+   "rules": [
+    "DC-19"
+   ],
+   "expect": "#263: the same at the AYN Thor's sizes (the bottom screen 1240 x 1080): both discs whole and round, everything inside the box.",
+   "state": "list",
+   "golden": [
+    "asked"
+   ],
+   "settings": {
+    "save_dir": "",
+    "game_start_animation": "off"
+   },
+   "env": {
+    "RETRODS_NOW": "1798400000",
+    "RETRODS_SCREENS": "1920x1080,1240x1080",
+    "RETRODS_WINDOW": "1920x2160"
+   },
+   "fill_discs": {
+    "sets": [
+     {
+      "name": "A Resident Evil 2 Test",
+      "i": "T1205N",
+      "of": 2,
+      "discs": [
+       1,
+       2
+      ],
+      "colors": {
+       "1": [
+        230,
+        30,
+        30
+       ],
+       "2": [
+        30,
+        90,
+        230
+       ]
+      }
+     }
+    ]
+   },
+   "script": [
+    "30 X",
+    "+4 -",
+    "+20 SHOT:asked"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "asked",
+     "match": "^asked: .*: Leon / Claire"
+    }
+   ]
+  },
+  {
+   "id": "dc-re2-one-picture",
+   "rules": [
+    "DC-19"
+   ],
+   "expect": "#263: only Leon's disc has a picture: his isn't shown beside a made one. Both are the dark disc made of the game's logo (none here: plain), the names telling them apart.",
+   "state": "list",
+   "golden": [
+    "asked"
+   ],
+   "settings": {
+    "save_dir": "",
+    "game_start_animation": "off"
+   },
+   "env": {
+    "RETRODS_NOW": "1798400000"
+   },
+   "fill_discs": {
+    "sets": [
+     {
+      "name": "A Resident Evil 2 Test",
+      "i": "T1205N",
+      "of": 2,
+      "discs": [
+       1,
+       2
+      ],
+      "colors": {
+       "1": [
+        230,
+        30,
+        30
+       ]
+      }
+     }
+    ]
+   },
+   "script": [
+    "30 X",
+    "+4 -",
+    "+20 SHOT:asked"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "both made",
+     "match": "^discs: made of the game's logo, both"
+    }
+   ]
+  },
+  {
+   "id": "dc-re2-alone",
+   "rules": [
+    "DC-19",
+    "DC-22"
+   ],
+   "expect": "#263: only Claire's disc there: nothing asked, she starts; and her disc says the game's name as it does.",
+   "fill_discs": {
+    "sets": [
+     {
+      "name": "A Resident Evil 2 Test",
+      "i": "T1205N",
+      "of": 2,
+      "discs": [
+       2
+      ],
+      "voice": 4.2
+     }
+    ]
+   },
+   "script": [
+    "30 X",
+    "+4 -",
+    "+99 SHOT:start",
+    "+300 SHOT:play"
+   ],
+   "checks": [
+    {
+     "type": "no_log",
+     "what": "nothing asked",
+     "match": "^asked:"
+    },
+    {
+     "type": "log",
+     "what": "the voice",
+     "match": "^voice: COMMON/SOUND/CORE/CORE17\\.SAP, 4\\.20 s"
+    }
+   ],
+   "heavy": true,
+   "state": "list",
+   "golden": [],
+   "settings": {
+    "save_dir": "",
+    "game_start_animation_test": 1
+   },
+   "env": {
+    "SDL_RENDER_DRIVER": "opengles2"
+   }
+  },
+  {
+   "id": "dc-re2-voice",
+   "rules": [
+    "DC-22"
+   ],
+   "expect": "#263: a disc with a voice (made up, 4.2 seconds long, as the real one): chosen, the console's start and the voice begin together; the band waits for the voice, so its last words fall in the wipe and it's over as the game appears.",
+   "fill_discs": {
+    "sets": [
+     {
+      "name": "A Resident Evil 2 Test",
+      "i": "T1205N",
+      "of": 2,
+      "discs": [
+       1,
+       2
+      ],
+      "colors": {
+       "1": [
+        230,
+        30,
+        30
+       ],
+       "2": [
+        30,
+        90,
+        230
+       ]
+      },
+      "voice": 4.2
+     }
+    ]
+   },
+   "script": [
+    "30 X",
+    "+4 -",
+    "+20 SHOT:asked",
+    "+8 A",
+    "+1 -",
+    "+99 SHOT:start",
+    "+300 SHOT:play"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "it begins with the start and is let finish in the wipe",
+     "match": "^start: the game's console(.|\\n)*^voice: COMMON/SOUND/CORE/CORE17\\.SAP, 4\\.20 s(.|\\n)*^voice: 0\\.7 s of it left for the wipe(.|\\n)*^frames: the start's wipe"
+    }
+   ],
+   "state": "list",
+   "golden": [],
+   "settings": {
+    "save_dir": "",
+    "game_start_animation_test": 1
+   },
+   "env": {
+    "SDL_RENDER_DRIVER": "opengles2"
+   }
+  },
+  {
+   "id": "dc-re2-voice-disc",
+   "rules": [
+    "DC-22"
+   ],
+   "expect": "#263 and #273, Disc or cartridge: the disc alone spins on until the voice is nearly over, so its last words fall in the wipe here too and it's never over the game.",
+   "fill_discs": {
+    "sets": [
+     {
+      "name": "A Resident Evil 2 Test",
+      "i": "T1205N",
+      "of": 2,
+      "discs": [
+       1,
+       2
+      ],
+      "colors": {
+       "1": [
+        230,
+        30,
+        30
+       ],
+       "2": [
+        30,
+        90,
+        230
+       ]
+      },
+      "voice": 4.2
+     }
+    ]
+   },
+   "script": [
+    "30 X",
+    "+4 -",
+    "+20 SHOT:asked",
+    "+8 A",
+    "+1 -",
+    "+160 SHOT:spinning",
+    "+240 SHOT:play"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "it begins with the start and is let finish in the wipe",
+     "match": "^start: the game's disc or cartridge(.|\\n)*^voice: COMMON/SOUND/CORE/CORE17\\.SAP, 4\\.20 s(.|\\n)*^voice: 0\\.7 s of it left for the wipe(.|\\n)*^frames: the start's wipe"
+    }
+   ],
+   "state": "list",
+   "golden": [],
+   "settings": {
+    "save_dir": "",
+    "game_start_animation_test": 1,
+    "game_start_animation": "disc"
+   },
+   "env": {
+    "SDL_RENDER_DRIVER": "opengles2"
+   }
+  },
+  {
+   "id": "dc-re2-voice-wipe",
+   "rules": [
+    "DC-22"
+   ],
+   "expect": "#263 and #273: Wipe is 1 s, so there's no voice: the band doesn't stand waiting for it.",
+   "fill_discs": {
+    "sets": [
+     {
+      "name": "A Resident Evil 2 Test",
+      "i": "T1205N",
+      "of": 2,
+      "discs": [
+       1,
+       2
+      ],
+      "colors": {
+       "1": [
+        230,
+        30,
+        30
+       ],
+       "2": [
+        30,
+        90,
+        230
+       ]
+      },
+      "voice": 4.2
+     }
+    ]
+   },
+   "script": [
+    "30 X",
+    "+4 -",
+    "+20 SHOT:asked",
+    "+8 A",
+    "+1 -",
+    "+99 SHOT:start",
+    "+300 SHOT:play"
+   ],
+   "checks": [
+    {
+     "type": "no_log",
+     "what": "no voice",
+     "match": "^voice: COMMON"
+    },
+    {
+     "type": "log",
+     "what": "the band, 1 s",
+     "match": "^start: the band, .*0\\.62 s to the band and 0\\.38 s wiping"
+    }
+   ],
+   "state": "list",
+   "golden": [],
+   "settings": {
+    "save_dir": "",
+    "game_start_animation_test": 1,
+    "game_start_animation": "wipe"
+   },
+   "env": {
+    "SDL_RENDER_DRIVER": "opengles2"
+   }
+  },
+  {
+   "id": "dc-re2-voice-button",
+   "rules": [
+    "DC-22"
+   ],
+   "expect": "#263: a button pressed while the start waits for the voice: the rest isn't said, and the game comes at once.",
+   "fill_discs": {
+    "sets": [
+     {
+      "name": "A Resident Evil 2 Test",
+      "i": "T1205N",
+      "of": 2,
+      "discs": [
+       1,
+       2
+      ],
+      "voice": 6.0
+     }
+    ]
+   },
+   "script": [
+    "30 X",
+    "+4 -",
+    "+20 SHOT:asked",
+    "+8 A",
+    "+1 -",
+    "+250 SHOT:waiting",
+    "+4 B",
+    "+4 -",
+    "+90 SHOT:play"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "cut short",
+     "match": "^voice: a button, the rest isn't said(.|\\n)*^frames: the start's wipe"
+    }
+   ],
+   "heavy": true,
+   "state": "list",
+   "golden": [],
+   "settings": {
+    "save_dir": "",
+    "game_start_animation_test": 1
+   },
+   "env": {
+    "SDL_RENDER_DRIVER": "opengles2"
+   }
+  },
+  {
+   "id": "dc-re2-voice-off",
+   "rules": [
+    "DC-22"
+   ],
+   "expect": "#263: Game start animation Off: no voice.",
+   "state": "list",
+   "golden": [],
+   "settings": {
+    "save_dir": "",
+    "game_start_animation": "off"
+   },
+   "env": {
+    "RETRODS_NOW": "1798400000"
+   },
+   "fill_discs": {
+    "sets": [
+     {
+      "name": "A Resident Evil 2 Test",
+      "i": "T1205N",
+      "of": 2,
+      "discs": [
+       1,
+       2
+      ],
+      "voice": 4.2
+     }
+    ]
+   },
+   "script": [
+    "30 X",
+    "+4 -",
+    "+20 SHOT:asked",
+    "+8 A",
+    "+4 -",
+    "+60 SHOT:play"
+   ],
+   "checks": [
+    {
+     "type": "no_log",
+     "what": "nothing said",
+     "match": "^voice: "
+    },
+    {
+     "type": "log",
+     "what": "it starts",
+     "match": "^start: A Resident Evil 2 Test.* loaded"
     }
    ]
   },

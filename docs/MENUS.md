@@ -565,7 +565,7 @@ then A). NFL 2K5 has no page: A starts it, as X (it plays in RetroDX). A Dreamca
 Settings for this game: its VMU cards page (#175; docs/games/dreamcast.md, DC-11).
 Two questions can come before a Dreamcast game on more than one disc starts, over the page or
 the list (`page_ask`, #259): which VMU card it uses, once, and in Resident Evil 2 Leon or
-Claire (DC-17, DC-19).
+Claire, by their printed discs (`discpick.c`, #263; DC-17, DC-19).
 
 The page (`gamepage.c`; the owner's picks from lettered mockups at the
 Duo's, the Thor's and the Pocket DS's sizes, Dec 19, 2026) takes the list's

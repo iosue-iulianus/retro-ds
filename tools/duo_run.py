@@ -53,6 +53,7 @@ What a run does:
 --keep         leave RetroDS/test-run on the Duo afterwards (for a look)
 --sgdb-art     the game list with the owner's SteamGridDB art (#98): its
                pictures and looks copied on the Duo into the run's folder
+               with the games' disc and cartridge pictures (#267)
                (read there, never written), SteamGridDB on with a stand-in
                key (nothing is downloaded: every game's art is there)
 --ra-offline   RetroAchievements offline, as the PC's cases (#84): Super
@@ -435,6 +436,7 @@ def main():
             duo.sh("mkdir -p '%s/states/steamgriddb' && cd '%s/states/steamgriddb' && for d in *; do [ -d \"$d\" ] || continue; "
                    "mkdir -p '%s/states/steamgriddb/'\"$d\"; for f in art.cfg look.cfg hero.png hero.jpg hero.webp logo.png logo.webp; do "
                    "[ -f \"$d/$f\" ] && cp \"$d/$f\" '%s/states/steamgriddb/'\"$d/$f\"; done; done; true" % (RUN, HOME, RUN, RUN), check=True)
+            duo.sh("[ -d '%s/art' ] && cp -r '%s/art' '%s/art'; true" % (HOME, HOME, RUN), check=True)   # (the discs' and labels' pictures, #267)
             args += ["--steamgriddb=1", "--steamgriddb_key=offlinetestkey1"]
         # (run_ahead: none unless the run says so, as look's and the suite's runs: the Duo's pictures
         # and frame times stay the real frame's, to hold against the PC's and against earlier runs)

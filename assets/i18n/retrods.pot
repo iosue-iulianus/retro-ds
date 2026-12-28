@@ -522,7 +522,7 @@ msgstr ""
 msgid "A light tick as you move through the menus."
 msgstr ""
 
-#: src/gamepage.c src/library.c
+#: src/gamepage.c
 msgid "A new game"
 msgstr ""
 
@@ -1054,10 +1054,6 @@ msgstr ""
 msgid "Choose a folder in Android's file picker..."
 msgstr ""
 
-#: src/library.c
-msgid "Choose disc"
-msgstr ""
-
 #: src/pause_menu.c
 msgid "Choose it again to close RetroDS: unsaved progress is lost"
 msgstr ""
@@ -1564,7 +1560,7 @@ msgstr ""
 msgid "Deleted the settings of 1 game."
 msgstr ""
 
-#: src/discset.c src/library.c src/pause_menu.c
+#: src/discset.c src/pause_menu.c
 #, c-format
 msgid "Disc %d"
 msgstr ""
@@ -2803,6 +2799,10 @@ msgstr ""
 
 #: src/ra.c
 msgid "Not signed in"
+msgstr ""
+
+#: src/discpick.c
+msgid "Not started yet"
 msgstr ""
 
 #: src/ra.c

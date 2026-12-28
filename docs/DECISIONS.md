@@ -557,6 +557,11 @@ The menus as they are today are `docs/MENUS.md`; this is why.
   states" (Dec 28; the older art follows). An exception to "everything on the
   second screen comes from the game itself": a disc's printed face isn't in
   its data, and it's only on the way into the game (`wiki/Philosophy.md`, 9).
+- **Resident Evil 2 (Dreamcast) is chosen by its two real discs, and says
+  its name** (Dec 28, 2026, #263): the printed discs side by side, "now that
+  we have disc art let's use the disc art for the picker, and still go with
+  the voice". Its title movie, the first plan, is out: games start in their
+  consoles. For this game only (`docs/games/dreamcast.md`, DC-19, DC-22).
 - **The setup on first start** (Dec 10 to 13, 2026, #81): players missed
   where games and the BIOS go, which screen the game is on, art,
   achievements, clips and updates, so a fresh install opens a short

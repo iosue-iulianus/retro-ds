@@ -22,6 +22,7 @@
 #include "ui.h"
 #include "bezel.h"
 #include "sound.h"
+#include "startvoice.h"
 #include "audiorate.h"
 #include "haptics.h"
 #include "ra.h"
@@ -4114,6 +4115,7 @@ enum GameExit game_run(Config* c, const char* rom, bool fromLibrary) {
 	}
 	enum GameExit x = game_run_inner(c, rom, fromLibrary);
 	wipe_cancel(); /* (#95: a game that didn't open: no band waiting for it) */
+	startvoice_stop();
 	ui_stick_dpad(true);
 	/* back to the settings for all games (with what was changed for them meanwhile) */
 	const unsigned char *b = (const unsigned char*) &before, *a = (const unsigned char*) &after;
@@ -4141,7 +4143,10 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 	enum GameExit notOpened = fromLibrary ? GAME_TO_LIBRARY : GAME_NOT_OPENED;
 	const char* name = strrchr(rom, '/') ? strrchr(rom, '/') + 1 : rom;
 	if (!disc_card()) return notOpened;
-	if (!fromLibrary) wipe_start(cfg, discStart, false); /* #95: from a frontend: the logo on black, then the band, or its console */
+	if (!fromLibrary) {
+		wipe_start(cfg, discStart, false); /* #95: from a frontend: the logo on black, then the band, or its console */
+		if (wipe_speaks()) startvoice_begin(discStart);
+	}
 	struct stat romSt;
 	if (stat(rom, &romSt) != 0) {
 		/* (a frontend's list from before the file was renamed or moved: Cocoon FE sent one) */
@@ -4287,7 +4292,8 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 	 * only when the buffer is a whole number of milliseconds, e.g. 480) */
 	want.samples = getenv("RETRODS_AUDIO_SAMPLES") ? atoi(getenv("RETRODS_AUDIO_SAMPLES")) : 512;
 	sound_preview_stop(); /* (Settings' Unlock sound, on a device of its own) */
-	SDL_AudioDeviceID audio = SDL_OpenAudioDevice(NULL, 0, &want, &have, 0);
+	SDL_AudioDeviceID audio = startvoice_take(&want, &have); /* (the game's own voice still speaking, #263: its sound comes after it) */
+	if (!audio) audio = SDL_OpenAudioDevice(NULL, 0, &want, &have, 0);
 #if !defined(__ANDROID__)
 	if (!audio && getenv("AUDIODEV")) {
 		/* the device launch.sh asked for (the RG DS Plus's Stock Linux OS: ALSA's pulse)
@@ -5161,7 +5167,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 			if (wipe_wipe_due()) {
 				/* #95: the band's wipe over the game's first frame, at the
 				 * display's rate; the game (and its sound) held until it's done */
-				if (audio) SDL_PauseAudioDevice(audio, 1);
+				if (audio && !startvoice_on()) SDL_PauseAudioDevice(audio, 1); /* (its voice goes on, the first frame's sound behind it) */
 				wipe_play_over_game(draw_game);
 				if (audio) SDL_PauseAudioDevice(audio, 0);
 				wipedNow = true; /* (its time isn't this frame's: no slow frame noted) */

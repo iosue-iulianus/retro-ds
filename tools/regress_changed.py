@@ -65,7 +65,7 @@ OWN = {
     "yi": ["src/yi.[ch]", "src/game_yi.c", "docs/games/yoshis-island.md", "tests/regress/yi.json", "tools/yi_*.py", "tools/checks_yi.py", "tools/harness_yi.c"],
     "ff6": ["src/ff6.[ch]", "src/game_ff6.c", "docs/games/final-fantasy-vi.md", "docs/games/ff6-*.md", "tests/regress/ff6.json", "tools/ff6_*.py", "tools/checks_ff6.py", "tools/harness_ff6.c"],
     "sotn": ["src/sotn.[ch]", "src/game_sotn.c", "src/disc.[ch]", "docs/games/symphony-of-the-night.md", "tests/regress/sotn.json", "tools/checks_sotn.py", "tools/harness_sotn.c"],
-    "dc": ["src/game_dc.c", "src/emu_gl.[ch]", "src/disc.[ch]", "src/discset.[ch]", "docs/games/dreamcast.md", "tests/regress/dc.json"],
+    "dc": ["src/game_dc.c", "src/emu_gl.[ch]", "src/disc.[ch]", "src/discset.[ch]", "src/discpick.[ch]", "src/startvoice.[ch]", "src/sap.[ch]", "docs/games/dreamcast.md", "tests/regress/dc.json"],
 }
 # (each game's approved pictures' hashes, #147: re-approving one runs that game)
 for _tag in list(OWN):
@@ -122,7 +122,7 @@ NO_EFFECT = ["wiki/*", "README.md", "CHANGELOG.md", "CLAUDE.md", "CONTRIBUTING.m
              "scripts/heavy-run.sh", "scripts/issue-start.sh", "scripts/issue-names.sh", "scripts/status.sh", "scripts/look.sh", "scripts/prove-fix.sh", "scripts/setup-host.sh",
              # (the check itself: it calls the suite, and has its own self-test)
              "scripts/pr-check.sh",
-             "tools/regress_changed.py", "tools/social_clip.py", "tools/i18n.py", "tools/make_*.py", "tools/embed_*.py", "tools/hooks/*",
+             "tools/regress_changed.py", "tools/social_clip.py", "tools/i18n.py", "tools/make_*.py", "tools/embed_*.py", "tools/sap_check.c", "tools/test_sap.py", "tools/hooks/*",
              # (tools the suite doesn't run: by hand, for research, on the Duo or for the owner's mockups)
              "tools/ramkit*.py", "tools/ghidra/*", "tools/labels/*", "tools/harness_watch.c", "scripts/cores/bsnes-watch.patch", "tools/sharkport.py", "tools/logo_transparent.py", "tools/mockups.py", "tools/sheet.py", "tools/duo_run.py",
              "tools/suite_check.py", "tests/regress/unfix/*",
@@ -208,7 +208,7 @@ SHARED = ["Makefile",
 # and the check itself. A pull request runs the theme check only when one of
 # these changed (scripts/pr-check.sh, #96); --full and a release always.
 UI = ["src/ui.[ch]", "src/library.c", "src/modules.[ch]", "src/game.c", "src/pause_menu.[ch]", "src/game_screens.h", "src/game_smw.c", "src/config.[ch]", "src/ra.[ch]",
-      "src/sgdb_ui.c", "src/retrodx.c", "src/folderpick.c", "src/page.[ch]", "src/scroll.[ch]", "src/gamepage.[ch]", "src/gamesettings.c", "src/mapper.c", "src/hotkeys.c", "src/update.c", "src/main.c", "src/wipe.[ch]", "src/retrodx_launch*.[ch]",
+      "src/sgdb_ui.c", "src/retrodx.c", "src/folderpick.c", "src/page.[ch]", "src/discpick.[ch]", "src/scroll.[ch]", "src/gamepage.[ch]", "src/gamesettings.c", "src/mapper.c", "src/hotkeys.c", "src/update.c", "src/main.c", "src/wipe.[ch]", "src/retrodx_launch*.[ch]",
       "src/font.[ch]", "src/textfont.[ch]", "src/fonts_data.[ch]", "src/icons.h", "src/icons_data.c", "src/brand.h", "src/brand_data.c",
       "src/menus.h", "src/menus_data.c", "src/menus_ra_data.c", "assets/menus/*", "tools/embed_menus.py",
       "src/i18n.[ch]", "src/i18n_data.[ch]", "assets/fonts/*", "assets/icons/*", "assets/i18n/*",

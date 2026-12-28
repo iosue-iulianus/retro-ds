@@ -8,10 +8,21 @@
   "this-game": "243fb31ed0259f00cdd0ea6f08ba645dbdd41595504ccd7d6c9d1a743c4989ce"
  },
  "dc-re2": {
-  "menu": "d326ceffdf14a56bfac7097148fab855971d56f42f6fddfeb0138a724902e261"
+  "asked": "147518874ba9de388c45f6bb4971fe0f6a6ffa1e79443e6d05ba10b6015355e7",
+  "menu": "7c1706742a716a9ab1e3b8d5266101ba4c4670a33423bd2bbb9f8b88826953e4"
+ },
+ "dc-re2-discs": {
+  "asked": "1bfb0e5f7c3d87779b81fbe25a8ea4184e57c0268968f1fa68b256bdb92f5b6f",
+  "claire": "733f057a6bbf71a5a410bf6f91f6bc1e8f58ae260ba5122fdefd546c396b13e8"
+ },
+ "dc-re2-discs-thor": {
+  "asked": "b6db77864c508a062f1527d8fc529b80f23ccfae10fc7f710bb0b1beabafb5d6"
  },
  "dc-re2-name-tags": {
-  "asked": "dd93b4459be8e5e7e9a41ab155f2243c6236990e3e91c3a309530789d72dc558"
+  "asked": "0154a2222ca1011705bcde353a51c6f8192129b99fca49d7b51867e2058a2af3"
+ },
+ "dc-re2-one-picture": {
+  "asked": "0154a2222ca1011705bcde353a51c6f8192129b99fca49d7b51867e2058a2af3"
  },
  "dc-run-ahead": {
   "x": "406717f21ec0e322825500cafe00616292f03b8b9214a8a1e8f38e5c1b8ccf3f"
