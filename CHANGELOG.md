@@ -6,6 +6,21 @@ on [GBA DS's GitHub](https://github.com/kyannon/gba-ds)).
 
 ## Unreleased
 
+- **A game starts in its own console** (#267): its logo glides to the middle
+  of the top screen and becomes the console, in 3D: a Super Nintendo, a
+  PlayStation or a Dreamcast. The game's own cartridge or disc goes in, the
+  power button is pressed, its light comes on, and the band wipes to the game
+  in the console's color. Closing a game undoes it: power off, open or eject,
+  the disc or cartridge out, and the console spins away to the game list,
+  which you can use meanwhile (a button skips the rest). Game start animation
+  off means none of it.
+- **Your games' real discs and cartridge labels** (#267), from the LaunchBox
+  Games Database: each is downloaded once, while you're in the game list, and
+  kept on your device. A game it has none for gets its logo on a dark label.
+  Settings > Integrations > LaunchBox turns the downloads off.
+- **Fixed: the top screen was choppy after a game had been closed** (#267),
+  with the game on the bottom screen: the game list, the animations and the
+  pause menu were drawn on only one frame in four.
 - **Donkey Kong Country (USA 1.0, 1.1 and 1.2)** gets its second screen
   ([rules](docs/games/donkey-kong-country.md)) (#224): in a level, the KONG
   letters, bananas, lives and animal tokens the game only shows for a moment,

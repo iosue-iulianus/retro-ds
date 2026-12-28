@@ -328,6 +328,10 @@ float ui_px(int screen); /* the layout unit: screen height / 192 (4 at 768), at 
 /* Loads a BMP into one texture per view. Returns false if missing. */
 bool ui_load_image(const char* path, SDL_Texture* out[2], int* w, int* h, bool smooth);
 /* Textures of a picture made in memory (taken over: freed here). */
+/* A 3D console (con3d.h) drawn into r of a screen, added to what's there;
+ * can: that screen's renderer is able to */
+bool ui_con3d_can(int screen);
+void ui_con3d(int screen, SDL_Rect r, const void* pose /* a Con3DPose */);
 bool ui_load_surface(SDL_Surface* s, SDL_Texture* out[2], int* w, int* h, bool smooth);
 /* A picture built into the app (a PNG in memory), smooth-scaled. */
 bool ui_load_png(const unsigned char* png, size_t size, SDL_Texture* out[2], int* w, int* h);

@@ -379,6 +379,120 @@
    "never_log": []
   },
   {
+   "id": "app-console-start",
+   "rules": [],
+   "state": "list",
+   "settings": {
+    "game_start_animation_test": 1
+   },
+   "env": {
+    "SDL_RENDER_DRIVER": "opengles2"
+   },
+   "golden": [],
+   "script": [
+    "30 X",
+    "+1 -",
+    "90 SHOT:cartridge",
+    "150 SHOT:lit",
+    "185 SHOT:wiping"
+   ],
+   "expect": "#267, a Super Nintendo game started from the list on a device that can draw it in 3D: the list fades to black, RetroDS's logo stays where the list has it, the American Super Nintendo comes up, the game's cartridge (its logo on a dark label: no picture is fetched in a test) goes in, the power light comes on with a red glow under it, and a red band wipes it all away to the game. At cartridge, the console on black, the cartridge over it or in it; at lit, the glow; at wiping, the band, the game left of it.",
+   "checks": [
+    {
+     "type": "log",
+     "what": "the console starts it, not the band alone",
+     "match": "start: the game's console, 2\\.22 s, then the band"
+    },
+    {
+     "type": "log",
+     "what": "a label made of its logo",
+     "match": "console: the game's picture: made of its logo"
+    },
+    {
+     "type": "log",
+     "what": "the console is read and drawn",
+     "match": "console: 2 given to the GPU"
+    },
+    {
+     "type": "no_log",
+     "what": "nothing is asked of LaunchBox in a scripted run",
+     "match": "disc pictures:"
+    }
+   ],
+   "never_log": [
+    "console: .*(couldn't|didn't|not drawn)"
+   ]
+  },
+  {
+   "id": "app-console-close",
+   "rules": [],
+   "state": "list",
+   "settings": {
+    "game_start_animation_test": 1,
+    "swap": 1
+   },
+   "env": {
+    "SDL_RENDER_DRIVER": "opengles2"
+   },
+   "golden": [],
+   "script": [
+    "30 X",
+    "+1 -",
+    "+400 HOME",
+    "+6 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 SHOT:menu",
+    "+4 A",
+    "+4 -",
+    "+10 A",
+    "+2 -",
+    "+45 SHOT:console",
+    "+60 SHOT:spinning",
+    "+90 SHOT:list",
+    "+10 X",
+    "+1 -",
+    "+200 SHOT:again"
+   ],
+   "expect": "#267, Close game in the pause menu (the game on the bottom screen): the band goes back over the console, lit, the game's picture left of it; the power goes off, the eject button is pressed and the cartridge comes out; the console spins round and fades, and the list is back, RetroDS's logo there all the while. The bottom screen has the list from the band on. Then the game started again: the console is still on the GPU, not read a second time.",
+   "checks": [
+    {
+     "type": "log",
+     "what": "the closing undoes the start",
+     "match": "close: the band back to the game's console"
+    },
+    {
+     "type": "log",
+     "what": "it's played to its end",
+     "match": "frames: closing a game"
+    },
+    {
+     "type": "log",
+     "what": "the game starts again with it",
+     "match": "start: the game's console(.|\\n)*close: the band back(.|\\n)*start: the game's console"
+    },
+    {
+     "type": "no_log",
+     "what": "the console is read once",
+     "match": "console: 2 read(.|\\n)*console: 2 read"
+    }
+   ],
+   "never_log": [
+    "console: .*(couldn't|didn't|not drawn)"
+   ]
+  },
+  {
+   "id": "app-disc-pictures",
+   "rules": [],
+   "check": "discpics",
+   "expect": "#267: a scan of a cartridge has its label cut out straight, unstretched and to its own edges, also from a photo with wide edges; a tilted one or another shape is refused; a disc is cut to its edge, its middle in the middle. A file's name finds the same picture in the app as in tools/make_launchbox.py: The at the end, a version, tags, the European release's own, a second disc's own; a name that's no game finds none.",
+   "never_log": []
+  },
+  {
    "id": "app-start-no-animation-in-scripts",
    "rules": [],
    "state": "list",
@@ -3224,6 +3338,8 @@
     "+4 -",
     "+10 DOWN",
     "+4 -",
+    "+10 DOWN",
+    "+4 -",
     "+10 RIGHT",
     "+4 -",
     "+10 DOWN",
@@ -3421,7 +3537,42 @@
    "checks": [],
    "never_log": []
   },
-  {"id": "app-settings-shader-crt-note", "rules": [], "golden": [], "settings": {"shader": "crt-gdv-mini"}, "expect": "The owner, Dec 24, 2026: Settings > In-Game with Shader on CRT gdv-mini, its row chosen: the note beside Back is \"CRT shaders work best in medium performance mode or higher. Not tested on the Duo Lite or Pocket DS: use Basic scanlines there.\", whole, on two lines. Left takes Shader to Off, and the note is the plain one (Basic scanlines: a pattern over both screens...).", "state": "list", "script": ["60 START", "+4 -", "+16 A", "+4 -", "+16 DOWN", "+4 -", "+10 DOWN", "+4 -", "+16 SHOT:crt", "+4 LEFT", "+4 -", "+16 SHOT:off"], "checks": [{"type": "log", "what": "the note is the CRT shaders'", "match": "^settings: Shader's note says what the CRT shaders need"}, {"type": "log", "what": "Left on Shader's row turns it off", "match": "^setting: shader = off"}]},
+  {
+   "id": "app-settings-shader-crt-note",
+   "rules": [],
+   "golden": [],
+   "settings": {
+    "shader": "crt-gdv-mini"
+   },
+   "expect": "The owner, Dec 24, 2026: Settings > In-Game with Shader on CRT gdv-mini, its row chosen: the note beside Back is \"CRT shaders work best in medium performance mode or higher. Not tested on the Duo Lite or Pocket DS: use Basic scanlines there.\", whole, on two lines. Left takes Shader to Off, and the note is the plain one (Basic scanlines: a pattern over both screens...).",
+   "state": "list",
+   "script": [
+    "60 START",
+    "+4 -",
+    "+16 A",
+    "+4 -",
+    "+16 DOWN",
+    "+4 -",
+    "+10 DOWN",
+    "+4 -",
+    "+16 SHOT:crt",
+    "+4 LEFT",
+    "+4 -",
+    "+16 SHOT:off"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the note is the CRT shaders'",
+     "match": "^settings: Shader's note says what the CRT shaders need"
+    },
+    {
+     "type": "log",
+     "what": "Left on Shader's row turns it off",
+     "match": "^setting: shader = off"
+    }
+   ]
+  },
   {
    "id": "app-settings-run-ahead",
    "rules": [],

@@ -42,6 +42,7 @@ void config_defaults(Config* c) {
 	strcpy(c->sgdbLogo, "left");
 	strcpy(c->sgdbBrand, "on");
 	c->sgdbSave = true;
+	c->launchbox = true; /* (the owner, Dec 27, 2026) */
 	c->sgdbLogoSize = 100;
 	c->sgdbBounce = true;
 	c->sgdbBrandSize = 100;
@@ -376,6 +377,7 @@ static bool set_option(Config* c, const char* key, const char* val) {
 	STR("es_config_dir", esConfigDir)
 	STR("library_view", libraryView)
 	BOOL("steamgriddb", sgdbOn)
+	BOOL("launchbox", launchbox)
 	STR("pause_menu", pauseMenu)
 	STR("steamgriddb_layout", sgdbLayout)
 	STR("steamgriddb_logo", sgdbLogo)
@@ -648,6 +650,7 @@ static const Setting settingsTable[] = {
 	{ "auto_load", "Auto-load", SF_BOOL, OFFB(autoLoad), ARR(chOnOff), 0, 0, 0, NULL, "Starting a game picks up where you closed it (Save on quit off: from your newest slot)." },
 	{ "quick_bar_hint", "Menu hint", SF_BOOL, OFFB(barHint), ARR(chOnOff), 0, 0, 0, NULL, "\"Tap the screen to open the menu\" at a game's start." },
 	{ "steamgriddb", "SteamGridDB art", SF_BOOL, OFFB(sgdbOn), ARR(chOnOff), 0, 0, 0, NULL, "Art from steamgriddb.com, with your own API key. Y on the game list picks a game's art." },
+	{ "launchbox", "Disc and cartridge art", SF_BOOL, OFFB(launchbox), ARR(chOnOff), 0, 0, 0, NULL, "The printed disc or cartridge label of each of your games, for the console it starts in. From the LaunchBox Games Database: each is downloaded once and kept." },
 	{ "haptics", "Haptics", SF_BOOL, OFFB(haptics), ARR(chOnOff), 0, 0, 0, NULL, "A light tick as you move through the menus." },
 	{ "pause_menu", "Pause menu", SF_STR, OFFB(pauseMenu), ARR(chPauseMenu), 0, 0, 0, NULL, "Compact: one slot's picture and lists. Gallery: a strip of every slot's picture." },
 	{ "steamgriddb_layout", "Top screen art", SF_STR, OFFB(sgdbLayout), ARR(chSgdbLayout), 0, 0, 0, NULL, "Fill: the art covers the top screen, sides cut off. Banner: all of it across the top. Only on games with a SteamGridDB hero." },

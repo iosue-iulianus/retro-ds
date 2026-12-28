@@ -276,7 +276,7 @@ The pages:
 | **Dual Screens** | Game screen, Game screen scale, Second screen scale, Gap between screens (Automatic names the device's own where it's known: "Automatic (Duo: 25 mm)", "Automatic (Thor: 20 mm)"), Match display rate |
 | **Controls** | Left stick as D-pad, Map Buttons (the controller mapper, under it: the owner, Dec 18, 2026), the twelve button rows, Turbo speed, Hotkeys (Map Buttons and Hotkeys pages of their own, below) |
 | **Speed and Sound** | Video clips and Clip frame rate (Android), Show FPS, Frame buffer, Run-ahead, Rewind, Rewind length, Fast forward, Sound delay, Performance |
-| **Integrations** | in the owner's order (#90): **RetroAchievements** (Sign in, or Sign out with the user name; Banner style: Look and Feel), **SteamGridDB** (SteamGridDB art, SteamGridDB key), **Cocoon FE** (Export player files), **ES-DE** (RetroDS in ES-DE), **RetroDX (Beta)** (#128, the owner, Dec 14, 2026; in RetroDX's green while it's the group chosen: RetroDX, its status, A installs it or opens it; Resolution and Graphics driver, Left / Right to choose, sent to RetroDX by a setup request a moment after the last step, the folder and the other as they are; Xbox games, the folder; RetroDX's settings, its own where it answers the SETTINGS action, hakux-ds #88, else its library; Set up again: NFL 2K5's one-time setup at its next start). What RetroDX answered is kept and shown, the start's own setup still to come until NFL 2K5's first start (the folder's permission is asked there); **VMU Pro** (#175: VMU cards, the Dreamcast games' VMU cards page; VMU Pro address, typed, or empty to find it on the Wi-Fi: docs/games/dreamcast.md, DC-11 to DC-13) |
+| **Integrations** | in the owner's order (#90): **RetroAchievements** (Sign in, or Sign out with the user name; Banner style: Look and Feel), **SteamGridDB** (SteamGridDB art, SteamGridDB key), **LaunchBox** (Disc and cartridge art, on by default: #267), **Cocoon FE** (Export player files), **ES-DE** (RetroDS in ES-DE), **RetroDX (Beta)** (#128, the owner, Dec 14, 2026; in RetroDX's green while it's the group chosen: RetroDX, its status, A installs it or opens it; Resolution and Graphics driver, Left / Right to choose, sent to RetroDX by a setup request a moment after the last step, the folder and the other as they are; Xbox games, the folder; RetroDX's settings, its own where it answers the SETTINGS action, hakux-ds #88, else its library; Set up again: NFL 2K5's one-time setup at its next start). What RetroDX answered is kept and shown, the start's own setup still to come until NFL 2K5's first start (the folder's permission is asked there); **VMU Pro** (#175: VMU cards, the Dreamcast games' VMU cards page; VMU Pro address, typed, or empty to find it on the Wi-Fi: docs/games/dreamcast.md, DC-11 to DC-13) |
 | **System** | Language, Updates, then on Android Folders (a page in the setup's design, below) and Rotation (one display only); on Linux Save states and RetroArch's state folder; then Setup (the first start's setup again: below), Submit a bug report (of the app itself: the log, the settings and a picture of the screens, with a note), Reset settings to defaults and Delete per-game settings |
 
 Library Art's and Library Logos' rows are greyed out while SteamGridDB art
@@ -489,7 +489,9 @@ key are on Integrations (#90); RetroAchievements' look is its own group,
 as the game's last load took, 1.2 s at least and about 2.5 s at most),
 1.5 s, 1 s (the default: the owner, Dec 13, 2026; Paced to loading until
 then), 0.5 s, Off (no band when a game starts or
-closes, or when RetroDS closes). Y on the game
+closes, or when RetroDS closes). On a device that can draw it (OpenGL ES 2)
+a Super Nintendo, PlayStation or Dreamcast game starts in its console
+instead, whatever the length chosen, and Off means none (#267, below). Y on the game
 list with SteamGridDB on and no key opens it at the key's row.
 
 **Integrations** (#53): the apps RetroDS works with, a group each
@@ -500,6 +502,33 @@ ES-DE's switch edits ES-DE's `custom_systems` (`esde.c`), greyed out when
 ES-DE isn't installed. RetroAchievements' group has its sign-in and a row,
 **Banner style: Look and Feel**, that opens Look and Feel at its
 Achievements group (its look is there, as SteamGridDB's art's is; #84).
+
+**A game's console** (#267; `console_launch.c`, its motion in
+`console_pose.c`): on the top screen, over the list as it fades, RetroDS's
+logo staying where the list has it. The start: the game's logo glides to the
+middle and becomes the console; on a disc console the open button is pressed,
+the lid opens, the disc goes in, the lid shuts, a moment, the power button,
+the light and the glow (the wipe from 3.2 s); on the Super Nintendo the
+cartridge goes in and the power switch slides (2.2 s). The band then comes in
+from the left in the console's color. Closing: the band back over the lit
+console, power off, the open or eject button (the Super Nintendo's a lever,
+turning on a bar at its top), the disc or cartridge out by the top, and the
+console spins away clockwise, 2.5 to 2.9 s; the list on the other screen is
+there from the band on, and a button pressed cuts the rest short. The console
+stays on the GPU while its game is played.
+
+**The disc's or cartridge's picture** (`gamepic.c`): `RetroDS/art/<system>/<CODE>/`
+(`snes`, `psx`, `dreamcast`), `disc.png` or a cartridge's `label.png` (the
+player's own) or the same as `.jpg` (fetched), else the game's logo on a dark
+label. In `art/`, not `states/`, so it's where a player looks (the owner, Dec
+28, 2026). Which of LaunchBox's pictures is whose comes with
+RetroDS (`assets/launchbox.table`, `tools/make_launchbox.py`), by the file's
+name: the release's own (USA, Europe, Japan) for a disc, the American one for
+a cartridge, as the console is. Each is asked for once, one at a time, the
+selected game's first, not while a game is played; made ready on the device
+(the label cut out of the cartridge, by its edges; a tilted one or another
+shape refused), and a refusal kept (`disc.none`, `label.none`) until a newer table. No
+answer stops the rest until RetroDS starts again.
 
 ## A game's page
 

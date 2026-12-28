@@ -103,6 +103,9 @@ SHORT_CASES = ["ff6-touch-outside-battle",    # touches reach a game's second sc
 TOOLS = {
     "tools/update_mock.py": ["app-update-*"],                    # checks_app.py's updver
     "tools/dc_disc.py": ["app-list-discs-*", "app-sgdb-no-answer"],   # look.py's fill_discs
+    "tools/gamepic_check.c": ["app-disc-pictures"], "tools/con3d_check.c": ["app-console-start"],
+    "tools/make_launchbox.py": ["app-disc-pictures"], "tools/make_consoles.py": ["app-console-*"], "assets/launchbox.table": ["app-disc-pictures"], 
+    **{"assets/consoles/" + f: ["app-console-*"] for f in ("CREDITS.md", "dreamcast.con", "light.con", "playstation.con", "super-nintendo-us.con")},
     "tools/xbox_disc.py": ["app-setup-xbox", "app-retrodx-*"],   # look.py's {xbox} folder
     "tools/test_rom.py": ["app-unknown-snes-*", "alttp-patched-no-logo"],   # look.py's made-up ROM, logo and patch
     "tools/ra_mock.py": ["ff6-ra-version"],                      # checks_ff6.py's raversion (the theme check too: UI)
@@ -189,8 +192,8 @@ EVERY = [
 # the short set (#215). Named one by one (#99): a new file goes on a game's
 # OWN list, here or on NO_EFFECT, or tools/suite_check.py warns.
 SHARED = ["Makefile",
-          "src/bezel.[ch]", "src/bezel_logo.c", "src/brand.h", "src/brand_data.c", "src/cheats.[ch]", "src/clip.[ch]", "src/clocks.[ch]", "src/crt.[ch]", "src/crt_data.c",
-          "src/cocoon.[ch]", "src/config.[ch]", "src/dumps_data.h", "src/esde.[ch]", "src/folderpick.[ch]", "src/page.[ch]", "src/scroll.[ch]", "src/gamepage.[ch]", "src/gamesettings.[ch]", "src/font.[ch]",
+          "src/bezel.[ch]", "src/bezel_logo.c", "src/brand.h", "src/brand_data.c", "src/cheats.[ch]", "src/clip.[ch]", "src/clocks.[ch]", "src/con3d.[ch]", "src/con3d_data.[ch]", "src/console_launch.[ch]", "src/console_pose.[ch]", "src/crt.[ch]", "src/crt_data.c",
+          "src/cocoon.[ch]", "src/config.[ch]", "src/dumps_data.h", "src/esde.[ch]", "src/folderpick.[ch]", "src/page.[ch]", "src/scroll.[ch]", "src/gamepage.[ch]", "src/gamepic.[ch]", "src/gamesettings.[ch]", "src/font.[ch]",
           "src/fonts_data.[ch]", "src/game.[ch]", "src/pause_menu.h", "src/game_screens.h", "src/audiorate.[ch]", "src/haptics.[ch]", "src/hotkeys.[ch]", "src/http.[ch]", "src/i18n.[ch]", "src/i18n_data.[ch]",
           "src/icons.h", "src/icons_data.c", "src/image.c", "src/library.[ch]", "src/logo.[ch]", "src/main.c",
           "src/menus.h", "src/menus_data.c", "src/menus_ra_data.c", "src/sound.[ch]", "src/sound_*.c",
