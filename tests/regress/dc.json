@@ -1647,7 +1647,7 @@
    "rules": [
     "DC-19"
    ],
-   "expect": "#259, #263: two games under one number (Resident Evil 2's, on made-up discs): one entry; starting it shows the two discs, LEON and CLAIRE under them. Claire was played last (the start before), so hers is chosen first, with when she was last played; Leon's says Not started yet and starts a new game, on his own disc, with states of his own and no Change disc in his menu. (The menu's time of day, bottom left, is left out of the comparison.)",
+   "expect": "#259, #263: two games under one number (Resident Evil 2's, on made-up discs): one entry; starting it shows the two discs, LEON and CLAIRE under them. Claire was played last (the start before), so hers is chosen first, with when she was last played; Leon's says Not started yet and starts a new game, on his own disc, with states of his own and no Change disc in his menu. (The menu's time of day, bottom left, and when the top screen says Claire's was saved are the real clock's: left out of the comparison.)",
    "state": "list",
    "golden": [
     "asked",
@@ -1736,6 +1736,12 @@
      1970,
      460,
      2040
+    ],
+    [
+     700,
+     890,
+     1220,
+     960
     ]
    ]
   },
