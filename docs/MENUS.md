@@ -606,8 +606,8 @@ what everyone did. On the top screen, black on the other:
 | Never | with **Easter Eggs** off (Look and Feel > Menus, on by default): the code does nothing then either |
 
 On the page the arrows go on moving the selection; after the eight, that one
-B and that one A are held back. Another button, or a second without the next
-one, and the code is off: a B held back then closes the page after all. The
+B and that one A wait for the next button, however long it takes. Another
+button than the code's and it's off: the B closes the page after all. The
 device's Back, HOME and the hint pill's Back are never held back.
 
 Any button or touch, from the television on, skips straight to the game,

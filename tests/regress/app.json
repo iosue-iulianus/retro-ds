@@ -622,9 +622,9 @@
     "+2 -",
     "+3 B",
     "+2 -",
-    "+3 A",
+    "+150 A",
     "+2 -",
-    "+3 START",
+    "+150 START",
     "+2 -",
     "+131 SHOT:lit",
     "+27 SHOT:television",
@@ -635,7 +635,7 @@
     "+78 SHOT:wiping",
     "+60 SHOT:game"
    ],
-   "expect": "#268, blow on the cartridge, by its code on a Super Nintendo game's page (Up Up Down Down Left Right Left Right B A START; the page stays open through the B and the A) with a made-up blow 2 s after the microphone opens. At lit, the console as at any start; at television, a dim gray blue glow, no console, no logo; at words, the cartridge, its label to the player, and above it in the glass pill, exactly: The game won't start. Blow on the cartridge; A Skip at the bottom right. At blown, it lies low, its gold contacts to the player, the words gone; at rising, it stands up again in the air and the console comes up to it from the bottom; at in, the cartridge going into its slot, RetroDS's logo back; at wiping, the red band. The other screen is black throughout.",
+   "expect": "#268, blow on the cartridge, by its code on a Super Nintendo game's page (Up Up Down Down Left Right Left Right B A START, the A and the START each two and a half seconds late: the page stays open through the B and the A) with a made-up blow 2 s after the microphone opens. At lit, the console as at any start; at television, a dim gray blue glow, no console, no logo; at words, the cartridge, its label to the player, and above it in the glass pill, exactly: The game won't start. Blow on the cartridge; A Skip at the bottom right. At blown, it lies low, its gold contacts to the player, the words gone; at rising, it stands up again in the air and the console comes up to it from the bottom; at in, the cartridge going into its slot, RetroDS's logo back; at wiping, the red band. The other screen is black throughout.",
    "checks": [
     {
      "type": "log",
@@ -988,7 +988,7 @@
    "script": [
     "30 A",
     "+1 -",
-    "+40 UP",
+    "+3 UP",
     "+2 -",
     "+3 UP",
     "+2 -",
@@ -1006,7 +1006,9 @@
     "+2 -",
     "+3 B",
     "+2 -",
-    "+20 SHOT:held",
+    "+120 SHOT:held",
+    "+4 X",
+    "+1 -",
     "+60 SHOT:list",
     "+20 A",
     "+1 -",
@@ -1017,8 +1019,6 @@
     "+3 -",
     "+3 DOWN",
     "+3 -",
-    "+3 DOWN",
-    "+3 -",
     "+3 LEFT",
     "+3 -",
     "+3 RIGHT",
@@ -1029,15 +1029,13 @@
     "+3 -",
     "+3 B",
     "+3 -",
-    "+3 X",
-    "+3 -",
-    "+40 SHOT:again"
+    "+60 SHOT:closed"
    ],
-   "expect": "#268, the code left off on a game's page. At held, the B after the eight arrows hasn't closed the page yet; a second later, at list, it has, and the game list is back. Again with X in place of the A: the page closes at once, at again.",
+   "expect": "#268, the code left off on a game's page, its first arrow pressed as the page still opens. The B after the eight arrows waits: at held, two seconds later, the page is still there. X in place of the A: the B closes it, at list. After a wrong row of arrows (one Down) B closes the page at once, as ever: at closed, the game list.",
    "checks": [
     {
      "type": "log",
-     "what": "the held B closes the page after all, both times",
+     "what": "the B closes the page, both times",
      "match": "game page: opening\\n(.|\\n)*?game page: closing(.|\\n)*?game page: opening(.|\\n)*?game page: closing"
     },
     {

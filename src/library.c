@@ -7504,9 +7504,12 @@ static void draw_page_anim(int ls) {
 	gamepage_motion(NULL);
 }
 
+static int codeAt; /* how far the code is (page_code) */
+
 /* the page opens for the selected game, or closes */
 static void page_toggle(Config* cfg, int ls, int sel, int scroll) {
 	bool open = !pageShown;
+	codeAt = 0;
 	if (open) {
 		page_open_for(cfg, sel);
 		/* the list as it is, kept (the selected game's key not in it: it grows into Continue's) */
@@ -7774,36 +7777,34 @@ static bool ask_discs(Config* cfg, int game, int scroll) {
  * achievements: Up and Down a row (held, it repeats), L1 / R1 a screenful, B back. */
 /* The code (#268, blow.h): Up Up Down Down Left Right Left Right B A START on a
  * Super Nintendo game's page starts it, with the cartridge to blow on. The arrows
- * go on moving; after them that one B, and then that one A, are held back until
- * it's clear they're the code's: another button, or a second without the next,
- * and a held B closes the page after all. */
-enum { CODE_NO, CODE_HOLD /* this press isn't the page's */, CODE_BACK /* a held B's turn */, CODE_GO };
-static int codeAt;
-static Uint32 codeWhen;
+ * go on moving; after all eight, that one B and then that one A wait for the next
+ * button, however long it takes (a second was too short in the hand: the owner,
+ * Dec 28, 2026). Another button than the code's, and the B closes the page. */
+enum { CODE_NO, CODE_HOLD /* this press isn't the page's */, CODE_BACK /* the B's turn after all */, CODE_GO };
 static int page_code(const Config* cfg) {
 	static const int code[] = { B_UP, B_UP, B_DOWN, B_DOWN, B_LEFT, B_RIGHT, B_LEFT, B_RIGHT, B_B, B_A, B_START };
 	const System* s = pageGame >= 0 && pageGame < nGames ? system_for_path(games[pageGame].path) : NULL;
 	if (!cfg->easterEggs || !s || s->id != SYS_SNES) return codeAt = 0, CODE_NO;
-	int b = -1, n = 0, was = codeAt;
-	for (int i = 0; i < B_COUNT; ++i)
-		if (btn_pressed(i)) b = i, ++n;
-	Uint32 now = ui_clock_ms();
-	if (!n && (!was || now - codeWhen <= 1000)) return CODE_NO;
-	if (n == 1 && b == code[was]) {
-		codeWhen = now;
-		if (++codeAt < (int) SDL_arraysize(code)) return codeAt > 8 ? CODE_HOLD : CODE_NO;
-		codeAt = 0;
-		return CODE_GO;
+	int is = CODE_NO;
+	for (int b = 0; b < B_COUNT; ++b) {
+		if (!btn_pressed(b)) continue;
+		if (b == code[codeAt]) {
+			if (++codeAt == (int) SDL_arraysize(code)) return codeAt = 0, CODE_GO;
+			if (codeAt > 8) is = CODE_HOLD;
+			continue;
+		}
+		bool held = codeAt > 8;
+		codeAt = b == B_UP ? (codeAt == 2 ? 2 : 1) : 0; /* (the start of another) */
+		if (held) return codeAt = 0, CODE_BACK;
 	}
-	codeWhen = now;
-	codeAt = n == 1 && b == B_UP ? (was == 2 ? 2 : 1) : 0; /* (the start of another) */
-	return was > 8 ? CODE_BACK : CODE_NO;
+	return is;
 }
 
 static bool galleryAsk; /* X pressed once on the one chosen: "Delete?" */
 static bool page_input(Config* cfg, int ls, int sel, int scroll) {
 	Pointer p;
 	if (pageAnim.dir) {
+		if (pageAnim.dir > 0) page_code(cfg); /* (quick fingers: from the moment it's opened) */
 		while (ui_next_pointer(&p)) {
 		}
 		return false;

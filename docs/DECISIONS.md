@@ -573,7 +573,7 @@ The menus as they are today are `docs/MENUS.md`; this is why.
   player (picked of three). Only blowing: no scratched disc ("doesn't make too
   much sense"), no wiping, no cotton swab. It waits 6 seconds. The switch is
   **Easter Eggs**, on by default, and Up Up Down Down Left Right Left Right B A
-  START on a game's page brings it on purpose.
+  START on a game's page brings it on purpose, however slowly it's pressed.
 - **The microphone's four rules** (Dec 28, 2026, #268), "we absolutely must get
   this right": "No saved recordings whatsoever on the device"; "Recording
   cleared out of memory when finished"; "mics are disabled any other time in
