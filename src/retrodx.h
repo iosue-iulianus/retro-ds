@@ -110,10 +110,9 @@ typedef enum {
 RetrodxStatus retrodx_status(const Config* cfg);
 const char* retrodx_status_text(RetrodxStatus st); /* (N_ words: tr() them) */
 
-/* NFL 2K5 chosen on the list (A): RetroDX's launch animation on the top
- * screen (#130), then the one-time setup on the list's screen (ls) if
- * there's anything to set or install, then the handoff (setup, then
- * launch). Every later start: the animation, straight into the game. */
+/* NFL 2K5 chosen on the list (A): the one-time setup on the list's screen
+ * (ls) if there's anything to set or install, then the start animation and
+ * the handoff. Every later start: straight to the animation. */
 void retrodx_start(Config* cfg, const char* rom, int ls);
 /* A start is under way: the list hands its frames and its input to it */
 bool retrodx_active(void);
@@ -121,17 +120,21 @@ bool retrodx_active(void);
  * the input (the setup's page), then the drawing over the list's frame. */
 void retrodx_frame(Config* cfg);
 void retrodx_draw(const Config* cfg);
-/* RetroDS went to the background (RetroDX's window over it): the start is
- * over, the list is there when the player comes back */
-void retrodx_left(void);
-/* Before the launch, the band across in RetroDX's green (the owner, Dec 14,
- * 2026: as a game's start, the wipe only): the list draws the frame, plays it
- * (wipe_band_across), then retrodx_wiped (played: it was shown, so black
- * holds after; false: none, Off or a scripted run). retrodx_black: draw
- * black, not the animation's last frame, until RetroDX covers RetroDS. */
-bool retrodx_wipe_due(void);
-void retrodx_wiped(Config* cfg, bool played);
+/* Before the launch, the start animation, a game's as any other (#277: its
+ * console, its disc, the band): the list plays it (wipe_hand_over), then
+ * retrodx_animated (played: it was shown; false: none, Off or a scripted run).
+ * retrodx_black: draw black from its end until the player is back, so the list
+ * is never seen between the band and RetroDX, nor before the closing. */
+bool retrodx_animation_due(void);
+void retrodx_animated(Config* cfg, bool played);
 bool retrodx_black(void);
+/* RetroDS went to the background (RetroDX's window over it), and came back */
+void retrodx_left(void);
+void retrodx_returned(void);
+/* NFL 2K5 was closed and the player is back: true once, the closing is to be
+ * played. (RetroDX runs in RetroDS's task: RetroDS is only seen again once
+ * RetroDX has closed. Not after a start that was given up in a moment.) */
+bool retrodx_closed(void);
 
 /* ---- Settings > Integrations > RetroDX (Beta) (the owner, Dec 14, 2026): its
  * rows, "@rdx_*": RetroDX (its status; A installs it, or opens it), Resolution

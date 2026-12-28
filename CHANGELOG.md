@@ -14,6 +14,11 @@ on [GBA DS's GitHub](https://github.com/kyannon/gba-ds)).
   the disc or cartridge out, and the console spins away to the game list,
   which you can use meanwhile (a button skips the rest). Game start animation
   off means none of it.
+- **NFL 2K5 starts in an Xbox** (#277), the chrome X shown in 2000: its disc
+  goes down into the top right arm, the core lights green, and the green band
+  hands over to RetroDX. Close the game and the disc comes back out. It takes
+  the place of RetroDX's painted logo, and follows Game start animation as
+  every other game does.
 - **Easter Eggs** (#268): once in a while, a Super Nintendo game may need a
   little help to start. Any button skips it, and Settings > Look and Feel >
   Easter Eggs turns it off. It's why Android now lists the **microphone**

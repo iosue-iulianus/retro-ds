@@ -377,15 +377,6 @@ has no microphone: `RETRODS_BLOW_MIC` gives it a made-up one: `allowed`,
 `blow@2` or `talk@0.5` (seconds after it opens). `app-blow*`; the listening
 itself is `make test-mic`, its rules `tools/mic_check.py`.
 
-**RetroDX's launch animation** (#130): with `game_start_animation_test` on,
-`RETRODS_RETRODX_LAUNCH=1` plays it for any game started from the list,
-which doesn't start: the animation, then `retrodx: (test) handed over, back
-to the list`, as when RetroDX closes. So `look` and the suite reach it
-without NFL 2K5 in the list (`app-retrodx-launch-*`; RetroDS logo size
-shows with SteamGridDB on: `steamgriddb=1`, `steamgriddb_key=offlinetestkey1`,
-no art needed). The log gives where the logo glides from and when the paint
-is done.
-
 ## A case
 
 ```json
@@ -634,11 +625,14 @@ seven-colours rule then has nothing to compare.
 an Xbox folder of its own with a stand-in disc (`tools/xbox_disc.py`: only
 what RetroDS reads, NFL 2K5's title ID, no game data). RetroDX isn't
 there, so it's stood in for: `RETRODS_TEST_RETRODX="version installedAt"`
-(`"0 0"`: not installed), `RETRODS_TEST_RETRODX_SETUP` its answer to the
+(`"0 0"`: not installed), `RETRODS_TEST_RETRODX_PLAYED=ms` closes it
+so long after it came to the front (the closing, #277), `RETRODS_TEST_RETRODX_SETUP` its answer to the
 setup (RetrodxBridge's fields joined by `|`; default applied, 3x),
 `RETRODS_DEVICE="maker|model|chip"` the device, `RETRODS_TEST_XBOX_STYLE=1/0`
 the Duo's controller style. Nothing is downloaded; every request is
 logged (`retrodx: request ...`), and the `app-retrodx-*` cases check them.
+A Duo run with `--env RETRODS_TEST_RETRODX=...` has the same stand-in: the RetroDX on
+the Duo is never opened (without it, a started NFL 2K5 opens the real one).
 
 The 14 pictures of each page, side by side, are in
 `build/themes/sheets/<page>.png`, the findings in `build/themes/report.txt`.

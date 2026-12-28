@@ -12,7 +12,6 @@
 #include "consoles.h"
 #include "console_launch.h"
 #include "gamepic.h"
-#include "retrodx_launch.h"
 #include "wipe.h"
 #include "menus.h"
 #include "emu.h"
@@ -781,8 +780,14 @@ static void scan_siblings(Config* cfg, const char* d) {
 	}
 }
 
-/* (behind the band before RetroDX: black, #128) */
+/* (behind the band before RetroDX, and until it's closed: black, #128) */
 static void draw_black(void) {}
+
+/* RetroDS is back in front (Android) */
+static void on_front(void) {
+	update_auto_check();
+	retrodx_returned();
+}
 
 /* NFL 2K5 in the Xbox games folder (#128): its own entry, played in RetroDX */
 static void add_xbox(void* ud, const char* path, const char* name, const char* code) {
@@ -1106,7 +1111,7 @@ static void free_brand(void) {
  * animation draws it itself, gliding from here.) */
 static void draw_list_logo(int scr, int console, bool light, SDL_Rect at) {
 	wipe_brand_at(scr, at, console);
-	if (!rdx_launch_brand_hidden()) console_logo_draw(scr, console, light, at, wipe_brand_bare(), 255);
+	console_logo_draw(scr, console, light, at, wipe_brand_bare(), 255);
 }
 
 /* Draws built-in image `id` at height h with its top-left at x, y; returns the width drawn. */
@@ -2401,7 +2406,7 @@ static void draw_preview_art(Config* cfg, int scr, int sel) {
 				SDL_Surface* s = console_logo_surface(c, false, bare);
 				if (s) art_set(p, s, true);
 			}
-			if (art_ready(p) && !rdx_launch_brand_hidden()) /* (#130: it glides from here, drawn by the animation) */
+			if (art_ready(p))
 				draw_shaded(scr, p, console_logo_rect(c, at), (int) px, alpha_of(pass ? k : 1 - k));
 		}
 		brandBottom = y + h;
@@ -8041,7 +8046,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 	}
 	if (setup_due(cfg)) setup_go(cfg, cfg->setupStep); /* (a fresh install's first start, or asked for: #81) */
 	update_auto_check(); /* in the background, at most every ten minutes (update.c) */
-	ui_on_foreground(update_auto_check); /* and when RetroDS comes back to the front (a game sets its own) */
+	ui_on_foreground(on_front); /* and when RetroDS comes back to the front (a game sets its own) */
 	ui_on_background(retrodx_left); /* (NFL 2K5 started in RetroDX: its window over RetroDS, #128) */
 	retrodx_update_check(cfg); /* (a newer RetroDX, for players who have it: #128) */
 #ifdef RETRODS_UPDATES
@@ -8105,23 +8110,10 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 			SDL_Delay(15);
 			continue;
 		}
-		if (!retrodx_active() && rdx_launch_active() && !rdx_launch_snapshot_due()) {
-			/* #130: RetroDX's launch animation in place of the list (nothing
-			 * pressed meanwhile counts). Over, in the test (rdx_launch_test):
-			 * no RetroDX to hand over to, so back to the list, as when RetroDX
-			 * closes; #128 hands over here. */
-			Pointer p;
-			while (ui_next_pointer(&p)) {
-			}
-			if (!rdx_launch_done()) {
-				ui_clear();
-				rdx_launch_draw();
-				list_present();
-				wipe_pace();
-				continue;
-			}
-			fprintf(stderr, "retrodx: (test) handed over, back to the list\n");
-			rdx_launch_stop();
+		if (retrodx_closed()) {
+			/* back from NFL 2K5: its start undone, over black (its last picture is RetroDX's: #277) */
+			ui_clear();
+			wipe_close(cfg);
 		}
 		/* The first time games are listed, their logos and map borders are
 		 * pulled out of the ROMs in the background, the ones on screen
@@ -8168,35 +8160,36 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 		}
 
 		if (retrodx_active()) {
-			/* NFL 2K5 starting in RetroDX (#128): the animation on the top screen, the one-time
-			 * setup on the list's, then the handoff */
+			/* NFL 2K5 starting in RetroDX (#128): the one-time setup on the list's screen, its
+			 * console as any game's (#277), then the handoff */
 			retrodx_frame(cfg);
 			pressed = false;
 			ui_clear();
-			if (retrodx_black()) {
-				/* (wiped away: black until RetroDX's window covers RetroDS) */
-			} else if (rdx_launch_active() && !rdx_launch_snapshot_due()) {
-				rdx_launch_draw(); /* (the top screen, and the list as it was kept on the bottom) */
-			} else {
+			if (retrodx_animation_due()) {
+				ListGeom lg = list_geom(ls);
+				wipe_from_key(ls, tile_rect(&lg, sel, scroll));
+				wipe_start_code(cfg, games[sel].path, games[sel].code, true);
+				bool played = wipe_active();
+				if (played) {
+					gamepic_pause(true);
+					listKeyBare = wipe_key_out();
+					draw_list(cfg, ls, sel, scroll);
+					listKeyBare = false;
+					if (nScreens > 1) draw_preview(cfg, ui_other_screen(), sel);
+					wipe_snapshot();
+					wipe_hand_over(draw_black);
+					gamepic_pause(false);
+				}
+				retrodx_animated(cfg, played);
+				ui_clear();
+			}
+			if (!retrodx_black()) {
 				draw_list(cfg, ls, sel, scroll);
 				if (nScreens > 1) draw_preview(cfg, ui_other_screen(), sel);
-				if (rdx_launch_snapshot_due()) {
-					/* (#130: the list as the animation starts from it; its first frame in its place) */
-					rdx_launch_snapshot();
-					ui_clear();
-					rdx_launch_draw();
-				}
-			}
-			retrodx_draw(cfg); /* (the one-time setup, over the kept list on the bottom screen) */
-			if (retrodx_wipe_due()) {
-				/* the band across, in RetroDX's green, black behind it, then the launch (#128) */
-				bool played = wipe_band_across(cfg, draw_black, "retrodx: the band wipes the start away, then RetroDX");
-				retrodx_wiped(cfg, played);
-				continue;
+				retrodx_draw(cfg);
 			}
 			list_present();
-			if (rdx_launch_active()) wipe_pace();
-			else SDL_Delay(15);
+			SDL_Delay(15);
 			continue;
 		}
 
@@ -8688,9 +8681,8 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 		}
 
 		if (openFor >= 0) {
-			/* (NFL 2K5 plays in RetroDX and has no page: A starts it, as X; the launch animation's
-			 * test hook too, whose cases press A) */
-			if (retrodx_code(games[openFor].code) || rdx_launch_test(cfg)) chosen = openFor, pageStartItem = -1;
+			/* (NFL 2K5 plays in RetroDX and has no page: A starts it, as X) */
+			if (retrodx_code(games[openFor].code)) chosen = openFor, pageStartItem = -1;
 			else page_toggle(cfg, ls, openFor, scroll);
 		}
 	started:
@@ -8699,6 +8691,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 			FILE* lf = fopen(lastFile, "w");
 			if (lf) fprintf(lf, "%s\n", games[chosen].path), fclose(lf);
 			retrodx_start(cfg, games[chosen].path, ls);
+			sel = chosen;
 			chosen = -1;
 			continue;
 		}
@@ -8707,13 +8700,6 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 			chosen = -1, pageStartItem = -1;
 			cfg->loadState[0] = 0;
 			continue;
-		}
-		if (chosen >= 0 && rdx_launch_test(cfg)) {
-			/* (#130: RetroDX's launch animation for this game, which doesn't
-			 * start: look and the suite reach it without NFL 2K5 in the list) */
-			if (rdx_launch_start(cfg)) fprintf(stderr, "retrodx: (test) the launch animation for %s\n", games[chosen].name);
-			else fprintf(stderr, "retrodx: (test) no launch animation (Game start animation is Off): handed over at once\n");
-			chosen = -1;
 		}
 		if (chosen >= 0) {
 			/* (#170: the band leaves from the key the game was started with: the page's, or the
@@ -8785,14 +8771,8 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 		list_mark(LP_TOP);
 		if (wipe_snapshot_due()) wipe_snapshot(); /* (#95: the list as the band leaves it) */
 		wipe_draw_over_list();                    /* (#95: a game just closed: the band going back) */
-		if (rdx_launch_snapshot_due()) {
-			/* (#130: the list as RetroDX's launch animation starts from it; its first frame in its place) */
-			rdx_launch_snapshot();
-			ui_clear();
-			rdx_launch_draw();
-		}
 		list_present();
-		if (wipe_active() || rdx_launch_active()) wipe_pace();
+		if (wipe_active()) wipe_pace();
 		else list_wait();
 		list_mark(LP_WAIT);
 	}

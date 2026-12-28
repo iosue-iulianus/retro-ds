@@ -4,7 +4,6 @@
 #include "i18n.h"
 #include "json.h"
 #include "paths.h"
-#include "retrodx_launch.h"
 #include "sha256.h"
 #include "textfont.h"
 #include "ui.h"
@@ -350,14 +349,14 @@ enum { DRV_RECOMMENDED, DRV_FILE, DRV_SYSTEM };
 
 typedef enum {
 	PH_IDLE,
-	PH_ANIM,     /* the animation, before the handoff or the setup */
 	PH_PAGES,    /* the setup's pages on the list's screen */
 	PH_FETCH,    /* the release list, then the APK, downloading (PG_INSTALL) */
 	PH_INSTALL,  /* Android's installer asking, then installing */
 	PH_DRIVER,   /* the recommended driver downloading */
 	PH_SETUP,    /* the setup sent; RetroDX's answer awaited */
-	PH_WIPE,     /* the band across, in green, before the launch (the list plays it: retrodx_wipe_due) */
+	PH_ANIM,     /* the start animation, before the launch (the list plays it: retrodx_animation_due) */
 	PH_LAUNCHED, /* the launch sent: until RetroDX's window covers RetroDS */
+	PH_AWAY,     /* RetroDX is in front, until the player is back */
 } Phase;
 
 static struct {
@@ -380,7 +379,9 @@ static struct {
 	bool retry;      /* PG_WORK: Try again sends the setup again */
 	long long installedAt; /* RetroDX's firstInstallTime when asked */
 	Uint32 launchedAt;
-	bool black;      /* the band has wiped the screens: black until RetroDX covers RetroDS */
+	bool black;      /* the band has wiped the screens: black until the player is back */
+	bool closed;     /* back from the game: its closing is to be played */
+	Uint32 leftAt;
 	/* Settings > Integrations > RetroDX (#128): the same work, from its rows, with no start under way */
 	bool fromSettings;   /* the work under way is the rows' (install, a resolution or driver applied) */
 	bool keepDriver;     /* a setup that leaves the driver as it is */
@@ -406,6 +407,16 @@ static const char* package(const Config* cfg) {
 
 /* ------------------------------------------------------------ the bridge (Java; a stand-in off Android) */
 
+/* the tests' stand-in for RetroDX's package (RETRODS_TEST_RETRODX): off Android always, and in
+ * a test run on the Duo that says so, which then never opens the player's RetroDX (#277) */
+static bool stand_in(void) {
+#ifdef __ANDROID__
+	return getenv("RETRODS_TEST_RETRODX") != NULL;
+#else
+	return true;
+#endif
+}
+
 /* A request to RetrodxBridge (lines joined by '\n'); out: its reply */
 static bool bridge(const char* req, char* out, size_t n) {
 	char shown[300];
@@ -415,9 +426,8 @@ static bool bridge(const char* req, char* out, size_t n) {
 	}
 	if (strncmp(req, "info\n", 5) != 0) fprintf(stderr, "retrodx: request %s\n", shown); /* (info: asked as the list draws) */
 #ifdef __ANDROID__
-	return android_retrodx(req, out, n);
-#else
-	/* the tests' stand-in for RetroDX's package (RETRODS_TEST_RETRODX) */
+	if (!stand_in()) return android_retrodx(req, out, n);
+#endif
 	out[0] = 0;
 	if (!strncmp(req, "info\n", 5)) {
 		const char* e = getenv("RETRODS_TEST_RETRODX");
@@ -428,14 +438,13 @@ static bool bridge(const char* req, char* out, size_t n) {
 		snprintf(out, n, "app"); /* (the stand-in RetroDX has no SETTINGS action yet) */
 	}
 	return true;
-#endif
 }
 
 /* A later answer (the setup's, a picked file), or false */
 static bool bridge_answer(char* out, size_t n) {
 #ifdef __ANDROID__
-	return android_take_retrodx_answer(out, n);
-#else
+	if (!stand_in()) return android_take_retrodx_answer(out, n);
+#endif
 	if (R.phase != PH_SETUP) return false;
 	/* the stand-in RetroDX answers at once: applied, unless the test says otherwise */
 	const char* e = getenv("RETRODS_TEST_RETRODX_SETUP");
@@ -446,7 +455,6 @@ static bool bridge_answer(char* out, size_t n) {
 	}
 	snprintf(out, n, "%s", a);
 	return true;
-#endif
 }
 
 static long long infoCode; /* (RetroDX's version code, as the last info read it) */
@@ -548,26 +556,6 @@ RetrodxStatus retrodx_status(const Config* cfg) {
 
 const char* retrodx_status_text(RetrodxStatus st) {
 	return st == RETRODX_READY ? N_("Ready") : st == RETRODX_NEEDS_SETUP ? N_("Needs setting up") : N_("Not installed");
-}
-
-/* ------------------------------------------------------------ RetroDX's launch animation (#130) */
-
-/* #130's interface (retrodx_launch.h): started in place of the band, the
- * finished logo held on the top screen while the setup runs on the bottom
- * one, the handoff by the end of the paint at the latest, its last frame
- * drawn until RetroDX's window covers RetroDS (retrodx_left). The list
- * draws it (library.c). Game start animation Off: none, straight on. */
-static bool anim_start(Config* cfg) {
-	return rdx_launch_start(cfg);
-}
-static void anim_hold(bool on) {
-	if (rdx_launch_active()) rdx_launch_hold(on);
-}
-static bool anim_painted(void) {
-	return !rdx_launch_active() || rdx_launch_painted();
-}
-static void anim_stop(void) {
-	if (rdx_launch_active()) rdx_launch_stop();
 }
 
 /* ------------------------------------------------------------ the downloads */
@@ -746,13 +734,11 @@ static int driver_thread(void* ud) {
 	char hex[65];
 	/* (already here and right: kept) */
 	bool have = stat(path, &st) == 0 && st.st_size == d->size && sha256_file_hex(path, hex) && !strcasecmp(hex, d->sha256);
-#ifndef __ANDROID__
 	if (getenv("RETRODS_TEST_RETRODX")) {
 		/* (the tests' stand-in RetroDX: nothing downloaded) */
 		fprintf(stderr, "retrodx: would download %s\n", d->url);
 		have = true;
 	}
-#endif
 	if (!have && !download_checked(d->url, path, d->size, d->sha256)) return 0;
 	SDL_LockMutex(R.lock);
 	snprintf(R.workPath, sizeof(R.workPath), "%s", path);
@@ -798,7 +784,6 @@ static void work_failed(const char* text) {
 
 static void finish(Config* cfg, const char* why) {
 	fprintf(stderr, "retrodx: start over (%s)\n", why);
-	anim_stop();
 	R.phase = PH_IDLE;
 }
 
@@ -822,10 +807,10 @@ static int page_now(void) {
 	return R.pages[R.page];
 }
 
-/* the band first (the list plays it, then calls retrodx_wiped), then the launch */
+/* the animation first (the list plays it, then calls retrodx_animated), then the launch */
 static void launch(Config* cfg) {
-	anim_hold(false); /* (the setup done: the animation may end) */
-	R.phase = PH_WIPE;
+	(void) cfg;
+	R.phase = PH_ANIM;
 }
 
 static void send_launch(Config* cfg) {
@@ -836,7 +821,6 @@ static void send_launch(Config* cfg) {
 		snprintf(line, sizeof(line), tr("RetroDX didn't start: %s."), out[0] ? out : "no answer");
 		set_msg(true, line);
 		R.phase = PH_PAGES, R.page = R.nPages, R.retry = false; /* (PG_WORK, the reason on it) */
-		anim_hold(true);
 		return;
 	}
 	R.phase = PH_LAUNCHED;
@@ -988,34 +972,43 @@ void retrodx_start(Config* cfg, const char* rom, int ls) {
 		/* (the tests never install over the owner's RetroDX) */
 		set_msg(true, "Test: install RetroDX's debug build by hand (retrodx_debug_test).");
 	}
-	bool anim = anim_start(cfg);
-	if (R.nPages) anim_hold(true);
-	R.phase = anim ? PH_ANIM : (R.nPages ? PH_PAGES : PH_ANIM);
+	R.phase = R.nPages ? PH_PAGES : PH_ANIM;
 }
 
 bool retrodx_active(void) {
 	return R.phase != PH_IDLE && !R.fromSettings; /* (the rows' work goes on behind Settings) */
 }
 
-bool retrodx_wipe_due(void) {
-	return R.phase == PH_WIPE;
+bool retrodx_animation_due(void) {
+	return R.phase == PH_ANIM;
 }
 
-void retrodx_wiped(Config* cfg, bool played) {
+void retrodx_animated(Config* cfg, bool played) {
 	R.black = played;
 	send_launch(cfg);
 }
 
 bool retrodx_black(void) {
-	return R.black && R.phase == PH_LAUNCHED;
+	return R.black && (R.phase == PH_LAUNCHED || R.phase == PH_AWAY);
 }
 
 void retrodx_left(void) {
-	if (R.phase == PH_LAUNCHED) {
-		fprintf(stderr, "retrodx: RetroDX is in front\n");
-		anim_stop();
-		R.phase = PH_IDLE;
-	}
+	if (R.phase != PH_LAUNCHED) return;
+	fprintf(stderr, "retrodx: RetroDX is in front\n");
+	R.phase = PH_AWAY, R.leftAt = ui_clock_ms();
+}
+
+void retrodx_returned(void) {
+	if (R.phase != PH_AWAY) return;
+	Uint32 away = ui_clock_ms() - R.leftAt;
+	R.phase = PH_IDLE, R.closed = away >= 2000;
+	fprintf(stderr, "retrodx: back after %.1f s%s\n", away / 1000.0, R.closed ? ", NFL 2K5 closed" : "");
+}
+
+bool retrodx_closed(void) {
+	bool was = R.closed;
+	R.closed = false;
+	return was;
 }
 
 /* ------------------------------------------------------------ the setup's page */
@@ -1115,8 +1108,8 @@ static SDL_Rect row_rect(const Geom* g, int y0, int i) {
 static void default_sel(void);
 
 void retrodx_draw(const Config* cfg) {
-	/* (the band wipes RetroDX's logo and the kept game list away, never a setup page: the owner, Dec 14, 2026) */
-	if (R.phase == PH_IDLE || R.phase == PH_ANIM || R.phase == PH_WIPE || R.phase == PH_LAUNCHED) return;
+	/* (the start animation is over the game list, never a setup page: the owner, Dec 14, 2026) */
+	if (R.phase == PH_IDLE || R.phase == PH_ANIM || R.phase == PH_LAUNCHED || R.phase == PH_AWAY) return;
 	int scr = R.ls < nScreens ? R.ls : 0;
 	Geom g = geom(scr);
 	int px = g.px, pg = page_now();
@@ -1414,17 +1407,17 @@ void retrodx_frame(Config* cfg) {
 		}
 	}
 	switch (R.phase) {
-	case PH_ANIM:
-		/* the animation: the setup once the paint is done; else the handoff, by the paint's end at the latest */
-		if (R.nPages && anim_painted()) R.phase = PH_PAGES;
-		else if (!R.nPages && anim_painted()) launch(cfg);
-		break;
 	case PH_PAGES:
 		input(cfg);
 		break;
 	case PH_LAUNCHED:
 		/* (held until RetroDX's window covers RetroDS: retrodx_left; a launch that never came, after 8 s) */
 		if (ui_clock_ms() - R.launchedAt > 8000) finish(cfg, "RetroDX didn't come to the front");
+		/* (the tests' stand-in: in front after half a second, closed after so many ms) */
+		else if (stand_in() && getenv("RETRODS_TEST_RETRODX_PLAYED") && ui_clock_ms() - R.launchedAt > 500) retrodx_left();
+		break;
+	case PH_AWAY:
+		if (stand_in() && getenv("RETRODS_TEST_RETRODX_PLAYED") && ui_clock_ms() - R.leftAt >= (Uint32) atoi(getenv("RETRODS_TEST_RETRODX_PLAYED"))) retrodx_returned();
 		break;
 	default:
 		break;

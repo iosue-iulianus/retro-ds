@@ -10,6 +10,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <strings.h>
 #include <sys/stat.h>
 #include <unistd.h>
 
@@ -102,6 +103,8 @@ static const unsigned char* row_at(uint64_t key, int release) {
 
 /* the system a game is for, as the table and the art folder call it; NULL: another */
 static const char* system_of(const char* path) {
+	const char* dot = strrchr(path, '.');
+	if (dot && (!strcasecmp(dot, ".iso") || !strcasecmp(dot, ".xiso"))) return "xbox"; /* (NFL 2K5, played in RetroDX: #277) */
 	const System* sys = system_for_path(path);
 	return !sys ? NULL : sys->id == SYS_SNES ? "snes" : sys->id == SYS_PSX ? "psx" : sys->id == SYS_DC ? "dreamcast" : NULL;
 }
@@ -111,7 +114,8 @@ bool gamepic_picture(const char* path, char* out, size_t n) {
 	const char* id = system_of(path);
 	if (!id) return false;
 	char p[1100];
-	snprintf(p, sizeof p, "%s", path);
+	/* (the one Xbox game there is is found by its disc, whatever its file is called) */
+	snprintf(p, sizeof p, "%s", strcmp(id, "xbox") ? path : "ESPN NFL 2K5.iso");
 	for (int up = 0; up < 2; ++up) {
 		char* slash = strrchr(p, '/');
 		char* file = slash ? slash + 1 : p;

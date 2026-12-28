@@ -5,6 +5,10 @@ ship and quick to load: from about 150 MB of models to a few MB for all three.
     tools/make_consoles.py --kit FOLDER     the folder with dreamcast.glb, playstation.glb
                                             and super-nintendo-us.glb (the workspace's
                                             ui-mockups/disc-start-267/kit)
+    tools/make_consoles.py --xbox GLB --loft HDR
+                                            the Xbox and the room its chrome reflects (#277): the
+                                            workspace's system-3d-models/xbox_2000_prototype.glb and
+                                            ui-mockups/xbox-model/source/hdr/photo_studio_loft_hall.hdr
     tools/make_consoles.py --check          the baked files read back: their parts and sizes
 
 The models are other people's (CC BY 4.0, CREDITS says whose), changed as the owner
@@ -20,10 +24,12 @@ block, the block, then the pictures as WebP. In the block:
               i32 base, orm, normal, kind
               (a picture's number or -1; color in linear light; coat: a clear coat's strength;
               shade: how much of the orm's red, the corners' shade, counts; kind 1: the game's
-              own picture goes here, 2: the power light, 3: the label's fold)
+              own picture goes here, 2: the power light, 3: the label's fold, 4: the Xbox's core, its
+              normal picture the core lit, 5: worn metal, its normal picture WORN times too strong)
     draw      u32 part, material, first index, how many
     vertex    i16 pos[3] (of 32767 = 2 units, from its part's pivot), i16 0;
               i8 normal[4]; i8 tangent[4] (w: which way the bitangent goes); u16 uv[2]
+              (of 65535 = 2 pictures; the Xbox's 4)
     index     u16
 
 Everything is in the world's axes at rest: a console 2 across, its middle at 0, x right,
@@ -32,7 +38,8 @@ y up, z to the player.
 light.con is the room they're lit by (the kit's room.f32: three.js's RoomEnvironment, MIT):
 "RDSLIT1\0", u32 width, height, how many; that many pictures of the whole room, a row from
 up to down, a column round from -z by x, RGBM (the color x alpha x 16, linear), each as a
-surface of a roughness sees it: 0, 0.2, 0.4 ... 1.  Needs numpy and Pillow.
+surface of a roughness sees it: 0, 0.2, 0.4 ... 1.  loft.con is the Xbox's own, larger, of
+roughness 0, 0.1 ... 0.6 and a matt surface, as a zlib block: "RDSLIT2\0", the same three, u32 its length packed.  Needs numpy and Pillow.
 """
 import argparse
 import io
@@ -49,6 +56,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "assets", "consoles")
 MAGIC = b"RDSCON1\0"
 NAMES = ["dreamcast", "playstation", "super-nintendo-us"]
+XBOX = "xbox-prototype"
 PARTS = ["lid", "disc-spin", "power", "light", "cartridge"]   # (what moves; the rest is "body", but for "open")
 # the button that opens the lid or lifts the cartridge out: its node, and where it's one piece
 # of a larger one, the box round it (low corner, high corner)
@@ -282,13 +290,18 @@ def bake(kit, name):
         walk(r, np.eye(4), 0, 0)
     if name == "super-nintendo-us":
         contacts(parts, materials, groups)
+    return write(name, parts, materials, pictures, groups)
+
+
+def write(name, parts, materials, pictures, groups, pictures_wide=2):
+    """the file; pictures_wide: how many times a picture may repeat over a triangle"""
     verts, index, draws, first, tris = [], [], [], 0, 0
     for (part, mat), pieces in sorted(groups.items()):
         rows, tri = [], []
         base = 0
         for pos, nrm, uv, idx in pieces:
-            if uv[idx].max() > 2:
-                sys.exit("%s: a picture repeated past twice (%.2f)" % (name, uv.max()))
+            if uv[idx].max() > pictures_wide:
+                sys.exit("%s: a picture repeated past %d times (%.2f)" % (name, pictures_wide, uv.max()))
             t, w = tangents(pos, nrm, uv, idx)
             at = pos - parts[part][1]
             if np.abs(at).max() > SPAN:
@@ -298,7 +311,7 @@ def bake(kit, name):
             v["n"][:, :3] = np.round(nrm * 127)
             v["t"][:, :3] = np.round(t * 127)
             v["t"][:, 3] = w * 127
-            v["uv"] = np.round(np.clip(uv / 2, 0, 1) * 65535)
+            v["uv"] = np.round(np.clip(uv / pictures_wide, 0, 1) * 65535)
             rows.append(v)
             tri.append(idx + base)
             base += len(pos)
@@ -354,9 +367,234 @@ def light(kit):
         f.write(b"RDSLIT1\0" + struct.pack("<3I", w, h, levels) + rgbm.tobytes())
 
 
+# ---- the Xbox (#277): the prototype shown in 2000, the chrome X. The slot, the wear on the
+# chrome and the X in the core are ours, as the owner approved them on Dec 28, 2026 (the
+# workspace's ui-mockups/xbox-model/source/x.html, whose numbers these are)
+K = .105                                   # the model's units to ours: a console 2 across
+XBOX_TOP = 6.542 * K                       # the arms' flat ends
+SLOT = (6.49 * K, XBOX_TOP, 2 * K)         # the slot's middle, along the top right arm's end
+XBOX_DISC = 3.1 * K                        # the disc's radius
+WORN = 8                                   # the relief of the wear, so many times too strong in its picture (8 bits are few)
+RELIEF, STEP = .05, 4                      # how strong it is, over how many of the picture's pixels
+
+
+def as_webp(im, quality):
+    o = io.BytesIO()
+    im.convert("RGB").save(o, "WEBP", quality=quality, method=6)
+    return o.getvalue()
+
+
+def wear(im, chrome):
+    """the file's own wear (its roughness picture: brushing, scratches, smudges), strong enough
+    to see: how rough, and a slight relief"""
+    g = np.asarray(im.convert("RGB"))[..., 1].astype(float)
+    v = np.clip(g / 72 if chrome else (134 - g) / 86, 0, 1) ** (.9 if chrome else 1)
+    low = .05 if chrome else .1
+    rough = np.full(g.shape + (3,), 255.)
+    rough[..., 1] = 255 * (low + (.42 - low) * v)
+    slope = [(np.roll(v, -STEP // 2, axis) - np.roll(v, STEP // 2, axis)) * -RELIEF * WORN for axis in (1, 0)]
+    n = np.stack([-slope[0], slope[1], np.ones_like(v)], -1)   # (the picture's rows run down, its green up)
+    n /= np.linalg.norm(n, axis=2, keepdims=True)
+    return [Image.fromarray(np.uint8(np.round(a))) for a in (rough, n * 127.5 + 127.5)]
+
+
+def core(shine):
+    """the core's face again, with the retail logo's X behind the file's lettering (the file has it
+    upside down, as its corners take it): its color dark, how rough and metal, and lit"""
+    size = 1024
+    mask = np.asarray(shine.convert("RGB").resize((size, size), Image.LANCZOS))[..., 2].astype(float)
+    mask = Image.fromarray(np.uint8(np.clip((mask - 20) / 190, 0, 1) * 255))
+    yy, xx = np.mgrid[0:size, 0:size] + .5
+
+    def at(x, y):
+        return 512 + (x - 499) * 1.02, 512 - (y - 392) * 1.02
+
+    def flip(a):
+        return [(998 - q[0], q[1]) if len(q) == 2 else (998 - q[0], q[1], 998 - q[2], q[3]) for q in a]
+
+    def filled(a):
+        """a shape's mask: straight to a point, or bent past one to another"""
+        pts = [at(*a[0])]
+        for q in a[1:]:
+            if len(q) == 2:
+                pts.append(at(*q))
+            else:
+                p0, c, p1 = pts[-1], at(*q[:2]), at(*q[2:])
+                pts += [tuple((1 - t) ** 2 * p0[i] + 2 * t * (1 - t) * c[i] + t * t * p1[i] for i in (0, 1)) for t in np.linspace(0, 1, 25)[1:]]
+        big = Image.new("L", (size * 4, size * 4), 0)
+        ImageDraw.Draw(big).polygon([(x * 4, y * 4) for x, y in pts], fill=255)
+        return big.resize((size, size), Image.BOX)
+
+    arm = [(499, 250), (797, 108), (690, 232, 590, 326), (590, 479), (540, 440, 499, 402)]
+    leg = [(590, 356), (700, 515, 870, 673), (715, 585, 590, 479)]
+    top = [(499, 250), (797, 108), (753, 155), (620, 225, 499, 272)]
+    side = [(590, 340), (700, 500, 870, 673), (801, 630), (690, 490, 590, 356)]
+
+    def paint(im, light, middle, dark, edge):
+        def shape(a, x0, y0, x1, y1, c0, c1):
+            (ax, ay), (bx, by) = at(x0, y0), at(x1, y1)
+            t = np.clip(((xx - ax) * (bx - ax) + (yy - ay) * (by - ay)) / ((bx - ax) ** 2 + (by - ay) ** 2), 0, 1)[..., None]
+            im.paste(Image.fromarray(np.uint8(np.round(np.array(c0) * (1 - t) + np.array(c1) * t))), (0, 0), filled(a))
+        shape(flip(arm), 260, 160, 499, 430, light, middle)
+        shape(arm, 520, 270, 640, 400, dark, light)
+        shape(flip(leg), 420, 380, 250, 620, dark, light)
+        shape(leg, 590, 380, 760, 620, dark, light)
+        for a in (top, flip(top), side, flip(side)):
+            shape(a, 499, 250, 499, 680, edge, edge)
+
+    def letters(im, color, shadow=None):
+        if shadow:
+            soft = np.asarray(mask.filter(ImageFilter.GaussianBlur(4.5))) / 255.
+            im.paste(shadow, (0, 0), Image.fromarray(np.uint8((1 - (1 - soft) ** 4) * 255)))
+            im.paste(shadow, (0, 0), mask)
+        im.paste(color, (0, 0), mask)
+
+    dark = Image.new("RGB", (size, size), (18, 60, 0))
+    paint(dark, (96, 150, 30), (70, 125, 24), (30, 88, 12), (120, 160, 90))
+    letters(dark, (215, 222, 215), (6, 30, 0))
+    d = np.hypot(xx - 512, yy - 512) / 512
+    lit = Image.fromarray(np.uint8(np.round(np.stack([np.interp(d, (0, .55, 1), c) for c in ((0, 0, 8), (150, 120, 62), (28, 20, 0))], -1))))
+    paint(lit, (112, 176, 8), (78, 146, 10), (12, 92, 10), (138, 190, 50))
+    letters(lit, (255, 255, 255), (0, 52, 6))
+    skin = Image.new("RGB", (size, size), (255, 40, 0))
+    paint(skin, (255, 120, 0), (255, 120, 0), (255, 120, 0), (255, 70, 0))
+    letters(skin, (255, 70, 120))
+    return [im.resize((512, 512), Image.LANCZOS) for im in (dark, skin, lit)]
+
+
+def xbox(path):
+    j, blob = read_glb(path)
+
+    def image(i):
+        v = j["bufferViews"][j["images"][i]["bufferView"]]
+        at = v.get("byteOffset", 0)
+        return Image.open(io.BytesIO(blob[at:at + v["byteLength"]])).convert("RGB")
+
+    pictures = [as_webp(im, q) for im, q in zip(wear(image(0), True) + wear(image(1), False) + core(image(3)), (94, 94, 94, 94, 90, 85, 90))]
+    linear = [((v / 255 + .055) / 1.055) ** 2.4 for v in (0x8d, 0x90, 0x94)]
+    chrome = (.86, .88, .9, 1)
+    #            color, rough, metal, coat, coatRough, specular, shade; base, orm, normal, kind
+    materials = [(*chrome, 1, 1, 0, 0, 1, 0, -1, 0, 1, 5),                  # the chrome
+                 (*chrome, 1, 1, 0, 0, 1, 0, -1, 2, 3, 5),                  # the back and the vents
+                 (0, 0, 0, 1, .5, 1, 0, 0, 1, 0, -1, -1, -1, 0),            # inside
+                 (1, 1, 1, 1, 1, 1, 0, 0, 1, 0, 4, 5, 6, 4),                # the core
+                 (0, 0, 0, 1, .5, .5, 0, 0, 1, 0, -1, -1, -1, 0),           # (the carbon behind the vents, black: its weave isn't seen)
+                 (0, 0, 0, 1, 1, 0, 0, 0, 1, 0, -1, -1, -1, 0),             # the feet
+                 (*linear, 1, .35, 1, 0, 0, 1, 0, -1, -1, -1, 0),           # the slot's lip
+                 (.0006, .0006, .0006, 1, .6, 0, 0, 0, 1, 0, -1, -1, -1, 0),
+                 (1, 1, 1, 1, .5, 0, .25, .3, 1, 0, -1, -1, -1, 1),         # the disc's face
+                 (.62, .66, .64, 1, .18, 1, 0, 0, 1, 0, -1, -1, -1, 0)]     # its back and its rim
+    parts = [("body", np.zeros(3)), ("light", np.zeros(3)), ("disc-spin", np.array(SLOT))]
+    groups = {}
+    for i, m in enumerate(j["meshes"]):
+        q = m["primitives"][0]
+        assert q["material"] == i
+        pos, nrm, uv = (accessor(j, blob, q["attributes"][a]) for a in ("POSITION", "NORMAL", "TEXCOORD_0"))
+        turn = np.array([[0, 0, -1], [0, 1, 0], [1, 0, 0]])                 # (its front looks along x)
+        pos, nrm = pos @ turn.T * K, nrm @ turn.T
+        idx = accessor(j, blob, q["indices"]).astype(int).reshape(-1, 3).ravel()
+        uv = uv[idx] if i in (0, 1, 3) else np.zeros((len(idx), 2))
+        uv = (uv.reshape(-1, 3, 2) - np.floor(uv.reshape(-1, 3, 2).min(1, keepdims=True))).reshape(-1, 2)
+        # (a corner once for each place of the picture it has)
+        rows, back = np.unique(np.concatenate([pos[idx], nrm[idx], uv], 1), axis=0, return_inverse=True)
+        groups[(1 if i == 3 else 0, i)] = [(rows[:, :3], rows[:, 3:6], rows[:, 6:], back.reshape(-1, 3))]
+
+    def box(mat, size, at):
+        pos, nrm, idx = [], [], []
+        for axis in range(3):
+            for side in (-1, 1):
+                a, b = (axis + 1) % 3, (axis + 2) % 3
+                n = np.eye(3)[axis] * side
+                first = len(pos)
+                for s, t in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
+                    pos.append((n + np.eye(3)[a] * s + np.eye(3)[b] * t) * np.array(size) / 2 + at)
+                    nrm.append(n)
+                idx += [(first, first + 1, first + 2), (first, first + 2, first + 3)] if side > 0 else [(first, first + 2, first + 1), (first, first + 3, first + 2)]
+        groups[(0, mat)] = [(np.array(pos), np.array(nrm), np.zeros((len(pos), 2)), np.array(idx))]
+
+    x, y, z = SLOT
+    box(6, (6.75 * K, .012, .1), (x, y + .004, z))
+    box(7, (6.5 * K, .004, .032), (x, y + .0115, z))
+    # the disc, lying flat as the others' do, its picture's top away from the player
+    n, thick = 96, .012 * XBOX_DISC
+    a = np.arange(n + 1) / n * 2 * np.pi
+    ring = np.stack([np.sin(a), np.zeros(n + 1), -np.cos(a)], 1)
+    quads = np.array([t for i in range(n) for t in ((i, i + 1, n + 2 + i), (i, n + 2 + i, n + 1 + i))])
+
+    def band(mat, inner, outer, nrm, uv):
+        """between two rings of the disc, its sides seen from where nrm points"""
+        pos = np.concatenate([inner, outer])
+        c = pos[quads[0]]
+        way = np.dot(np.cross(c[1] - c[0], c[2] - c[0]), nrm[0]) > 0
+        groups.setdefault((2, mat), []).append((pos + SLOT, nrm, uv, quads if way else quads[:, ::-1]))
+
+    up = np.array([0, thick, 0])
+    for mat, side in ((8, 1), (9, -1)):
+        inner, outer = ring * XBOX_DISC * .127 + up * side, ring * XBOX_DISC + up * side
+        flat = np.concatenate([ring * .127, ring])
+        band(mat, inner, outer, np.repeat([[0., side, 0]], 2 * n + 2, 0), np.stack([flat[:, 0] / 2 + .5, flat[:, 2] / 2 + .5], 1))
+    band(9, ring * XBOX_DISC + up, ring * XBOX_DISC - up, np.concatenate([ring, ring]), np.zeros((2 * n + 2, 2)))
+    return write(XBOX, parts, materials, pictures, groups, 4)
+
+
+def loft(path):
+    """the hall the Xbox's chrome reflects: half its color, turned 240 degrees, 1.35 as bright"""
+    b = open(path, "rb").read()
+    at = b.index(b"\n\n") + 2
+    end = b.index(b"\n", at)
+    _, high, _, wide = b[at:end].split()
+    high, wide, at = int(high), int(wide), end + 1
+    px = np.zeros((high, wide, 4), np.uint8)
+    for y in range(high):
+        assert b[at] == 2 and b[at + 1] == 2, "not run-length coded"
+        at += 4
+        for c in range(4):
+            x = 0
+            while x < wide:
+                n = b[at]
+                if n > 128:
+                    px[y, x:x + n - 128, c] = b[at + 1]
+                    x, at = x + n - 128, at + 2
+                else:
+                    px[y, x:x + n, c] = np.frombuffer(b, np.uint8, n, at + 1)
+                    x, at = x + n, at + 1 + n
+    col = px[..., :3] * 2. ** (px[..., 3:].astype(int) - 136)
+    col = (col + (col @ [.3, .59, .11])[..., None]) / 2 * 1.35
+    w, h, levels = 512, 256, 8
+    # how far each roughness blurs it, in radians: three.js's own steps (PMREMGenerator), in which
+    # the look was approved (true GGX's long tails turn this chrome milky)
+    blur = [.004] + list(np.interp([.1, .2, .3, .4, .5, .6], [.1, .21, .305, .4, .533, .667, .8], [.0135, .0625, .125, .215, .35, .446, .526]))
+    r = np.radians(-240)
+    out = []
+    for k in range(levels):
+        less = small = 1 if k < 2 else 2 if k == 2 else 4          # (rougher: a smaller room does)
+        src = col.reshape(high // less, less, wide // less, less, 3).mean((1, 3)).astype(np.float32)
+        sh, sw = src.shape[:2]
+        # the picture's own ways: its middle column along x, z after it
+        a, b2 = (np.arange(sw) + .5) / sw * 2 * np.pi, (np.arange(sh) + .5) / sh * np.pi
+        way = np.stack([-np.sin(b2)[:, None] * np.cos(a), np.repeat(np.cos(b2)[:, None], sw, 1), -np.sin(b2)[:, None] * np.sin(a)], -1).astype(np.float32)
+        ow, oh = w // small, h // small
+        a, b1 = (np.arange(ow) + .5) / ow * 2 * np.pi, (np.arange(oh) + .5) / oh * np.pi
+        got = np.zeros((oh, ow, 3), np.float32)
+        for y in range(oh):
+            x, z = -np.sin(a) * np.sin(b1[y]), np.cos(a) * np.sin(b1[y])
+            n = np.stack([np.cos(r) * x + np.sin(r) * z, np.full(ow, np.cos(b1[y])), -np.sin(r) * x + np.cos(r) * z], 1).astype(np.float32)
+            near = np.arange(sh) if k == levels - 1 else np.nonzero(np.abs(b2 - b1[y]) < max(4 * blur[k], 2 * np.pi / sh))[0]
+            cos = np.clip(n @ way[near].reshape(-1, 3).T, 0 if k == levels - 1 else -1, 1)
+            weight = cos if k == levels - 1 else np.exp((cos - 1) / blur[k] ** 2)   # (the last: as a matt surface)
+            weight = weight * np.repeat(np.sin(b2[near]), sw).astype(np.float32)
+            got[y] = weight @ src[near].reshape(-1, 3) / weight.sum(1, keepdims=True)
+        m = np.clip(np.ceil(np.maximum(got.max(2, keepdims=True), 1e-4) / 16 * 255 / 8) * 8, 8, 255)
+        px = np.concatenate([np.clip(np.round(got / (m / 255 * 16) * 255), 0, 255), m], 2).astype(np.uint8)
+        out.append(np.diff(px, axis=1, prepend=np.uint8(0)).transpose(2, 0, 1).tobytes())
+    packed = zlib.compress(b"".join(out), 9)
+    with open(os.path.join(OUT, "loft.con"), "wb") as f:
+        f.write(b"RDSLIT2\0" + struct.pack("<4I", w, h, levels, len(packed)) + packed)
+
+
 def check():
     total = 0
-    for name in NAMES:
+    for name in NAMES + [XBOX]:
         path = os.path.join(OUT, name + ".con")
         b = open(path, "rb").read()
         assert b[:8] == MAGIC, path
@@ -382,15 +620,21 @@ def check():
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--kit", metavar="FOLDER")
+    ap.add_argument("--xbox", metavar="GLB")
+    ap.add_argument("--loft", metavar="HDR")
     ap.add_argument("--check", action="store_true")
     a = ap.parse_args()
-    if not a.kit and not a.check:
-        ap.error("--kit FOLDER, or --check")
+    if not (a.kit or a.xbox or a.loft or a.check):
+        ap.error("--kit FOLDER, --xbox GLB, --loft HDR, or --check")
     if a.kit:
         os.makedirs(OUT, exist_ok=True)
         for name in NAMES:
             bake(a.kit, name)
         light(a.kit)
+    if a.xbox:
+        xbox(a.xbox)
+    if a.loft:
+        loft(a.loft)
     check()
 
 

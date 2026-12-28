@@ -652,7 +652,14 @@ The menus as they are today are `docs/MENUS.md`; this is why.
   hand, and a way to RetroDX's own settings (hakux-ds #88). RetroDX's
   settings rebuilt in RetroDS's look is RetroDX's own work, after 2.0
   (hakux-ds #89), not settings carried through the handoff.
-- **RetroDX's launch animation** (Dec 13, 2026, #130): when RetroDS starts
+- **NFL 2K5 starts in a 3D Xbox** (Dec 28, 2026, #277), the prototype shown in
+  2000, the chrome X, as the other systems' games start in their consoles. The
+  disc goes down through a slot in its top right arm (ours: the prototype never
+  had one); the retail logo's X is in the core, the right way up. Decided on the
+  mockup (the workspace's `ui-mockups/xbox-model/xbox-start-mockup-2.mp4`). It
+  replaces RetroDX's painted logo; RetroDX's logo stays at the top left.
+- **RetroDX's launch animation is gone** (Dec 28, 2026, #277, above). As it was
+  (Dec 13, 2026, #130): when RetroDS starts
   NFL 2K5 through RetroDX, the top screen plays RetroDX's own start, not
   the band: the art fades, RetroDS's logo glides to the middle from where
   Settings' logo size puts it, and RetroDX's green paint is sprayed on
@@ -661,7 +668,7 @@ The menus as they are today are `docs/MENUS.md`; this is why.
   RetroDS in code, not a video. Built in its own file with a small
   interface (Dec 14, 2026) that #128 calls at NFL 2K5's start; Game start
   animation Off turns it off too. Its art generator
-  (`tools/make_retrodx_launch.py`) uses scipy: "fine as a dependency"
+  used scipy: "fine as a dependency"
   (Dec 14, 2026), for the tool only, not the app. The motion on the Duo
   approved from recordings of its top screen (Dec 14, 2026: the logo Large,
   Off, and Large at half speed, "all 3 look good"). The two paint layers,

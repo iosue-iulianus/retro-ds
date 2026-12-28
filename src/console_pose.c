@@ -21,6 +21,7 @@ static float mix(float a, float b, float k) {
 	return a + (b - a) * k;
 }
 #define PI_F 3.14159265f
+#define SPIN_LEN 0.95 /* a console closing spins away */
 
 typedef struct {
 	float from, to, high;         /* the camera: how far it starts and ends, the height it looks at */
@@ -33,6 +34,8 @@ static const Console consoles[CON_COUNT] = {
 	[CON_PLAYSTATION] = { 6.2f, 4.5f, 0.1f, { 0, -0.02f, 0 }, 0.45f, 1.2f, 0.03f, { 0, 0.135f, -0.585f }, { 0, 0.163f, 0 } },
 	/* (its power switch slides back) */
 	[CON_SNES_US] = { 7, 5.3f, 0.2f, { 0, 0.008f, -0.05f } },
+	/* (its disc goes down through a slot, and nothing is pressed: xbox_pose) */
+	[CON_XBOX] = { .from = 6.7f, .to = 5.25f, .high = 0.2f, .disc = 0.3255f },
 };
 
 /* the button that opens a console: how far down it goes, or is tipped (a
@@ -96,6 +99,51 @@ static void with_cartridge(const Console* c, double t, Con3DPose* p) {
 	p->glow = 1.5f * all, p->glowAt[1] = -0.05f, p->glowAt[2] = 1.5f;
 	p->floor = (0.14f + 0.75f * all) * ease((t - CONSOLE_IN) / 0.4);
 	p->halo = p->light * (0.5f + 0.5f * expf((float) -(t > 1.63 ? t - 1.63 : 0) * 9));
+}
+
+/* ---- the Xbox (#277): the prototype, a chrome X. The disc comes down to the slot in
+ * its top right arm, waits a moment and is drawn in; then the core lights. The places and
+ * times are the owner's approved mockup's (Dec 28, 2026; the workspace's ui-mockups/xbox-model).
+ * u: the start's moment; in: how far the camera has come in; since: seconds it has drifted */
+#define XBOX_SLOT 0.699f /* the slot's height */
+#define XBOX_WIPE 2.8
+static Con3DPose xbox_at(double u, float in, float since) {
+	Con3DPose p;
+	memset(&p, 0, sizeof p);
+	const Console* c = &consoles[CON_XBOX];
+	p.kind = CON_XBOX;
+	float high = mix(10, 17, in) * PI_F / 180, far = mix(c->from, c->to, in), round = (mix(-44, -17, in) + 4 * since) * PI_F / 180;
+	p.eye[0] = far * cosf(high) * sinf(round), p.eye[1] = far * sinf(high) + 0.18f, p.eye[2] = far * cosf(high) * cosf(round);
+	p.look[1] = c->high;
+	p.exposure = 0.95f;
+	float gone = 1 - ease((u - 0.78) / 0.5), pull = 0.16f * ease((u - 1.42) / 0.14) + 0.84f * ease((u - 1.52) / 0.5);
+	p.disc = u > 0.76 && pull < 0.999f;
+	p.slot = XBOX_SLOT;
+	p.discMove[1] = c->disc * (1.02f + 2.6f * gone - 2.1f * pull);
+	/* (standing, its face to the player) */
+	p.discTilt = PI_F / 2 - 0.35f * gone, p.discTurn = -0.5f * gone, p.discSpin = -0.25f * gone + 0.06f * (1 - pull), p.discScale = 1;
+	float on = ease((u - 2.12) / 0.16), lit = on * (1 + 0.35f * expf((float) -(u > 2.25 ? u - 2.25 : 0) * 7));
+	p.light = lit, p.glow = 3 * lit, p.glowAt[1] = -0.05f, p.glowAt[2] = 1.05f;
+	p.halo = 0.22f * clamp01(lit), p.floor = 0.08f + 0.95f * lit, p.behind = 0.55f * lit;
+	return p;
+}
+static Con3DPose xbox_pose(double t) {
+	Con3DPose p = xbox_at(t, settle((t - CONSOLE_IN) / 0.6), (float) (t - 0.9));
+	p.exposure *= ease((t - CONSOLE_IN) / 0.35), p.floor *= ease((t - CONSOLE_IN) / 0.4);
+	return p;
+}
+/* the band back; the core goes dark, the disc comes up and leaves by the top, and it spins away */
+#define XBOX_BACK 0.55
+#define XBOX_SPIN 1.75
+static Con3DPose xbox_pose_close(double t) {
+	double u = t < XBOX_BACK ? 2.7 : 2.35 - (t - XBOX_BACK) * 1.25;
+	Con3DPose p = xbox_at(u, 1, (float) (t + 1));
+	p.discMove[1] += consoles[CON_XBOX].disc * 3 * ease((1.2 - u) / 0.4);
+	float k = clamp01((float) ((t - XBOX_SPIN) / SPIN_LEN)), left = 1 - ease((k - 0.5) / 0.5);
+	p.turn = -2 * PI_F * 1.25f * k * k;
+	if (k > 0) p.halo = 0;
+	p.exposure *= left, p.floor *= left, p.behind *= left;
+	return p;
 }
 
 /* ---- the disc or cartridge alone: it comes up large in the middle, facing the
@@ -163,11 +211,13 @@ static Con3DPose alone_pose(int kind, double t) {
 
 double console_wipe_at(int kind, bool alone) {
 	if (alone) return consoles[kind].disc > 0 ? 1.85 : 1.3;
+	if (kind == CON_XBOX) return XBOX_WIPE;
 	return kind == CON_SNES_US ? 2.22 : DISC_POWER + 0.7; /* (a third of a second more of it lit and turning: the owner, Dec 27, 2026, "a bit short") */
 }
 
 Con3DPose console_pose(int kind, bool alone, double t) {
 	if (alone) return alone_pose(kind, t);
+	if (kind == CON_XBOX) return xbox_pose(t);
 	Con3DPose p;
 	memset(&p, 0, sizeof p);
 	p.kind = kind;
@@ -189,7 +239,6 @@ Con3DPose console_pose(int kind, bool alone, double t) {
  * coming up with it; and the moment the console starts to spin away */
 #define CLOSE_AT 0.5
 #define BEAT 0.08     /* power off, then the button */
-#define SPIN_LEN 0.95
 typedef struct {
 	double from, rate, open, spin;
 	double lead; /* the button on its way, then what it opens */
@@ -244,11 +293,12 @@ static Con3DPose alone_pose_close(int kind, double t) {
 
 double console_close_len(int kind, bool alone) {
 	if (alone) return alone_yank_at(kind) + ALONE_YANK;
-	return spin_at(kind) + SPIN_LEN;
+	return (kind == CON_XBOX ? XBOX_SPIN : spin_at(kind)) + SPIN_LEN;
 }
 
 Con3DPose console_pose_close(int kind, bool alone, double t) {
 	if (alone) return alone_pose_close(kind, t);
+	if (kind == CON_XBOX) return xbox_pose_close(t);
 	const Console* c = &consoles[kind];
 	const Back* b = back_of(kind);
 	/* the start's moment, going back */

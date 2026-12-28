@@ -80,11 +80,6 @@ SDL_Rect console_logo_rect(int console, SDL_Rect at) {
 	float h = at.h * consoles[console].size / 100.f, w = h * in[3] / 1000 * at.w / SDL_max(1, at.h) * 1000 / in[2];
 	return (SDL_Rect) { at.x, at.y + (int) ((at.h - h) / 2), (int) lroundf(w), (int) lroundf(h) };
 }
-SDL_Rect console_logo_inner(int console, SDL_Rect at) {
-	SDL_Rect r = console_logo_rect(console, at);
-	const int* in = consoles[console].in;
-	return (SDL_Rect) { r.x + r.w * in[0] / 1000, r.y + r.h * in[1] / 1000, r.w * in[2] / 1000, r.h * in[3] / 1000 };
-}
 SDL_Color console_logo_color(int console) {
 	return consoles[console].line;
 }

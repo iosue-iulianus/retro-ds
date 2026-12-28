@@ -278,10 +278,6 @@ static float wipe_dx(float k) {
 void wipe_brand_at(int screen, SDL_Rect logo, int console_) {
 	brandScr = screen, brandRect = logo, brandConsole = console_;
 }
-bool wipe_brand_where(int* screen, SDL_Rect* logo, int* console_) {
-	*screen = brandScr, *logo = brandRect, *console_ = brandConsole;
-	return brandScr >= 0;
-}
 bool wipe_brand_bare(void) {
 	if (kind == W_START) return snapDue && keyScr < 0 && !console; /* (a console's start leaves the logo whole) */
 	return kind == W_CLOSE && animate && !console;
@@ -737,6 +733,13 @@ void wipe_play_over_game(void (*draw)(void)) {
 	}
 }
 
+void wipe_hand_over(void (*draw)(void)) {
+	timed = false; /* (nothing loads here) */
+	wipe_wait_band();
+	if (wipe_wipe_due()) wipe_play_over_game(draw);
+	anim_sync(false);
+}
+
 void wipe_pace(void) {
 	static Uint64 last;
 	anim_sync(true);
@@ -842,16 +845,12 @@ void wipe_draw_over_list(void) {
 /* ---- the setup's end: the band wipes it away, left to right, the game list behind */
 #define SETUP_END_S 1.0 /* (the owner, Dec 13, 2026: "1 s in all") */
 void wipe_setup_end(Config* c, void (*draw)(void)) {
-	wipe_band_across(c, draw, "setup: done, the band wipes it away to the game list");
-}
-
-bool wipe_band_across(Config* c, void (*draw)(void), const char* line) {
-	if (!strcmp(c->startAnim, "none") || scripted_off(c) || !nScreens) return false;
+	if (!strcmp(c->startAnim, "none") || scripted_off(c) || !nScreens) return;
 	finish();
 	wcfg = c;
 	fromList = true;
 	for (int s = 0; s < nScreens && s < 2; ++s) ui_snapshot_screen(s, snap[s], &snapW[s], &snapH[s]);
-	fprintf(stderr, "%s\n", line);
+	fprintf(stderr, "setup: done, the band wipes it away to the game list\n");
 	plane_update();
 	/* from the left edge, where a game's start has the band standing (shown at once, the owner,
 	 * Dec 13, 2026), to off the right edge, in a second */
@@ -877,7 +876,6 @@ bool wipe_band_across(Config* c, void (*draw)(void), const char* line) {
 	}
 	free_snaps();
 	anim_sync(false);
-	return true;
 }
 
 /* ---- closing RetroDS: the band wipes it away, right to left */

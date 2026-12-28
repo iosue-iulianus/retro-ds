@@ -557,24 +557,15 @@ its RAM, its stick): they are about the core, not about a second screen.
   moment; `console_pose.c` works it out from the time and only does sums, so
   a moment can be drawn without the app (`build/host/con3d-check`).
   `tools/make_consoles.py` bakes the models (`assets/consoles`, whose they
-  are in its CREDITS.md) from the workspace's kit. `wipe.c` plays it.
+  are in its CREDITS.md) from the workspace's kit, the Xbox (#277) with the room
+  its chrome reflects. `wipe.c` plays it, `library.c` for NFL 2K5
+  (`wipe_hand_over`, then RetroDX).
 - `consoles.c`: the consoles whose games the list has (#194,
   `docs/MENUS.md`, The game list's tabs): each one's color, its logo at the
   top left (`tools/make_brand.py --consoles`), and the tabs the games make.
 - `gamepic.c`: each game's printed disc or cartridge label (#267,
   `docs/MENUS.md`): the table that comes with RetroDS, the one fetch, the
   label cut out (`build/host/gamepic-check`).
-- `retrodx_launch.c`: RetroDX's launch animation (#130), played on the top
-  screen when RetroDS starts a game that plays in RetroDX (#128) in place
-  of the band (`wipe.c`): the list's top screen fades, RetroDS's logo
-  glides from where the list drew it (`wipe_brand_where`) to the middle,
-  the green paint sprayed on stroke by stroke, "beta" under DX. The paint
-  and a map of its strokes (each pixel's stroke or drip and how far along
-  it) are baked by `tools/make_retrodx_launch.py` from
-  `assets/brand/retrodx-*.png` into `retrodx_launch_data.c`; each frame
-  works out only the 128 px tiles a moving stroke touches. Its interface:
-  start (`rdx_launch_start`), hold the finished logo (`rdx_launch_hold`),
-  painted and done (`rdx_launch_painted`, `rdx_launch_done`).
 
 ## Building
 

@@ -10,7 +10,7 @@
 #include <SDL.h>
 #include <stdbool.h>
 
-typedef enum { CON_DREAMCAST, CON_PLAYSTATION, CON_SNES_US, CON_COUNT } Con3DKind;
+typedef enum { CON_DREAMCAST, CON_PLAYSTATION, CON_SNES_US, CON_XBOX, CON_COUNT } Con3DKind;
 
 typedef struct {
 	int kind;              /* Con3DKind */
@@ -19,6 +19,7 @@ typedef struct {
 	float lid;             /* how far it's open */
 	bool disc;             /* the disc is there */
 	float discMove[3], discTilt, discTurn, discSpin, discScale;
+	float slot;            /* above 0: a disc that goes down through a slot this high, none of it seen below */
 	bool cart;             /* the cartridge is there */
 	float cartUp;          /* how far above its place in the slot */
 	float power[3];        /* how far the power button is moved */
@@ -28,6 +29,7 @@ typedef struct {
 	float light, halo;     /* the power light, and what's round it: 0 to 1 */
 	float glow, glowAt[3]; /* the lamp in the console's color */
 	float floor;           /* the glow on the ground under it: 0 to 1 */
+	float behind;          /* and behind it, the Xbox's: 0 to 1 */
 	/* the disc or the cartridge alone, large (#273): no console, the light behind it.
 	 * Turned by turn, a disc also by discSpin; the rest above is the console's */
 	bool alone;

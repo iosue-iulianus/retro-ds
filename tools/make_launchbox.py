@@ -5,7 +5,7 @@ No pictures: a device fetches each of its games' once and keeps it (src/gamepic.
 
     tools/make_launchbox.py --metadata Metadata.zip   LaunchBox's public list
                                                       (gamesdb.launchbox-app.com/Metadata.zip, made daily)
-    tools/make_launchbox.py --find "NAME.sfc"         what a file of that name gets (snes, psx or dreamcast
+    tools/make_launchbox.py --find "NAME.sfc"         what a file of that name gets (snes, psx, dreamcast or xbox
                                                       with --system)
 
 A game is found by its file's name, as RetroDS's list has it: `name` below, the same in
@@ -27,7 +27,8 @@ import zipfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "assets", "launchbox.table")
 MAGIC = b"RDSLBX1\0"
-SYSTEMS = {"Super Nintendo Entertainment System": "snes", "Sony Playstation": "psx", "Sega Dreamcast": "dreamcast"}
+SYSTEMS = {"Super Nintendo Entertainment System": "snes", "Sony Playstation": "psx", "Sega Dreamcast": "dreamcast", "Microsoft Xbox": "xbox"}
+XBOX = ("ESPN NFL 2K5",)   # (the Xbox games RetroDS starts, in RetroDX: #277)
 REGION = {"North America": 0, "United States": 0, "Canada": 0, "World": 0, None: 0,
           "Europe": 1, "United Kingdom": 1, "Germany": 1, "France": 1, "Spain": 1, "Italy": 1, "Australia": 1, "Oceania": 1, "Sweden": 1, "The Netherlands": 1,
           "Russia": 1, "Japan": 2, "Korea": 2, "Asia": 2, "China": 2}
@@ -58,7 +59,7 @@ def key(system, n, disc=1):
 
 
 def read(path):
-    """each game of the three systems: its names and its pictures"""
+    """each game of the systems: its names and its pictures"""
     games, names, pictures = {}, collections.defaultdict(list), collections.defaultdict(list)
     with zipfile.ZipFile(path).open("Metadata.xml") as f:
         it = ET.iterparse(f, events=("start", "end"))
@@ -67,7 +68,7 @@ def read(path):
             if ev == "end" and e.tag in ("Game", "GameImage", "GameAlternateName"):
                 d = {c.tag: c.text for c in e}
                 i = d.get("DatabaseID")
-                if e.tag == "Game" and d.get("Platform") in SYSTEMS:
+                if e.tag == "Game" and d.get("Platform") in SYSTEMS and (d["Platform"] != "Microsoft Xbox" or d["Name"] in XBOX):
                     games[i] = SYSTEMS[d["Platform"]]
                     names[i].insert(0, d["Name"])
                 elif e.tag == "GameAlternateName" and d.get("AlternateName"):

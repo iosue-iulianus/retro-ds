@@ -45,28 +45,6 @@
   "names-mid": "953f1f5bf33f9a899942d98c1ed6ba4e70d69b4aad95bba42424dd87a9368c26",
   "names-top": "f628c9cff3e4ca59a50316c92b36ce8374e3fcb4eb3cbbe918927a85b58dd4ba"
  },
- "app-retrodx-launch-large": {
-  "after": "897a390961e3cf4046ebbbce4030ef068cecfd10360314b4b9eeb91d5ea03754",
-  "beta": "8077f48385d17fdf69ab068de7b2566417ef93a7122775a3657b7168039c0638",
-  "cross": "bde020a64e9a587ce7c291111598fe63354f5f02c46a302aebfaa81684531d87",
-  "end": "a513cdb07ff4d9f7eb0e87924f588e2d8b5517fe817c7c4d7328a1c668e7688d",
-  "fading": "7ae9e24a073246179b738b8d768f3524db2acbcec0c8b007570f13daae533ec1",
-  "gliding": "e17abc291d6996dfb1a96452460dc2c1ecbdd84a835c91edabbf280402fdaf88",
-  "underline": "f29d5e1fd6db991c618a7ad5746e6f4a7fb109c10ae29d3ca3f577b6abfcbbf6"
- },
- "app-retrodx-launch-medium": {
-  "gliding": "58a020792c76f249e60bdf85ec5d289b7e616af37410d09ac1f78664945637ef",
-  "start": "aa0a0bd1a5d10b4645e104dacd9132fd9b40106d9144590f78927c8dcb1438d6",
-  "underline": "f29d5e1fd6db991c618a7ad5746e6f4a7fb109c10ae29d3ca3f577b6abfcbbf6"
- },
- "app-retrodx-launch-off": {
-  "appearing": "4a16987e657d1269d03eba6bc80c8cb23e06148c6e1fb8c160cebb460fda0fe4",
-  "underline": "f29d5e1fd6db991c618a7ad5746e6f4a7fb109c10ae29d3ca3f577b6abfcbbf6"
- },
- "app-retrodx-launch-small": {
-  "gliding": "c6af7e6516d02f3ac7796ae34d5bab5a3fc1da79585c9d7eb6108d6743c95cbe",
-  "start": "9b6feddfde98000b8b590b5fbd29bd5e7cfbc3cc0b57c1eb92ad6710bcc889a9"
- },
  "app-scroll-pause": {
   "rows-held": "c1119bb3dbd26ad493e865c55e5d008dd111162189e254a7e147659e6fff1a43",
   "rows-rest": "0a95a03711b7d91497c64709f77b0660e895a3106a8206c33d90eaa3682d2f94"
