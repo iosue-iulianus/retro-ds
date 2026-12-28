@@ -25,6 +25,9 @@
  "sotn-scanlines": {
   "map": "e4253ef1338d1c0968dbd99ff2a8ad2a1c7457c70488a4b0bde1ec88642ae0b4"
  },
+ "sotn-start-blue-logo": {
+  "logo": "598ef3158d26bb7c747b7ea0ce3f92ce7b48024f755c7861fc2cdeb960529f61"
+ },
  "sotn-zoom": {
   "out": "c17628885ba88b334ef241b09daf84994a71eadab6338d120f4b75213d453124",
   "rest": "57641b7aef899ed70ea9bb92e1caf4b14fe28336a47ddbb0be1d65b2bfbbdf73",

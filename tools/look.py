@@ -306,7 +306,7 @@ def run(game, state="fresh", script="", out=None, settings=None, save=None, scal
         settings = dict(settings or {}, rom_dir_dc=discs)
     if list_games:
         import list_games as listed
-        settings = dict(settings or {}, **listed.make(romdir, os.path.join(work, "listed"), list_games))
+        settings = dict(settings or {}, **listed.make(romdir, os.path.join(work if own_home else os.path.dirname(home), "listed"), list_games))   # (kept as fill_discs' are)
     rom = os.path.join(romdir, os.path.basename(rom))
     if save:
         src = save if os.path.exists(save) else os.path.join(games.game_data(tag), save)

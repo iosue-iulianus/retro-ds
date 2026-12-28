@@ -113,6 +113,21 @@
   "turning": "0163040a0bde7956abf1d9f7e968d258a105630075238bdad4779c6ce3108a45",
   "wiping": "c890c2be4f0eb4f4e731d03593f6b181a987fde532cec4261bdbe5c0b52f7fea"
  },
+ "app-tabs-color-chosen": {
+  "dc": "e6c812ad17d87fbd405493dc764103dd4cc426dbaa155788527f8bcb82cddb6a",
+  "xbox": "5e6f810e08bf6c2a73f62e88e5554a59948a47d68f67892d640abb8f51cc791b"
+ },
+ "app-tabs-taps": {
+  "four": "a9e7de0f2744ad60b2c5e78bdc69bd5811a6ae4dfe7d347ba82fd6650ea4e5f8",
+  "letter": "2e933a9754c1c139798ee1443cc260a01420403c17f4b3277d8c9a152e1abdc0",
+  "under": "9255f30ac7c1c05e9ac80e636e95aaf139498eba6fa1ed3a88457e531fd7d39d"
+ },
+ "app-tabs-walk": {
+  "dc": "5b1332285bfdb7a80fa37f0984d2aece5ca59a9c7c4bcbe4e0f14cc641ef8acf",
+  "first": "0d5d043061c43cea19d99ba24d33f8db1c6473940d007882e5026ec51b6d1d43",
+  "psx": "9a756fc23667a1b5974baa433121c60ebffa7581752de2a155c107fff0acdf07",
+  "xbox": "61ba57230f1f28424f9a0cc474baa5dbd8e4edff6ea1f075005fdd35fb727add"
+ },
  "app-unknown-snes-name": {
   "name": "6f7d51f3d9474f7aea315a445d845fce7647ec48d23c80bcb0fb1e52f7e3ffc6"
  },

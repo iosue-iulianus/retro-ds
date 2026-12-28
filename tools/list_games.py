@@ -7,8 +7,8 @@ of a real game's; none of them starts.
 look.run's (and a case's) "list_games": {"snes": N, "psx": [NAMES], "dc": N}:
 so many, or these. A number's names go through the alphabet: "A game 001",
 "B game 002"... The PlayStation's and the Dreamcast's go in folders of the
-run's own, which rom_dir_psx and rom_dir_dc are set to; the Super Nintendo's
-among the run's ROMs. All but the Dreamcast's are single-screen games: listed
+run's own, which rom_dir_psx and rom_dir_dc are set to (with a "before" start,
+the same files for both); the Super Nintendo's among the run's ROMs. All but the Dreamcast's are single-screen games: listed
 with show_all=1.
 """
 import os

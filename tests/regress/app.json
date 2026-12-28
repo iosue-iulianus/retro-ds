@@ -1629,6 +1629,267 @@
    ]
   },
   {
+   "id": "app-tabs-walk",
+   "rules": [],
+   "expect": "#194: the game list by tabs (docs/MENUS.md, The game list's tabs), Color on Automatic. At first: SNES / PSX lit, red, since two PlayStation games aren't enough for a tab of their own; Dreamcast and Xbox beside it in glass, the L1 and R1 keys at the ends. At psx: a PlayStation game chosen in the shared tab: everything that was red is blue, the top screen's RetroDS logo too. R1: at dc, Dreamcast in orange, RetroDC's logo; 60 games, so the letters are down the side, the chosen game's lit. R1: at xbox, green, RetroDX's logo. R1 goes round to SNES / PSX, its PlayStation game still chosen; L1 back to Xbox.",
+   "state": "list",
+   "settings": {
+    "show_all": "1",
+    "library_view": "list",
+    "rom_dir_xbox": "{xbox}"
+   },
+   "list_games": {
+    "snes": 2,
+    "psx": [
+     "Alpha",
+     "Beta"
+    ],
+    "dc": 60
+   },
+   "golden": [
+    "first",
+    "psx",
+    "dc",
+    "xbox"
+   ],
+   "script": [
+    "120 SHOT:first",
+    "+20 DOWN",
+    "+4 -",
+    "+40 SHOT:psx",
+    "+20 R",
+    "+4 -",
+    "+40 SHOT:dc",
+    "+20 R",
+    "+4 -",
+    "+40 SHOT:xbox",
+    "+20 R",
+    "+4 -",
+    "+40 SHOT:round",
+    "+20 L",
+    "+4 -",
+    "+20 -"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "R1 through the tabs and round, L1 back round",
+     "match": "^library: the tab Dreamcast, 2 of 3: 60 game\\(s\\), A game 001 chosen\\n(.*\\n)*^library: the tab Xbox, 3 of 3: 1 game\\(s\\).*\\n(.*\\n)*^library: the tab SNES / PSX, 1 of 3: 5 game\\(s\\), Alpha chosen\\n(.*\\n)*^library: the tab Xbox"
+    },
+    {
+     "type": "log",
+     "what": "the letters down the Dreamcast's side",
+     "match": "^list: names, game 1 of 60 selected .*, tab Dreamcast\\nlist: 26 letters down the side, A lit"
+    },
+    {
+     "type": "no_log",
+     "what": "none down the short tab's",
+     "match": "tab SNES / PSX\\nlist: \\d+ letters"
+    },
+    {
+     "type": "differs",
+     "what": "the PlayStation game's logo isn't the Super Nintendo's",
+     "a": {
+      "shot": "first",
+      "screen": "top",
+      "rect": [
+       0,
+       0,
+       300,
+       200
+      ]
+     },
+     "b": {
+      "shot": "psx",
+      "screen": "top",
+      "rect": [
+       0,
+       0,
+       300,
+       200
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "app-tabs-taps",
+   "rules": [],
+   "expect": "#194: the tabs and the letters by touch, in the grid, dark, with 60 Dreamcast games and four PlayStation ones: SNES, PSX, Dreamcast and Xbox each have a tab (four games are enough for the PlayStation's own). A tap on Dreamcast lights it. A drag scrolls its games under the bar (at under: tiles behind the tabs' glass, no name showing through them), and a tap between two tabs, over a game, chooses nothing. A tap on the letter N goes to N's first game, a finger drawn up from there to the letters above. A tap on R1's key goes on to Xbox.",
+   "state": "list",
+   "settings": {
+    "show_all": "1",
+    "library_view": "grid",
+    "rom_dir_xbox": "{xbox}"
+   },
+   "list_games": {
+    "psx": [
+     "Alpha",
+     "Beta",
+     "Gamma",
+     "Delta"
+    ],
+    "dc": 60
+   },
+   "golden": [
+    "four",
+    "under",
+    "letter"
+   ],
+   "script": [
+    "120 TAP:bottom:0.62,0.055",
+    "+60 SHOT:four",
+    "+4 SWIPE:bottom:0.4,0.7,0.4,0.42",
+    "+120 SHOT:under",
+    "+4 TAP:bottom:0.5,0.055",
+    "+20 TAP:bottom:0.965,0.5",
+    "+60 SHOT:letter",
+    "+4 SWIPE:bottom:0.965,0.5,0.965,0.2",
+    "+60 SHOT:drawn",
+    "+4 TAP:bottom:0.965,0.055",
+    "+30 SHOT:r1"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "a tap on Dreamcast, the third of four",
+     "match": "^library: the tab Dreamcast, 3 of 4"
+    },
+    {
+     "type": "log",
+     "what": "between two tabs: no game",
+     "match": "^library: a tap on the tabs' bar, between its buttons: no game"
+    },
+    {
+     "type": "no_log",
+     "what": "no game opened",
+     "match": "^game page: opening"
+    },
+    {
+     "type": "log",
+     "what": "a letter's first game, then one further up",
+     "match": "^list: \\d+ letters down the side, [L-O] lit\\n(.*\\n)*^list: \\d+ letters down the side, [B-H] lit"
+    },
+    {
+     "type": "log",
+     "what": "R1's key",
+     "match": "^library: the tab Xbox, 4 of 4"
+    }
+   ]
+  },
+  {
+   "id": "app-tabs-held",
+   "rules": [],
+   "expect": "#194: Down held in a tab of 60 games: by rows at first, then, after a second and a half, a letter at a time (at held, a letter far down the alphabet lit, its first game chosen). Up held goes back the same way, to the first game.",
+   "state": "list",
+   "settings": {
+    "library_view": "list"
+   },
+   "list_games": {
+    "dc": 60
+   },
+   "golden": [],
+   "script": [
+    "120 R",
+    "+4 -",
+    "+20 DOWN",
+    "+230 SHOT:held",
+    "+1 -",
+    "+20 UP",
+    "+420 SHOT:top"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "Down held: far down the alphabet; Up held: the top again",
+     "match": "^list: \\d+ letters down the side, [K-Z] lit\\n(.*\\n)*^list: names, game 1 of 60 selected"
+    }
+   ]
+  },
+  {
+   "id": "app-tabs-remembered",
+   "rules": [],
+   "expect": "#194: RetroDS closed on the Dreamcast tab with its fourth game chosen opens there the next time, that game chosen; the other tab has its own game still.",
+   "state": "list",
+   "settings": {
+    "library_view": "list"
+   },
+   "list_games": {
+    "dc": 8
+   },
+   "golden": [],
+   "before": {
+    "state": "list",
+    "settings": {
+     "library_view": "list"
+    },
+    "script": [
+     "120 R",
+     "+4 -",
+     "+20 DOWN",
+     "+4 -",
+     "+20 DOWN",
+     "+4 -",
+     "+20 DOWN",
+     "+4 -",
+     "+20 B",
+     "+4 -",
+     "+60 SHOT:before"
+    ]
+   },
+   "script": [
+    "120 SHOT:again",
+    "+20 L",
+    "+4 -",
+    "+20 SHOT:other"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the tab and its game, at the start",
+     "match": "^list: names, game 4 of 8 selected .*, tab Dreamcast"
+    },
+    {
+     "type": "log",
+     "what": "the other tab",
+     "match": "^library: the tab SNES, 1 of 2: 1 game\\(s\\), Super Mario World chosen"
+    }
+   ]
+  },
+  {
+   "id": "app-tabs-color-chosen",
+   "rules": [],
+   "expect": "#194, and #128: a player who chose Red (accent=red, as an older version's settings file has it once a color was stepped to) keeps it on the Dreamcast tab: the lit tab, the chosen game and the buttons' letters red; the logo is still RetroDC's. NFL 2K5's tab is RetroDX's green whatever Color is.",
+   "state": "list",
+   "settings": {
+    "library_view": "list",
+    "accent": "red",
+    "rom_dir_xbox": "{xbox}"
+   },
+   "list_games": {
+    "dc": 8
+   },
+   "golden": [
+    "dc",
+    "xbox"
+   ],
+   "script": [
+    "120 R",
+    "+4 -",
+    "+40 SHOT:dc",
+    "+20 R",
+    "+4 -",
+    "+40 SHOT:xbox"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the tabs",
+     "match": "^library: the tab Dreamcast, 2 of 3"
+    }
+   ]
+  },
+  {
    "id": "app-scroll-flick",
    "rules": [],
    "expect": "#266: the game list of 41 as names, a finger flicked up it and lifted while it moves. The list carries on after the finger (moving: further down than where it was let go), slows down and stops (rest and still: the same place, some way on). Flicked again and tapped while it moves: the list stops under the finger and no game is chosen (caught). Once it's still a tap chooses the game under it.",

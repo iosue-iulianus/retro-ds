@@ -657,7 +657,8 @@ def run_app(case, args, workdir, res):
         b = case["before"]
         home = os.path.join(workdir, "home")
         look.run(tag, b.get("state", "fresh"), "\n".join(b.get("script", ["200 SHOT:before"])), out=os.path.join(workdir, "before"),
-                 save=b.get("save"), settings=b.get("settings"), timeout=case.get("timeout", args.timeout), env_extra=env, logos=cache, home=home, fill_discs=case.get("fill_discs"))
+                 save=b.get("save"), settings=b.get("settings"), timeout=case.get("timeout", args.timeout), env_extra=env, logos=cache, home=home, fill_discs=case.get("fill_discs"),
+                 list_games=case.get("list_games"))
         before_files(case, b, home, os.path.join(workdir, "before"))
     # ("test_rom": the game is a made-up Super Nintendo ROM of that file name, a game RetroDS doesn't know,
     # and "test_logo" a made-up logo for it, the player's "own" or a "scraped" one; "test_patch": a made-up
