@@ -7450,6 +7450,7 @@ static bool ask_discs(Config* cfg, int game, int scroll) {
 	const DiscSet* s = discset_of(g->path);
 	if (!s) return true;
 	askOver.cfg = cfg, askOver.scroll = scroll;
+	scroll_drop(&listScroll); /* (a finger still on the list: its lift goes to the question) */
 	bool oneState = pageShown && pageStartItem >= GP_STATE && pageStartItem < GP_ACH; /* (a state chosen: it's its own game's) */
 	if (s->names && s->of == 2 && discset_there(s) == 2 && !oneState) {
 		PageAsk a = { .title = g->name, .n = 2, .sel = discset_in(cfg, s) - 1 };

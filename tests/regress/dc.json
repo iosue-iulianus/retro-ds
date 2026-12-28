@@ -2055,6 +2055,236 @@
    "env": {
     "SDL_RENDER_DRIVER": "opengles2"
    }
+  },
+  {
+   "id": "dc-re2-touch",
+   "rules": [
+    "DC-19"
+   ],
+   "expect": "#259, #266: by touch: a list longer than the screen flicked to its end and back, the game tapped, Start tapped: Leon or Claire asked. A drag over the box chooses nothing; a tap on Claire starts her disc.",
+   "fill_discs": {
+    "sets": [
+     {
+      "name": "A Resident Evil 2 Test",
+      "i": "T1205N",
+      "of": 2,
+      "discs": [
+       1,
+       2
+      ]
+     },
+     {
+      "name": "C Other game 00",
+      "i": 100,
+      "of": 1,
+      "discs": [
+       1
+      ]
+     },
+     {
+      "name": "C Other game 01",
+      "i": 101,
+      "of": 1,
+      "discs": [
+       1
+      ]
+     },
+     {
+      "name": "C Other game 02",
+      "i": 102,
+      "of": 1,
+      "discs": [
+       1
+      ]
+     },
+     {
+      "name": "C Other game 03",
+      "i": 103,
+      "of": 1,
+      "discs": [
+       1
+      ]
+     },
+     {
+      "name": "C Other game 04",
+      "i": 104,
+      "of": 1,
+      "discs": [
+       1
+      ]
+     },
+     {
+      "name": "C Other game 05",
+      "i": 105,
+      "of": 1,
+      "discs": [
+       1
+      ]
+     },
+     {
+      "name": "C Other game 06",
+      "i": 106,
+      "of": 1,
+      "discs": [
+       1
+      ]
+     },
+     {
+      "name": "C Other game 07",
+      "i": 107,
+      "of": 1,
+      "discs": [
+       1
+      ]
+     },
+     {
+      "name": "C Other game 08",
+      "i": 108,
+      "of": 1,
+      "discs": [
+       1
+      ]
+     },
+     {
+      "name": "C Other game 09",
+      "i": 109,
+      "of": 1,
+      "discs": [
+       1
+      ]
+     },
+     {
+      "name": "C Other game 10",
+      "i": 110,
+      "of": 1,
+      "discs": [
+       1
+      ]
+     },
+     {
+      "name": "C Other game 11",
+      "i": 111,
+      "of": 1,
+      "discs": [
+       1
+      ]
+     },
+     {
+      "name": "C Other game 12",
+      "i": 112,
+      "of": 1,
+      "discs": [
+       1
+      ]
+     },
+     {
+      "name": "C Other game 13",
+      "i": 113,
+      "of": 1,
+      "discs": [
+       1
+      ]
+     }
+    ]
+   },
+   "script": [
+    "30 SWIPE:bottom:0.3,0.8,0.3,0.4",
+    "+90 SWIPE:bottom:0.3,0.3,0.3,0.9",
+    "+120 TAP:bottom:0.25,0.12",
+    "+60 TAP:bottom:0.5,0.09",
+    "+20 SWIPE:bottom:0.5,0.75,0.5,0.2",
+    "+20 SHOT:dragged",
+    "+4 TAP:bottom:0.72,0.535",
+    "+60 PEEK:8C020124,8"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the list scrolls",
+     "match": "^scroll: the game list let go at .*, to 0"
+    },
+    {
+     "type": "log",
+     "what": "the game tapped",
+     "match": "^library: A Resident Evil 2 Test chosen \\(a tap\\)"
+    },
+    {
+     "type": "log",
+     "what": "Claire tapped",
+     "match": "^asked: A Resident Evil 2 Test: Claire"
+    },
+    {
+     "type": "log",
+     "what": "her disc",
+     "match": "^script: peek 8C020124: 20 47 44 2D 52 4F 4D 32"
+    }
+   ],
+   "state": "list",
+   "golden": [],
+   "settings": {
+    "save_dir": "",
+    "game_start_animation": "off"
+   },
+   "env": {
+    "RETRODS_NOW": "1798400000"
+   }
+  },
+  {
+   "id": "dc-set-touch",
+   "rules": [
+    "DC-16"
+   ],
+   "expect": "#259: Change disc by touch, a game on four discs: a tap on the row asks, a tap on › then two on ‹ go from disc 2 to 3 and back round to 4, a tap on the row puts disc 4 in.",
+   "fill_discs": {
+    "sets": [
+     {
+      "name": "A Four Disc Test",
+      "i": 11,
+      "of": 4,
+      "discs": [
+       1,
+       2,
+       3,
+       4
+      ],
+      "where": "one"
+     }
+    ]
+   },
+   "script": [
+    "30 X",
+    "+4 -",
+    "+60 HOME",
+    "+4 -",
+    "+20 TAP:bottom:0.64,0.383",
+    "+8 TAP:bottom:0.946,0.383",
+    "+8 TAP:bottom:0.897,0.383",
+    "+4 TAP:bottom:0.897,0.383",
+    "+8 SHOT:four",
+    "+4 TAP:bottom:0.64,0.383",
+    "+90 PEEK:8C020124,8"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "disc 4 in",
+     "match": "^disc: 4 of 4 in \\(was 1\\), as the player asked"
+    },
+    {
+     "type": "log",
+     "what": "read by the game",
+     "match": "^script: peek 8C020124: 20 47 44 2D 52 4F 4D 34"
+    }
+   ],
+   "state": "list",
+   "golden": [],
+   "settings": {
+    "save_dir": "",
+    "game_start_animation": "off"
+   },
+   "env": {
+    "RETRODS_NOW": "1798400000"
+   }
   }
  ]
 }
