@@ -748,8 +748,8 @@ static Mat look_at(const float eye[3], const float at[3], float right[3], float 
 
 /* The flap over the Super Nintendo's slot: shut (flat, 0) with no cartridge at it, pushed down and back
  * by one going in, up again as it comes out (a spring's): only where the cartridge is says how far.
- * (Its foot is 0.31 under the flap when it's home; it meets it a little in front of the hinge.) */
-#define FLAP_FOOT 0.308f
+ * (Its foot is 0.32 under the flap when it's home; it meets it a little in front of the hinge.) */
+#define FLAP_FOOT 0.32f
 static float flap_down(const Con3DPose* p) {
 	float in = p->cart ? FLAP_FOOT - p->cartUp : 0;
 	return in <= 0 ? 0 : SDL_min(atan2f(in, 0.045f) * 1.09f, (float) M_PI / 2);

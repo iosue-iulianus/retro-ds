@@ -63,8 +63,10 @@ PARTS = ["lid", "disc-spin", "power", "light", "cartridge"]   # (what moves; the
 OPEN = {"dreamcast": ("Buttons_Case_0", None), "super-nintendo-us": ("snes_Elements12_Material_#958_0", None),
         "playstation": ("MainBody_LP_2_phong1_0", ((.58, .155, .335), (.86, .21, .615)))}
 # the flap over the slot, which a cartridge pushes down: its node (it stands open there, against the slot's
-# back), and its hinge along the top (up, to the player)
-FLAP = {"super-nintendo-us": ("snes_Elements27_Material_#958_0", (.261, -.2665))}
+# back), and its hinge along the top (up, to the player): where its face, domed as the case is there, is level
+# with the slot's rim when it's shut (.2751 at its edges), as far from one edge as from the other
+FLAP = {"super-nintendo-us": ("snes_Elements27_Material_#958_0", (.2709, -.2694))}
+FLAP_LINES = .25    # the two lines molded on it, of their height: all of it stood out of the case
 # (it was painted for the slot's back, dark and with no light on it: the grey and roughness of the case's top instead)
 CASE_GREY, CASE_ROUGH = (188, 185, 193), .67
 SPAN = 2.0          # a coordinate's reach from its part's pivot
@@ -277,6 +279,11 @@ def bake(kit, name):
                 if name in FLOOR and called == FLOOR[name][0]:
                     _, (low, high), down = FLOOR[name]
                     pos[((pos > low) & (pos < high)).all(axis=1), 1] -= down
+                if parts[part][0] == "flap":
+                    face = pos[(np.abs(pos[:, 0]) > .4) & (pos[:, 2] > -.27)]      # (its face where there's no line on it)
+                    high = np.unique(np.round(face[:, 1], 3))
+                    bow = np.interp(pos[:, 1], high, [face[np.round(face[:, 1], 3) == h, 2].max() for h in high])
+                    pos[:, 2] -= np.maximum(pos[:, 2] - bow, 0) * (1 - FLAP_LINES)
                 turn = np.linalg.inv(m[:3, :3])
                 nrm = accessor(j, blob, q["attributes"]["NORMAL"]) @ turn
                 nrm /= np.maximum(np.linalg.norm(nrm, axis=1, keepdims=True), 1e-12)
