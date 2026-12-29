@@ -163,9 +163,26 @@ def run(K, check, tmp):
     sp = P.sprites(con)
     check("a sprite where it stands, its second row of tiles, turned round", (np.argwhere(sp).tolist(), sp.max()), ([[58, 108]], 128 + 48 + 1))
 
+    # a harness older than what it was compiled from is said, with the source (#228)
+    root = os.path.join(tmp, "old")
+    harness = os.path.join(root, "build", "host", "retrods-harness")
+    for f, when in ((harness, 100), ("tools/harness_a.c", 50), ("src/a.h", 50), ("src/other.c", 200)):
+        f = os.path.join(root, f)
+        os.makedirs(os.path.dirname(f), exist_ok=True)
+        open(f, "w").close()
+        os.utime(f, (when, when))
+    os.makedirs(os.path.join(root, "build", "host", "harness", "tools"))
+    open(os.path.join(root, "build", "host", "harness", "tools", "harness_a.d"), "w").write("build/host/harness/tools/harness_a.o: tools/harness_a.c \\\n src/a.h\nsrc/a.h:\n")
+    check("a harness as new as its sources", K.harness_old(harness, root), "")
+    os.utime(os.path.join(root, "src", "a.h"), (150, 150))
+    check("a harness older than a header it has", K.harness_old(harness, root), "src/a.h")
+
     # our own cartridge in the harness: a write that goes nowhere stops it; the watch, on the watched core
     if not os.path.exists(K.HARNESS) or not os.path.exists(os.path.join(K.REPO, "build", "host", "bsnes_libretro.so")):
         return "the harness isn't built: its part left out"
+    old = K.harness_old()
+    if old:
+        return "the harness is older than %s (make tools): its part left out" % old
     path = os.path.join(tmp, "own.sfc")
     open(path, "wb").write(rom)
     game = K.Game(path)   # (serial: five runs of a second each, on a cartridge of 32 KB)

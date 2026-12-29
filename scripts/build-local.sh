@@ -7,7 +7,7 @@
 # The tools sit beside the repo, in ../toolchain (RETRODS_TOOLCHAIN to put
 # them elsewhere): jdk (a JDK 17 or newer), android-sdk (platform 34 and
 # build-tools 34), android-ndk, gradle-8.10.2 (CI's Gradle). Setting them up
-# once is in CLAUDE.md ("Building"). The cores are built for Android into
+# once is in docs/DEVICE.md ("Building and installing"). The cores are built for Android into
 # ../cores the first time (about 10 minutes), after that only what changed.
 #
 # Signed with the release key in ~/.config/snes-ds-signing (RETRODS_KEYDIR)
@@ -28,7 +28,7 @@ export ANDROID_HOME="$T/android-sdk" ANDROID_SDK_ROOT="$T/android-sdk"
 export ANDROID_NDK_HOME="${ANDROID_NDK_HOME:-$T/android-ndk}"
 export PATH="$T/gradle-8.10.2/bin:$JAVA_HOME/bin:$PATH"
 for need in "$JAVA_HOME/bin/java" "$ANDROID_HOME/platforms/android-34" "$ANDROID_NDK_HOME/build/cmake/android.toolchain.cmake" "$T/gradle-8.10.2/bin/gradle"; do
-	[ -e "$need" ] || { echo "build-local: missing $need (see CLAUDE.md, Building)" >&2; exit 1; }
+	[ -e "$need" ] || { echo "build-local: missing $need (see docs/DEVICE.md, Building and installing)" >&2; exit 1; }
 done
 
 KEYDIR="${RETRODS_KEYDIR:-$HOME/.config/snes-ds-signing}"

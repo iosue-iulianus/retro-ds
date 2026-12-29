@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # The one check before a pull request (#44, #147), run from its branch's
-# worktree: the CI scripts' self-tests, every game, file and page in the
+# worktree: the scripts' self-tests that need nothing built, every game, file and page in the
 # suite (tools/suite_check.py, #99), no game data in the branch, the
-# desktop build, the translations (as the i18n check does), ES-DE's files,
+# desktop build, the mapping kit's self-test (it runs the harness, so
+# after the build: #228), the translations (as the i18n check does), ES-DE's files,
 # the sound queue's rate, the suite (scripts/check-games.sh --changed:
 # tools/regress.py's cases, with the ROMs tools/games.py finds beside the
 # repository or in ~; CI can't run these: they're game data), and the
@@ -91,9 +92,11 @@ selftest_heavy() {
   mkdir -p "$w/bin" "$r/scripts/ci" "$r/tools/androidtest" "$w/cores/bsnes" "$w/cores/swanstation/build-host" "$w/cores/flycast/build-host"
   touch "$w/cores/bsnes/bsnes_libretro.so" "$w/cores/swanstation/build-host/swanstation_libretro.so" "$w/cores/flycast/build-host/flycast_libretro.so"
   cp "$root"/scripts/{pr-check,heavy-run,build-cores}.sh "$r/scripts/"
-  printf '#!/bin/sh\nexit 0\n' | tee "$w/bin/make" "$r/scripts/ci/no-game-data.sh" "$r/scripts/ci/needed.sh" "$r/scripts/issue-names.sh" \
+  # (make and the kit's self-test each leave a line in $w/order; $w/no-build: the build fails)
+  printf '#!/bin/sh\necho "make $*" >> "%s"\n[ ! -e "%s" ]\n' "$w/order" "$w/no-build" > "$w/bin/make"
+  printf '#!/bin/sh\nexit 0\n' | tee "$r/scripts/ci/no-game-data.sh" "$r/scripts/ci/needed.sh" "$r/scripts/issue-names.sh" \
     "$r/tools/androidtest/build.sh" "$r/tools/androidtest/smoke.sh" > /dev/null
-  printf '#!/bin/sh\ncase "$*" in *regress_changed*) exit 1 ;; *theme_check*) echo "theme check: 1 of 1 pages passed" ;; esac\n' > "$w/bin/python3"
+  printf '#!/bin/sh\ncase "$*" in *regress_changed*) exit 1 ;; *theme_check*) echo "theme check: 1 of 1 pages passed" ;; *"ramkit.py test"*) echo kit >> "%s" ;; esac\n' "$w/order" > "$w/bin/python3"
   printf '#!/bin/sh\ncat "%s"\n! grep -q "^FAIL" "%s"\n' "$w/suite" "$w/suite" > "$r/scripts/check-games.sh"
   chmod +x "$w/bin"/* "$r"/scripts/*.sh "$r"/tools/androidtest/*.sh
   echo build/ > "$r/.gitignore"
@@ -117,6 +120,12 @@ selftest_heavy() {
   out=$(in_repo scripts/pr-check.sh); check "a branch: a failure retrods has too" "$? $(grep -c '^fails on retrods too .*: yi-x$' <<< "$out")" "0 1"
   suite yi-x sm-y
   out=$(in_repo scripts/pr-check.sh); check "a branch: one of its own beside it" "$? $(grep -c '^FAILED: check-games' <<< "$out")" "1 1"
+  suite; rm -f "$w/order"
+  in_repo scripts/pr-check.sh > /dev/null
+  check "the kit's self-test after the harness is built" "$(sed -n '/ tools$/s/.*/tools/p; /^kit$/p' "$w/order" | tr '\n' ' ')" "tools kit "
+  touch "$w/no-build"; rm -f "$w/order"
+  out=$(in_repo scripts/pr-check.sh); check "a failed build: left out, not passed" "$? $(grep -c '^kit$' "$w/order") $(grep -c "^Host: .*the kit's self-test left out (no build)" <<< "$out")" "1 0 1"
+  rm "$w/no-build"
   # a result kept before #210: "passed", with failing cases
   sed -i 's/^result: .*/result: passed/; s/^failed: .*/failed: /' "$r/build/heavy-run/result.txt"
   check "a kept result with cases never says passed" "$(first) $(in_repo scripts/heavy-run.sh failed)" "FAILED yi-x"
@@ -197,13 +206,10 @@ if [ "$full" = 1 ] && [ "$games_on" = 1 ] && ! cores=$(scripts/build-cores.sh li
   exit 1
 fi
 
-step "self-tests"
+step "self-tests (those that need nothing built)"
 st=0 sn=0
-# (the mapping kit's Ghidra part, 50 seconds where Ghidra is installed: only
-# when the branch changes it, tools/regress_changed.py ghidra; --full always)
-[ "$full" = 1 ] || python3 tools/regress_changed.py ghidra $since > /dev/null || export RAMKIT_NO_GHIDRA=1
 for s in "bash scripts/ci/no-game-data.sh test" "bash scripts/ci/needed.sh test" "bash scripts/issue-names.sh test" "bash scripts/pr-check.sh test" \
-         "python3 tools/suite_check.py test" "python3 tools/mic_check.py test" "python3 tools/ramkit.py test" "python3 tools/hooks/pre_bash.py --self-test" "python3 tools/regress.py --self-test"; do
+         "python3 tools/suite_check.py test" "python3 tools/mic_check.py test" "python3 tools/hooks/pre_bash.py --self-test" "python3 tools/regress.py --self-test"; do
   sn=$((sn + 1))
   if $s > "$log/selftest.log" 2>&1; then st=$((st + 1)); else failed+=("self-test: $s"); tail -n 5 "$log/selftest.log"; fi
 done
@@ -232,6 +238,20 @@ if make -j"$jobs" > "$log/build.log" 2>&1 && make -j"$jobs" tools >> "$log/build
   echo "built; $w warnings in what was compiled ($log/build.log)"
 else
   failed+=("build ($log/build.log)"); parts+=("build FAILED"); tail -n 20 "$log/build.log"
+fi
+
+step "the mapping kit's self-test, on the harness just built (tools/ramkit.py test, #228)"
+if [ "${built:-0}" = 1 ]; then
+  # (its Ghidra part, 50 seconds where Ghidra is installed: only when the
+  # branch changes it, tools/regress_changed.py ghidra; --full always)
+  [ "$full" = 1 ] || python3 tools/regress_changed.py ghidra $since > /dev/null || export RAMKIT_NO_GHIDRA=1
+  if python3 tools/ramkit.py test > "$log/ramkit.log" 2>&1; then
+    parts+=("the kit's self-test passed"); tail -n 1 "$log/ramkit.log"
+  else
+    failed+=("self-test: python3 tools/ramkit.py test ($log/ramkit.log)"); parts+=("the kit's self-test FAILED"); tail -n 5 "$log/ramkit.log"
+  fi
+else
+  parts+=("the kit's self-test left out (no build)"); echo "left out: the desktop build failed, and it runs the harness"
 fi
 # the desktop Android build (#82), plain and under the sanitizers (#120),
 # about a minute and a half on two cores, when the branch changes

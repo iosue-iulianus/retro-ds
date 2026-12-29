@@ -197,6 +197,13 @@
    "never_log": []
   },
   {
+   "id": "app-update-marks",
+   "rules": [],
+   "check": "updmarks",
+   "expect": "#281: the updater, under the sanitizers, asked at the game list about a release newer than this one: offered; the same release marked a pre-release (a beta) or a draft: not offered. It once read both marks after the server's answer holding them had been freed.",
+   "never_log": []
+  },
+  {
    "id": "app-gap-automatic",
    "rules": [],
    "state": "harness-file1-overworld",

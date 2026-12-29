@@ -194,7 +194,11 @@ with the logo; top and bottom: one screen; webp: the README's kind);
   connected yet); the port changes whenever wireless debugging restarts.
 - Paths on the device: `/storage/emulated/0/RetroDS/` (log
   `retrods.log`, `states/`, `launch.log`, `bios/`), ROMs in
-  `/storage/emulated/0/ROMs/snes/` and `/storage/emulated/0/ROMs/psx/`.
+  `/storage/emulated/0/ROMs/snes/`, `psx/` and `dreamcast/` beside it.
+- The Dreamcast's discs there are `.chd`; `scripts/duo-run.sh dc STATE
+  SCRIPT` finds Code: Veronica's, whose states load from either form. A
+  game's VMU card (`<product>.A1.bin`) is beside its disc unless a Saves
+  folder is set, and **`scripts/install-duo.sh`'s backup doesn't take it**.
 - Screenshots of each display: `adb.exe exec-out screencap -d DISPLAY_ID
   -p > file.png` with the ids from `dumpsys SurfaceFlinger --display-id`
   (plain `screencap` came back black). The top display (game activity) is

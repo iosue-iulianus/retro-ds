@@ -38,13 +38,13 @@ short; this is each in full, and the rest of the page the tools.
    COMMIT CASE`.
    **The theme check** (`tools/theme_check.py`, #86; `--pages` for the
    pages a branch changes, the whole of it in the heavy run): every UI page RetroDS draws, in all 14 Light/dark x Color
-   combinations (one start per page, the colours switched live), against
-   what's hard to read (the owner, Dec 10, 2026, #87: text under 3:1,
-   icons under 2:1; not WCAG's 4.5:1), the selected item told apart, no
-   fixed colour outside the theme; a contact sheet per page in `build/themes/sheets/`. **A new UI
+   combinations (one start per page, the colours switched live): the
+   selected item told apart, no fixed colour outside the theme; a contact
+   sheet per page in `build/themes/sheets/`. Whether the colours read well
+   is judged by eye on that sheet, never by a contrast ratio (the owner,
+   Dec 28, 2026, #278). **A new UI
    page or component isn't done until it's in the check (a run's script
-   and its `MARKS` in `RUNS`) and passes**, its sheet looked at. A greyed-out
-   control is drawn inside `ui_inactive(true)` / `(false)`. Findings left
+   and its `MARKS` in `RUNS`) and passes**, its sheet looked at. Findings left
    for an issue to fix are in `tests/theme-known.json` (`--write-known #N`),
    only with the owner's word.
 4. **Design choices** go to the owner before the build, as mockups from the
@@ -197,9 +197,11 @@ merge, not before the pull request; while working, run the game's own cases
 feedback is in. What it runs:
 
 - the scripts' self-tests, `tools/suite_check.py`, no game data in the
-  branch, the desktop build, ES-DE's files, the sound queue's rate, the
-  translations (the mapping kit's self-test asks Ghidra, 50 seconds, only
-  when the branch changes that part: `tools/regress_changed.py ghidra`);
+  branch, the desktop build, the mapping kit's self-test (it runs the
+  harness, so it comes after the build and is left out when that fails,
+  #228; it asks Ghidra, 50 seconds, only when the branch changes that part:
+  `tools/regress_changed.py ghidra`), ES-DE's files, the sound queue's rate,
+  the translations;
 - **the suite, once**: `check-games.sh --changed`, what the branch touches
   (`tools/regress_changed.py` decides), with short soaks, and without the
   heavy cases the change doesn't name;
@@ -492,6 +494,16 @@ picture is judged against before it's approved). Then one of three kinds:
 `"by_hand": {"RULE": "why"}` at the top of a game's file lists rules that
 can't be checked on the PC (they're listed by `--uncovered`, apart).
 
+**The Dreamcast's cases** (`scripts/check-games.sh dc`, `tests/regress/dc.json`):
+every Dreamcast game has the same second screen, its VMU, so there's one tag,
+`dc`, tested with Resident Evil Code: Veronica (USA), disc 1's `.gdi` in
+`../dreamcast gdi/`; its states are in `../test-data/dreamcast/code-veronica/`.
+The core is Flycast (`scripts/build-cores.sh`, linked as
+`build/host/flycast_libretro.so`), which draws with the graphics chip, in a
+context of its own; run-ahead and rewind are off. Cases about the list and
+sets of discs use made-up discs (`fill_discs`, `tools/dc_disc.py`): no real
+disc is needed to add one. Its page's rules: `docs/games/dreamcast.md`.
+
 ### Adding one
 
 1. The rule first (`docs/games/<game>.md`), if it's new.
@@ -601,15 +613,8 @@ that frame drew that the theme decides (text, icons, keys, panels, fills,
 with their rect and colour: `ui.c`'s `audit_add`), and the check measures
 each against the picture's own pixels:
 
-- **contrast:** text against what's right beside its letters (an outline
-  counts), failed only where it's hard to read (the owner, Dec 10, 2026,
-  #87; not WCAG's 4.5:1): text under 3:1, icons and arrows under 2:1.
-  Anything above passes and isn't listed. A control drawn inside
-  `ui_inactive(true)` / `(false)` (greyed out: it can't be used now) is
-  left out, as WCAG leaves out inactive controls. Text covered by a later
-  panel, or not in the picture, is passed over.
 - **selected:** a selected (or amber) key's face differs from every plain
-  key's on its screen (3:1, or 25 in CIELAB).
+  key's on its screen (25 in CIELAB).
 - **fixed colours:** a surface the same in light and dark, or a coloured
   one the same in all seven colours (the theme's own amber and the red of
   Close RetroDS aside).
