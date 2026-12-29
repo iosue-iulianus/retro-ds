@@ -42,7 +42,6 @@ import fnmatch
 import json
 import os
 import shutil
-import socket
 import subprocess
 import sys
 import tempfile
@@ -813,34 +812,38 @@ def check_fixed(by_combo, screens_of, px_of):
 
 # ------------------------------------------------------------------ running
 
-def free_port():
-    with socket.socket() as sk:
-        sk.bind(("127.0.0.1", 0))
-        return sk.getsockname()[1]
+def start_server(cmd):
+    """a stand-in server (update_mock.py, ra_mock.py) on a port it takes itself, said on its first line once it
+    listens: (process, port). A port found free here and handed to it could be given to two servers (#290)"""
+    log = tempfile.TemporaryFile("w+")
+    srv = subprocess.Popen([sys.executable] + cmd + ["--port", "0"], stdout=log, stderr=subprocess.STDOUT)
+    for _ in range(300):
+        log.seek(0)
+        said = log.read()
+        m = re.search(r" on http://127\.0\.0\.1:(\d+)\n", said)
+        if m:
+            return srv, int(m.group(1))
+        if srv.poll() is not None:
+            break
+        time.sleep(0.1)
+    srv.kill()
+    raise RuntimeError("%s didn't start: %s" % (os.path.basename(cmd[0]), said.strip()[-300:]))
 
 
 def start_mock(kind, work, notes=None, more=()):
     """a stand-in server (kind: "ra" or "update"; notes: the release notes to send, a file; more: update_mock.py's other options): (process, settings)"""
-    port = free_port()
     if kind == "ra":
-        cmd = [sys.executable, os.path.join(REPO, "tools", "ra_mock.py"), "--mode", "supported", "--port", str(port)]
+        srv, port = start_server([os.path.join(REPO, "tools", "ra_mock.py"), "--mode", "supported"])
         settings = {"ra_host": "http://127.0.0.1:%d" % port, "ra_username": "Test", "ra_password": "x"}
     else:
         z = os.path.join(work, "release.zip")
         with zipfile.ZipFile(z, "w") as f:
             f.writestr("readme.txt", "a stand-in release")
-        cmd = [sys.executable, os.path.join(REPO, "tools", "update_mock.py"), "--zip", z, "--version", "99.0.0", "--port", str(port)]
+        cmd = [os.path.join(REPO, "tools", "update_mock.py"), "--zip", z, "--version", "99.0.0"]
         if notes:
             cmd += ["--notes", notes]
-        cmd += more
+        srv, port = start_server(cmd + list(more))
         settings = {"update_check": 1, "update_url": "http://127.0.0.1:%d/repos/iosue-iulianus/retro-ds/releases/latest" % port}
-    srv = subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    for _ in range(50):
-        try:
-            socket.create_connection(("127.0.0.1", port), timeout=0.2).close()
-            break
-        except OSError:
-            time.sleep(0.1)
     return srv, settings
 
 

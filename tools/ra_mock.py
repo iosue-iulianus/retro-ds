@@ -20,7 +20,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--mode", choices=("unsupported", "warning-only", "supported"), required=True)
-ap.add_argument("--port", type=int, default=8099)
+ap.add_argument("--port", type=int, default=8099, help="0: a free one, which the first line printed says")
 a = ap.parse_args()
 
 
@@ -73,4 +73,6 @@ class Handler(BaseHTTPRequestHandler):
         pass
 
 
-ThreadingHTTPServer(("127.0.0.1", a.port), Handler).serve_forever()
+server = ThreadingHTTPServer(("127.0.0.1", a.port), Handler)
+print("ra_mock: serving on http://127.0.0.1:%d" % server.server_port, flush=True)
+server.serve_forever()
