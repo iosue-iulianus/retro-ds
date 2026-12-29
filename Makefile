@@ -119,12 +119,16 @@ $(OUT)/retrods: $(APP_OBJ) $(RC_OBJ) $(WEBP_OBJ) $(CHDR_OBJ) $(OUT)/app/.link
 
 # the vendored libraries: the same, with the command in $(OUT)/lib.cmd
 LIB_CC     = $(CC) $(OPTFLAGS) -std=gnu11
+# rcheevos and libchdr shift a byte into an int's top bits, which every compiler
+# here does as meant: not a reason to stop a sanitizers' run (#290; without the
+# sanitizers the flag does nothing)
+SHIFT_CC   = $(LIB_CC) -fno-sanitize=shift
 $(OUT)/lib.cmd: FORCE
-	@:$(call cmd-file,$@,$(LIB_CC))
+	@:$(call cmd-file,$@,$(SHIFT_CC))
 
 $(OUT)/rcheevos/%.o: $(RC_DIR)/src/%.c $(OUT)/lib.cmd
 	@mkdir -p $(dir $@)
-	$(LIB_CC) -I$(RC_DIR)/include -MMD -MP -c $< -o $@
+	$(SHIFT_CC) -I$(RC_DIR)/include -MMD -MP -c $< -o $@
 
 $(OUT)/libwebp/%.o: $(WEBP_DIR)/src/%.c $(OUT)/lib.cmd
 	@mkdir -p $(dir $@)
@@ -132,7 +136,7 @@ $(OUT)/libwebp/%.o: $(WEBP_DIR)/src/%.c $(OUT)/lib.cmd
 
 $(CHDR_OBJ): $(CHDR_DIR)/retrods_unity.c $(OUT)/lib.cmd
 	@mkdir -p $(dir $@)
-	$(LIB_CC) $(CHDR_FLAGS) -I$(CHDR_DIR)/include -MMD -MP -c $< -o $@
+	$(SHIFT_CC) $(CHDR_FLAGS) -I$(CHDR_DIR)/include -MMD -MP -c $< -o $@
 
 -include $(RC_OBJ:.o=.d) $(WEBP_OBJ:.o=.d) $(CHDR_OBJ:.o=.d)
 
