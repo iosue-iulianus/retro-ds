@@ -115,7 +115,7 @@ judge() {
     fi
   done
   if [ "$bad" = 1 ]; then
-    echo "The repository is public: no ROMs, discs, BIOS, states, saves or screenshots in it (CLAUDE.md, Conventions)." >&2
+    echo "The repository is public: no ROMs, discs, BIOS, states, saves or screenshots in it (CLAUDE.md, Rules: Never committed)." >&2
     echo "If a file is the project's own (an icon, the owner's art, a README picture), add it to scripts/ci/game-data-allow.txt." >&2
     return 1
   fi

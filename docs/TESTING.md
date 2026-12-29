@@ -494,6 +494,16 @@ picture is judged against before it's approved). Then one of three kinds:
 `"by_hand": {"RULE": "why"}` at the top of a game's file lists rules that
 can't be checked on the PC (they're listed by `--uncovered`, apart).
 
+**The Dreamcast's cases** (`scripts/check-games.sh dc`, `tests/regress/dc.json`):
+every Dreamcast game has the same second screen, its VMU, so there's one tag,
+`dc`, tested with Resident Evil Code: Veronica (USA), disc 1's `.gdi` in
+`../dreamcast gdi/`; its states are in `../test-data/dreamcast/code-veronica/`.
+The core is Flycast (`scripts/build-cores.sh`, linked as
+`build/host/flycast_libretro.so`), which draws with the graphics chip, in a
+context of its own; run-ahead and rewind are off. Cases about the list and
+sets of discs use made-up discs (`fill_discs`, `tools/dc_disc.py`): no real
+disc is needed to add one. Its page's rules: `docs/games/dreamcast.md`.
+
 ### Adding one
 
 1. The rule first (`docs/games/<game>.md`), if it's new.
