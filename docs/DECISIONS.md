@@ -365,6 +365,11 @@ are any.
   as RetroDX's, drawn in the game list on the screen the game will have,
   then the game with no band. D, C and "beta" are wiped in from the left
   (the mockup's clip drew their outlines first).
+- **Dreamcast games aren't a beta** (Dec 27, 2026, #265; the owner: "I
+  think we'll be able to drop the 'beta' label from DC"): they come out
+  with 2.1 as a finished part of RetroDS, so Help says "Dreamcast games"
+  and nothing else calls them one. The "beta" under DC went with the
+  start animation. RetroDX and NFL 2K5 keep theirs.
 - **A game on more than one disc** (Dec 27, 2026, #259; the owner picked
   every recommendation from the mockups). One game in the list. Change
   disc goes under Restart game, beside the other thing the console has a
