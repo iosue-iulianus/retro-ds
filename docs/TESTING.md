@@ -197,9 +197,11 @@ merge, not before the pull request; while working, run the game's own cases
 feedback is in. What it runs:
 
 - the scripts' self-tests, `tools/suite_check.py`, no game data in the
-  branch, the desktop build, ES-DE's files, the sound queue's rate, the
-  translations (the mapping kit's self-test asks Ghidra, 50 seconds, only
-  when the branch changes that part: `tools/regress_changed.py ghidra`);
+  branch, the desktop build, the mapping kit's self-test (it runs the
+  harness, so it comes after the build and is left out when that fails,
+  #228; it asks Ghidra, 50 seconds, only when the branch changes that part:
+  `tools/regress_changed.py ghidra`), ES-DE's files, the sound queue's rate,
+  the translations;
 - **the suite, once**: `check-games.sh --changed`, what the branch touches
   (`tools/regress_changed.py` decides), with short soaks, and without the
   heavy cases the change doesn't name;
