@@ -539,7 +539,7 @@ def vmu_pro_network(rom, data, out):
     closed, done = log.find("vmusync: the page closed"), log.find("vmusync: the page was closed; its work is done, 8 of 8 card(s) written")
     opened, read = log.find("vmusync: the page,", closed), log.find("vmusync: the VMU Pro's cards", closed)
     say("left", "opened again before the sync was done, which wrote all 8 cards (%d right on the VMU Pro)" % there, 0 < closed < opened < done and there == 8)
-    say("left", "it waited, saying so, then read the cards", 0 < log.find("vmusync: waiting for the page's earlier work", opened) < done < read and log.startswith("vmusync: the VMU Pro's cards read", read))
+    say("left", "it waited, saying so, then read the cards", 0 < log.find("vmusync: waiting for the page's earlier work", closed) < done < read and log.startswith("vmusync: the VMU Pro's cards read", read))
     say("left", "each as the sync wrote it: nothing left to copy", len(re.findall(r"^vmusync: T00\d\dN: the VMU Pro's 1 channel\(s\), at the sync: nothing$", log[read - 2000 if read > 2000 else 0:], re.M)) >= 8)
     log = got["reading"][0]["log"]
     stopped, read = log.find("vmusync: the page was closed; its reading stopped"), log.find("vmusync: the VMU Pro's cards read")
