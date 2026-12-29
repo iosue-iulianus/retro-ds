@@ -104,7 +104,7 @@ void conmenu_draw_tiles(int scr, int bottom, bool away) {
 #define NEAREST 2.4f
 static struct {
 	float turn, speed, tilt, zoom;
-	int way; /* which way it turns by itself: the last flick's */
+	int way; /* which way it turns by itself: -1 clockwise from above; then the last flick's */
 	bool down, pinch;
 	int x, y;
 	float span0, zoom0;
@@ -114,11 +114,11 @@ static struct {
 		float turn;
 	} last[8];
 	int nLast;
-} spin = { .zoom = 1, .way = 1 };
+} spin = { .zoom = 1, .way = -1 };
 
 void conmenu_rest(void) {
 	memset(&spin, 0, sizeof spin);
-	spin.zoom = 1, spin.way = 1, spin.speed = IDLE, spin.at = ui_clock_ms();
+	spin.zoom = 1, spin.way = -1, spin.speed = -IDLE, spin.at = ui_clock_ms(); /* (clockwise from above: the owner, Dec 29, 2026) */
 }
 static void spin_now(void) {
 	Uint32 now = ui_clock_ms();
