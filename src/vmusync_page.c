@@ -653,19 +653,21 @@ static int saves_of(const Card* c) {
 	return c && c->data && c->card && c->card->ok ? SDL_min(c->card->count, MAX_SAVES) : 0;
 }
 
-static const char* action_words(const Game* g) {
+/* how the game's two cards stand, in the player's words (the owner, Dec 29, 2026: not what a sync would do) */
+static const char* sides_words(const Game* g) {
+	bool duo = saves_of(&g->duo) > 0, pro = saves_of(&g->pro[0]) > 0;
 	if (g->g.unsure) return tr("Two cards: choose which one it uses");
 	if (g->notNow) return tr("Left out of this sync");
 	switch (g->act) {
-	case VMUSYNC_TO_DUO: return g->chosen ? tr("Copy to the Duo (your choice)") : tr("Copy to the Duo");
-	case VMUSYNC_TO_VMUPRO: return g->chosen ? tr("Copy to the VMU Pro (your choice)") : tr("Copy to the VMU Pro");
+	case VMUSYNC_TO_DUO: return g->chosen ? tr("Copy to the Duo (your choice)") : duo ? tr("VMU Pro files are newer") : tr("Only the VMU Pro has saves");
+	case VMUSYNC_TO_VMUPRO: return g->chosen ? tr("Copy to the VMU Pro (your choice)") : pro ? tr("Duo files are newer") : tr("Only the Duo has saves");
 	case VMUSYNC_ASK:
-		return g->why == WHY_NEVER         ? tr("Saves on both: choose")
+		return g->why == WHY_NEVER         ? tr("The two sides differ: choose")
 		       : g->why == WHY_EMPTIED_DUO ? tr("Deleted on the Duo: choose")
 		       : g->why == WHY_EMPTIED_PRO ? tr("Deleted on the VMU Pro: choose")
-		                                   : tr("Changed on both: choose");
+		                                   : tr("Both sides changed: choose");
 	case VMUSYNC_UNREADABLE: return tr("Not a VMU card: left as it is");
-	default: return saves_of(&g->duo) || saves_of(&g->pro[0]) ? tr("The same on both") : tr("No saves");
+	default: return duo || pro ? tr("Both sides are the same") : tr("No saves on either side");
 	}
 }
 
@@ -1268,7 +1270,7 @@ static void fit_line(int scr, int face, int x, int y, int w, int cap, const char
 }
 
 /* the other screen (#207, DC-24): black in both themes as the console menu's; the chosen save as the
- * Dreamcast's file manager describes it, large, this game's card's way at the sync under it; and the VMU */
+ * Dreamcast's file manager describes it, large, how the two sides stand under it; and the VMU */
 static void draw_detail(int scr) {
 	int px = (int) ui_px(scr);
 	SDL_Rect r = screens[scr].rect, all = { 0, 0, r.w, r.h };
@@ -1330,20 +1332,13 @@ static void draw_detail(int scr) {
 		ui_fill_round(scr, (SDL_Rect) { x, y + px * 3, px * 30, px * 2 }, ui_accent_color(AC_SEL_MID), px);
 		if (under) ui_font_wrap(scr, TF_BODY, x, y + px * 11, w, px * 5, under, dim);
 	}
-	if (!linkOk || on_backups()) return;
-	/* this game's card at the sync, left of the hints */
-	int y = pill.y + pill.h / 2, dir = game_dir(g), room = pill.x - px * 4 - x, cap = px * 5;
-	const char *sync = tr("At the sync:"), *words = action_words(g);
-	SDL_Color wc = g->g.unsure || (g->act == VMUSYNC_ASK && !g->notNow) ? UI_WARN : ui_value_color(false);
-	int gapW = px * 4, aw = dir ? px * 14 + gapW : 0;
-	int sw = ui_font_width(TF_BODY, cap, sync), ww = ui_font_width(TF_BOLD, cap, words);
-	if (sw + gapW + aw + ww > room && sw + ww > 0) {
-		cap = SDL_max(cap * (room - gapW - aw) / (sw + ww), cap * 55 / 100);
-		sw = ui_font_width(TF_BODY, cap, sync);
-	}
-	ui_font_text(scr, TF_BODY, x, y, cap, sync, dim, -1);
-	if (dir) arrow(scr, x + sw + gapW + px * 7, y, px * 14, dir, wc);
-	ui_font_text(scr, TF_BOLD, x + sw + gapW + aw, y, cap, words, wc, -1);
+	/* how the two sides stand, left of the hints: the cards a sync uses, not another channel's or the other disc's */
+	const Game* now = &games[cur[DUO]];
+	if (!linkOk || on_backups() || ch != 0 || (now->viewAlt && !now->g.unsure)) return;
+	const char* words = sides_words(now);
+	static const char* said;
+	if (words != said) said = words, fprintf(stderr, "vmusync: %s: says \"%s\"\n", now->id, words);
+	fit_line(scr, TF_BOLD, x, pill.y + pill.h / 2, pill.x - px * 4 - x, px * 5, words, now->g.unsure || (now->act == VMUSYNC_ASK && !now->notNow) ? UI_WARN : ui_value_color(false));
 }
 
 /* A on a save: what can be done with it (the organizer, #174) */

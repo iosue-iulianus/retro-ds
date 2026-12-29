@@ -419,7 +419,7 @@
     },
     {
      "type": "log",
-     "what": "at the sync: to the VMU Pro (on the Duo only)",
+     "what": "on the Duo only: to the VMU Pro",
      "match": "vmusync: T1204N: the VMU Pro's 1 channel\\(s\\), at the sync: to the VMU Pro"
     },
     {
@@ -1028,6 +1028,11 @@
      "type": "log",
      "what": "the card as it was",
      "match": "^made card: A Two Disc Test, disc 1: as it was"
+    },
+    {
+     "type": "log",
+     "what": "among those of a state",
+     "match": "^new backup: state: disc 1's$"
     },
     {
      "type": "log",
@@ -2118,6 +2123,98 @@
    ],
    "sanitize": true,
    "paced": true
+  },
+  {
+   "id": "dc-vmu-manager-sides",
+   "rules": [
+    "DC-24",
+    "DC-12"
+   ],
+   "expect": "#207: how the two sides stand, bottom left of the top screen: Only the Duo has saves (at only); synced, Both sides are the same (at same); a save deleted on the Duo, Duo files are newer (at duo); synced again, then one deleted on the VMU Pro, VMU Pro files are newer (at pro).",
+   "state": "list",
+   "golden": [],
+   "settings": {
+    "save_dir": "",
+    "game_start_animation": "off"
+   },
+   "env": {
+    "RETRODS_NOW": "1798603200",
+    "TZ": "UTC",
+    "RETRODS_VMUSYNC_GAME": "T0031N",
+    "RETRODS_VMUSYNC": "pro={out}/vmupro;address=192.168.1.20",
+    "SDL_RENDER_DRIVER": "opengles2"
+   },
+   "fill_discs": {
+    "sets": [
+     {
+      "name": "A Card Test",
+      "i": 31,
+      "of": 1,
+      "discs": [
+       1
+      ],
+      "cards": {
+       "1": 4
+      }
+     }
+    ]
+   },
+   "script": [
+    "60 SHOT:only",
+    "+12 DOWN",
+    "+4 -",
+    "+12 A",
+    "+4 -",
+    "+30 SHOT:same",
+    "+12 UP",
+    "+4 -",
+    "+12 A",
+    "+4 -",
+    "+12 DOWN",
+    "+4 -",
+    "+12 DOWN",
+    "+4 -",
+    "+12 A",
+    "+4 -",
+    "+12 LEFT",
+    "+4 -",
+    "+12 A",
+    "+4 -",
+    "+20 SHOT:duo",
+    "+12 DOWN",
+    "+4 -",
+    "+12 A",
+    "+4 -",
+    "+30 -",
+    "+12 UP",
+    "+4 -",
+    "+12 RIGHT",
+    "+4 -",
+    "+12 RIGHT",
+    "+4 -",
+    "+12 RIGHT",
+    "+4 -",
+    "+12 A",
+    "+4 -",
+    "+12 DOWN",
+    "+4 -",
+    "+12 DOWN",
+    "+4 -",
+    "+12 A",
+    "+4 -",
+    "+12 LEFT",
+    "+4 -",
+    "+12 A",
+    "+4 -",
+    "+20 SHOT:pro"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "each in its turn",
+     "match": "says \"Only the Duo has saves\"\\n(?:.*\\n)*?.*says \"Both sides are the same\"\\n(?:.*\\n)*?.*says \"Duo files are newer\"\\n(?:.*\\n)*?.*says \"Both sides are the same\"\\n(?:.*\\n)*?.*says \"VMU Pro files are newer\""
+    }
+   ]
   },
   {
    "id": "dc-vmu-manager-move",

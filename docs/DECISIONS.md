@@ -343,6 +343,10 @@ are any.
   save that's newer. How full a card is, is a pill with "2/200" in its middle.
   The VMU's screen has *"that bit of a glossy plastic look that the real device
   has"*. The chosen save's glow lies over the saves beside it.
+- **How the two sides stand, not what a sync would do** (Dec 29, 2026, #207):
+  *"THe whole "at the sync" wording is strange."* The top screen said "At the
+  sync: The same on both"; now "Both sides are the same", "Duo files are newer",
+  "VMU Pro files are newer". ("VMU Pro", as the Duo's card is a VMU card too.)
 - **A save moved is deleted last** (Dec 29, 2026, #207): *"a save is only deleted
   once the other side has its copy, both ways"*. It left the Duo as the copy was
   sent to the VMU Pro.

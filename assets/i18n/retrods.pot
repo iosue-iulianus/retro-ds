@@ -768,10 +768,6 @@ msgstr ""
 msgid "Asks for every button in turn, one a page."
 msgstr ""
 
-#: src/vmusync_page.c
-msgid "At the sync:"
-msgstr ""
-
 #: src/discset.c src/gamepage.c src/library.c src/pause_menu.c ...
 msgid "Aug"
 msgstr ""
@@ -934,6 +930,14 @@ msgstr ""
 msgid "Both screens"
 msgstr ""
 
+#: src/vmusync_page.c
+msgid "Both sides are the same"
+msgstr ""
+
+#: src/vmusync_page.c
+msgid "Both sides changed: choose"
+msgstr ""
+
 #: src/config.c
 msgid "Bottom button"
 msgstr ""
@@ -1048,10 +1052,6 @@ msgstr ""
 
 #: src/pause_menu.c
 msgid "Change disc"
-msgstr ""
-
-#: src/vmusync_page.c
-msgid "Changed on both: choose"
 msgstr ""
 
 #: src/pause_menu.c
@@ -1699,6 +1699,10 @@ msgstr ""
 
 #: src/library.c
 msgid "Dual Screens"
+msgstr ""
+
+#: src/vmusync_page.c
+msgid "Duo files are newer"
 msgstr ""
 
 #: src/library.c
@@ -2779,6 +2783,10 @@ msgstr ""
 msgid "No saves"
 msgstr ""
 
+#: src/vmusync_page.c
+msgid "No saves on either side"
+msgstr ""
+
 #: src/library.c
 msgid "No SteamGridDB hero for this game: Top screen art shows on games with one."
 msgstr ""
@@ -3049,6 +3057,14 @@ msgstr ""
 
 #: src/pause_menu.c
 msgid "Only patches that are on have an order, and this is the only one"
+msgstr ""
+
+#: src/vmusync_page.c
+msgid "Only the Duo has saves"
+msgstr ""
+
+#: src/vmusync_page.c
+msgid "Only the VMU Pro has saves"
 msgstr ""
 
 #: src/pause_menu.c
@@ -3914,10 +3930,6 @@ msgstr ""
 
 #: src/library.c
 msgid "Saves"
-msgstr ""
-
-#: src/vmusync_page.c
-msgid "Saves on both: choose"
 msgstr ""
 
 #: src/library.c
@@ -4819,10 +4831,6 @@ msgstr ""
 msgid "the right shoulder button"
 msgstr ""
 
-#: src/vmusync_page.c
-msgid "The same on both"
-msgstr ""
-
 #: src/sgdb_ui.c
 msgid "The search didn't work."
 msgstr ""
@@ -4877,6 +4885,10 @@ msgstr ""
 
 #: src/mapper.c
 msgid "the top face button"
+msgstr ""
+
+#: src/vmusync_page.c
+msgid "The two sides differ: choose"
 msgstr ""
 
 #: src/game.c
@@ -5227,6 +5239,10 @@ msgstr ""
 
 #: src/library.c
 msgid "VMU Pro address"
+msgstr ""
+
+#: src/vmusync_page.c
+msgid "VMU Pro files are newer"
 msgstr ""
 
 #: src/config.c
