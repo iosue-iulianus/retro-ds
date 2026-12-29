@@ -218,8 +218,10 @@ static int check_thread(void* ud) {
 	}
 	char tag[64] = "";
 	json_string(json_find(body, "tag_name"), tag, sizeof(tag));
-	const char* draft = json_find(body, "draft");
-	const char* pre = json_find(body, "prerelease");
+	/* (read here as yes or no: they point into body, freed below, #281) */
+	const char* d = json_find(body, "draft");
+	const char* p = json_find(body, "prerelease");
+	bool draft = d && *d == 't', pre = p && *p == 't';
 	Asset asset;
 	bool hasAsset = pick_asset(json_find(body, "assets"), &asset);
 	char* notes = malloc(8192);
@@ -241,7 +243,7 @@ static int check_thread(void* ud) {
 	U.info.lastCheck = (long) time(NULL);
 	const char* ver = tag[0] == 'v' ? tag + 1 : tag;
 	bool newerVer = version_newer(ver, RETRODS_VERSION);
-	bool newer = version_offered(ver, pre && *pre == 't', RETRODS_VERSION) && hasAsset && !(draft && *draft == 't');
+	bool newer = version_offered(ver, pre, RETRODS_VERSION) && hasAsset && !draft;
 	if (newer) {
 		U.info.state = UPD_AVAILABLE;
 		snprintf(U.info.version, sizeof(U.info.version), "%s", ver);

@@ -13,17 +13,13 @@ RETRODS_THEME_AUDIT set: it opens the page once, then takes its picture in
 each combination in turn, switched live (the script's THEME: line, as
 Settings puts them to use; #87). Beside each picture the app writes what that
 frame drew that the theme decides (text, icons, keys, panels, fills: ui.c's
-audit_add), with its rect and colour. Per page and combination:
+audit_add), with its rect and colour. Whether the colours look right is judged
+by eye, on the contact sheets: no contrast ratio is measured (the owner, Dec 28,
+2026, #278). Per page and combination:
 
-  contrast   every piece of text against what is behind it, measured on the
-             picture: the text's colour as drawn (its alpha over the
-             background) against the middle colour of a ring round it.
-             The floors are what's hard to read (the owner, Dec 10, 2026, #87;
-             not WCAG's 4.5:1): 3:1 for text, 2:1 for icons and signs.
-             Text that isn't in the picture (covered, scrolled away) is passed over.
   selected   on a screen with a selected key (or an amber one asking first)
              and plain keys: the selected one's face differs from every plain
-             one's (3:1, or a colour difference of 25 in CIELAB).
+             one's (a colour difference of 25 in CIELAB).
   fixed      a surface (a fill, panel or key over 1 % of its screen) whose
              colour is the same in light and dark (it doesn't follow the
              theme), or a coloured one (text, icon, surface) the same in all
@@ -67,7 +63,6 @@ THEMES = ("dark", "light")
 ACCENTS = ("red", "purple", "blue", "teal", "green", "orange", "pink")   # config.c's chAccent
 COMBOS = ["%s-%s" % (t, a) for t in THEMES for a in ACCENTS]
 
-TEXT, ICON, SELECTED = 3.0, 2.0, 3.0
 SELECTED_DE = 25.0
 UI_WARN = (245, 166, 35)   # ui.h
 # the theme's own fixed colours, which mean the same in every colour: the
@@ -190,10 +185,8 @@ KNOWN_FILE = os.path.join(REPO, "tests", "theme-known.json")
 
 def signature(page, msg):
     """a finding without its measured numbers and colours: stable between runs"""
-    m = re.sub(r"contrast [\d.]+:1 < [\d.]+: ", "contrast: ", msg)
-    m = re.sub(r", #[0-9a-f]{6} on #[0-9a-f]{6}", "", m)
-    m = re.sub(r" \(#[0-9a-f]{6}\)", "", m)
-    m = re.sub(r": [\d.]+:1, difference [\d.]+$", "", m)
+    m = re.sub(r" \(#[0-9a-f]{6}\)", "", msg)
+    m = re.sub(r": difference [\d.]+$", "", m)
     m = re.sub(r", #[0-9a-f]{6}$", "", m)
     return "%s: %s" % (page, m)
 
@@ -592,16 +585,6 @@ def lin(c):
     return np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
 
 
-def lum(c):
-    l = lin(c)
-    return float(0.2126 * l[..., 0] + 0.7152 * l[..., 1] + 0.0722 * l[..., 2])
-
-
-def ratio(a, b):
-    la, lb = lum(a), lum(b)
-    return (max(la, lb) + 0.05) / (min(la, lb) + 0.05)
-
-
 def lab(c):
     l = lin(c)
     x = (0.4124 * l[0] + 0.3576 * l[1] + 0.1805 * l[2]) / 0.95047
@@ -653,71 +636,6 @@ def window_rect(item, screens):
     return (sx + x0, sy + y0, sx + x1, sy + y1)
 
 
-def ring(px, item, screens, inner, width):
-    """the pixels of a ring round the item: from `inner` outside its rect, `width` thick, inside its screen"""
-    sx, sy, sw, sh = screens[item["screen"]]
-    x, y, w, h = item["rect"]
-    ox0, oy0 = max(x - inner - width, 0), max(y - inner - width, 0)
-    ox1, oy1 = min(x + w + inner + width, sw), min(y + h + inner + width, sh)
-    if ox1 <= ox0 or oy1 <= oy0:
-        return np.zeros((0, 3))
-    block = px[sy + oy0:sy + oy1, sx + ox0:sx + ox1].reshape(-1, 3)
-    yy, xx = np.mgrid[oy0:oy1, ox0:ox1]
-    inside = (xx >= x - inner) & (xx < x + w + inner) & (yy >= y - inner) & (yy < y + h + inner)
-    return block[~inside.reshape(-1)]
-
-
-def dilate(m, n):
-    """a mask grown by n pixels (a square)"""
-    out = m.copy()
-    for _ in range(n):
-        g = out.copy()
-        g[1:] |= out[:-1]
-        g[:-1] |= out[1:]
-        g[:, 1:] |= out[:, :-1]
-        g[:, :-1] |= out[:, 1:]
-        out = g
-    return out
-
-
-def measure_text(px, item, screens):
-    """{"ratio", "need", "fg", "bg"} or None (not in the picture). The
-    background is what is right beside the letters (an outline or a shadow
-    round them counts, as WCAG has it), or, when the letters can't be told
-    from it, the middle colour of a ring round the text."""
-    r = window_rect(item, screens)
-    if not r:
-        return None
-    x, y, w, h = item["rect"]
-    size = h if item["kind"] != "i" else min(w, h)
-    bg_px = ring(px, item, screens, max(2, size * 2 // 5), max(2, size // 4))
-    if len(bg_px) < 8:
-        return None
-    bg = np.median(bg_px, axis=0)
-    c = np.array(item["color"][:3], dtype=np.float64)
-    a = item["color"][3] / 255.0
-    fg = c * a + bg * (1 - a)
-    inner = px[r[1]:r[3], r[0]:r[2]].reshape(-1, 3).astype(np.float64)
-    seen = np.mean(np.linalg.norm(inner - fg, axis=1) < 40)
-    if seen < 0.03:
-        return None
-    # beside the letters: a band a little way out from their strokes
-    sx, sy, sw, sh = screens[item["screen"]]
-    pad = max(3, size // 3)
-    x0, y0 = max(x - pad, 0), max(y - pad, 0)
-    x1, y1 = min(x + w + pad, sw), min(y + h + pad, sh)
-    area = px[sy + y0:sy + y1, sx + x0:sx + x1].astype(np.float64)
-    strokes = np.linalg.norm(area - fg, axis=2) < 40
-    if 0 < strokes.mean() < 0.6:
-        a1 = max(1, size // 12)
-        band = dilate(strokes, a1 + max(2, size // 8)) & ~dilate(strokes, a1)
-        if band.sum() >= 10:
-            bg = np.median(area[band], axis=0)
-            fg = c * a + bg * (1 - a)
-    need = ICON if item["kind"] == "i" or item["text"].strip() in GLYPHS else TEXT
-    return {"ratio": ratio(fg, bg), "need": need, "fg": tuple(int(v) for v in fg), "bg": tuple(int(v) for v in bg)}
-
-
 def face(px, item, screens):
     """a key's or surface's middle colour, from the picture: its rect's inner half (text mostly avoided by the median)"""
     r = window_rect(item, screens)
@@ -745,8 +663,6 @@ def rim(px, item, screens):
 
 
 SURFACES = "fpgk"
-# text that is a sign, not words (a row's arrows): held to the icons' floor
-GLYPHS = {"\u2039", "\u203a", "<", ">", "\u2190", "\u2192"}
 
 
 def surface(item, screens):
@@ -784,26 +700,11 @@ def uncovered(items):
 
 
 def check_shot(png_window, draws_path):
-    """one page in one combination: (failures [str], measures {...}, items)"""
-    theme, screens, all_items = parse_draws(draws_path)
+    """one page in one combination: (failures [str], items, screens, the picture)"""
+    _, screens, all_items = parse_draws(draws_path)
     items = uncovered(all_items)
     px = np.asarray(png_window.convert("RGB"))
-    fails, texts = [], []
-    for it in items:
-        if it["kind"] not in "tli" or it["screen"] not in screens:
-            continue
-        if it["kind"] in "tl" and not it["text"].strip() or it["inactive"]:
-            continue   # (greyed out: WCAG leaves inactive controls out; ui_inactive)
-        if it["color"][3] < 128:
-            continue   # (a shadow or glow under text, not text to read)
-        m = measure_text(px, it, screens)
-        if not m:
-            continue
-        texts.append((it, m))
-        if m["ratio"] + 1e-6 < m["need"]:
-            what = "icon %d" % it["state"] if it["kind"] == "i" else "'%s'" % it["text"][:48]
-            fails.append("contrast %.2f:1 < %.1f: %s, %s on %s (screen %d at %d,%d)" % (
-                m["ratio"], m["need"], what, "#%02x%02x%02x" % m["fg"], "#%02x%02x%02x" % m["bg"], it["screen"], it["rect"][0], it["rect"][1]))
+    fails = []
     # the selected key against the plain ones, per screen
     for s in screens:
         keys = [k for k in items if k["kind"] == "k" and k["screen"] == s]
@@ -818,11 +719,11 @@ def check_shot(png_window, draws_path):
                 if not g:
                     continue
                 e, o = rim(px, k, screens), rim(px, p, screens)   # (alike by its middle and its edge: a logo in it can have the color, #194)
-                if ratio(f, g) < SELECTED and delta_e(f, g) < SELECTED_DE and not (e and o and (ratio(e, o) >= SELECTED or delta_e(e, o) >= SELECTED_DE)):
-                    fails.append("selected not told apart: the key at %d,%d (%s) against the one at %d,%d (%s): %.2f:1, difference %.0f" % (
-                        k["rect"][0], k["rect"][1], "#%02x%02x%02x" % f, p["rect"][0], p["rect"][1], "#%02x%02x%02x" % g, ratio(f, g), delta_e(f, g)))
+                if delta_e(f, g) < SELECTED_DE and not (e and o and delta_e(e, o) >= SELECTED_DE):
+                    fails.append("selected not told apart: the key at %d,%d (%s) against the one at %d,%d (%s): difference %.0f" % (
+                        k["rect"][0], k["rect"][1], "#%02x%02x%02x" % f, p["rect"][0], p["rect"][1], "#%02x%02x%02x" % g, delta_e(f, g)))
                     break
-    return fails, {"texts": len(texts), "theme": theme}, items, screens, px
+    return fails, items, screens, px
 
 
 def item_key(it, n):
@@ -896,8 +797,8 @@ def free_port():
         return sk.getsockname()[1]
 
 
-def start_mock(kind, work, notes=None):
-    """a stand-in server (kind: "ra" or "update"; notes: the release notes to send, a file): (process, settings)"""
+def start_mock(kind, work, notes=None, more=()):
+    """a stand-in server (kind: "ra" or "update"; notes: the release notes to send, a file; more: update_mock.py's other options): (process, settings)"""
     port = free_port()
     if kind == "ra":
         cmd = [sys.executable, os.path.join(REPO, "tools", "ra_mock.py"), "--mode", "supported", "--port", str(port)]
@@ -909,6 +810,7 @@ def start_mock(kind, work, notes=None):
         cmd = [sys.executable, os.path.join(REPO, "tools", "update_mock.py"), "--zip", z, "--version", "99.0.0", "--port", str(port)]
         if notes:
             cmd += ["--notes", notes]
+        cmd += more
         settings = {"update_check": 1, "update_url": "http://127.0.0.1:%d/repos/iosue-iulianus/retro-ds/releases/latest" % port}
     srv = subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     for _ in range(50):
@@ -1090,7 +992,7 @@ def main(argv=None):
             mark = MARKS.get(name)
             if mark and not any(l.rstrip("\n").endswith(" " + mark) for l in open(dp, encoding="utf-8", errors="replace")):
                 fails.append("%s: the page isn't there ('%s' wasn't drawn): %s" % (combo, mark, os.path.join(r["out"], combo + ".png")))
-            f, info, items, screens, px = check_shot(w, dp)
+            f, items, screens, px = check_shot(w, dp)
             fails += ["%s: %s" % (combo, x) for x in f]
             by_combo[combo], screens_of[combo], px_of[combo] = keyed(items), screens, px
         fails += check_fixed(by_combo, screens_of, px_of)
@@ -1157,35 +1059,25 @@ def self_test():
         good = got == want
         fails += not good
         print("%s %s%s" % ("ok  " if good else "FAIL", name, "" if good else ": got %r, wanted %r" % (got, want)))
-    ok("white on black is 21:1", round(ratio((255, 255, 255), (0, 0, 0)), 1), 21.0)
-    ok("#777 on white is 4.48:1", round(ratio((119, 119, 119), (255, 255, 255)), 2), 4.48)
     ok("red is saturated", saturated((224, 13, 29)), True)
     ok("grey isn't", saturated((140, 140, 172)), False)
     tmp = tempfile.mkdtemp(prefix="theme-test-")
     try:
-        # a 200x100 screen: grey text on dark grey (2.1:1, fails), white text
-        # on black (passes), grey at 3.6:1 (passes: over the 3:1 floor), an
-        # icon at 2.1:1 (passes: over 2:1), a hidden one
-        img = Image.new("RGB", (200, 100), (0, 0, 0))
-        d = ImageDraw.Draw(img)
-        d.rectangle((0, 50, 199, 99), fill=(40, 40, 40))
-        d.rectangle((20, 10, 80, 22), fill=(255, 255, 255))     # "text" as a block
-        d.rectangle((20, 65, 80, 77), fill=(90, 90, 90))
-        d.rectangle((120, 65, 180, 77), fill=(125, 125, 125))
-        d.rectangle((100, 0, 199, 49), fill=(40, 40, 40))
-        d.rectangle((120, 10, 132, 22), fill=(90, 90, 90))
-        draws = os.path.join(tmp, "a.draws")
-        with open(draws, "w") as f:
-            f.write("theme dark\nscreen 0 0 0 200 100\n")
-            f.write("l 0 20 10 61 13 255 255 255 255 1 13 0 Bright\n")
-            f.write("l 0 20 65 61 13 90 90 90 255 1 13 0 Dim\n")
-            f.write("l 0 120 65 61 13 125 125 125 255 1 13 0 Grey\n")
-            f.write("i 0 120 10 13 13 90 90 90 255 3 13 0 \n")
-            f.write("l 0 120 30 40 13 255 0 0 255 1 13 0 Hidden\n")
-            f.write("l 0 20 65 61 13 90 90 90 255 1 13 1 Greyed\n")
-        fl, info, items, screens, px = check_shot(img, draws)
-        ok("four measured, the hidden one passed over", info["texts"], 4)
-        ok("only the dim one fails", len(fl) == 1 and "'Dim'" in fl[0], True)
+        # a 200x100 screen: two plain keys and a selected one, then one that looks like them
+        def keys(selected):
+            img = Image.new("RGB", (200, 100), (0, 0, 0))
+            d = ImageDraw.Draw(img)
+            draws = os.path.join(tmp, "a.draws")
+            with open(draws, "w") as f:
+                f.write("theme dark\nscreen 0 0 0 200 100\n")
+                for x, c, state in ((5, (40, 40, 60), 0), (70, selected, 1), (135, (40, 40, 60), 0)):
+                    d.rectangle((x, 10, x + 59, 39), fill=c)
+                    f.write("k 0 %d 10 60 30 %d %d %d 255 %d 0 0 \n" % ((x,) + c + (state,)))
+            return check_shot(img, draws)[0]
+        ok("a selected key told apart passes", keys((200, 20, 30)), [])
+        got = keys((46, 46, 66))
+        ok("one that looks like the plain ones is found", len(got) == 1 and "not told apart" in got[0], True)
+        ok("its name in theme-known.json, without the numbers", signature("p", got[0]), "p: selected not told apart: the key at 70,10 against the one at 5,10")
         # one start per page: the script up to the page, then each combination
         run = {"name": "t", "script": ["50 SHOT:one", "+10 A", "+4 -", "+16 SHOT:two", "+10 B"]}
         ok("the page's script", page_script(run, "two", ["dark-red", "light-teal"]),

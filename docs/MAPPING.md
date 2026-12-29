@@ -386,7 +386,8 @@ video memory.
 a few instructions of our own in the harness, in a few seconds
 (`scripts/pr-check.sh` runs it; the watched core's part only where it's built,
 and Ghidra's, 50 seconds on two made-up discs, where it's installed and the
-branch changes it). `tools/ramkit.py selftest` checks it in the
+branch changes it). The kit doesn't use a harness older than its sources: it
+says which one is newer, and `make tools` builds it. `tools/ramkit.py selftest` checks it in the
 owner's games, in half a minute: thirteen searches, eleven of them for
 addresses RetroDS already reads in Super Metroid, Super Mario World, A Link
 to the Past and Symphony of the Night, and four writes seen on the screen.

@@ -6,6 +6,7 @@ offline (docs/TESTING.md, "Updates"):
                                [--version 9.9.9] [--port 8098]
                                [--update-asset] [--bad-digest] [--slow]
                                [--status 200] [--notes NOTES.md]
+                               [--draft] [--prerelease]
 
 then run RetroDS with
   --update-url=http://127.0.0.1:8098/repos/iosue-iulianus/retro-ds/releases/latest
@@ -20,6 +21,7 @@ prefers (issue #35); every request is printed, so the log shows which of
 the two was downloaded. --slow sends it in pieces
 over a few seconds (to see the progress bar), --bad-digest gives a wrong
 checksum (to both APKs with --update-asset), --status answers the API with that code instead.
+--draft and --prerelease set the release's marks, as GitHub does: neither is offered.
 """
 import argparse, hashlib, json, os, time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -34,6 +36,8 @@ ap.add_argument("--update-asset", action="store_true")
 ap.add_argument("--bad-digest", action="store_true")
 ap.add_argument("--slow", action="store_true")
 ap.add_argument("--status", type=int, default=200)
+ap.add_argument("--draft", action="store_true")
+ap.add_argument("--prerelease", action="store_true")
 ap.add_argument("--notes", help="the release notes (markdown) to send, a file: the release's own, say")
 args = ap.parse_args()
 if args.update_asset and not args.apk:
@@ -85,7 +89,7 @@ class H(BaseHTTPRequestHandler):
             if args.status != 200:
                 return self.reply(args.status, json.dumps({"message": "Not Found"}))
             rel = {
-                "tag_name": f"v{args.version}", "name": f"v{args.version}", "draft": False, "prerelease": False,
+                "tag_name": f"v{args.version}", "name": f"v{args.version}", "draft": args.draft, "prerelease": args.prerelease,
                 "body": NOTES,
                 "author": {"login": "kyannon", "name": "not an asset"},
                 "assets": [

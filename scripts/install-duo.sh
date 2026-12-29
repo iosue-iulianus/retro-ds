@@ -1,6 +1,6 @@
 #!/bin/bash
 # Installs an APK on the Duo over RetroDS (scripts/build-local.sh's, or a
-# CI build's), as CLAUDE.md's device loop says:
+# CI build's), as docs/DEVICE.md says:
 # - not while RetroDS is the app in front (the owner is playing): it stops,
 #   unless FORCE=1;
 # - the owner's states and saves backed up first, read-only, into

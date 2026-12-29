@@ -1,4 +1,4 @@
-# Dreamcast games (Beta)
+# Dreamcast games
 
 | | |
 |---|---|
@@ -8,7 +8,7 @@
 | Module | `dcModule`, the row at the end of `src/game_dc.c`, in `src/modules.c`'s table: the Dreamcast's default, every Dreamcast game's (a game with a second screen of its own would be a row beside it, inheriting the rest) |
 | Code | `src/game_dc.c` (the second screen), `src/discset.c` (games on more than one disc), `src/emu.c` and `src/emu_gl.c` (the core and its context) |
 | Tests | `scripts/check-games.sh dc` (`tests/regress/dc.json`, each case naming the rules it checks; the state in `test-data/dreamcast/`), among them a fresh boot |
-| Status | On the Dreamcast branch (#171), after RetroDS 2.0; not released |
+| Status | Merged (#171), for RetroDS 2.1, not a beta (#265); not released yet |
 
 What RetroDS does with Dreamcast games. Each rule is a promise; change the rule here first, then the code, then the tests. Rule numbers are never reused. The owner's decisions behind them, dated, are in `docs/DECISIONS.md`, The Dreamcast (#171).
 

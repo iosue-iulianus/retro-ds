@@ -91,6 +91,7 @@ Everything the kit writes is the game's (memory, pictures, states): it
 stays out of the repository. tools/labels/ holds addresses and names only.
 """
 import argparse
+import glob
 import concurrent.futures
 import os
 import re
@@ -411,6 +412,18 @@ def code_of(paths, game=None):
 
 # ---- running the harness ----
 
+def harness_old(harness=HARNESS, root=REPO):
+    """the source the built harness is older than, or "" (#228): what it was compiled from is in the
+    .d files the compiler wrote beside its objects; a harness_*.c without one was never compiled in"""
+    built = os.path.getmtime(harness)
+    sources = set(glob.glob(os.path.join(root, "tools", "harness_*.c")))
+    for d in glob.glob(os.path.join(os.path.dirname(harness), "harness", "**", "*.d"), recursive=True):
+        words = open(d).read().replace("\\\n", " ").split()
+        sources.update(os.path.join(root, w) for w in words if not w.endswith(":"))
+    newer = sorted(s for s in sources if os.path.exists(s) and os.path.getmtime(s) > built)
+    return os.path.relpath(newer[0], root) if newer else ""
+
+
 class Game:
     def __init__(self, name, state=None):
         tag = games.tag_of(name) if not os.path.exists(name) else None
@@ -434,6 +447,9 @@ class Game:
         for f in (HARNESS, core):
             if not os.path.exists(f):
                 raise KitError("%s isn't built (make tools; scripts/build-cores.sh %s)" % (f, "watch" if watched else "link"))
+        old = harness_old()
+        if old:
+            raise KitError("%s is older than %s: it isn't used (make tools)" % (HARNESS, old))
         out = os.path.abspath(out)
         if out.startswith(REPO + os.sep) and not out.startswith(os.path.join(REPO, "build") + os.sep):
             raise KitError("%s is in the repository: a game's memory and pictures stay out of it (build/ or elsewhere)" % out)

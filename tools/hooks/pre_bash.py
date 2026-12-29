@@ -19,6 +19,10 @@ import sys
 # folder is one, or the command goes into one; other projects' installs
 # are theirs
 TREES = r"gba-ds|retrods-(?!site)"
+# and the workspace they're in, where sessions start: an install typed in its
+# own folder goes past the backup the same (#211). Only an install: its archive
+# holds other projects' builds
+WORKSPACE = r"/snes-ds/?$"
 SHELLS = ("bash", "sh", "zsh", "dash", "eval", "wsl", "wsl.exe")
 SKIP = ("sudo", "time", "exec", "nohup", "then", "do", "else", "env")
 
@@ -101,6 +105,15 @@ def raw(line, depth=0):
     return install, gradle, android
 
 
+def judge(cwd, line):
+    """what a command typed in the folder cwd is blocked as: "install", "build" or "" """
+    ours = re.search(TREES, cwd) or re.search(TREES, line)
+    if not ours and not re.search(WORKSPACE, cwd):
+        return ""
+    install, gradle, android = raw(line)
+    return "install" if install else "build" if ours and (gradle or android) else ""
+
+
 def self_test():
     cases = [
         ("adb install -r x.apk", (True, False, False)),
@@ -125,6 +138,22 @@ def self_test():
         got = raw(line)
         bad += got != want
         print("%s %s%s" % ("ok  " if got == want else "FAIL", line, "" if got == want else ": got %s, wanted %s" % (got, want)))
+    home = "/home/x/projects/"
+    typed = [
+        (home + "snes-ds", "adb install -r x.apk", "install"),   # (the workspace's own folder: it wasn't blocked, #211)
+        (home + "snes-ds/", "/mnt/c/x/adb.exe -s 1 install -r gba-ds/dist/x.apk", "install"),
+        (home + "snes-ds", "adb devices", ""),
+        (home + "snes-ds", "cd archive/tww-spike && ./gradlew build", ""),
+        (home + "snes-ds", "cd gba-ds/android && ./gradlew build", "build"),
+        (home + "snes-ds/retrods-x", "adb install x.apk", "install"),
+        (home + "snes-ds/retrods-x/android", "gradle build", "build"),
+        (home + "retrods-site", "adb install x.apk", ""),
+        (home + "retrodx", "adb install x.apk", ""),
+    ]
+    for cwd, line, want in typed:
+        got = judge(cwd, line)
+        bad += got != want
+        print("%s in %s: %s%s" % ("ok  " if got == want else "FAIL", cwd, line, "" if got == want else ": got %r, wanted %r" % (got, want)))
     print("self-test: %s" % ("all passed" if not bad else "%d failed" % bad))
     return 1 if bad else 0
 
@@ -139,15 +168,13 @@ def main():
     if data.get("tool_name") != "Bash":
         return 0
     cmd = (data.get("tool_input") or {}).get("command", "")
-    if not re.search(TREES, data.get("cwd") or "") and not re.search(TREES, cmd):
-        return 0
     # (what the scripts themselves run doesn't come through here: only what's typed)
-    install, gradle, android = raw(cmd)
-    if install:
+    what = judge(data.get("cwd") or "", cmd)
+    if what == "install":
         print("Blocked: a raw adb install. Use scripts/install-duo.sh: it backs the owner's states up first and won't install "
               "while RetroDS is in front. It asks only for a clean tree.", file=sys.stderr)
         return 2
-    if gradle or android:
+    if what == "build":
         print("Blocked: an Android build outside scripts/build-local.sh. Use that: it builds as CI does, signed to install over "
               "the Duo's build. It asks only for a clean tree.", file=sys.stderr)
         return 2

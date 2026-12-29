@@ -6,6 +6,8 @@ The app itself, whichever game it has (filed under Super Mario World):
   updver     the updater against tools/update_mock.py: a test build (a
              -suffix in VERSION) isn't offered the release it was made from;
              a beta (-beta.N, -rc.N) is offered its release (#159)
+  updmarks   a newer release is offered, one marked a pre-release or a draft
+             isn't, under the sanitizers (#281)
   statesnap  a state holding a block RetroDS no longer reads (SNAP) loads, both
              screens as from the state without it (#14)
   discpics   the disc and cartridge pictures made ready, and which game gets which (#267)
@@ -66,6 +68,42 @@ def update_version(rom, data, out):
         newer = bool(m and ": newer" in m.group(1))
         report("updver", m is not None and newer == want, "this is %s, the latest release v%s: %s%s" % (
             own, ver, "no answer from the updater in the log" if not m else "newer" if newer else "not newer", "" if m and newer == want else " (wanted %s)" % ("newer" if want else "not newer")))
+
+
+
+def update_marks(rom, data, out):
+    """GitHub's marks on a release (#281): the app at its game list, asking
+    tools/update_mock.py, is offered a newer release, and not the same one
+    marked a pre-release or a draft. Under the sanitizers (make app-asan):
+    the marks were read after the answer holding them was freed, which only
+    they see."""
+    from concurrent.futures import ThreadPoolExecutor
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import look
+    import regress
+    import theme_check
+    asan = os.path.exists(regress.APP_ASAN)
+    env = dict(games.sanitizer_env(), RETRODS_CORE=regress.CORE, RETRODS_PSX_CORE=regress.PSX_CORE, RETRODS_DC_CORE=regress.DC_CORE) if asan else None
+
+    def one(mark):
+        work = os.path.join(out, mark or "release")
+        os.makedirs(work, exist_ok=True)
+        srv, settings = theme_check.start_mock("update", work, more=["--" + mark] if mark else [])
+        try:
+            return look.run("smw", "list", "400 SHOT:list", out=work, paced=True, settings=settings, env_extra=env, app=regress.APP_ASAN if asan else None)
+        finally:
+            srv.terminate()
+    marks = ("", "prerelease", "draft")
+    with ThreadPoolExecutor(len(marks)) as pool:
+        runs = list(pool.map(one, marks))
+    for mark, r in zip(marks, runs):
+        m = re.search(r"update: latest release v99\.0\.0 \(this is [^)]*\)(.*)", r["log"])
+        offered = bool(m and re.match(r": newer, retrods-", m.group(1)))
+        san = regress.SAN_ERR.search(r["log"])
+        ok = m is not None and offered == (not mark) and not san and r["code"] == 0
+        report("updmarks", ok, "a newer release%s: %s%s%s%s" % (
+            " marked " + mark if mark else "", "no answer from the updater in the log" if not m else "offered" if offered else "not offered",
+            "; " + san.group(1) if san else "", "" if r["code"] == 0 else "; the app exited %s" % r["code"], ", with the sanitizers" if asan else ", NO sanitizers (make app-asan)"))
 
 
 def state_snap(rom, data, out):
@@ -452,5 +490,6 @@ CHECKS = {
     "discpics": ("smw", disc_pictures),
     "startsaved": ("smw", start_saved),
     "updver": ("smw", update_version),
+    "updmarks": ("smw", update_marks),
     "statesnap": ("smw", state_snap),
 }
