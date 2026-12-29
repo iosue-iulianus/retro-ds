@@ -436,7 +436,10 @@ picture is judged against before it's approved). Then one of three kinds:
   `"mock": "update"` starts `tools/update_mock.py` answering as GitHub with
   a newer release (`"mock_notes"`: its release notes, a file, `{repo}/...`),
   and `"paced": true` runs at the game's own speed, for what another thread
-  answers (#157). `env` takes `{repo}`, `{data}` and `{out}` as harness
+  answers (#157). Each stand-in server takes a free port itself and says which
+  on its first line (`theme_check.start_server`). A VMU Pro on the network is
+  `tools/vmupro_mock.py`, each on a loopback address of its own, run by the
+  check `vmupronet` (`dc-vmu-network`, #290). `env` takes `{repo}`, `{data}` and `{out}` as harness
   cases do. Every
   `SHOT` is compared with its golden, by hash, exactly (`golden`: only those names;
   `golden_tol`, `golden_frac`, `golden_mask` to allow for something). Its

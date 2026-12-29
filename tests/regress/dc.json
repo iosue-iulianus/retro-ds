@@ -593,7 +593,8 @@
      "what": "its card on the Duo read",
      "match": "vmusync: Resident Evil \\- Code Veronica \\(T1204N\\): the Duo's card there"
     }
-   ]
+   ],
+   "sanitize": true
   },
   {
    "id": "dc-set-list",
@@ -2151,6 +2152,131 @@
    ],
    "sanitize": true,
    "paced": true
+  },
+  {
+   "id": "dc-vmu-manager-no-search",
+   "rules": [
+    "DC-13"
+   ],
+   "expect": "#290: no VMU Pro was ever connected and no address is typed: the page opens on the backups with no line under its heading, and nothing is looked for (at open). L2, the VMU Pro's half: it's looked for, and the page says none was found (at asked). Back to the backups and L2 again: not looked for a second time (Find VMU Pro does that).",
+   "state": "list",
+   "settings": {
+    "save_dir": "",
+    "game_start_animation": "off"
+   },
+   "env": {
+    "RETRODS_NOW": "1798603200",
+    "TZ": "UTC",
+    "RETRODS_VMUSYNC_GAME": "T0031N",
+    "RETRODS_VMUSYNC": "pro=none",
+    "SDL_RENDER_DRIVER": "opengles2"
+   },
+   "fill_discs": {
+    "sets": [
+     {
+      "name": "A Card Test",
+      "i": 31,
+      "of": 1,
+      "discs": [
+       1
+      ],
+      "cards": {
+       "1": 3
+      }
+     }
+    ]
+   },
+   "golden": [
+    "open",
+    "asked"
+   ],
+   "golden_mask": [
+    [
+     0,
+     0,
+     1920,
+     1080
+    ]
+   ],
+   "script": [
+    "60 SHOT:open",
+    "+4 L2",
+    "+4 -",
+    "+20 SHOT:asked",
+    "+4 R2",
+    "+4 -",
+    "+12 L2",
+    "+4 -",
+    "+20 -"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "looked for only once its half was asked for, and once",
+     "match": "\\A(?:(?!vmusync: looking for)[^\\n]*\\n)*vmusync: the right half: the VMU Pro\\nvmusync: looking for the VMU Pro\\n(?:(?!vmusync: looking for)[^\\n]*\\n)*\\Z"
+    }
+   ]
+  },
+  {
+   "id": "dc-vmu-manager-known",
+   "rules": [
+    "DC-13"
+   ],
+   "expect": "#290: a VMU Pro was connected before (connected.txt): it's looked for as the page opens.",
+   "state": "list",
+   "settings": {
+    "save_dir": "",
+    "game_start_animation": "off"
+   },
+   "env": {
+    "RETRODS_NOW": "1798603200",
+    "TZ": "UTC",
+    "RETRODS_VMUSYNC_GAME": "T0031N",
+    "RETRODS_VMUSYNC": "pro=none",
+    "SDL_RENDER_DRIVER": "opengles2"
+   },
+   "fill_discs": {
+    "sets": [
+     {
+      "name": "A Card Test",
+      "i": 31,
+      "of": 1,
+      "discs": [
+       1
+      ],
+      "cards": {
+       "1": 3
+      }
+     }
+    ]
+   },
+   "golden": [],
+   "made_files": {
+    "home/states/vmu-sync/connected.txt": 1
+   },
+   "script": [
+    "60 SHOT:open"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "looked for at once",
+     "match": "^vmusync: looking for the VMU Pro$"
+    }
+   ]
+  },
+  {
+   "id": "dc-vmu-network",
+   "rules": [
+    "DC-12",
+    "DC-13"
+   ],
+   "check": "vmupronet",
+   "needs": [
+    "dc",
+    "smw"
+   ],
+   "expect": "#290: VMU Manager with a stand-in VMU Pro on the network (tools/vmupro_mock.py), under the sanitizers. B during a sync of 8 cards and the page opened again: it says the VMU Pro is still taking the last cards, waits, and reads them as the sync left them. B while the cards are read, and again: the first reading stops, the second gets them. The VMU Pro switched off halfway through its second card: the page says it stopped answering, the first card is whole, the Duo's cards are as they were."
   },
   {
    "id": "dc-vmu-manager-sides",
