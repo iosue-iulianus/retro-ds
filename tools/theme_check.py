@@ -131,7 +131,8 @@ MARKS = {
     "vmu-cards-menu": "Move to the VMU Pro",
     "vmu-cards-delete": "It's kept in the backups.",
     "vmu-newer": "Newer than the VMU Pro's",
-    "vmu-backups": "Before a save state was loaded",
+    "vmu-backup-line": "Kept before a save state was loaded",
+    "vmu-backups": "Kept before a save state was loaded",
     "vmu-backup-replace": "Replace",
     "vmu-backup-put": "On the VMU Pro",
     "disc-cards": "Not now",
@@ -420,10 +421,11 @@ RUNS = [
         "fill_discs": {"sets": [{"name": "A Card Test", "i": 31, "of": 1, "discs": [1], "cards": {"1": {"saves": 2, "day": 9}}, "pro": {"1": 2},
                                  "backups": {"20261228-203000-state": 2, "20261224-204500-duo-sync": 1}}]},
         "pages": [("vmu-newer", "VMU Manager: saves newer on the Duo, a dot on each, the pills under the grids"),
+                  ("vmu-backup-line", "VMU Manager, the line over the right grid chosen: which backup"),
                   ("vmu-backups", "VMU Manager, the backups in the right half, a save of one chosen"),
                   ("vmu-backup-replace", "VMU Manager, a backup's save the card has already, asking"),
                   ("vmu-backup-put", "VMU Manager, Put back asking which side")],
-        "script": ["60 SHOT:vmu-newer"] + press("X") + press("RIGHT") + press("RIGHT") + ["+16 SHOT:vmu-backups"] + press("A") + press("A") + ["+16 SHOT:vmu-backup-replace"] +
+        "script": ["60 SHOT:vmu-newer"] + press("R2") + press("UP") + ["+16 SHOT:vmu-backup-line"] + press("DOWN") + press("LEFT") + press("RIGHT") + press("RIGHT") + ["+16 SHOT:vmu-backups"] + press("A") + press("A") + ["+16 SHOT:vmu-backup-replace"] +
                   press("B") + press("DOWN") + press("A") + ["+16 SHOT:vmu-backup-put"],
     },
     {
@@ -453,7 +455,7 @@ RUNS = [
                     d=games.game_data("dc"))},
         "fill_discs": {"sets": [{"name": "A Two Disc Test", "i": 7, "of": 2, "discs": [1, 2], "cards": {"1": 3, "2": 2}}]},
         "pages": [("vmu-cards-two", "VMU Manager for a game with two cards on the Duo (#259): the other disc's card, a save's menu")],
-        "script": ["60 -"] + press("R2") + press("A") + ["+16 SHOT:vmu-cards-two"],
+        "script": ["60 -"] + press("UP") + press("RIGHT") + press("DOWN") + press("A") + ["+16 SHOT:vmu-cards-two"],
     },
     {
         "name": "update", "game": "smw", "state": "list", "mock": "update", "paced": True,

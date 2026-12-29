@@ -1091,6 +1091,8 @@ static void load_brand(void) {
 		ui_free_image(brandTex[BRAND_BTN_B]);
 		ui_free_image(brandTex[BRAND_BTN_L1]);
 		ui_free_image(brandTex[BRAND_BTN_R1]);
+		ui_free_image(brandTex[BRAND_BTN_L2]);
+		ui_free_image(brandTex[BRAND_BTN_R2]);
 		lightFor = ui_theme_light(), inkFor = ink;
 	}
 	SDL_Color disc = ui_theme_light() ? ui_key_mid(KEY_PLAIN) : (SDL_Color) { 255, 255, 255, 255 };
@@ -1100,7 +1102,7 @@ static void load_brand(void) {
 		/* (L1 and R1, by the tabs and in the hint pill, #107: as A and B, their letters in the
 		 * menus' colour, the owner, Dec 13, 2026, #123; in the light theme the key the same
 		 * light grey, where a white one is lost on the white panel) */
-		else if (i == BRAND_BTN_L1 || i == BRAND_BTN_R1) ui_load_brand_inked(i, disc, ink, brandTex[i], &brandW[i], &brandH[i]);
+		else if (i == BRAND_BTN_L1 || i == BRAND_BTN_R1 || i == BRAND_BTN_L2 || i == BRAND_BTN_R2) ui_load_brand_inked(i, disc, ink, brandTex[i], &brandW[i], &brandH[i]);
 		else ui_load_brand(i, brandTex[i], &brandW[i], &brandH[i]);
 	}
 }
@@ -3282,7 +3284,7 @@ static void draw_tag(int scr, SDL_Rect tg, bool on, Uint8 alpha) {
 
 /* ---- the tabs' bar (#194; the owner's picks, Dec 27, 2026, from ui-mockups/game-list-tabs-2) */
 static int shoulder_w(int scr, int tabH);
-static void draw_shoulders(int scr, SDL_Rect first, SDL_Rect last);
+static void draw_shoulders(int scr, bool second, SDL_Rect first, SDL_Rect last);
 static SDL_Rect tab_rect(int scr, int i) {
 	float px = ui_px(scr);
 	int h = px * TAB_H, m = (int) (px * 4) + shoulder_w(scr, h), gap = px * 3;
@@ -3322,7 +3324,7 @@ static void draw_tab_bar(int scr) {
 		draw_glass(scr, (SDL_Rect) { a.x - w, a.y + (a.h - h) / 2, w - (int) (px * 1.5f), h });
 		draw_glass(scr, (SDL_Rect) { b.x + b.w + (int) (px * 2), b.y + (b.h - h) / 2, w - (int) (px * 1.5f), h });
 	}
-	draw_shoulders(scr, a, b);
+	draw_shoulders(scr, false, a, b);
 }
 
 /* ---- the letters down the side of a long tab (#194): a tap, or a finger down them, goes to a
@@ -3773,16 +3775,17 @@ static int shoulder_w(int scr, int tabH) {
 }
 static void draw_shoulder(int scr, int which, int cx, int cy, int tabH) {
 	load_brand();
-	int id = which ? BRAND_BTN_R1 : BRAND_BTN_L1, gw = tabH * 9 / 10, gh = gw * 16 / 25;
+	static const int ids[] = { BRAND_BTN_L1, BRAND_BTN_R1, BRAND_BTN_L2, BRAND_BTN_R2 };
+	int id = ids[which], gw = tabH * 9 / 10, gh = gw * 16 / 25;
 	if (!brandH[id]) return;
 	SDL_Rect a = { cx - gw / 2, cy - gh / 2, gw, gh };
 	ui_image(scr, brandTex[id], brandW[id], brandH[id], "stretch", &a);
 }
 /* (left of the first tab, right of the last) */
-static void draw_shoulders(int scr, SDL_Rect first, SDL_Rect last) {
+static void draw_shoulders(int scr, bool second, SDL_Rect first, SDL_Rect last) {
 	int gw = first.h * 9 / 10, gap = (int) ui_px(scr) * 3;
-	draw_shoulder(scr, 0, first.x - gap - gw + gw / 2, first.y + first.h / 2, first.h);
-	draw_shoulder(scr, 1, last.x + last.w + gap + gw / 2, last.y + last.h / 2, last.h);
+	draw_shoulder(scr, second ? 2 : 0, first.x - gap - gw + gw / 2, first.y + first.h / 2, first.h);
+	draw_shoulder(scr, second ? 3 : 1, last.x + last.w + gap + gw / 2, last.y + last.h / 2, last.h);
 }
 /* the Updates row's text: this version, and what the row does */
 static const char* update_blurb(void) {
@@ -4052,7 +4055,7 @@ static void draw_help(const Config* cfg, int scr, int sel) {
 		ui_key(scr, r, px * 3, t == helpTab ? KEY_SEL : KEY_PLAIN);
 		ui_label(scr, r.x + r.w / 2, r.y + r.h / 2, tabCap, tabName[t], t == helpTab ? ui_ink_on(ui_key_mid(KEY_SEL)) : C_TEXT);
 	}
-	draw_shoulders(scr, help_tab(scr, 0), help_tab(scr, 1));
+	draw_shoulders(scr, false, help_tab(scr, 0), help_tab(scr, 1));
 	if (helpTab == HELP_GAMES) draw_help_games(scr, p, help_area(scr));
 	else draw_help_general(scr, p);
 	for (int i = helpTab == HELP_GAMES ? 0 : 1; i < 2; ++i) {

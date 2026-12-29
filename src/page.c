@@ -68,7 +68,10 @@ void page_begin(int scr, const char* title, int icon) {
 }
 
 void page_shoulders(int scr, SDL_Rect first, SDL_Rect last) {
-	if (host.shoulders) host.shoulders(scr, first, last);
+	if (host.shoulders) host.shoulders(scr, false, first, last);
+}
+void page_shoulders2(int scr, SDL_Rect first, SDL_Rect last) {
+	if (host.shoulders) host.shoulders(scr, true, first, last);
 }
 int page_shoulder_w(int scr, int tabH) {
 	return tabH * 9 / 10 + (int) ui_px(scr) * 3;

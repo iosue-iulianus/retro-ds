@@ -67,6 +67,7 @@ static int replaceTo; /* CONFIRM_REPLACE: the side it goes to */
  * the bottom strip's Sync */
 static int cur[2], ch, selSide, selSave, gridTop[2];
 static bool onSync, ownPickers;
+static bool onHead; /* the line over selSide's grid: its tabs, or which backup */
 static char status[240];
 /* the right half (#207): the VMU Pro's card, or a backup of the game's. Until the player says, the VMU
  * Pro's when it's connected (while it's looked for: when there was one before) */
@@ -547,13 +548,13 @@ static bool can_put_back(void) {
 	return c && c->card && c->card->ok;
 }
 static const char* backup_why(const VmuBackup* b) {
-	if (!strcmp(b->kind, VMUSYNC_STATE)) return tr("Before a save state was loaded");
-	if (!strncmp(b->kind, "vmupro", 6)) return tr("The VMU Pro's card, before it changed");
-	if (!strcmp(b->kind, "duo-sync")) return tr("Before a sync");
-	if (!strcmp(b->kind, "duo-copy")) return tr("Before a save was copied here");
-	if (!strcmp(b->kind, "duo-delete")) return tr("Before a save was deleted or moved");
-	if (!strcmp(b->kind, "duo-back")) return tr("Before a backup was put back");
-	return tr("Before the card changed");
+	if (!strcmp(b->kind, VMUSYNC_STATE)) return tr("Kept before a save state was loaded");
+	if (!strncmp(b->kind, "vmupro", 6)) return tr("The VMU Pro's card, kept before it changed");
+	if (!strcmp(b->kind, "duo-sync")) return tr("Kept before a sync");
+	if (!strcmp(b->kind, "duo-copy")) return tr("Kept before a save was copied here");
+	if (!strcmp(b->kind, "duo-delete")) return tr("Kept before a save was deleted or moved");
+	if (!strcmp(b->kind, "duo-back")) return tr("Kept before a backup was put back");
+	return tr("Kept before the card changed");
 }
 
 /* ---------------------------------------------------------------- opening and closing */
@@ -595,7 +596,7 @@ void vmusync_page_open(const Config* config, const VmuSyncGame* list, int n, con
 	const char* start = first && first[0] ? first : getenv("RETRODS_VMUSYNC_GAME");
 	for (int i = 0; start && i < nGames; ++i)
 		if (!strcmp(games[i].id, start) || !strcmp(games[i].g.product, start)) cur[DUO] = cur[PRO] = i;
-	onSync = asking = menu = false, confirming = CONFIRM_NONE;
+	onSync = onHead = asking = menu = false, confirming = CONFIRM_NONE;
 	half = HALF_AUTO, proKnown = cfgAddress[0] || (recs && recs->count);
 	status[0] = 0;
 	shown = true;
@@ -1064,27 +1065,45 @@ static void draw_newer(int scr, SDL_Rect d) {
 	ui_fill_round(scr, (SDL_Rect) { x, y, r, r }, ui_accent_color(AC_SEL_MID), r / 2);
 }
 
-/* the backup shown, under its grid: L2 and R2 at the ends, when it was made, why, which one of how many */
-static void draw_backup_row(int scr, SDL_Rect r) {
-	int px = (int) ui_px(scr), kw = px * 13;
+/* the line over a side's grid is the chosen one */
+static bool head_on(int s) {
+	return onHead && selSide == s && !asking && !menu && !confirming;
+}
+
+/* over the right grid, the backup shown: when it was made, which one of how many, the arrows to the others */
+static void draw_backup_line(int scr, SDL_Rect r) {
+	int px = (int) ui_px(scr), aw = px * 12;
 	olderRect = newerRect = (SDL_Rect) { 0, 0, 0, 0 };
 	if (!nBackups) {
-		ui_font_text(scr, TF_BODY, r.x + r.w / 2, r.y + r.h / 2, px * 4, tr("No backups yet"), PAGE_DIM, 0);
+		ui_font_text(scr, TF_BOLD, r.x, r.y + r.h / 2, px * 4, tr("No backups yet"), PAGE_DIM, -1);
 		return;
 	}
 	char date[60], line[100];
 	backup_date(&backups[backupAt], date, sizeof(date));
 	snprintf(line, sizeof(line), tr("%s (%d of %d)"), date, backupAt + 1, nBackups);
-	newerRect = (SDL_Rect) { r.x, r.y, kw, r.h }, olderRect = (SDL_Rect) { r.x + r.w - kw, r.y, kw, r.h };
-	page_button(scr, newerRect, "L2", false, false, backupAt == 0);
-	page_button(scr, olderRect, "R2", false, false, backupAt == nBackups - 1);
-	const char* words[2] = { line, backup_why(&backups[backupAt]) };
-	int room = r.w - kw * 2 - px * 3;
+	bool many = nBackups > 1;
+	if (many) ui_key(scr, r, px * 3, head_on(PRO) ? KEY_SEL : KEY_PLAIN);
+	int cap = px * 9 / 2, room = r.w - aw * 2, w = ui_font_width(TF_BOLD, cap, line);
+	if (w > room && w > 0) cap = SDL_max(cap * room / w, cap * 55 / 100);
+	ui_font_text(scr, TF_BOLD, r.x + r.w / 2, r.y + r.h / 2, cap, line, PAGE_TEXT, 0);
+	if (!many) return;
+	newerRect = (SDL_Rect) { r.x, r.y, r.w / 3, r.h }, olderRect = (SDL_Rect) { r.x + r.w - r.w / 3, r.y, r.w / 3, r.h };
 	for (int k = 0; k < 2; ++k) {
-		int face = k ? TF_BODY : TF_BOLD, cap = k ? px * 7 / 2 : px * 9 / 2, w = ui_font_width(face, cap, words[k]);
-		if (w > room && w > 0) cap = SDL_max(cap * room / w, cap * 55 / 100);
-		ui_font_text(scr, face, r.x + r.w / 2, r.y + r.h * (k ? 78 : 26) / 100, cap, words[k], k ? PAGE_DIM : PAGE_TEXT, 0);
+		bool end = k ? backupAt == nBackups - 1 : backupAt == 0;
+		SDL_Color c = PAGE_TEXT;
+		c.a = end ? 70 : 255;
+		ui_font_text(scr, TF_BOLD, k ? r.x + r.w - aw / 2 : r.x + aw / 2, r.y + r.h / 2, px * 6, k ? "\u203A" : "\u2039", c, 0);
 	}
+}
+
+/* under the right grid's pill: VMU Pro and Backups, L2 and R2 at their ends (the owner, Dec 29, 2026) */
+static void draw_halves(int scr, SDL_Rect r) {
+	int px = (int) ui_px(scr), gap = px * 2, kw = SDL_min(px * 34, (r.w - gap) / 2 - page_shoulder_w(scr, r.h));
+	for (int k = 0; k < 2; ++k) {
+		halfRect[k] = (SDL_Rect) { r.x + r.w / 2 + (k ? gap / 2 : -gap / 2 - kw), r.y, kw, r.h };
+		page_button(scr, halfRect[k], k ? tr("Backups") : "VMU Pro", false, on_backups() == (k == 1), false);
+	}
+	page_shoulders2(scr, halfRect[0], halfRect[1]);
 }
 
 /* a side's grid, as the Dreamcast's file manager: COLS across, its saves'
@@ -1096,7 +1115,7 @@ static void draw_grid(int scr, int s, SDL_Rect area) {
 	int n = saves_of(c), gap = px * 2;
 	int size = icon_px((area.w - gap * (COLS - 1)) / COLS);
 	int gw = COLS * size + (COLS - 1) * gap, x0 = area.x + (area.w - gw) / 2;
-	bool chosen = !onSync && !asking && !menu && !confirming && selSide == s;
+	bool chosen = !onSync && !onHead && !asking && !menu && !confirming && selSide == s;
 	if (chosen) {
 		int row = selSave / COLS;
 		if (row < gridTop[s]) gridTop[s] = row;
@@ -1126,12 +1145,10 @@ static void draw_grid(int scr, int s, SDL_Rect area) {
 	if (!none) draw_full(scr, full, 200 - c->card->free_blocks);
 	else if (!old || nBackups) ui_font_text(scr, TF_BODY, x0 + gw / 2, full.y + full.h / 2, px * 4, none, PAGE_DIM, 0);
 	SDL_Rect row = { x0, full.y + full.h + px * 4, gw, px * 12 };
-	if (old) {
-		draw_backup_row(scr, row);
-		return;
-	}
+	if (s == PRO) draw_halves(scr, (SDL_Rect) { row.x, row.y, row.w, px * 11 });
 	/* (more saves than fit; of two discs' cards, which one is in use) */
 	char t[100] = "";
+	if (s == PRO) row.y += px * 11;
 	if (n > shownN) snprintf(t, sizeof(t), tr("%d saves"), n);
 	if (s == DUO && nGames && games[cur[DUO]].g.other[0] && !games[cur[DUO]].g.unsure) {
 		size_t l = strlen(t);
@@ -1156,23 +1173,25 @@ static void draw_picker(int scr, int s, SDL_Rect r) {
 	prevRect[s] = (SDL_Rect) { r.x - sw, r.y, sw, r.h }, nextRect[s] = (SDL_Rect) { r.x + r.w, r.y, sw, r.h };
 }
 
-/* over the right grid: VMU Pro and Backups, then the VMU Pro's channels as tabs, 1, 2... when the game has
+/* over the right grid: the backup shown; or On the VMU Pro, its channels as tabs, 1, 2... when the game has
  * more than one */
 static void draw_tabs(int scr, SDL_Rect r) {
-	int px = (int) ui_px(scr), gap = px * 2, kw = px * 31;
+	int px = (int) ui_px(scr);
 	for (int k = 0; k < MAX_CH; ++k) tabRect[k] = (SDL_Rect) { 0, 0, 0, 0 };
-	for (int k = 0; k < 2; ++k) {
-		halfRect[k] = (SDL_Rect) { r.x + k * (kw + gap), r.y, kw, r.h };
-		page_button(scr, halfRect[k], k ? tr("Backups") : "VMU Pro", false, on_backups() == (k == 1), false);
+	if (on_backups()) {
+		backups_read();
+		draw_backup_line(scr, r);
+		return;
 	}
-	if (!nGames || on_backups() || games[cur[PRO]].nCh < 2) return;
-	int n = games[cur[PRO]].nCh, x = r.x + 2 * (kw + gap) + px, tw = SDL_min(px * 10, (r.x + r.w - x - gap / 2 * (n - 1)) / n);
+	olderRect = newerRect = (SDL_Rect) { 0, 0, 0, 0 };
+	ui_font_text(scr, TF_BOLD, r.x, r.y + r.h / 2 + px / 2, px * 4, tr("On the VMU Pro"), PAGE_DIM, -1);
+	if (!nGames || games[cur[PRO]].nCh < 2) return;
+	int n = games[cur[PRO]].nCh, gap = px, x = r.x + ui_font_width(TF_BOLD, px * 4, tr("On the VMU Pro")) + px * 4, tw = SDL_min(px * 10, (r.x + r.w - x - gap * (n - 1)) / n);
 	for (int k = 0; k < n; ++k) {
-		SDL_Rect t = { x + k * (tw + gap / 2), r.y, tw, r.h };
-		tabRect[k] = t;
+		tabRect[k] = (SDL_Rect) { x + k * (tw + gap), r.y, tw, r.h };
 		char num[4];
 		snprintf(num, sizeof(num), "%d", k + 1);
-		page_button(scr, t, num, false, k == ch, false);
+		page_button(scr, tabRect[k], num, head_on(PRO) && k == ch, k == ch, false);
 	}
 }
 
@@ -1188,7 +1207,7 @@ static void draw_duo_tabs(int scr, SDL_Rect r) {
 		SDL_Rect t = { r.x + (k != turned) * (tw + px * 2), r.y, tw, r.h };
 		char name[40];
 		duoTab[k] = t;
-		page_button(scr, t, discset_name(g->g.set, g->g.disc[k], name, sizeof(name)), false, k == g->viewAlt, false);
+		page_button(scr, t, discset_name(g->g.set, g->g.disc[k], name, sizeof(name)), head_on(DUO) && k == g->viewAlt, k == g->viewAlt, false);
 	}
 }
 
@@ -1286,12 +1305,11 @@ static void draw_detail(int scr) {
 	vmushow_draw(scr);
 	/* (what A does: with no save there, nothing) */
 	const char* use = onSync ? (on_backups() ? N_("Put back") : linkOk ? N_("Sync") : N_("Find")) : N_("Options");
-	const char* other = on_backups() ? "VMU Pro" : N_("Backups");
-	bool can = f || (onSync && (!on_backups() || can_put_back()));
+	bool can = (f && !onHead) || (onSync && (!on_backups() || can_put_back()));
 	SDL_Rect pill = !nGames ? page_pill(scr, PH_B, N_("Back"), -1)
 	              : asking || menu || confirming ? page_pill(scr, PH_A, N_("Choose"), PH_B, N_("Cancel"), -1)
-	              : can ? page_pill(scr, PH_A, use, PH_LR, N_("Game"), PH_X, other, PH_B, N_("Back"), -1)
-	                    : page_pill(scr, PH_LR, N_("Game"), PH_X, other, PH_B, N_("Back"), -1);
+	              : can ? page_pill(scr, PH_A, use, PH_LR, N_("Game"), PH_B, N_("Back"), -1)
+	                    : page_pill(scr, PH_LR, N_("Game"), PH_B, N_("Back"), -1);
 	if (!nGames) {
 		ui_font_wrap(scr, TF_BOLD, x, r.h / 2 - px * 10, w, px * 9, tr("No Dreamcast games in the list."), ink);
 		return;
@@ -1334,6 +1352,7 @@ static void draw_detail(int scr) {
 	}
 	/* how the two sides stand, left of the hints: the cards a sync uses, not another channel's or the other disc's */
 	const Game* now = &games[cur[DUO]];
+	if (on_backups() && nBackups) fit_line(scr, TF_BOLD, x, pill.y + pill.h / 2, pill.x - px * 4 - x, px * 5, backup_why(&backups[backupAt]), dim);
 	if (!linkOk || on_backups() || ch != 0 || (now->viewAlt && !now->g.unsure)) return;
 	const char* words = sides_words(now);
 	static const char* said;
@@ -1508,7 +1527,7 @@ static void pick_game(int s, int to) {
 	to = (to + nGames) % nGames;
 	if (ownPickers) cur[s] = to;
 	else cur[DUO] = cur[PRO] = to;
-	ch = 0, selSave = 0, gridTop[0] = gridTop[1] = 0;
+	ch = 0, selSave = 0, gridTop[0] = gridTop[1] = 0, onHead = false;
 }
 
 static void choose(int k) {
@@ -1520,6 +1539,11 @@ static void choose(int k) {
 	if (syncAfterAsk) sync_all(); /* (the next question, or the sync itself once none is left) */
 }
 
+/* the line over a side's grid has something to change */
+static bool head_has(int s) {
+	if (!nGames) return false;
+	return s == DUO ? games[cur[DUO]].g.other[0] != 0 : on_backups() ? nBackups > 1 : games[cur[PRO]].nCh > 1;
+}
 /* move in the grids: across from one side's last column to the other's first */
 static void grid_move(int dx, int dy) {
 	int n = saves_of(side_card(selSide)), col = selSave % COLS, row = selSave / COLS;
@@ -1549,6 +1573,11 @@ static void grid_move(int dx, int dy) {
 	}
 	if (dy < 0 && onSync) {
 		onSync = false;
+		return;
+	}
+	if (dy < 0 && row == 0) { /* (up to the line over it; from the Duo's side, which mostly has none, to the right one's) */
+		int s = head_has(selSide) ? selSide : PRO;
+		if (head_has(s)) onHead = true, selSave = s == selSide ? selSave : 0, selSide = s;
 		return;
 	}
 	row = SDL_max(0, row + dy);
@@ -1584,7 +1613,7 @@ static void menu_use(int k) {
 /* the right half shows this from now on; the chosen save is its first */
 static void show_half(int h) {
 	if (on_backups() == (h == HALF_BACKUPS) && half != HALF_AUTO) return;
-	half = h, gridTop[PRO] = 0, status[0] = 0;
+	half = h, gridTop[PRO] = 0, status[0] = 0, onHead = false;
 	if (selSide == PRO) selSave = 0;
 	fprintf(stderr, "vmusync: the right half: %s\n", on_backups() ? "backups" : "the VMU Pro");
 }
@@ -1604,7 +1633,7 @@ bool vmusync_page_input(int ls) {
 	while (ui_next_pointer(&p)) {
 		if (nScreens > 1 && p.screen == ui_other_screen()) {
 			int hint = page_pill_tapped(&p);
-			if (hint >= 0) tapped = hint == PH_A ? B_A : hint == PH_B ? B_B : hint == PH_X ? B_X : -1;
+			if (hint >= 0) tapped = hint == PH_A ? B_A : hint == PH_B ? B_B : -1;
 			else vmushow_touch(&p);
 			continue;
 		}
@@ -1627,14 +1656,14 @@ bool vmusync_page_input(int ls) {
 			vmusync_page_close();
 			return false;
 		}
-		if (hit(syncRect, p.x, p.y)) onSync = true, use_selected();
+		if (hit(syncRect, p.x, p.y)) onSync = true, onHead = false, use_selected();
 		for (int s = 0; s < 2; ++s) {
 			if (hit(prevRect[s], p.x, p.y)) pick_game(s, cur[s] - 1);
 			if (hit(nextRect[s], p.x, p.y)) pick_game(s, cur[s] + 1);
 			for (int k = 0; k < COLS * ROWS_SHOWN; ++k)
 				if (cellSave[s][k] >= 0 && hit(cellRect[s][k], p.x, p.y)) {
 					bool again = selSide == s && selSave == cellSave[s][k] && !onSync;
-					selSide = s, selSave = cellSave[s][k], onSync = false;
+					selSide = s, selSave = cellSave[s][k], onSync = onHead = false;
 					if (again) use_selected();
 				}
 		}
@@ -1672,20 +1701,26 @@ bool vmusync_page_input(int ls) {
 	int ps = ownPickers ? selSide : DUO;
 	if (btn_pressed(B_L)) pick_game(ps, cur[ps] - 1);
 	if (btn_pressed(B_R)) pick_game(ps, cur[ps] + 1);
-	if (selSide == DUO && nGames && games[cur[DUO]].g.other[0]) { /* (two cards on the Duo: L2 the first disc's, R2 the later one's) */
-		Game* g = &games[cur[DUO]];
-		bool turned = g->g.disc[1] < g->g.disc[0], was = g->viewAlt;
-		if (btn_pressed(B_L2)) g->viewAlt = turned;
-		if (btn_pressed(B_R2)) g->viewAlt = !turned;
-		if (g->viewAlt != was) selSave = 0, gridTop[DUO] = 0;
-	} else if (on_backups()) step_backup(btn_pressed(B_R2) - btn_pressed(B_L2));
-	else if (btn_pressed(B_L2) && ch > 0) --ch, selSave = 0;
-	else if (btn_pressed(B_R2) && nGames && ch < games[cur[PRO]].nCh - 1) ++ch, selSave = 0;
+	if (btn_pressed(B_L2)) show_half(HALF_PRO);
+	if (btn_pressed(B_R2)) show_half(HALF_BACKUPS);
+	if (onHead) {
+		int by = btn_pressed(B_RIGHT) - btn_pressed(B_LEFT);
+		if (by && selSide == DUO) {
+			/* (the discs in their order: g.disc[0] is the one in use) */
+			Game* g = &games[cur[DUO]];
+			g->viewAlt = (by > 0) != (g->g.disc[1] < g->g.disc[0]), selSave = 0, gridTop[DUO] = 0;
+		} else if (by && on_backups()) step_backup(by);
+		else if (by && ch + by >= 0 && ch + by < games[cur[PRO]].nCh) ch += by, selSave = 0, gridTop[PRO] = 0;
+		if (btn_pressed(B_DOWN) || PRESSED(B_A)) {
+			onHead = false;
+			return true;
+		}
+		if (!PRESSED(B_B)) return true;
+	}
 	if (btn_pressed(B_LEFT) && !onSync) grid_move(-1, 0);
 	if (btn_pressed(B_RIGHT) && !onSync) grid_move(1, 0);
 	if (btn_pressed(B_UP)) grid_move(0, -1);
 	if (btn_pressed(B_DOWN) && !onSync) grid_move(0, 1);
-	if (PRESSED(B_X)) show_half(on_backups() ? HALF_PRO : HALF_BACKUPS);
 	if (PRESSED(B_A)) use_selected();
 	if (btn_pressed(B_Y) && nGames && !on_backups() && games[cur[DUO]].act == VMUSYNC_ASK && linkOk) asking = true, askSel = games[cur[DUO]].why == WHY_EMPTIED_DUO ? 1 : 0;
 	if (PRESSED(B_B)) {

@@ -29,7 +29,7 @@ typedef struct {
 	 * kept above the content instead, in layout units; -1: the heading's there */
 	int (*head_pad)(void);
 	/* the L1 and R1 keys at the ends of a bar of tabs (#107) */
-	void (*shoulders)(int scr, SDL_Rect first, SDL_Rect last);
+	void (*shoulders)(int scr, bool second, SDL_Rect first, SDL_Rect last); /* (second: L2 and R2) */
 	/* the hint pill alone, with what page_hint asked: where it is */
 	SDL_Rect (*pill)(int scr);
 	/* the hint a tap was on: its key, or -1 */
@@ -51,6 +51,7 @@ int page_head_h(int scr);
 
 /* the L1 and R1 keys left of a bar of tabs' first and right of its last, and how wide one is with its gap */
 void page_shoulders(int scr, SDL_Rect first, SDL_Rect last);
+void page_shoulders2(int scr, SDL_Rect first, SDL_Rect last); /* (L2 and R2) */
 int page_shoulder_w(int scr, int tabH);
 
 /* the bottom strip: Back at the left (#107), the setup's Next at the

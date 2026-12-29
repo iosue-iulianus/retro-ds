@@ -854,30 +854,6 @@ msgstr ""
 msgid "Battles drawn from the game on the second screen: the party's status, the commands and every list, tap to fight. Outside battle the game's own menus move to the second screen."
 msgstr ""
 
-#: src/vmusync_page.c
-msgid "Before a backup was put back"
-msgstr ""
-
-#: src/vmusync_page.c
-msgid "Before a save state was loaded"
-msgstr ""
-
-#: src/vmusync_page.c
-msgid "Before a save was copied here"
-msgstr ""
-
-#: src/vmusync_page.c
-msgid "Before a save was deleted or moved"
-msgstr ""
-
-#: src/vmusync_page.c
-msgid "Before a sync"
-msgstr ""
-
-#: src/vmusync_page.c
-msgid "Before the card changed"
-msgstr ""
-
 #: src/config.c
 msgid "Behind the panels: the overworld border's pattern, the overworld's sea, or black."
 msgstr ""
@@ -2245,6 +2221,30 @@ msgstr ""
 msgid "Kept as it was in %d s if nothing is pressed."
 msgstr ""
 
+#: src/vmusync_page.c
+msgid "Kept before a backup was put back"
+msgstr ""
+
+#: src/vmusync_page.c
+msgid "Kept before a save state was loaded"
+msgstr ""
+
+#: src/vmusync_page.c
+msgid "Kept before a save was copied here"
+msgstr ""
+
+#: src/vmusync_page.c
+msgid "Kept before a save was deleted or moved"
+msgstr ""
+
+#: src/vmusync_page.c
+msgid "Kept before a sync"
+msgstr ""
+
+#: src/vmusync_page.c
+msgid "Kept before the card changed"
+msgstr ""
+
 #: src/hotkeys.c
 msgid "Kept for every game."
 msgstr ""
@@ -2288,10 +2288,6 @@ msgstr ""
 
 #: src/config.c
 msgid "L1 button"
-msgstr ""
-
-#: src/vmusync_page.c
-msgid "L2"
 msgstr ""
 
 #: src/config.c
@@ -3415,10 +3411,6 @@ msgstr ""
 
 #: src/config.c
 msgid "R1 button"
-msgstr ""
-
-#: src/vmusync_page.c
-msgid "R2"
 msgstr ""
 
 #: src/config.c
@@ -4913,7 +4905,7 @@ msgid "The VMU Pro's card has %s already. Replace it with the backup's?"
 msgstr ""
 
 #: src/vmusync_page.c
-msgid "The VMU Pro's card, before it changed"
+msgid "The VMU Pro's card, kept before it changed"
 msgstr ""
 
 #: src/game_mmx.c
@@ -5549,7 +5541,7 @@ msgstr ""
 msgid "Your Xbox games"
 msgstr ""
 
-#: src/library.c src/page.c src/pause_menu.c src/sgdb_ui.c
+#: src/library.c src/page.c src/pause_menu.c src/sgdb_ui.c ...
 msgid "‹"
 msgstr ""
 

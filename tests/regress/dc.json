@@ -1053,6 +1053,11 @@
      "type": "log",
      "what": "among those of a state",
      "match": "^new backup: state: disc 1's$"
+    },
+    {
+     "type": "log",
+     "what": "among those of a state",
+     "match": "^new backup: state: disc 1's$"
     }
    ],
    "sanitize": true
@@ -1577,12 +1582,14 @@
     "DC-24",
     "DC-25"
    ],
-   "expect": "#207: VMU Manager with a VMU Pro connected. Both sides have the saves, the Duo's nine days newer: a dot at each one's corner there (none on the VMU Pro's), the chosen one's glow and dot over the save beside it. Under each grid a pill, 4/200 and 4/200. On the top screen, black: the save's icon, its words, Newer than the VMU Pro's, and the VMU in 3D with the icon in its dots (at page). A finger to the right turns it (at turned), and three seconds later it's back at its front (at back). X, tapped on the hint: the backups, the newest of two (at backups). R2: the older, one save, 2/200 (at older).",
+   "expect": "#207: VMU Manager with a VMU Pro connected. Both sides have the saves, the Duo's nine days newer: a dot at each one's corner there (none on the VMU Pro's), the chosen one's glow and dot over the save beside it. Under each grid a pill, 4/200 and 4/200. On the top screen, black: the save's icon, its words, Newer than the VMU Pro's, and the VMU in 3D with the icon in its dots (at page). A finger to the right turns it (at turned), and three seconds later it's back at its front (at back). R2: the backups, the newest of two (at backups). Up from the grid, to the line over the right one, and Right: the older, one save, 2/200, that line lit (at older). L2: the VMU Pro again (at pro). A tap on Backups under the pill: the backups (at tapped).",
    "state": "list",
    "golden": [
     "page",
     "backups",
-    "older"
+    "older",
+    "pro",
+    "tapped"
    ],
    "settings": {
     "save_dir": "",
@@ -1634,11 +1641,19 @@
     "+1 SHOT:turned",
     "+12 PTR:2,0,1620,500",
     "+190 SHOT:back",
-    "+2 TAP:top:0.765,0.94",
-    "+30 SHOT:backups",
     "+12 R2",
     "+4 -",
-    "+20 SHOT:older"
+    "+20 SHOT:backups",
+    "+12 UP",
+    "+4 -",
+    "+12 RIGHT",
+    "+4 -",
+    "+20 SHOT:older",
+    "+12 L2",
+    "+4 -",
+    "+20 SHOT:pro",
+    "+2 TAP:bottom:0.845,0.79",
+    "+20 SHOT:tapped"
    ],
    "checks": [
     {
@@ -1677,8 +1692,8 @@
     },
     {
      "type": "log",
-     "what": "X's hint: the backups",
-     "match": "^vmusync: the right half: backups"
+     "what": "R2, L2, a tap",
+     "match": "^vmusync: the right half: backups\\n(?:.*\\n)*?vmusync: the right half: the VMU Pro\\n(?:.*\\n)*?vmusync: the right half: backups"
     },
     {
      "type": "log",
@@ -1704,7 +1719,7 @@
     "DC-12",
     "DC-25"
    ],
-   "expect": "#207: no VMU Pro: the right half is the backups at once. R2 to the older one, Down to Put back, A: asked first, with its date and its one save (at asked). A: the Duo's card is that backup byte for byte, the card it replaced is a new backup, the two that were there are as they were (at done, with the message). Once more: it says the card is the same, and nothing is written.",
+   "expect": "#207: no VMU Pro: the right half is the backups at once. Up to the line over it and Right, the older one; Down twice to Put back, A: asked first, with its date and its one save (at asked). A: the Duo's card is that backup byte for byte, the card it replaced is a new backup, the two that were there are as they were (at done, with the message). Once more: it says the card is the same, and nothing is written.",
    "state": "list",
    "golden": [
     "asked",
@@ -1743,7 +1758,11 @@
    },
    "script": [
     "60 -",
-    "+12 R2",
+    "+12 UP",
+    "+4 -",
+    "+12 RIGHT",
+    "+4 -",
+    "+12 DOWN",
     "+4 -",
     "+12 DOWN",
     "+4 -",
@@ -1846,9 +1865,13 @@
    },
    "script": [
     "60 -",
-    "+12 X",
-    "+4 -",
     "+12 R2",
+    "+4 -",
+    "+12 UP",
+    "+4 -",
+    "+12 RIGHT",
+    "+4 -",
+    "+12 DOWN",
     "+4 -",
     "+12 DOWN",
     "+4 -",
@@ -1860,7 +1883,7 @@
     "+12 A",
     "+4 -",
     "+30 -",
-    "+12 X",
+    "+12 L2",
     "+4 -",
     "+20 SHOT:done"
    ],
@@ -2624,7 +2647,7 @@
     "DC-17",
     "DC-11"
    ],
-   "expect": "#259: VMU Manager for a game with a card in each disc's folder: a tab each, disc 1's in use; disc 2's shown, its save's menu with Copy to Disc 1's card and Use this card; used, both files are as they were.",
+   "expect": "#259: VMU Manager for a game with a card in each disc's folder: a tab each, disc 1's in use; disc 2's shown (Up to the tabs, Right, Down), its save's menu with Copy to Disc 1's card and Use this card; used, both files are as they were.",
    "state": "list",
    "golden": [
     "two",
@@ -2660,7 +2683,11 @@
    },
    "script": [
     "60 SHOT:two",
-    "+8 R2",
+    "+8 UP",
+    "+4 -",
+    "+8 RIGHT",
+    "+4 -",
+    "+8 DOWN",
     "+4 -",
     "+8 A",
     "+4 -",
