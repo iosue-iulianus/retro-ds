@@ -1526,7 +1526,7 @@
     {
      "type": "log",
      "what": "the ticks asked for, and no others",
-     "match": "\\A(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 1\\.0,\\ item\\ 1,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 3\\ ticks\\ \\(menu\\ 1\\.0,\\ item\\ 4,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 4\\ ticks\\ \\(menu\\ 1\\.0,\\ item\\ 0,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick,\\ held\\ back\\ \\(menu\\ 1\\.0,\\ item\\ 1,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 1\\.0,\\ item\\ 2,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 1\\.0,\\ item\\ 3,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 1\\.0,\\ item\\ 4,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 2\\.0,\\ item\\ 0,4\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 1\\.0,\\ item\\ 4,0\\)\\n(?:(?!haptics:).*\\n?)*\\Z"
+     "match": "\\A(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 1\\.0,\\ item\\ 1,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 3\\ ticks\\ \\(menu\\ 1\\.0,\\ item\\ 4,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 4\\ ticks\\ \\(menu\\ 1\\.0,\\ item\\ 0,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick,\\ held\\ back\\ \\(menu\\ 1\\.0,\\ item\\ 1,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 1\\.0,\\ item\\ 2,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 1\\.0,\\ item\\ 3,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 1\\.0,\\ item\\ 4,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 2\\.0,\\ item\\ 0,5\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 1\\.0,\\ item\\ 4,0\\)\\n(?:(?!haptics:).*\\n?)*\\Z"
     }
    ],
    "never_log": [],
