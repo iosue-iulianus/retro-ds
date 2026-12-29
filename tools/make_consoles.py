@@ -454,7 +454,7 @@ def as_webp(im, quality):
 
 
 SMUDGE_SIZE = 7   # pixels of 512: what's broader is a smudge
-SMUDGES = .12   # how much of them is left (the owner, Dec 29, 2026: most of them gone, the metal as it is)
+SMUDGES = .42    # how much of them is left (the owner, Dec 29, 2026: most of them gone, the metal as it is; .12 was too clean beside the other consoles)
 
 
 def without_smudges(g):
@@ -464,7 +464,7 @@ def without_smudges(g):
     broad = np.fft.ifft2(np.fft.fft2(g) * soft).real       # (the picture repeats, and so does this)
     cloud = broad - np.median(broad)
     mottled = np.clip(np.abs(cloud) / (2 * cloud.std()), 0, 1)
-    return np.median(broad) + cloud * SMUDGES + (g - broad) * (1 - .55 * mottled)
+    return np.median(broad) + cloud * SMUDGES + (g - broad) * (1 - .62 * (1 - SMUDGES) * mottled)
 
 
 def wear(im, chrome):

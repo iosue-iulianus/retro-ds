@@ -16,7 +16,7 @@ move; a floor and an inside of the lid added to the PlayStation; the Super Ninte
 flap over its slot made to move and painted as its case, its
 cartridge evened out, its label taken off, its second controller port cleaned; the pictures
 made smaller. The Xbox was given a slot for the disc in its top right arm and a disc, the wear
-on its chrome was made strong enough to see and most of its smudges taken out, and the core was painted again with the X behind
+on its chrome was made strong enough to see and more than half of its smudges taken out, and the core was painted again with the X behind
 its lettering, dark and lit. `tools/make_consoles.py` bakes them.
 
 `light` is the room of [three.js](https://threejs.org)'s RoomEnvironment (MIT licence), as
