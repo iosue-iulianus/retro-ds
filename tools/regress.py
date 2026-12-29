@@ -503,7 +503,7 @@ def logo_cache():
     key of the sources and cores that make them: a change to those makes
     them again."""
     h = hashlib.sha1()
-    for f in ("src/logo.c", "src/yi.c", "src/game_yi.c", "src/sotn.c", "src/disc.c", "src/profiles.c", "src/emu.c"):
+    for f in ("src/logo.c", "src/yi.c", "src/game_yi.c", "src/folders.c", "src/sotn.c", "src/disc.c", "src/profiles.c", "src/emu.c"):
         h.update(open(os.path.join(ROOT, f), "rb").read())
     for core in (CORE, PSX_CORE, DC_CORE):
         if os.path.exists(core):
@@ -587,19 +587,18 @@ def before_files(case, b, home, out):
         shots = sorted(f for f in os.listdir(out) if f.endswith(".png"))
         frames = sorted(f for f in os.listdir(st) if f.endswith(".state.png"))
         if shots and frames:
-            for d in ("screenshots", "clips", "clip-pictures"):
-                os.makedirs(os.path.join(st, d), exist_ok=True)
+            pics = os.path.join(home, "art", "clips")
+            for d in (os.path.join(st, "screenshots"), os.path.join(st, "clips"), pics):
+                os.makedirs(d, exist_ok=True)
             shutil.copy(os.path.join(out, shots[0]), os.path.join(st, "screenshots", base + "-20261201-153000.png"))
             clip = base + "-20261201-154500.mp4"
             with open(os.path.join(st, "clips", clip), "wb") as f:
                 f.write(b"a stand-in for a clip\n")
-            shutil.copy(os.path.join(st, frames[0]), os.path.join(st, "clip-pictures", clip + ".png"))
-            with open(os.path.join(st, "clip-pictures", "lengths.cfg"), "w") as f:
+            shutil.copy(os.path.join(st, frames[0]), os.path.join(pics, clip + ".png"))
+            with open(os.path.join(pics, "lengths.cfg"), "w") as f:
                 f.write("%s = 30\n" % clip)
     if b.get("touch"):
         for root, _, files in os.walk(st):
-            if os.path.basename(root) in ("cache", "logos"):
-                continue
             for f in files:
                 os.utime(os.path.join(root, f), (b["touch"], b["touch"]))
 

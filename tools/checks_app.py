@@ -12,6 +12,8 @@ The app itself, whichever game it has (filed under Super Mario World):
              screens as from the state without it (#14)
   discpics   the disc and cartridge pictures made ready, and which game gets which (#267)
   startsaved the Game start animation saved by an older version, or since (#273)
+  artmoved   states/ as versions before 2.1 left it, moved to art/ and cache/ (#271)
+  gamecfg    Delete per-game settings deletes those, and nothing else (#271)
 """
 import os
 import re
@@ -304,7 +306,186 @@ def console_logos(rom, data, out):
         srv.shutdown()
 
 
+def folder_files(top):
+    """{path under top: its bytes} of every file there"""
+    got = {}
+    for root, _, names in os.walk(top):
+        for f in names:
+            p = os.path.join(root, f)
+            with open(p, "rb") as h:
+                got[os.path.relpath(p, top)] = h.read()
+    return got
+
+
+def put(top, files):
+    for f, data in files.items():
+        p = os.path.join(top, f)
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        with open(p, "wb") as h:
+            h.write(data)
+
+
+def art_moved(rom, data, out):
+    """What versions before 2.1 kept in states/ moved to art/ and cache/ at the first start (#271,
+    src/folders.c), on a made-up RetroDS folder with every kind of file they left: the new layout
+    out, the save states and the rest byte for byte where they were. Then what can go wrong with
+    it: a folder that can't be moved, a move cut short, an older version used again since."""
+    import io
+    import shutil
+    import numpy as np
+    from PIL import Image
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import look
+    made = [0]
+
+    def blob(what):
+        """bytes of its own for each file"""
+        made[0] += 1
+        return ("%d %s\n" % (made[0], what)).encode() * 40
+
+    def picture(color, w, h, band=None):
+        """one color; band: its lower half another (a title logo of one color counts as blank)"""
+        b = io.BytesIO()
+        im = Image.new("RGBA", (w, h), color + (255,))
+        if band:
+            im.paste(band + (255,), (0, h // 2, w, h))
+        im.save(b, "PNG")
+        return b.getvalue()
+
+    def picks(name):
+        return ("# SteamGridDB art for this game (RetroDS): the game and pictures chosen\ngame = 7\nname = %s\nhero = 11\nlogo = 12\ntried = 1\n" % name).encode()
+
+    SMW, HERO, LOGO, TITLE = "B19ED489", (200, 40, 120), (20, 220, 90), (90, 90, 250)
+    smw = {"hero.png": picture(HERO, 960, 310), "logo.png": picture(LOGO, 400, 100), "art.cfg": picks("Super Mario World"), "look.cfg": b"# its look\nsteamgriddb_logo = centre\n"}
+    # where each was, and where it goes
+    moves = {"states/steamgriddb/%s/%s" % (SMW, f): ("art/snes/%s/%s" % (SMW, f), d) for f, d in smw.items()}
+    for old, new in (("steamgriddb/%s/thumbs/h11.png" % SMW, "snes/%s/thumbs/h11.png" % SMW),
+                     ("steamgriddb/SLUS-00067/hero.jpg", "psx/SLUS-00067/hero.jpg"), ("steamgriddb/SLUS-00067/art.cfg", "psx/SLUS-00067/art.cfg"),
+                     ("steamgriddb/T1205N/look.cfg", "dreamcast/T1205N/look.cfg"), ("steamgriddb/MK-51052-2/art.cfg", "dreamcast/MK-51052-2/art.cfg"),
+                     ("steamgriddb/HDR-0001/logo.webp", "dreamcast/HDR-0001/logo.webp"), ("steamgriddb/XBOX-53450030/art.cfg", "xbox/XBOX-53450030/art.cfg"),
+                     ("logos/777AAC2F-r2.png", "snes/777AAC2F/title-r2.png"), ("logos/777AAC2F-r2-drop.png", "snes/777AAC2F/title-r2-drop.png"),
+                     ("logos/D138F224-r5.png", "snes/D138F224/title-r5.png"), ("logos/D138F224-yi-glyphs.png", "snes/D138F224/yi-glyphs.png"),
+                     ("logos/SLUS-00067.png", "psx/SLUS-00067/title.png"), ("logos/MK-51052-2.png", "dreamcast/MK-51052-2/title.png"),
+                     ("clip-pictures/A game (USA)-20261201-154500.mp4.png", "clips/A game (USA)-20261201-154500.mp4.png"), ("clip-pictures/lengths.cfg", "clips/lengths.cfg"),
+                     ("ra/badges/12345.png", "retroachievements/12345.png"), ("ra/badges/12345_lock.png", "retroachievements/12345_lock.png")):
+        moves["states/" + old] = ("art/" + new, blob(old))
+    moves["states/logos/%s-r3.png" % SMW] = ("art/snes/%s/title-r3.png" % SMW, picture(TITLE, 200, 60, HERO))
+    for f in ("cache/rom-12345678.sfc", "cache/yi-A game-panels.png", "cache/core-z/A game.srm", "archives.cache", "load-times.cfg"):
+        moves["states/" + f] = ("cache/" + f.replace("cache/", "", 1), blob(f))
+    stays = {"states/A game (USA)" + x: blob(x) for x in (".auto.state", ".auto.state.png", ".quick.state", ".quick.state.ra", ".quick.state.undo", ".cfg", ".cheats", ".patches",
+                                                          ".played", ".achievements", ".game.bmp", ".map.bmp", ".discs")}
+    stays.update({"states/A game (USA).slot%d.state%s" % (i, x): blob("slot %d%s" % (i, x)) for i in range(10) for x in ("", ".png", ".ra", ".undo")})
+    stays.update({"states/" + f: blob(f) for f in ("retrodx.cfg", "retrodx-installed.cfg", "retrodx-skip.cfg", "surprise.cfg", "vmu-sync/records.txt", "vmu-sync/backups/T1205N.A1.bin",
+                                                   "retroarch/A game (USA).state.ra", "screenshots/A game (USA)-20261201-153000.png", "clips/A game (USA)-20261201-154500.mp4",
+                                                   "steamgriddb/key.cfg", "ra/login.cfg", "something of the player's/notes.txt")})
+    stays.update({"logos/%s.png" % x: blob(x) for x in ("777AAC2F", "SLUS-00067")})
+    # (2.1's own, there before the move: a cartridge's label, a console's logo)
+    stays.update({"art/snes/%s/label.jpg" % SMW: blob("label"), "art/consoles/snes.png": blob("console")})
+    gone = {"states/" + f: blob(f) for f in ("update/retrods-v2.0.1-updater-android-update.apk", "retrodx/retrodx-dev-10.apk", "retrodx/retrodx-dev-11.apk", "retrodx/retrodx-dev-12.apk.part")}
+    old = dict({f: d for f, (_, d) in moves.items()}, **stays)
+
+    def start(name, home, **settings):
+        """RetroDS at its list (Super Mario World chosen, its hero and logo from SteamGridDB): the log, both screens"""
+        r = look.run("smw", "list", "90 SHOT:list", out=os.path.join(out, name), home=home,
+                     settings=dict({"steamgriddb": 1, "steamgriddb_key": "offlinetestkey1", "launchbox": 0, "retroachievements": 0}, **settings))
+        return r["log"], np.asarray(r["windows"]["list"].convert("RGB")).astype(int)
+
+    def new_home(name, files):
+        home = os.path.join(out, name)
+        for root, dirs, _ in os.walk(home):
+            for x in dirs:
+                os.chmod(os.path.join(root, x), 0o755)
+        shutil.rmtree(home, ignore_errors=True)
+        put(home, files)
+        return home
+
+    def wrong(home, want, absent=()):
+        """what isn't as wanted there"""
+        got = folder_files(home)
+        return ["%s %s" % (f, "missing" if f not in got else "changed") for f, d in want.items() if got.get(f) != d] + [f + " still there" for f in absent if f in got]
+
+    def art_shown(pic):
+        """the hero and the logo over it on the top screen"""
+        return all(int((np.abs(pic[:1080] - c).max(2) < 30).sum()) > n for c, n in ((HERO, 200000), (LOGO, 5000)))
+
+    def say(ok, what, bad):
+        report("artmoved", ok and not bad, what + ("" if ok and not bad else ": " + ("; ".join(bad[:6]) or "no")))
+
+    after = dict({new: d for new, d in moves.values()}, **stays)
+    home = new_home("home", dict(old, **gone))
+    log, moved = start("first", home)
+    say(True, "%d files out of states/ to their new places, %d left as they were, %d old downloads deleted" % (len(moves), len(stays), len(gone)), wrong(home, after, list(moves) + list(gone)))
+    left = sorted(d for d in ("steamgriddb", "logos", "clip-pictures", "ra", "cache", "update", "retrodx") if os.path.isdir(os.path.join(home, "states", d)))
+    say(left == ["ra", "steamgriddb"], "the emptied folders gone (%s stay, for the desktop's sign-ins)" % ", ".join(left), [])
+    say(all(os.path.exists(os.path.join(home, d, ".nomedia")) for d in ("art", "cache")), "art/ and cache/ kept out of Android's gallery", [])
+    say(art_shown(moved) and "sgdb: GET" not in log and "logo: %s " % SMW not in log, "the player's art shown from there, nothing asked for or made again", [])
+    log, again = start("again", home)
+    say("folders:" not in log and (again == moved).all(), "a second start moves nothing and shows the same", wrong(home, after))
+
+    # an older version used since: it fetched the art again, and made a clip and a logo
+    theirs = {"states/steamgriddb/%s/art.cfg" % SMW: picks("Another"), "states/steamgriddb/%s/hero.jpg" % SMW: blob("their hero"), "states/logos/%s-r3.png" % SMW: blob("their logo"),
+              "states/clip-pictures/lengths.cfg": blob("their lengths")}
+    added = {"states/steamgriddb/SLUS-00594/art.cfg": ("art/psx/SLUS-00594/art.cfg", blob("new pick")), "states/clip-pictures/B.mp4.png": ("art/clips/B.mp4.png", blob("new clip"))}
+    put(home, dict(theirs, **{f: d for f, (_, d) in added.items()}))
+    log, back = start("older-since", home)
+    say((back == moved).all(), "an older version used since: what's in art/ wins, its own left where it is, what's new moved",
+        wrong(home, dict(after, **theirs, **{n: d for n, d in added.values()}), list(added)))
+
+    # folders that can't be moved (one that can't be written can't change its parent)
+    home = new_home("locked", old)
+    locked = [os.path.join(home, "states", d) for d in ("steamgriddb/%s/thumbs" % SMW, "steamgriddb/SLUS-00067", "logos", "clip-pictures", "ra/badges", "cache")]
+    for d in locked:
+        os.chmod(d, 0o555)
+    log, there = start("cant", home)
+    kept = {f: d for f, (_, d) in moves.items() if any(os.path.join(home, f).startswith(d2 + "/") for d2 in locked) or f.startswith("states/steamgriddb/%s/" % SMW)}
+    say("folders: can't move" in log and "sgdb: GET" not in log and "logo: %s " % SMW not in log and (there == moved).all(),
+        "folders that can't be moved: %d files read where they are, whole, and the screens the same" % len(kept), wrong(home, dict(stays, **kept)))
+    for d in locked:
+        os.chmod(d, 0o755)
+    log, there = start("cant-then", home)
+    say((there == moved).all(), "moved at the next start that can", wrong(home, after, list(moves)))
+
+    # a move cut short: half of a game's art over, its picks still to come
+    half = dict(old)
+    half["art/snes/%s/hero.png" % SMW] = half.pop("states/steamgriddb/%s/hero.png" % SMW)
+    half["art/snes/%s/look.cfg" % SMW] = half.pop("states/steamgriddb/%s/look.cfg" % SMW)
+    half["art/snes/%s/.moving" % SMW] = b""
+    home = new_home("half", half)
+    log, there = start("cut-short", home)
+    say((there == moved).all(), "a move cut short goes on at the next start", wrong(home, after, list(moves) + ["art/snes/%s/.moving" % SMW]))
+
+    # asset_dir set to the states folder: its logos/ are the player's own, its cache/ is the cache already
+    home = new_home("shared", old)
+    log, _ = start("shared-start", home, asset_dir=os.path.join(home, "states"))
+    want = {f: d for f, d in old.items() if f.startswith(("states/logos/", "states/cache/"))}
+    want.update({"states/" + n: d for n, d in moves.values() if "/title" not in n and "glyphs" not in n})
+    say(True, "asset_dir the states folder: the player's own logos and the cache left alone", wrong(home, want))
+
+
+def game_settings_deleted(rom, data, out):
+    """Settings > System > Delete per-game settings (#271): every game's own file goes, and nothing else."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import look
+    home = os.path.join(out, "home")
+    games_ = {"states/%s.cfg" % g: b"scale = 2\n" for g in ("Super Mario World (USA)", "A game", "retrodx 2")}
+    others = {"states/" + f: ("# %s\n" % f).encode() for f in ("prefs.cfg", "library.cfg", "hotkeys.cfg", "retrodx.cfg", "retrodx-installed.cfg", "retrodx-skip.cfg", "surprise.cfg",
+                                                               "A game.slot0.state", "A game.played", "steamgriddb/key.cfg")}
+    others["states/update.cfg"] = b"skip = 9.9.9\n"
+    put(home, dict(games_, **others, **{"states/load-times.cfg": b"A game = 5\n"}))
+    script = ["60 START", "+4 -", "+10 DOWN", "+4 -"] + ["+6 DOWN", "+4 -"] * 2 + ["+6 RIGHT", "+4 -", "+6 A", "+4 -"] + ["+10 DOWN", "+4 -"] * 5 + ["+10 RIGHT", "+4 -"] + \
+        ["+10 SHOT:row", "+2 A", "+4 -", "+10 SHOT:asked", "+2 A", "+4 -", "+10 SHOT:done"]
+    r = look.run("smw", "list", "\n".join(script), out=os.path.join(out, "run"), home=home)
+    got = folder_files(home)
+    said = re.search(r"settings: deleted (\d+) per-game", r["log"])
+    left = [f for f in games_ if f in got]
+    lost = [f for f in others if f not in got or (got[f] != others[f] and f != "states/update.cfg")]
+    report("gamecfg", bool(said) and said.group(1) == str(len(games_)) and not left and not lost and b"skip = 9.9.9" in got.get("states/update.cfg", b"") and "cache/load-times.cfg" in got,
+           "%s games' own settings deleted%s%s" % (said.group(1) if said else "no", ", left: " + ", ".join(left) if left else "", ", lost or changed: " + ", ".join(lost) if lost else ", RetroDX's files, the load times and the rest as they were"))
+
+
 CHECKS = {
+    "artmoved": ("smw", art_moved),
+    "gamecfg": ("smw", game_settings_deleted),
     "conlogos": ("smw", console_logos),
     "discpics": ("smw", disc_pictures),
     "startsaved": ("smw", start_saved),

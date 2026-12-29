@@ -1,6 +1,7 @@
 #include "logo.h"
 #include "emu.h"
 #include "modules.h"
+#include "paths.h"
 #include "profiles.h"
 #ifdef __ANDROID__
 #include "android.h"
@@ -306,6 +307,10 @@ static bool exists(const char* p) {
 
 static void do_job(Job* j) {
 	if (!exists(j->out)) {
+		char folder[1024];
+		snprintf(folder, sizeof(folder), "%s", j->out);
+		char* slash = strrchr(folder, '/');
+		if (slash) *slash = 0, mkdirs(folder);
 		logo_extract(j->rom, j->code, j->out);
 	}
 	free(j);

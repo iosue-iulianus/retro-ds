@@ -193,7 +193,7 @@ with the logo; top and bottom: one screen; webp: the README's kind);
   what `adb.exe devices` lists (`adb.exe mdns services` when it isn't
   connected yet); the port changes whenever wireless debugging restarts.
 - Paths on the device: `/storage/emulated/0/RetroDS/` (log
-  `retrods.log`, `states/`, `launch.log`, `bios/`), ROMs in
+  `retrods.log`, `states/`, `art/`, `cache/`, `launch.log`, `bios/`), ROMs in
   `/storage/emulated/0/ROMs/snes/`, `psx/` and `dreamcast/` beside it.
 - The Dreamcast's discs there are `.chd`; `scripts/duo-run.sh dc STATE
   SCRIPT` finds Code: Veronica's, whose states load from either form. A
@@ -271,7 +271,7 @@ with the logo; top and bottom: one screen; webp: the README's kind);
   synchronised with the game's (the game froze).
 - **Yoshi's Island's art run** takes about 34 s on the Duo the first time
   (12 s on the PC); "Loading . . ." (YI-24) covers it. bsnes keeps each
-  core copy's last save in `states/cache/core-a/`: a "fresh" start
+  core copy's last save in `cache/core-a/`: a "fresh" start
   without the player's `.srm` once showed the old save (fixed in
   `emu.c`'s `save_open`: the cartridge's RAM is cleared before the
   player's save is loaded).

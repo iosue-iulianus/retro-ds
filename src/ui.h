@@ -343,7 +343,7 @@ void ui_free_image(SDL_Texture* tex[2]);
 /* A game's title logo: <asset_dir>/logos/<CODE>.png|.bmp|.jpg if the user
  * put one there; else a scraped one in logo_folder named after the ROM file;
  * either sized as the extracted logo is (GEN-11); else the one extracted from the ROM
- * (<state_dir>/logos/<CODE>.png), which is queued for extraction in the
+ * (art/<system>/<CODE>/title.png, folders.h), which is queued for extraction in the
  * background if it doesn't exist yet (watch logo_generation() and call
  * again). pixelArt: one pixel per GBA pixel, drawn with "integer". */
 /* A scraped logo not pixelated: LOGO_SUB of its pixels per GBA pixel. */
@@ -366,10 +366,8 @@ int ui_logo_source(const Config* c, const char* rom, const char* code, char* pat
 /* The game has an own or scraped logo, used or not (custom_logos off). */
 bool ui_logo_custom(const Config* c, const char* rom, const char* code);
 /* The extracted logo queued for extraction if it's needed and missing (a
- * scraped logo needs it too: it takes its size from it). Its folder is made
- * by ui_logo_folder, once for a list of games (1.3 ms on the Duo, #192). */
-void ui_logo_folder(const Config* c);
-void ui_logo_queue(const Config* c, const char* rom, const char* code);
+ * scraped logo needs it too: it takes its size from it). */
+void ui_logo_queue(const char* rom, const char* code);
 /* An RGBA32 picture resampled to w x h (averaged down; nearest pixel up). */
 SDL_Surface* ui_resample(const SDL_Surface* s, int w, int h);
 

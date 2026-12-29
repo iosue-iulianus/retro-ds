@@ -11,6 +11,7 @@
 #include "disc.h"
 #include "discset.h"
 #include "emu.h"
+#include "folders.h"
 #include "mapcap.h"
 #include "game_screens.h"
 #include "pause_menu.h"
@@ -3795,14 +3796,13 @@ static void take_screenshot(void) {
 }
 
 /* A clip just saved, for the game's gallery in the game list (#170, gamepage.c): its picture,
- * the game's screen as it is now (the clip's last moment), kept in <state_dir>/clip-pictures
+ * the game's screen as it is now (the clip's last moment), kept in art/clips (folders.h)
  * as <the clip's file name>.png (not beside the clip: Android's own gallery would list it),
  * and its length in lengths.cfg there. */
 static void clip_gallery_picture(const char* path, double seconds) {
 	char dir[1200], f[2700], len[96];
 	const char* name = strrchr(path, '/') ? strrchr(path, '/') + 1 : path;
-	snprintf(dir, sizeof(dir), "%s/clip-pictures", cfg->stateDir);
-	mkdirs(dir);
+	art_folder("clips", dir, sizeof(dir));
 	snprintf(f, sizeof(f), "%s/%s", dir, name);
 	slot_pic_write(f); /* (<f>.png: the game's picture, as a save state's) */
 	snprintf(f, sizeof(f), "%s/lengths.cfg", dir);

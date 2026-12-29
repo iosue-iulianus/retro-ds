@@ -194,7 +194,7 @@ EVERY = [
 # OWN list, here or on NO_EFFECT, or tools/suite_check.py warns.
 SHARED = ["Makefile",
           "src/bezel.[ch]", "src/bezel_logo.c", "src/blow.[ch]", "src/brand.h", "src/brand_data.c", "src/cheats.[ch]", "src/clip.[ch]", "src/clocks.[ch]", "src/con3d.[ch]", "src/con3d_data.[ch]", "src/console_launch.[ch]", "src/console_pose.[ch]", "src/consoles.[ch]", "src/conlogo.[ch]", "src/conmenu.[ch]", "src/crt.[ch]", "src/crt_data.c",
-          "src/cocoon.[ch]", "src/config.[ch]", "src/dumps_data.h", "src/esde.[ch]", "src/folderpick.[ch]", "src/page.[ch]", "src/scroll.[ch]", "src/gamepage.[ch]", "src/gamepic.[ch]", "src/gamesettings.[ch]", "src/font.[ch]",
+          "src/cocoon.[ch]", "src/config.[ch]", "src/dumps_data.h", "src/esde.[ch]", "src/folders.[ch]", "src/folderpick.[ch]", "src/page.[ch]", "src/scroll.[ch]", "src/gamepage.[ch]", "src/gamepic.[ch]", "src/gamesettings.[ch]", "src/font.[ch]",
           "src/fonts_data.[ch]", "src/game.[ch]", "src/pause_menu.h", "src/game_screens.h", "src/audiorate.[ch]", "src/haptics.[ch]", "src/hotkeys.[ch]", "src/http.[ch]", "src/i18n.[ch]", "src/i18n_data.[ch]",
           "src/icons.h", "src/icons_data.c", "src/image.c", "src/library.[ch]", "src/logo.[ch]", "src/main.c",
           "src/menus.h", "src/menus_data.c", "src/menus_ra_data.c", "src/sound.[ch]", "src/sound_*.c",

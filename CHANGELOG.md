@@ -32,6 +32,17 @@ on [GBA DS's GitHub](https://github.com/kyannon/gba-ds)).
   Games Database: each is downloaded once, while you're in the game list, and
   kept on your device. A game it has none for gets its logo on a dark label.
   Settings > Integrations > LaunchBox turns the downloads off.
+- **Your games' art has its own folder** (#271): `RetroDS/art`, with a folder
+  for each system. The title logos, SteamGridDB's heroes and logos with what you
+  picked, RetroAchievements' badges and the pictures of your clips move there
+  from `RetroDS/states` the first time this version starts, and what RetroDS can
+  make again goes to `RetroDS/cache`. Your save states and settings stay where
+  they are, and nothing is downloaded again. Go back to an older version and it
+  won't find the moved art: it makes or downloads its own again.
+- **RetroDX's old downloads are deleted** (#271), and each new one once Android
+  has it.
+- **Fixed: Delete per-game settings deleted RetroDX's settings too** (#271), so
+  NFL 2K5 asked to be set up again. It deletes each game's own, and nothing else.
 - **Fixed: the top screen was choppy after a game had been closed** (#267),
   with the game on the bottom screen: the game list, the animations and the
   pause menu were drawn on only one frame in four.

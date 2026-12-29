@@ -15,6 +15,7 @@
 #include "config.h"
 #include "consoles.h"
 #include "esde.h"
+#include "folders.h"
 #include "game.h"
 #include "haptics.h"
 #include "library.h"
@@ -232,6 +233,7 @@ int main(int argc, char** argv) {
 	if (!cfg.patchDir[0]) snprintf(cfg.patchDir, sizeof(cfg.patchDir), "%s/patches", cfg.assetDir); /* GEN-9 */
 	if (!cfg.stateDir[0]) snprintf(cfg.stateDir, sizeof(cfg.stateDir), "%s/states", dataDir);
 	mkdirs(cfg.stateDir);
+	folders_init(&cfg); /* (art/ and cache/, moved out of states/: before anything is read there) */
 	{
 		/* The emulators' core copies (emu.h), and a cache for them and the
 		 * ROMs as played. Android: the cores built into the app's native
@@ -242,8 +244,7 @@ int main(int argc, char** argv) {
 		 * swanstation_libretro.so, copied into the cache once for each
 		 * copy. The player's BIOS files: bios/ in the data folder
 		 * (RetroDS/bios on Android). */
-		char cache[1100];
-		snprintf(cache, sizeof(cache), "%s/cache", cfg.stateDir);
+		const char* cache = cache_dir();
 		char bios[1100];
 		snprintf(bios, sizeof(bios), "%s/bios", dataDir);
 		emu_set_bios_dir(bios);

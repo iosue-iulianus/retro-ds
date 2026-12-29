@@ -51,6 +51,7 @@ and write down what you expected and what you saw. Not done until that's
 written.
 """
 import argparse
+import glob
 import os
 import re
 import shutil
@@ -73,6 +74,11 @@ TOP = (1920, 1080, 5.5)
 BOTTOM = (1280, 960, 4.5)
 GAP_MM = 25
 WIN = (max(TOP[0], BOTTOM[0]), TOP[1] + BOTTOM[1])
+
+
+def titles(folder):
+    """the title logos and Yoshi's Island's glyph sheet under an art folder (src/folders.h), as <system>/<CODE>/<file>"""
+    return sorted(os.path.relpath(f, folder) for p in ("title*.png", "yi-glyphs.png") for f in glob.glob(os.path.join(folder, "*", "*", p)))
 
 
 def disc_tracks(path):
@@ -189,8 +195,8 @@ def run(game, state="fresh", script="", out=None, settings=None, save=None, scal
     list. test_logo: a made-up logo for it too, the player's "own" (logos/
     in RetroDS's folder, named by its code) or a "scraped" one (named after
     the ROM in a folder of the run's, which logo_folder is set to), or one
-    with nothing to see: "blank" where RetroDS keeps those it makes, as an
-    older version left them, "own-blank" as the player's own.
+    with nothing to see: "blank" where an older version kept those it made
+    (states/logos, moved to art/ as the app starts), "own-blank" as the player's own.
     list_games: made-up games of each system for the list, tools/list_games.py's (#194).
     made_files: {"PATH": N}: N empty files in the run's own folder, each %d of
     PATH the file's number from 1; env_extra's "{work}" is that folder (#260).
@@ -313,11 +319,12 @@ def run(game, state="fresh", script="", out=None, settings=None, save=None, scal
         if not os.path.exists(src):
             raise SystemExit("no save %s" % save)
         shutil.copy(src, os.path.join(saves, os.path.splitext(os.path.basename(rom))[0] + ".srm"))
-    if logos and not os.path.isdir(os.path.join(home, "states", "logos")):
+    if logos and not titles(os.path.join(home, "art")) and not os.path.isdir(os.path.join(home, "states", "logos")):
         # (the games' logos and Yoshi's Island's glyph sheet as an earlier
         # run made them: seconds each, the same every time)
-        os.makedirs(os.path.join(home, "states"), exist_ok=True)
-        shutil.copytree(logos, os.path.join(home, "states", "logos"))
+        for f in titles(logos):
+            os.makedirs(os.path.dirname(os.path.join(home, "art", f)), exist_ok=True)
+            shutil.copy(os.path.join(logos, f), os.path.join(home, "art", f))
     spath = os.path.join(work, "script.txt")
     with open(spath, "w") as f:
         for t, w in lines:
@@ -415,14 +422,15 @@ def run(game, state="fresh", script="", out=None, settings=None, save=None, scal
             for _, b in frames:
                 if os.path.exists(b):
                     os.remove(b)
-    made = os.path.join(home, "states", "logos")
-    if logos and code == 0 and os.path.isdir(made):
-        for f in os.listdir(made):
+    made = os.path.join(home, "art")
+    if logos and code == 0:
+        for f in titles(made):
             if not os.path.exists(os.path.join(logos, f)):
                 # (a name of this run's own: the suite's cases are threads of one
                 # process, so two of them making the same logo shared a name by
                 # the process id, and the second's rename found no file, #147)
-                fd, tmp = tempfile.mkstemp(prefix="." + f + ".", dir=logos)
+                os.makedirs(os.path.dirname(os.path.join(logos, f)), exist_ok=True)
+                fd, tmp = tempfile.mkstemp(prefix="." + os.path.basename(f) + ".", dir=os.path.dirname(os.path.join(logos, f)))
                 os.close(fd)
                 shutil.copy(os.path.join(made, f), tmp)
                 os.replace(tmp, os.path.join(logos, f))

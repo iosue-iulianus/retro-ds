@@ -4,6 +4,7 @@
 #include "sound.h"
 #include "ra.h"
 #include "scroll.h"
+#include "folders.h"
 #include "secret.h"
 #include "http.h"
 #include "netgate.h"
@@ -47,7 +48,7 @@ extern char** environ;
 static rc_client_t* client;
 static const Config* cfg;
 static char userAgent[160];
-static char cacheDir[1100]; /* <state_dir>/ra: login token, badges */
+static char loginDir[1100]; /* <state_dir>/ra: the login token */
 
 /* ------------------------------------------------------------ HTTP (curl; Android: Java's HttpURLConnection) */
 
@@ -531,11 +532,11 @@ static void pump(void) {
 	}
 }
 
-/* Badges: <state_dir>/ra/badges/<file name in the URL> */
+/* Badges: art/retroachievements/<file name in the URL> */
 static void badge_path(const char* url, char* out, size_t n) {
 	const char* base = url ? strrchr(url, '/') : NULL;
 	if (offline) snprintf(out, n, "%s/%s", offBadges, base ? base + 1 : "none.png");
-	else snprintf(out, n, "%s/badges/%s", cacheDir, base ? base + 1 : "none.png");
+	else art_badge(base ? base + 1 : "none.png", out, n);
 }
 
 static void fetch_badge(const char* url, bool soon) {
@@ -1053,7 +1054,7 @@ static void log_message(const char* msg, const rc_client_t* c) {
 static void save_token(const char* user, const char* token) {
 	if (!token || !*token || !strcmp(token, savedToken) || offline) return;
 	char path[1200], text[600];
-	snprintf(path, sizeof(path), "%s/login.cfg", cacheDir);
+	snprintf(path, sizeof(path), "%s/login.cfg", loginDir);
 	snprintf(text, sizeof(text), "# RetroAchievements sign-in, kept so the password isn't sent every time\nuser = %s\ntoken = %s\n", user, token);
 	bool ok = secret_write("ra-login", path, text);
 	memset(text, 0, sizeof(text));
@@ -1395,7 +1396,7 @@ static void on_event(const rc_client_event_t* ev, rc_client_t* c) {
 static void read_saved_login(void) {
 	char path[1200], text[800];
 	savedUser[0] = savedToken[0] = 0;
-	snprintf(path, sizeof(path), "%s/login.cfg", cacheDir);
+	snprintf(path, sizeof(path), "%s/login.cfg", loginDir);
 	if (secret_read("ra-login", path, text, sizeof(text))) {
 		for (char *sp = NULL, *line = strtok_r(text, "\r\n", &sp); line; line = strtok_r(NULL, "\r\n", &sp)) {
 			if (!strncmp(line, "user = ", 7)) snprintf(savedUser, sizeof(savedUser), "%s", line + 7);
@@ -1408,8 +1409,10 @@ static void read_saved_login(void) {
 static bool client_setup(void) {
 	if (client) return true;
 	char badges[1200];
-	snprintf(badges, sizeof(badges), "%s/badges", cacheDir);
-	mkdirs(badges);
+	art_folder("retroachievements", badges, sizeof(badges));
+#ifndef __ANDROID__
+	mkdirs(loginDir); /* (login.cfg's; Android keeps it in the app's own storage) */
+#endif
 	client = rc_client_create(read_memory, offline ? offline_server : server_call);
 	if (!client) return false;
 	rc_client_enable_logging(client, getenv("RETRODS_DEBUG") ? RC_CLIENT_LOG_LEVEL_VERBOSE : RC_CLIENT_LOG_LEVEL_WARN, log_message);
@@ -1428,7 +1431,7 @@ static bool client_setup(void) {
 
 void ra_init(const Config* c) {
 	cfg = c;
-	snprintf(cacheDir, sizeof(cacheDir), "%s/ra", cfg->stateDir);
+	snprintf(loginDir, sizeof(loginDir), "%s/ra", cfg->stateDir);
 	if (!strcmp(cfg->raMode, "0") || !strcasecmp(cfg->raMode, "off")) {
 		raOff = true;
 		return;
@@ -1510,7 +1513,7 @@ void ra_sign_out(void) {
 	raUser[0] = savedUser[0] = savedToken[0] = lastError[0] = 0;
 	memset(raPass, 0, sizeof(raPass));
 	char path[1200];
-	snprintf(path, sizeof(path), "%s/login.cfg", cacheDir);
+	snprintf(path, sizeof(path), "%s/login.cfg", loginDir);
 	secret_write("ra-login", path, "");
 }
 
@@ -1896,7 +1899,7 @@ static char* word_kept(const char* w) {
 }
 static void kept_badge(char* out, size_t n, const char* b) {
 	if (b[0] == '/') snprintf(out, n, "%s", b);
-	else if (b[0]) snprintf(out, n, "%s/badges/%s", cacheDir, b);
+	else if (b[0]) art_badge(b, out, n);
 	else out[0] = 0;
 }
 

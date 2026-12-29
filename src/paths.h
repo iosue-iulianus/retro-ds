@@ -76,7 +76,7 @@ bool kv_get(const char* file, const char* key, char* out, size_t n);
 bool kv_set(const char* file, const char* key, const char* val, const char* header);
 
 /* RetroDS's data folder (issue #34): states/ (settings, save states,
- * extracted logos...), art/ (gamepic.h), cheats/, overlays/, logos/, patches/, bug-reports/
+ * ...), art/ and cache/ (folders.h), cheats/, overlays/, logos/, patches/, bug-reports/
  * and screenshots/. By default the app's folder (Linux) or "RetroDS" on the
  * internal storage (Android: defDir). `want` (data_dir) puts it elsewhere;
  * `record` is the file that says where it is now (data_dir_now, written

@@ -2,6 +2,7 @@
 
 #ifdef RETRODS_UPDATES
 
+#include "folders.h"
 #include "http.h"
 #include "json.h"
 #include "i18n.h"
@@ -430,7 +431,7 @@ void update_init(const Config* cfg, const char* exeDir, int argc, char** argv) {
 	U.autoDefault = cfg->updateCheck;
 	snprintf(U.url, sizeof(U.url), "%s", cfg->updateUrl[0] ? cfg->updateUrl : DEFAULT_URL);
 	snprintf(U.stateFile, sizeof(U.stateFile), "%s/update.cfg", cfg->stateDir);
-	snprintf(U.workDir, sizeof(U.workDir), "%s/update", cfg->stateDir);
+	cache_path("update", U.workDir, sizeof(U.workDir));
 	snprintf(U.installDir, sizeof(U.installDir), "%s", exeDir);
 #ifdef __ANDROID__
 	U.assetEnd = ANDROID_END;

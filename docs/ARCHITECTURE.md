@@ -530,7 +530,7 @@ its RAM, its stick): they are about the core, not about a second screen.
   never in the source, the logs or curl's command line: `http_request`
   gives curl its headers on stdin). Lookups and downloads on a worker
   thread, decoding on another; each game's art kept in
-  `<state_dir>/steamgriddb/<CODE>/` with `art.cfg`. The picker (Y on the
+  `art/<system>/<CODE>/` with `art.cfg` (`folders.c`). The picker (Y on the
   game list) has Heroes, Logos and Search tabs. `library.c`'s
   `draw_preview_art` draws the top screen (`steamgriddb_layout` fill or
   banner, `steamgriddb_logo` left, centre or right, `steamgriddb_brand` RetroDS's
@@ -566,6 +566,14 @@ its RAM, its stick): they are about the core, not about a second screen.
 - `conmenu.c`, `conlogo.c`: the console menu (#269, `docs/MENUS.md`, The
   console menu): its tiles, the console turned by a finger (posed by
   `console_pose.c`), and the consoles' logos, fetched once and kept.
+- `folders.c`: where the pictures RetroDS makes and fetches are kept
+  (`art/<system>/<CODE>/`, `art/clips`, `art/retroachievements`,
+  `art/consoles`) and what it can make again (`cache/`), and the move there
+  from `states/`, once, as RetroDS starts (#271). It renames, so nothing is
+  copied; a file at the new place wins and the old one is left; what can't be
+  moved is read where it is and tried again next time; a game's SteamGridDB
+  folder, with the player's picks, goes whole or not at all. `folders.h` has
+  the layout; `app-art-moved` checks it.
 - `gamepic.c`: each game's printed disc or cartridge label (#267,
   `docs/MENUS.md`): the table that comes with RetroDS, the one fetch, the
   label cut out (`build/host/gamepic-check`).
@@ -595,7 +603,7 @@ its RAM, its stick): they are about the core, not about a second screen.
   (rpath). The app finds bsnes in `RETRODS_CORE`, else
   `bsnes_libretro.so` beside the program, and SwanStation in
   `RETRODS_PSX_CORE`, else `swanstation_libretro.so`, and copies each
-  into `<state_dir>/cache/` once per core copy. PlayStation games need
+  into `cache/` (`folders.c`) once per core copy. PlayStation games need
   the player's `scph5501.bin` in `bios/` in the data folder
   (`RetroDS/bios` on Android).
 - Android: `scripts/build-android.sh` (SDL2, the cores with the NDK, bsnes

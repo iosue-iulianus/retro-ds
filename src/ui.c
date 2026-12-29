@@ -19,6 +19,7 @@ void ui_stick_dpad(bool on) {
 #include "crt.h"
 #include "brand.h"
 #include "icons.h"
+#include "folders.h"
 #include "font.h"
 #include "textfont.h"
 #include "fonts_data.h"
@@ -3248,23 +3249,20 @@ static bool file_there(const char* p) {
 }
 
 /* The extracted logo's file (whether it exists yet or not). */
-static void extracted_path(const Config* c, const char* code, char* path, size_t n) {
+static void extracted_path(const char* code, char* path, size_t n) {
 	const GameModule* m = module_own(NULL, code);
-	if (m && m->logo && m->logo->rev) snprintf(path, n, "%s/logos/%s-r%d.png", c->stateDir, code, m->logo->rev);
-	else snprintf(path, n, "%s/logos/%s.png", c->stateDir, code);
+	char name[32] = "title.png";
+	if (m && m->logo && m->logo->rev) snprintf(name, sizeof(name), "title-r%d.png", m->logo->rev);
+	art_title(code, name, path, n);
 }
 
 /* The extracted logo, or NULL. A blank one is taken as missing: versions
  * before #208 kept one when the title didn't come up, and it showed as black
  * in place of the game's name. The file is deleted, so it's made again as any
- * missing one is; never where the player's own logos are kept (asset_dir set
- * to the states folder), where it could be theirs. */
-static SDL_Surface* extracted_logo(const Config* c, const char* path) {
+ * missing one is. */
+static SDL_Surface* extracted_logo(const char* path) {
 	SDL_Surface* s = image_load(path);
 	if (!s || !logo_blank(s->pixels, s->w, s->h)) return s;
-	struct stat own, made;
-	bool shared = stat(c->assetDir, &own) == 0 && stat(c->stateDir, &made) == 0 && own.st_dev == made.st_dev && own.st_ino == made.st_ino;
-	if (shared) return s;
 	SDL_FreeSurface(s);
 	fprintf(stderr, "logo: %s is blank, an older version's: %s\n", path, remove(path) == 0 ? "deleted" : "not used");
 	return NULL;
@@ -3467,9 +3465,9 @@ static bool scrapedProvisional;
 #define LOGO_BOX_H 64
 static SDL_Surface* sized_surface(const Config* c, const char* src, const char* code, int* sub) {
 	char ref[1200];
-	extracted_path(c, code, ref, sizeof(ref));
+	extracted_path(code, ref, sizeof(ref));
 	int refH = 0;
-	SDL_Surface* r = extracted_logo(c, ref);
+	SDL_Surface* r = extracted_logo(ref);
 	if (r) refH = r->h, SDL_FreeSurface(r);
 	if (scrapedCache.s && !strcmp(scrapedCache.src, src) && scrapedCache.refH == refH && scrapedCache.pixelate == (c->customLogos == CL_PIXELATED)) {
 		*sub = scrapedCache.sub;
@@ -3507,15 +3505,9 @@ static SDL_Surface* sized_surface(const Config* c, const char* src, const char* 
 	return SDL_DuplicateSurface(o);
 }
 
-void ui_logo_folder(const Config* c) {
+void ui_logo_queue(const char* rom, const char* code) {
 	char path[1200];
-	snprintf(path, sizeof(path), "%s/logos", c->stateDir);
-	mkdirs(path);
-}
-
-void ui_logo_queue(const Config* c, const char* rom, const char* code) {
-	char path[1200];
-	extracted_path(c, code, path, sizeof(path));
+	extracted_path(code, path, sizeof(path));
 	if (!file_there(path)) logo_request(rom, code, path);
 }
 
@@ -3547,7 +3539,7 @@ int ui_logo_source(const Config* c, const char* rom, const char* code, char* pat
 			logo_note("the game's own: nothing in %s (%d images) named after %s, and no logos/%s.png", c->logoFolder,
 			          logoDir.n, base ? base + 1 : rom ? rom : "?", code);
 	} else logo_note("the game's own (no logos/%s.png, logo_folder not set)", code);
-	extracted_path(c, code, path, n);
+	extracted_path(code, path, n);
 	return LOGO_EXTRACTED;
 }
 
@@ -3569,21 +3561,18 @@ SDL_Surface* ui_logo_surface(const Config* c, const char* rom, const char* code,
 			*pixelArt = *sub == 1;
 			return s;
 		}
-		extracted_path(c, code, path, sizeof(path));
+		extracted_path(code, path, sizeof(path));
 	}
 	*pixelArt = true;
-	return extracted_logo(c, path);
+	return extracted_logo(path);
 }
 
 bool ui_load_logo(const Config* c, const char* rom, const char* code, SDL_Texture* tex[2], int* w, int* h,
                   bool* pixelArt) {
 	char path[1200];
 	scrapedProvisional = false;
-	/* (made sure of once: 1.3 ms on the Duo, for every tile of the grid, #194) */
-	static char made[1024];
-	if (strcmp(made, c->stateDir)) ui_logo_folder(c), snprintf(made, sizeof(made), "%s", c->stateDir);
 	char ext[1200];
-	extracted_path(c, code, ext, sizeof(ext));
+	extracted_path(code, ext, sizeof(ext));
 	/* the player's own logo, else a scraped one: sized from the extracted
 	 * one (made if missing) */
 	if (ui_logo_source(c, rom, code, path, sizeof(path)) != LOGO_EXTRACTED) {
@@ -3597,7 +3586,7 @@ bool ui_load_logo(const Config* c, const char* rom, const char* code, SDL_Textur
 	}
 	/* otherwise the one extracted from the game's own title screen */
 	*pixelArt = true;
-	if (textures_from(extracted_logo(c, ext), tex, w, h, false)) return true;
+	if (textures_from(extracted_logo(ext), tex, w, h, false)) return true;
 	if (rom) logo_request(rom, code, ext);
 	return false;
 }

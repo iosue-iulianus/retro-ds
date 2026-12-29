@@ -1132,6 +1132,20 @@
    "heavy": true
   },
   {
+   "id": "app-art-moved",
+   "rules": [],
+   "check": "artmoved",
+   "expect": "#271: a made-up RetroDS folder as versions before 2.1 left it, every kind of file in states/. The first start moves the games' art to art/<system>/<CODE>/, the badges and the clips' pictures beside it, the caches to cache/, and deletes the old downloads; the save states, their pictures, the settings, the VMU cards' backups, the player's own logos and what was in art/ already are the same byte for byte. The game list shows the player's art from there, and nothing is asked for again. A second start moves nothing. Art an older version fetched since is left where it is. Folders that can't be moved are read where they are, a game's art whole, and moved by a later start; a move cut short goes on.",
+   "never_log": []
+  },
+  {
+   "id": "app-game-settings-deleted",
+   "rules": [],
+   "check": "gamecfg",
+   "expect": "#271: Settings > System > Delete per-game settings, chosen twice: each game's own settings file is deleted; RetroDX's three files, the load times, Easter Eggs' and the settings for all games stay.",
+   "never_log": []
+  },
+  {
    "id": "app-start-saved",
    "rules": [],
    "check": "startsaved",
@@ -5813,7 +5827,7 @@
   {
    "id": "app-blank-made-logo",
    "rules": [],
-   "expect": "#208: the same game with a blank logo an older version of RetroDS made and kept (all black, states/logos/75994C49.png): taken as missing and deleted, so the top screen shows the game's name, Starlight Courier, not black.",
+   "expect": "#208: the same game with a blank logo an older version of RetroDS made and kept (all black, states/logos/75994C49.png, moved to art/ as RetroDS starts, #271): taken as missing and deleted, so the top screen shows the game's name, Starlight Courier, not black.",
    "state": "fresh",
    "test_rom": "Starlight Courier (USA).sfc",
    "test_logo": "blank",
@@ -5825,7 +5839,7 @@
     {
      "type": "log",
      "what": "RetroDS's own blank logo deleted",
-     "match": "^logo: .*/states/logos/75994C49\\.png is blank, an older version's: deleted$"
+     "match": "^logo: .*/art/snes/75994C49/title\\.png is blank, an older version's: deleted$"
     },
     {
      "type": "not_uniform",
