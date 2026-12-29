@@ -65,6 +65,8 @@ OPEN = {"dreamcast": ("Buttons_Case_0", None), "super-nintendo-us": ("snes_Eleme
 # the flap over the slot, which a cartridge pushes down: its node (it stands open there, against the slot's
 # back), and its hinge along the top (up, to the player)
 FLAP = {"super-nintendo-us": ("snes_Elements27_Material_#958_0", (.261, -.2665))}
+# (it was painted for the slot's back, dark and with no light on it: the grey and roughness of the case's top instead)
+CASE_GREY, CASE_ROUGH = (188, 185, 193), .67
 SPAN = 2.0          # a coordinate's reach from its part's pivot
 SIZE = 2048         # the largest side of a picture
 QUALITY = {"base": 82, "orm": 72, "normal": 82}
@@ -248,6 +250,11 @@ def bake(kit, name):
                               picture(m.get("normalTexture"), "normal"), kind))
         return mats[(i, kind)]
 
+    def flap(i):
+        """its own material: the case's color, only the lines molded in it from its picture"""
+        materials.append((*linear(CASE_GREY), 1, CASE_ROUGH, 0, 0, 0, 1, 0, -1, -1, picture(j["materials"][i].get("normalTexture"), "normal"), 0))
+        return len(materials) - 1
+
     def opens(at):
         at = at.reshape(-1, 3)
         parts.append(("open", (at.min(0) + at.max(0)) / 2))
@@ -288,7 +295,7 @@ def bake(kit, name):
                 for its, tri in ((opens(pos[idx[own]]) if own.any() else 0, idx[own]), (part, idx[~own])):
                     if len(tri):
                         keep, back = np.unique(tri, return_inverse=True)
-                        groups.setdefault((its, material(q["material"], kind)), []).append((pos[keep], nrm[keep], uv[keep], back.reshape(-1, 3)))
+                        groups.setdefault((its, flap(q["material"]) if parts[its][0] == "flap" else material(q["material"], kind)), []).append((pos[keep], nrm[keep], uv[keep], back.reshape(-1, 3)))
         for k in node.get("children", []):
             walk(k, m, part, kind)
 
