@@ -2476,7 +2476,7 @@
   {
    "id": "app-consoles-open-on-games",
    "rules": [],
-   "expect": "#269, RetroDS opens on: Games. It opens in the list, a round console button third at the bottom left, B Consoles among the hints. A tap on that button goes up to the consoles; a tap on Dreamcast's tile goes into its games. R2, then Left three times: along the dock to the console button, A goes up.",
+   "expect": "#269, RetroDS opens on: Games. It opens in the list, a round console button third at the bottom left, B Consoles among the hints. A tap on that button goes up to the consoles; a tap on Dreamcast's tile goes into its games. R2, then Left three times: along the dock, past VMU Manager's button (#207), to the console button, A goes up.",
    "state": "list",
    "settings": {
     "show_all": "1",
@@ -2504,6 +2504,8 @@
     "+4 TAP:bottom:0.25,0.54",
     "+60 SHOT:dc",
     "+20 R2",
+    "+4 -",
+    "+20 LEFT",
     "+4 -",
     "+20 LEFT",
     "+4 -",

@@ -68,8 +68,11 @@ UI_WARN = (245, 166, 35)   # ui.h
 # the theme's own fixed colours, which mean the same in every colour: the
 # amber of a button asking first and its ink (ui.h's UI_WARN, UI_WARN_INK),
 # and the red of Close game / Close RetroDS (pause_menu.c); the same amber
-# as text on the light theme's pale panels (ui.c's, darker to be read)
-OWN = {UI_WARN, (122, 82, 0), (150, 10, 10), (255, 112, 112), (200, 44, 44)}
+# as text on the light theme's pale panels (ui.c's, darker to be read); and the
+# VMU's in VMU Manager, a thing's own as a console's are (vmushow.c's flat one:
+# a run here has no 3D)
+OWN = {UI_WARN, (122, 82, 0), (150, 10, 10), (255, 112, 112), (200, 44, 44),
+       (170, 204, 170), (8, 16, 74), (206, 209, 208), (150, 154, 156), (138, 146, 178)}
 
 # What each page must have drawn (its text, as the audit notes it): a page
 # that didn't open, or a notice already gone, fails instead of passing empty
@@ -124,9 +127,13 @@ MARKS = {
     "retrodx-folder": "Your Xbox games",
     "retrodx-integrations": "RetroDX's settings",
     "vmupro-integrations": "VMU Pro address",
-    "vmu-cards": "VMU cards",
+    "vmu-cards": "VMU Manager",
     "vmu-cards-menu": "Move to the VMU Pro",
     "vmu-cards-delete": "It's kept in the backups.",
+    "vmu-newer": "Newer than the VMU Pro's",
+    "vmu-backups": "Before a save state was loaded",
+    "vmu-backup-replace": "Replace",
+    "vmu-backup-put": "On the VMU Pro",
     "disc-cards": "Not now",
     "disc-pick": "CLAIRE",
     "disc-pick-second": "Not started yet",
@@ -386,25 +393,38 @@ RUNS = [
                   press("RIGHT") + press("DOWN") + ["+16 SHOT:retrodx-integrations"],
     },
     {
-        # Settings > Integrations > VMU Pro (#175): its two rows, VMU cards selected
+        # Settings > Integrations > VMU Pro (#175): its two rows, VMU Manager selected
         "name": "vmupro-integrations", "game": "smw", "state": "list",
-        "pages": [("vmupro-integrations", "Settings > Integrations, VMU Pro chosen: VMU cards and the VMU Pro's address")],
+        "pages": [("vmupro-integrations", "Settings > Integrations, VMU Pro chosen: VMU Manager and the VMU Pro's address")],
         "script": ["60 START", "+4 -"] + press("DOWN") + press("DOWN") + press("RIGHT") + press("A") + press("DOWN") * 6 + press("RIGHT") +
                   ["+16 SHOT:vmupro-integrations"],
     },
     {
-        # the VMU cards page (#175), opened at start by its test's variable on Code: Veronica: the
+        # VMU Manager (#175), opened at start by its test's variable on Code: Veronica: the
         # Duo's card (Flycast's, from the device test: read, never written), the VMU Pro's an empty
         # folder; the save's menu; Delete asking first (Cancel is chosen: nothing is deleted)
         "name": "vmu-cards", "game": "dc", "state": "list",
         "env": {"RETRODS_NOW": "1797721200", "RETRODS_VMUSYNC_GAME": "T1204N",
                 "RETRODS_VMUSYNC": "duo={d}/flycast-cards;pro={d}/vmupro-sd-empty;records={d}/vmusync-none.txt;data={d}/vmupro-sd-empty;address=192.168.0.53".format(
                     d=games.game_data("dc"))},
-        "pages": [("vmu-cards", "the VMU cards page: the Duo's card and the VMU Pro's as grids, a save chosen, its details on the other screen"),
-                  ("vmu-cards-menu", "the VMU cards page, a save's menu: Copy, Move, Delete, Cancel"),
-                  ("vmu-cards-delete", "the VMU cards page, Delete asking first")],
+        "pages": [("vmu-cards", "VMU Manager: the Duo's card and the VMU Pro's as grids, a save chosen, its details on the other screen"),
+                  ("vmu-cards-menu", "VMU Manager, a save's menu: Copy, Move, Delete, Cancel"),
+                  ("vmu-cards-delete", "VMU Manager, Delete asking first")],
         "script": ["60 SHOT:vmu-cards"] + press("A") + ["+16 SHOT:vmu-cards-menu"] + press("DOWN") + press("DOWN") + press("A") +
                   ["+16 SHOT:vmu-cards-delete"] + press("B"),
+    },
+    {
+        # VMU Manager's backups (#207), on made-up cards: the right half, a save's menu, the three questions
+        "name": "vmu-backups", "game": "dc", "state": "list", "settings": {"save_dir": ""},
+        "env": {"RETRODS_NOW": "1798603200", "TZ": "UTC", "RETRODS_VMUSYNC_GAME": "T0031N", "RETRODS_VMUSYNC": "pro={work}/home/vmupro;address=192.168.1.20"},
+        "fill_discs": {"sets": [{"name": "A Card Test", "i": 31, "of": 1, "discs": [1], "cards": {"1": {"saves": 2, "day": 9}}, "pro": {"1": 2},
+                                 "backups": {"20261228-203000-state": 2, "20261224-204500-duo-sync": 1}}]},
+        "pages": [("vmu-newer", "VMU Manager: saves newer on the Duo, a dot on each, the pills under the grids"),
+                  ("vmu-backups", "VMU Manager, the backups in the right half, a save of one chosen"),
+                  ("vmu-backup-replace", "VMU Manager, a backup's save the card has already, asking"),
+                  ("vmu-backup-put", "VMU Manager, Put back asking which side")],
+        "script": ["60 SHOT:vmu-newer"] + press("X") + press("RIGHT") + press("RIGHT") + ["+16 SHOT:vmu-backups"] + press("A") + press("A") + ["+16 SHOT:vmu-backup-replace"] +
+                  press("B") + press("DOWN") + press("A") + ["+16 SHOT:vmu-backup-put"],
     },
     {
         # a game on two discs (#259, tools/dc_disc.py's), a VMU card with saves in each disc's folder: what's
@@ -426,13 +446,13 @@ RUNS = [
         "script": ["30 X", "+4 -", "+20 SHOT:disc-pick"] + press("RIGHT") + ["+16 SHOT:disc-pick-second"],
     },
     {
-        # the VMU cards page for the same game: a tab for each disc's card, a save's menu on the one not used
+        # VMU Manager for the same game: a tab for each disc's card, a save's menu on the one not used
         "name": "discs-vmu-cards", "game": "dc", "state": "list", "settings": {"save_dir": ""},
         "env": {"RETRODS_NOW": "1798400000", "RETRODS_VMUSYNC_GAME": "T0007N",
                 "RETRODS_VMUSYNC": "pro={d}/vmupro-sd-empty;records={d}/vmusync-none.txt;data={d}/vmupro-sd-empty;address=192.168.0.53".format(
                     d=games.game_data("dc"))},
         "fill_discs": {"sets": [{"name": "A Two Disc Test", "i": 7, "of": 2, "discs": [1, 2], "cards": {"1": 3, "2": 2}}]},
-        "pages": [("vmu-cards-two", "the VMU cards page for a game with two cards on the Duo (#259): the other disc's card, a save's menu")],
+        "pages": [("vmu-cards-two", "VMU Manager for a game with two cards on the Duo (#259): the other disc's card, a save's menu")],
         "script": ["60 -"] + press("R2") + press("A") + ["+16 SHOT:vmu-cards-two"],
     },
     {

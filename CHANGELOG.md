@@ -28,6 +28,14 @@ on [GBA DS's GitHub](https://github.com/kyannon/gba-ds)).
   Easter Eggs turns it off. It's why Android now lists the **microphone**
   among RetroDS's permissions: RetroDS asks only when it comes up, and works
   without. Nothing is recorded, kept or sent.
+- **VMU Manager** (#207), for your Dreamcast games' memory cards: a button in the
+  game list's Dreamcast tab opens it. The top screen has a VMU in 3D you can turn
+  with a finger, the chosen save's icon on its screen. Each card says how full it
+  is, and a save that's newer on one side has a dot. And your **backups** are
+  there: a card RetroDS replaced, or one from before a save state brought an older
+  one back, can be put back whole, or one save of it.
+- **A save's icon is whole** in VMU Manager (#207): its bottom quarter was black,
+  or another save's.
 - **Your games' real discs and cartridge labels** (#267), from the LaunchBox
   Games Database: each is downloaded once, while you're in the game list, and
   kept on your device. A game it has none for gets its logo on a dark label.

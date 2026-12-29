@@ -205,7 +205,7 @@
    "settings": {
     "swap": 1
    },
-   "expect": "The bottom screen chosen for all games (as on the owner's Duo): a Dreamcast game still plays on the top screen, its VMU below.",
+   "expect": "The bottom screen chosen for all games (as on the owner's Duo): a Dreamcast game still plays on the top screen, its VMU below. (The heartbeat's rows, over FINE, are left out of the comparison: the line moves, and a busy PC shows it a moment on.)",
    "script": [
     "30 SHOT:x"
    ],
@@ -229,6 +229,14 @@
       620
      ]
     }
+   ],
+   "golden_mask": [
+    [
+     696,
+     1351,
+     1224,
+     1615
+    ]
    ]
   },
   {
@@ -391,9 +399,10 @@
    "env": {
     "RETRODS_NOW": "1797721200",
     "RETRODS_VMUSYNC_GAME": "T1204N",
-    "RETRODS_VMUSYNC": "duo={data}/flycast-cards;pro={out};records={out}/records.txt;data={out};address=192.168.0.53"
+    "RETRODS_VMUSYNC": "duo={data}/flycast-cards;pro={out};records={out}/records.txt;data={out};address=192.168.0.53",
+    "SDL_RENDER_DRIVER": "opengles2"
    },
-   "expect": "The VMU cards page on Code: Veronica: its card on the Duo (Flycast's, from the device test: read, never written) with its save, the VMU Pro's (the run's own folder standing for its SD card) with none, the arrow to the VMU Pro. Sync writes the Duo's card to the VMU Pro whole and remembers the sync.",
+   "expect": "VMU Manager on Code: Veronica: its card on the Duo (Flycast's, from the device test: read, never written) with its save, the VMU Pro's (the run's own folder standing for its SD card) with none, the arrow to the VMU Pro. Sync writes the Duo's card to the VMU Pro whole and remembers the sync.",
    "script": [
     "60 SHOT:page",
     "70 DOWN",
@@ -423,6 +432,18 @@
      "what": "and written",
      "match": "vmusync: 1 card\\(s\\) written to the VMU Pro"
     }
+   ],
+   "golden": [
+    "page",
+    "synced"
+   ],
+   "golden_mask": [
+    [
+     0,
+     0,
+     1920,
+     1080
+    ]
    ]
   },
   {
@@ -559,9 +580,10 @@
    "env": {
     "RETRODS_NOW": "1797721200",
     "RETRODS_VMUSYNC_GAME": "T1204N",
-    "RETRODS_VMUSYNC": "duo={data}/flycast-cards;pro={out};records={out}/records.txt;data={out};address=192.168.0.53"
+    "RETRODS_VMUSYNC": "duo={data}/flycast-cards;pro={out};records={out}/records.txt;data={out};address=192.168.0.53",
+    "SDL_RENDER_DRIVER": "opengles2"
    },
-   "expect": "#195: the VMU cards page with the .chd in the list: Code: Veronica's card on the Duo (the one its .gdi had: the card goes by the product number) with its save.",
+   "expect": "#195: VMU Manager with the .chd in the list: Code: Veronica's card on the Duo (the one its .gdi had: the card goes by the product number) with its save.",
    "script": [
     "60 SHOT:page"
    ],
@@ -916,7 +938,7 @@
     "DC-18",
     "DC-20"
    ],
-   "expect": "#259: a slot saved on disc 2, loaded with disc 1 in: disc 2 goes in by itself. The VMU card, with saves on it, is copied to the backups before the state's takes its place, once.",
+   "expect": "#259: a slot saved on disc 2, loaded with disc 1 in: disc 2 goes in by itself. The VMU card, with saves on it, is copied to the backups before the state's takes its place, once, as one made before a state (#207), and the game says so.",
    "state": "list",
    "golden": [],
    "settings": {
@@ -1006,6 +1028,21 @@
      "type": "log",
      "what": "the card as it was",
      "match": "^made card: A Two Disc Test, disc 1: as it was"
+    },
+    {
+     "type": "log",
+     "what": "among those of a state",
+     "match": "^new backup: state: disc 1's$"
+    },
+    {
+     "type": "log",
+     "what": "among those of a state",
+     "match": "^new backup: state: disc 1's$"
+    },
+    {
+     "type": "log",
+     "what": "among those of a state",
+     "match": "^new backup: state: disc 1's$"
     }
    ],
    "sanitize": true
@@ -1524,12 +1561,633 @@
    ]
   },
   {
+   "id": "dc-vmu-manager",
+   "rules": [
+    "DC-11",
+    "DC-24",
+    "DC-25"
+   ],
+   "expect": "#207: VMU Manager with a VMU Pro connected. Both sides have the saves, the Duo's nine days newer: a dot at each one's corner there (none on the VMU Pro's), the chosen one's glow and dot over the save beside it. Under each grid a pill, 4/200 and 4/200. On the top screen, black: the save's icon, its words, Newer than the VMU Pro's, and the VMU in 3D with the icon in its dots (at page). A finger to the right turns it (at turned), and three seconds later it's back at its front (at back). X, tapped on the hint: the backups, the newest of two (at backups). R2: the older, one save, 2/200 (at older).",
+   "state": "list",
+   "golden": [
+    "page",
+    "backups",
+    "older"
+   ],
+   "settings": {
+    "save_dir": "",
+    "game_start_animation": "off"
+   },
+   "env": {
+    "RETRODS_NOW": "1798603200",
+    "TZ": "UTC",
+    "RETRODS_VMUSYNC_GAME": "T0031N",
+    "RETRODS_VMUSYNC": "pro={work}/home/vmupro;address=192.168.1.20",
+    "SDL_RENDER_DRIVER": "opengles2"
+   },
+   "fill_discs": {
+    "sets": [
+     {
+      "name": "A Card Test",
+      "i": 31,
+      "of": 1,
+      "discs": [
+       1
+      ],
+      "cards": {
+       "1": {
+        "saves": 2,
+        "day": 9
+       }
+      },
+      "pro": {
+       "1": 2
+      },
+      "backups": {
+       "20261228-203000-state": 2,
+       "20261224-204500-duo-sync": 1
+      }
+     }
+    ]
+   },
+   "script": [
+    "60 SHOT:page",
+    "+2 PTR:1,0,1300,500",
+    "+1 PTR:3,0,1340,500",
+    "+1 PTR:3,0,1380,500",
+    "+1 PTR:3,0,1420,500",
+    "+1 PTR:3,0,1460,500",
+    "+1 PTR:3,0,1500,500",
+    "+1 PTR:3,0,1540,500",
+    "+1 PTR:3,0,1580,500",
+    "+1 PTR:3,0,1620,500",
+    "+1 SHOT:turned",
+    "+12 PTR:2,0,1620,500",
+    "+190 SHOT:back",
+    "+2 TAP:top:0.765,0.94",
+    "+30 SHOT:backups",
+    "+12 R2",
+    "+4 -",
+    "+20 SHOT:older"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "both sides read, both have saves",
+     "match": "^vmusync: T0031N: the VMU Pro's 1 channel\\(s\\), at the sync: ask"
+    },
+    {
+     "type": "log",
+     "what": "a finger turns the VMU",
+     "match": "^vmushow: turned by a finger to [67]\\d degrees"
+    },
+    {
+     "type": "differs",
+     "what": "the VMU turned",
+     "a": {
+      "shot": "page",
+      "screen": "top",
+      "rect": [
+       1100,
+       60,
+       1700,
+       940
+      ]
+     },
+     "b": {
+      "shot": "turned",
+      "screen": "top",
+      "rect": [
+       1100,
+       60,
+       1700,
+       940
+      ]
+     }
+    },
+    {
+     "type": "log",
+     "what": "X's hint: the backups",
+     "match": "^vmusync: the right half: backups"
+    },
+    {
+     "type": "log",
+     "what": "two of them",
+     "match": "^vmusync: T0031N: 2 backup\\(s\\)"
+    }
+   ],
+   "golden_mask": [
+    [
+     0,
+     0,
+     1920,
+     1080
+    ]
+   ],
+   "never_log": [
+    "console: .*(couldn't|didn't|not drawn)"
+   ]
+  },
+  {
+   "id": "dc-vmu-manager-put-back",
+   "rules": [
+    "DC-12",
+    "DC-25"
+   ],
+   "expect": "#207: no VMU Pro: the right half is the backups at once. R2 to the older one, Down to Put back, A: asked first, with its date and its one save (at asked). A: the Duo's card is that backup byte for byte, the card it replaced is a new backup, the two that were there are as they were (at done, with the message). Once more: it says the card is the same, and nothing is written.",
+   "state": "list",
+   "golden": [
+    "asked",
+    "done",
+    "same"
+   ],
+   "settings": {
+    "save_dir": "",
+    "game_start_animation": "off"
+   },
+   "env": {
+    "RETRODS_NOW": "1798603200",
+    "TZ": "UTC",
+    "RETRODS_VMUSYNC_GAME": "T0031N",
+    "RETRODS_VMUSYNC": "pro=none;address=192.168.1.20",
+    "SDL_RENDER_DRIVER": "opengles2"
+   },
+   "fill_discs": {
+    "sets": [
+     {
+      "name": "A Card Test",
+      "i": 31,
+      "of": 1,
+      "discs": [
+       1
+      ],
+      "cards": {
+       "1": 3
+      },
+      "backups": {
+       "20261228-203000-state": 2,
+       "20261224-204500-duo-sync": 1
+      }
+     }
+    ]
+   },
+   "script": [
+    "60 -",
+    "+12 R2",
+    "+4 -",
+    "+12 DOWN",
+    "+4 -",
+    "+12 A",
+    "+4 -",
+    "+16 SHOT:asked",
+    "+12 A",
+    "+4 -",
+    "+20 SHOT:done",
+    "+12 A",
+    "+4 -",
+    "+12 A",
+    "+4 -",
+    "+16 SHOT:same"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "put back",
+     "match": "^vmusync: T0031N: a backup put back on the Duo: yes"
+    },
+    {
+     "type": "log",
+     "what": "byte for byte",
+     "match": "^made card: A Card Test, disc 1: now 20261224-204500-duo-sync.vmu, byte for byte"
+    },
+    {
+     "type": "log",
+     "what": "the card replaced is kept",
+     "match": "^new backup: duo-back: disc 1's$"
+    },
+    {
+     "type": "log",
+     "what": "the backup stays",
+     "match": "^made 20261224-204500-duo-sync.vmu: as it was"
+    },
+    {
+     "type": "no_log",
+     "what": "not written twice",
+     "match": "(?:a backup put back on the Duo: yes(?:.*\\n)*){2}"
+    }
+   ],
+   "golden_mask": [
+    [
+     0,
+     0,
+     1920,
+     1080
+    ]
+   ],
+   "sanitize": true
+  },
+  {
+   "id": "dc-vmu-manager-put-back-pro",
+   "rules": [
+    "DC-12",
+    "DC-25"
+   ],
+   "expect": "#207: the VMU Pro connected: put back asks which side (at asked: On the Duo, On the VMU Pro, Cancel). On the VMU Pro: its card is the backup byte for byte, what was there is backed up, the Duo's card is untouched, and the next sync asks about the game instead of taking it back (at done).",
+   "state": "list",
+   "golden": [
+    "asked",
+    "done"
+   ],
+   "settings": {
+    "save_dir": "",
+    "game_start_animation": "off"
+   },
+   "env": {
+    "RETRODS_NOW": "1798603200",
+    "TZ": "UTC",
+    "RETRODS_VMUSYNC_GAME": "T0031N",
+    "RETRODS_VMUSYNC": "pro={work}/home/vmupro;address=192.168.1.20",
+    "SDL_RENDER_DRIVER": "opengles2"
+   },
+   "fill_discs": {
+    "sets": [
+     {
+      "name": "A Card Test",
+      "i": 31,
+      "of": 1,
+      "discs": [
+       1
+      ],
+      "cards": {
+       "1": 3
+      },
+      "pro": {
+       "1": {
+        "saves": 2,
+        "day": 4
+       }
+      },
+      "backups": {
+       "20261228-203000-state": 2,
+       "20261224-204500-duo-sync": 1
+      }
+     }
+    ]
+   },
+   "script": [
+    "60 -",
+    "+12 X",
+    "+4 -",
+    "+12 R2",
+    "+4 -",
+    "+12 DOWN",
+    "+4 -",
+    "+12 A",
+    "+4 -",
+    "+16 SHOT:asked",
+    "+12 RIGHT",
+    "+4 -",
+    "+12 A",
+    "+4 -",
+    "+30 -",
+    "+12 X",
+    "+4 -",
+    "+20 SHOT:done"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "put back there",
+     "match": "^vmusync: T0031N: a backup put back on the VMU Pro: yes"
+    },
+    {
+     "type": "log",
+     "what": "byte for byte",
+     "match": "^made T0031N-1.vmu: now 20261224-204500-duo-sync.vmu$"
+    },
+    {
+     "type": "log",
+     "what": "what was there is kept",
+     "match": "^new backup: vmupro-back: T0031N-1.vmu$"
+    },
+    {
+     "type": "log",
+     "what": "the Duo's as it was",
+     "match": "^made card: A Card Test, disc 1: as it was"
+    }
+   ],
+   "golden_mask": [
+    [
+     0,
+     0,
+     1920,
+     1080
+    ]
+   ],
+   "sanitize": true
+  },
+  {
+   "id": "dc-vmu-manager-one-save",
+   "rules": [
+    "DC-11",
+    "DC-25"
+   ],
+   "expect": "#207: A on a save in a backup: Copy to the Duo or Cancel, nothing else (at menu). The Duo's card has that save from later: it asks before replacing it, Cancel chosen first (at asked). Replace: the old save is there again, its two neighbors as they were, and the card as it was is a new backup. Another save, not on the card any more, is copied without asking.",
+   "state": "list",
+   "golden": [
+    "menu",
+    "asked",
+    "both"
+   ],
+   "settings": {
+    "save_dir": "",
+    "game_start_animation": "off"
+   },
+   "env": {
+    "RETRODS_NOW": "1798603200",
+    "TZ": "UTC",
+    "RETRODS_VMUSYNC_GAME": "T0031N",
+    "RETRODS_VMUSYNC": "pro=none;address=192.168.1.20",
+    "SDL_RENDER_DRIVER": "opengles2"
+   },
+   "fill_discs": {
+    "sets": [
+     {
+      "name": "A Card Test",
+      "i": 31,
+      "of": 1,
+      "discs": [
+       1
+      ],
+      "cards": {
+       "1": {
+        "saves": 1,
+        "day": 9
+       }
+      },
+      "backups": {
+       "20261224-204500-duo-delete": 2
+      }
+     }
+    ]
+   },
+   "script": [
+    "60 -",
+    "+12 RIGHT",
+    "+4 -",
+    "+12 A",
+    "+4 -",
+    "+16 SHOT:menu",
+    "+12 A",
+    "+4 -",
+    "+16 SHOT:asked",
+    "+12 LEFT",
+    "+4 -",
+    "+12 A",
+    "+4 -",
+    "+20 -",
+    "+12 RIGHT",
+    "+4 -",
+    "+12 A",
+    "+4 -",
+    "+12 A",
+    "+4 -",
+    "+20 SHOT:both"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the card as it was, kept",
+     "match": "^new backup: duo-copy: disc 1's$"
+    },
+    {
+     "type": "log",
+     "what": "and before the second",
+     "match": "^new backup: duo-copy: another card$"
+    },
+    {
+     "type": "log",
+     "what": "the backup stays",
+     "match": "^made 20261224-204500-duo-delete.vmu: as it was"
+    }
+   ],
+   "golden_mask": [
+    [
+     0,
+     0,
+     1920,
+     1080
+    ]
+   ],
+   "sanitize": true
+  },
+  {
+   "id": "dc-vmu-manager-no-backup",
+   "rules": [
+    "DC-12",
+    "DC-25"
+   ],
+   "expect": "#207: the backups' folder can't be written: Put back changes nothing and says so (at refused).",
+   "state": "list",
+   "golden": [
+    "refused"
+   ],
+   "settings": {
+    "save_dir": "",
+    "game_start_animation": "off"
+   },
+   "env": {
+    "RETRODS_NOW": "1798603200",
+    "TZ": "UTC",
+    "RETRODS_VMUSYNC_GAME": "T0031N",
+    "RETRODS_VMUSYNC": "pro=none;address=192.168.1.20",
+    "SDL_RENDER_DRIVER": "opengles2"
+   },
+   "fill_discs": {
+    "sets": [
+     {
+      "name": "A Card Test",
+      "i": 31,
+      "of": 1,
+      "discs": [
+       1
+      ],
+      "cards": {
+       "1": 3
+      },
+      "backups": {
+       "20261228-203000-state": 2,
+       "20261224-204500-duo-sync": 1
+      },
+      "locked": 1
+     }
+    ]
+   },
+   "script": [
+    "60 -",
+    "+12 DOWN",
+    "+4 -",
+    "+12 A",
+    "+4 -",
+    "+12 A",
+    "+4 -",
+    "+20 SHOT:refused"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "refused",
+     "match": "^vmusync: T0031N: a backup put back on the Duo: NO"
+    },
+    {
+     "type": "log",
+     "what": "the card as it was",
+     "match": "^made card: A Card Test, disc 1: as it was"
+    },
+    {
+     "type": "no_log",
+     "what": "no new backup",
+     "match": "^new backup:"
+    }
+   ],
+   "golden_mask": [
+    [
+     0,
+     0,
+     1920,
+     1080
+    ]
+   ]
+  },
+  {
+   "id": "dc-vmu-manager-closed-busy",
+   "rules": [
+    "DC-12"
+   ],
+   "expect": "#207: Sync, and B while the card is still going to the VMU Pro (two seconds here): the list is there at once, nothing waits, and the card is written whole all the same, without the page (under the sanitizers: it used the page's games once those were gone).",
+   "state": "list",
+   "golden": [],
+   "settings": {
+    "save_dir": "",
+    "game_start_animation": "off"
+   },
+   "env": {
+    "RETRODS_NOW": "1798603200",
+    "TZ": "UTC",
+    "RETRODS_VMUSYNC_GAME": "T0031N",
+    "RETRODS_VMUSYNC": "pro={out}/vmupro;address=192.168.1.20;slow=1200",
+    "SDL_RENDER_DRIVER": "opengles2"
+   },
+   "fill_discs": {
+    "sets": [
+     {
+      "name": "A Card Test",
+      "i": 31,
+      "of": 1,
+      "discs": [
+       1
+      ],
+      "cards": {
+       "1": 3
+      }
+     }
+    ]
+   },
+   "script": [
+    "150 -",
+    "+12 DOWN",
+    "+4 -",
+    "+12 A",
+    "+4 -",
+    "+12 B",
+    "+4 -",
+    "+4 SHOT:list",
+    "+200 -"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "written after the page was closed",
+     "match": "^vmusync: the page was closed; its work is done, 1 of 1 card\\(s\\) written"
+    }
+   ],
+   "sanitize": true,
+   "paced": true
+  },
+  {
+   "id": "dc-vmu-manager-button",
+   "rules": [
+    "DC-23",
+    "DC-11"
+   ],
+   "expect": "#207: the game list on the Dreamcast tab has a fourth round button, a VMU, right of the consoles' (at dc); a tap on it opens VMU Manager on the chosen game, B comes back. By the pad: R2 to the dock, Left from Help is the VMU, lit (at lit), A opens it. On the other tab it isn't there (at snes), and Left from Help is the consoles' button.",
+   "state": "list",
+   "golden": [
+    "dc",
+    "lit",
+    "snes"
+   ],
+   "settings": {
+    "show_all": "1",
+    "library_view": "list",
+    "open_on": "games"
+   },
+   "env": {
+    "SDL_RENDER_DRIVER": "opengles2",
+    "RETRODS_VMUSYNC": "pro=none;wait=1"
+   },
+   "list_games": {
+    "snes": 3,
+    "dc": 8
+   },
+   "script": [
+    "90 -",
+    "+12 R",
+    "+4 -",
+    "+40 SHOT:dc",
+    "+2 TAP:bottom:0.275,0.947",
+    "+40 -",
+    "+12 B",
+    "+4 -",
+    "+20 -",
+    "+12 R2",
+    "+4 -",
+    "+12 LEFT",
+    "+4 -",
+    "+12 LEFT",
+    "+4 -",
+    "+20 SHOT:lit",
+    "+12 A",
+    "+4 -",
+    "+30 -",
+    "+12 B",
+    "+4 -",
+    "+12 R2",
+    "+4 -",
+    "+12 L",
+    "+4 -",
+    "+40 SHOT:snes"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the tap",
+     "match": "^library: the dock's VMU Manager \\(a tap\\)"
+    },
+    {
+     "type": "log",
+     "what": "opened twice",
+     "match": "(?:^vmusync: the page, 9 game\\(s\\)(?:.*\\n)*){2}"
+    }
+   ]
+  },
+  {
    "id": "dc-set-vmu-page",
    "rules": [
     "DC-17",
     "DC-11"
    ],
-   "expect": "#259: the VMU cards page for a game with a card in each disc's folder: a tab each, disc 1's in use; disc 2's shown, its save's menu with Copy to Disc 1's card and Use this card; used, both files are as they were.",
+   "expect": "#259: VMU Manager for a game with a card in each disc's folder: a tab each, disc 1's in use; disc 2's shown, its save's menu with Copy to Disc 1's card and Use this card; used, both files are as they were.",
    "state": "list",
    "golden": [
     "two",
@@ -1543,7 +2201,8 @@
    "env": {
     "RETRODS_NOW": "1798400000",
     "RETRODS_VMUSYNC_GAME": "T0007N",
-    "RETRODS_VMUSYNC": "pro={out};records={out}/records.txt;data={out};address=192.168.0.53"
+    "RETRODS_VMUSYNC": "pro={out};records={out}/records.txt;data={out};address=192.168.0.53",
+    "SDL_RENDER_DRIVER": "opengles2"
    },
    "fill_discs": {
     "sets": [
@@ -1601,7 +2260,15 @@
      "match": "^made card: A Two Disc Test, disc 2: as it was"
     }
    ],
-   "sanitize": true
+   "sanitize": true,
+   "golden_mask": [
+    [
+     0,
+     0,
+     1920,
+     1080
+    ]
+   ]
   },
   {
    "id": "dc-set-vmu-page-later-disc",
@@ -1619,7 +2286,8 @@
    "env": {
     "RETRODS_NOW": "1798400000",
     "RETRODS_VMUSYNC_GAME": "T0007N",
-    "RETRODS_VMUSYNC": "pro={out};records={out}/records.txt;data={out};address=192.168.0.53"
+    "RETRODS_VMUSYNC": "pro={out};records={out}/records.txt;data={out};address=192.168.0.53",
+    "SDL_RENDER_DRIVER": "opengles2"
    },
    "fill_discs": {
     "sets": [

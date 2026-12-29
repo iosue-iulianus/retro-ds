@@ -319,7 +319,8 @@ for one console only there's no menu, and B in the list quits.
   draw it (no OpenGL ES 2) has the console's logo there.
 - **A, or a tap on a tile, goes in:** the console's tab, on the game chosen there
   last if it's that console's, else its first. **B in the list comes up,** or the
-  dock's third round button. The tile grows into the list and the console comes at
+  dock's third round button. (On the Dreamcast tab a fourth, a VMU, opens VMU
+  Manager: #207, docs/games/dreamcast.md, DC-23.) The tile grows into the list and the console comes at
   the player as the game's art comes in; up is the same, the other way (0.4 s; a
   button pressed meanwhile counts at once). B here quits.
 - Settings, Help and an update open over it as over the list.
@@ -355,7 +356,7 @@ The pages:
 | **Dual Screens** | Game screen, Game screen scale, Second screen scale, Gap between screens (Automatic names the device's own where it's known: "Automatic (Duo: 25 mm)", "Automatic (Thor: 20 mm)"), Match display rate |
 | **Controls** | Left stick as D-pad, Map Buttons (the controller mapper, under it: the owner, Dec 18, 2026), the twelve button rows, Turbo speed, Hotkeys (Map Buttons and Hotkeys pages of their own, below) |
 | **Speed and Sound** | Video clips and Clip frame rate (Android), Show FPS, Frame buffer, Run-ahead, Rewind, Rewind length, Fast forward, Sound delay, Performance |
-| **Integrations** | in the owner's order (#90): **RetroAchievements** (Sign in, or Sign out with the user name; Banner style: Look and Feel), **SteamGridDB** (SteamGridDB art, SteamGridDB key), **LaunchBox** (Disc and cartridge art, on by default: #267), **Cocoon FE** (Export player files), **ES-DE** (RetroDS in ES-DE), **RetroDX (Beta)** (#128, the owner, Dec 14, 2026; in RetroDX's green while it's the group chosen: RetroDX, its status, A installs it or opens it; Resolution and Graphics driver, Left / Right to choose, sent to RetroDX by a setup request a moment after the last step, the folder and the other as they are; Xbox games, the folder; RetroDX's settings, its own where it answers the SETTINGS action, hakux-ds #88, else its library; Set up again: NFL 2K5's one-time setup at its next start). What RetroDX answered is kept and shown, the start's own setup still to come until NFL 2K5's first start (the folder's permission is asked there); **VMU Pro** (#175: VMU cards, the Dreamcast games' VMU cards page; VMU Pro address, typed, or empty to find it on the Wi-Fi: docs/games/dreamcast.md, DC-11 to DC-13) |
+| **Integrations** | in the owner's order (#90): **RetroAchievements** (Sign in, or Sign out with the user name; Banner style: Look and Feel), **SteamGridDB** (SteamGridDB art, SteamGridDB key), **LaunchBox** (Disc and cartridge art, on by default: #267), **Cocoon FE** (Export player files), **ES-DE** (RetroDS in ES-DE), **RetroDX (Beta)** (#128, the owner, Dec 14, 2026; in RetroDX's green while it's the group chosen: RetroDX, its status, A installs it or opens it; Resolution and Graphics driver, Left / Right to choose, sent to RetroDX by a setup request a moment after the last step, the folder and the other as they are; Xbox games, the folder; RetroDX's settings, its own where it answers the SETTINGS action, hakux-ds #88, else its library; Set up again: NFL 2K5's one-time setup at its next start). What RetroDX answered is kept and shown, the start's own setup still to come until NFL 2K5's first start (the folder's permission is asked there); **VMU Pro** (#175: VMU Manager, the Dreamcast games' VMU cards; VMU Pro address, typed, or empty to find it on the Wi-Fi: docs/games/dreamcast.md, DC-11 to DC-13) |
 | **System** | Language, Updates, then on Android Folders (a page in the setup's design, below) and Rotation (one display only); on Linux Save states and RetroArch's state folder; then Setup (the first start's setup again: below), Submit a bug report (of the app itself: the log, the settings and a picture of the screens, with a note), Reset settings to defaults and Delete per-game settings |
 
 Library Art's and Library Logos' rows are greyed out while SteamGridDB art
@@ -727,7 +728,7 @@ launch straight into the game and A to go to the game screen that way start
 and select stayed the same"). START is still Settings and SELECT Help. X no
 longer switches list and grid: that's the dock's button alone (a tap, or R2
 then A). NFL 2K5 has no page: A starts it, as X (it plays in RetroDX). A Dreamcast game's page has a **VMU card** key before
-Settings for this game: its VMU cards page (#175; docs/games/dreamcast.md, DC-11).
+Settings for this game: VMU Manager (#175; docs/games/dreamcast.md, DC-11).
 Two questions can come before a Dreamcast game on more than one disc starts, over the page or
 the list (`page_ask`, #259): which VMU card it uses, once, and in Resident Evil 2 Leon or
 Claire, by their printed discs (`discpick.c`, #263; DC-17, DC-19).

@@ -97,11 +97,6 @@ msgstr ""
 msgid "%d of %d set for %s, kept in controllers.txt beside RetroDS's save states. The line for it is in retrods.log too: send it in to have it built into RetroDS for this device."
 msgstr ""
 
-#: src/vmusync_page.c
-#, c-format
-msgid "%d of 200 blocks free"
-msgstr ""
-
 #: src/pause_menu.c
 #, c-format
 msgid "%d on"
@@ -197,6 +192,11 @@ msgstr ""
 msgid "%s %s. Choose another if RetroArch keeps its states somewhere else."
 msgstr ""
 
+#: src/vmusync_page.c
+#, c-format
+msgid "%s (%d of %d)"
+msgstr ""
+
 #: src/pause_menu.c
 #, c-format
 msgid "%s (beside the ROM)"
@@ -255,21 +255,6 @@ msgstr ""
 #: src/library.c
 #, c-format
 msgid "%s, %s"
-msgstr ""
-
-#: src/vmusync_page.c
-#, c-format
-msgid "%s, on the Duo"
-msgstr ""
-
-#: src/vmusync_page.c
-#, c-format
-msgid "%s, on the VMU Pro"
-msgstr ""
-
-#: src/vmusync_page.c
-#, c-format
-msgid "%s, on the VMU Pro (card %d)"
 msgstr ""
 
 #: src/hotkeys.c
@@ -514,6 +499,10 @@ msgstr ""
 
 #: src/vmusync_page.c
 msgid "A card couldn't be written."
+msgstr ""
+
+#: src/vmusync_page.c
+msgid "A copy is kept here before a card is replaced, and before a save state brings an older one back."
 msgstr ""
 
 #: src/retrodx.c
@@ -822,6 +811,10 @@ msgstr ""
 msgid "Back to where you were before the disc change"
 msgstr ""
 
+#: src/vmusync_page.c
+msgid "Backups"
+msgstr ""
+
 #: src/config.c
 msgid "Banner"
 msgstr ""
@@ -853,6 +846,30 @@ msgstr ""
 
 #: src/game_ff6.c
 msgid "Battles drawn from the game on the second screen: the party's status, the commands and every list, tap to fight. Outside battle the game's own menus move to the second screen."
+msgstr ""
+
+#: src/vmusync_page.c
+msgid "Before a backup was put back"
+msgstr ""
+
+#: src/vmusync_page.c
+msgid "Before a save state was loaded"
+msgstr ""
+
+#: src/vmusync_page.c
+msgid "Before a save was copied here"
+msgstr ""
+
+#: src/vmusync_page.c
+msgid "Before a save was deleted or moved"
+msgstr ""
+
+#: src/vmusync_page.c
+msgid "Before a sync"
+msgstr ""
+
+#: src/vmusync_page.c
+msgid "Before the card changed"
 msgstr ""
 
 #: src/config.c
@@ -1060,7 +1077,7 @@ msgstr ""
 msgid "Checking for a new version..."
 msgstr ""
 
-#: src/folderpick.c src/gamesettings.c src/library.c
+#: src/folderpick.c src/gamesettings.c src/library.c src/vmusync_page.c
 msgid "Choose"
 msgstr ""
 
@@ -1770,6 +1787,10 @@ msgid "Fill: the art covers the top screen, sides cut off. Banner: all of it acr
 msgstr ""
 
 #: src/vmusync_page.c
+msgid "Find"
+msgstr ""
+
+#: src/vmusync_page.c
 msgid "Find VMU Pro"
 msgstr ""
 
@@ -1826,7 +1847,7 @@ msgstr ""
 msgid "Gallery"
 msgstr ""
 
-#: src/gamesettings.c src/library.c src/pause_menu.c
+#: src/gamesettings.c src/library.c src/pause_menu.c src/vmusync_page.c
 msgid "Game"
 msgstr ""
 
@@ -2087,6 +2108,10 @@ msgstr ""
 msgid "In settings file"
 msgstr ""
 
+#: src/vmusync_page.c
+msgid "In the backup"
+msgstr ""
+
 #: src/config.c
 msgid "In the grid view, each game's tile is its art with its logo where Game logo position puts it."
 msgstr ""
@@ -2239,6 +2264,10 @@ msgstr ""
 
 #: src/config.c
 msgid "L1 button"
+msgstr ""
+
+#: src/vmusync_page.c
+msgid "L2"
 msgstr ""
 
 #: src/config.c
@@ -2580,6 +2609,14 @@ msgstr ""
 msgid "New"
 msgstr ""
 
+#: src/vmusync_page.c
+msgid "Newer than the Duo's"
+msgstr ""
+
+#: src/vmusync_page.c
+msgid "Newer than the VMU Pro's"
+msgstr ""
+
 #: src/library.c src/retrodx.c
 msgid "Next"
 msgstr ""
@@ -2622,11 +2659,15 @@ msgid "No art"
 msgstr ""
 
 #: src/vmusync_page.c
+msgid "No backups yet"
+msgstr ""
+
+#: src/vmusync_page.c
 msgid "No card"
 msgstr ""
 
 #: src/vmusync_page.c
-msgid "No card for this game here yet."
+msgid "No card yet"
 msgstr ""
 
 #: src/pause_menu.c
@@ -2716,10 +2757,6 @@ msgstr ""
 
 #: src/vmusync_page.c
 msgid "No saves"
-msgstr ""
-
-#: src/vmusync_page.c
-msgid "No saves on this card."
 msgstr ""
 
 #: src/library.c
@@ -2964,6 +3001,11 @@ msgstr ""
 msgid "On the VMU Pro"
 msgstr ""
 
+#: src/vmusync_page.c
+#, c-format
+msgid "On the VMU Pro, card %d"
+msgstr ""
+
 #: src/library.c
 msgid "On the VMU Pro: open RetroDS Sync, on the same Wi-Fi as this device. RetroDS finds it, or uses the address typed here."
 msgstr ""
@@ -3011,6 +3053,10 @@ msgstr ""
 
 #: src/library.c
 msgid "Opened in the browser: sign in, then copy your key."
+msgstr ""
+
+#: src/vmusync_page.c
+msgid "Options"
 msgstr ""
 
 #: src/config.c
@@ -3283,13 +3329,36 @@ msgstr ""
 msgid "Put .ips, .ups, .bps or .xdelta files in %s"
 msgstr ""
 
+#: src/vmusync_page.c
+msgid "Put back"
+msgstr ""
+
+#: src/vmusync_page.c
+msgid "Put back the whole card, or A on one of its saves to copy only that."
+msgstr ""
+
+#: src/vmusync_page.c
+msgid "Put back. The card it replaced is in the backups."
+msgstr ""
+
 #: src/pause_menu.c
 #, c-format
 msgid "Put in Disc %d?"
 msgstr ""
 
+#: src/vmusync_page.c
+#, c-format
+msgid "Put the card of %s back, with its %d save? The whole card is replaced."
+msgid_plural "Put the card of %s back, with its %d saves? The whole card is replaced."
+msgstr[0] ""
+msgstr[1] ""
+
 #: src/library.c
 msgid "Puts RetroDS first among ES-DE's emulators for Super Nintendo and PlayStation games. ES-DE's other emulators stay."
+msgstr ""
+
+#: src/vmusync_page.c
+msgid "Puts the whole card back. The card it replaces is kept in the backups."
 msgstr ""
 
 #: src/hotkeys.c
@@ -3310,6 +3379,10 @@ msgstr ""
 
 #: src/config.c
 msgid "R1 button"
+msgstr ""
+
+#: src/vmusync_page.c
+msgid "R2"
 msgstr ""
 
 #: src/config.c
@@ -3356,6 +3429,10 @@ msgstr ""
 
 #: src/config.c
 msgid "Region"
+msgstr ""
+
+#: src/vmusync_page.c
+msgid "Replace"
 msgstr ""
 
 #: src/library.c
@@ -4471,6 +4548,10 @@ msgstr ""
 msgid "That card has no room for another file."
 msgstr ""
 
+#: src/vmusync_page.c
+msgid "That card is the same as this backup."
+msgstr ""
+
 #: src/library.c
 msgid "That isn't an address: four numbers with dots between, as 192.168.0.53."
 msgstr ""
@@ -4521,6 +4602,10 @@ msgid "the button that opens RetroDS's menu (Home, Menu or Function)"
 msgstr ""
 
 #: src/vmusync_page.c
+msgid "The card as it is now is kept in the backups."
+msgstr ""
+
+#: src/vmusync_page.c
 msgid "The card couldn't be backed up, so it wasn't replaced."
 msgstr ""
 
@@ -4556,6 +4641,11 @@ msgid "The Duo's card couldn't be written."
 msgstr ""
 
 #: src/vmusync_page.c
+#, c-format
+msgid "The Duo's card has %s already. Replace it with the backup's?"
+msgstr ""
+
+#: src/vmusync_page.c
 msgid "The Duo's cards can be sorted without the VMU Pro."
 msgstr ""
 
@@ -4577,6 +4667,10 @@ msgstr ""
 
 #: src/library.c
 msgid "The game list"
+msgstr ""
+
+#: src/vmusync_page.c
+msgid "The game makes its card the first time it saves."
 msgstr ""
 
 #: src/vmusync_page.c
@@ -4658,7 +4752,7 @@ msgid "The notices' style and position, and the achievements page, are in Look a
 msgstr ""
 
 #: src/discset.c
-msgid "The other card stays where it is, unchanged. VMU cards shows both, to copy saves across or to use the other one."
+msgid "The other card stays where it is, unchanged. VMU Manager shows both, to copy saves across or to use the other one."
 msgstr ""
 
 #: src/pause_menu.c
@@ -4765,6 +4859,10 @@ msgstr ""
 msgid "the top face button"
 msgstr ""
 
+#: src/game.c
+msgid "The VMU card from before is kept in VMU Manager, Backups."
+msgstr ""
+
 #: src/config.c
 msgid "The VMU in its window in the controller. Off: the VMU's screen alone, on black."
 msgstr ""
@@ -4775,6 +4873,15 @@ msgstr ""
 
 #: src/library.c
 msgid "The VMU Pro will be found on the Wi-Fi."
+msgstr ""
+
+#: src/vmusync_page.c
+#, c-format
+msgid "The VMU Pro's card has %s already. Replace it with the backup's?"
+msgstr ""
+
+#: src/vmusync_page.c
+msgid "The VMU Pro's card, before it changed"
 msgstr ""
 
 #: src/game_mmx.c
@@ -5091,7 +5198,11 @@ msgid "VMU card"
 msgstr ""
 
 #: src/library.c src/vmusync_page.c
-msgid "VMU cards"
+msgid "VMU Manager"
+msgstr ""
+
+#: src/vmusync_page.c
+msgid "VMU Pro"
 msgstr ""
 
 #: src/library.c
@@ -5347,7 +5458,7 @@ msgid "Your clips and screenshots of this game, newest first."
 msgstr ""
 
 #: src/library.c
-msgid "Your Dreamcast games' VMU cards on this device and on an 8BitMods VMU Pro, side by side: copy saves between them, and sync each game's card."
+msgid "Your Dreamcast games' VMU cards on this device and on an 8BitMods VMU Pro, side by side: copy saves between them, sync each game's card, and put a backup back."
 msgstr ""
 
 #: src/library.c

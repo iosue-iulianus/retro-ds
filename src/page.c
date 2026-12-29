@@ -197,6 +197,18 @@ void page_header(int scr, const char* topRight, const char* title, const char* s
 	if (host.header) host.header(scr, topRight, title, sub);
 }
 
+SDL_Rect page_pill(int scr, ...) {
+	va_list ap;
+	va_start(ap, scr);
+	hints(ap);
+	va_end(ap);
+	return host.pill ? host.pill(scr) : (SDL_Rect) { screens[scr].rect.w, screens[scr].rect.h, 0, 0 };
+}
+
+int page_pill_tapped(const Pointer* p) {
+	return host.tapped ? host.tapped(p) : -1;
+}
+
 void page_present(void) {
 	const char* sp = ui_script_shot_png();
 	if (sp) fprintf(stderr, "script: shot %s %s (a page)\n", sp, ui_screenshot_stacked(sp) ? "saved" : "FAILED");

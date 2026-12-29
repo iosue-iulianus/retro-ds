@@ -40,6 +40,7 @@
 #include "scroll.h"
 #include "sgdb.h"
 #include "clip.h"
+#include "vmushow.h"
 #include "vmusync_page.h"
 #include "../third_party/rcheevos/src/rhash/md5.h" /* (the PlayStation BIOS checked by its MD5: the setup, #81) */
 
@@ -2944,10 +2945,17 @@ static void tiles_for(int n) {
  * "SELECT Help  START Settings" (the owner, Dec 7, 2026). R2 (or Down from
  * the last row) moves to it, dockSel the one chosen (-1: the list has it) */
 static int dockSel = -1;
-enum { DOCK_THEME, DOCK_VIEW, DOCK_CONSOLES, DOCK_HELP, DOCK_SETTINGS, DOCK_N };
+enum { DOCK_THEME, DOCK_VIEW, DOCK_CONSOLES, DOCK_VMU, DOCK_HELP, DOCK_SETTINGS, DOCK_N };
+/* VMU Manager's button: with the Dreamcast's games shown and no others (#207, DC-23) */
+static bool dock_vmu(void) {
+	if (conShown || !nTab) return false;
+	for (int i = tabAt; i < tabAt + nTab; ++i)
+		if (games[i].console != CONSOLE_DC) return false;
+	return true;
+}
 /* the console menu has no list / grid button, and none up to itself (#269) */
 static bool dock_has(int i) {
-	return i == DOCK_VIEW ? !conShown : i == DOCK_CONSOLES ? !conShown && conmenu_there() : true;
+	return i == DOCK_VIEW ? !conShown : i == DOCK_CONSOLES ? !conShown && conmenu_there() : i == DOCK_VMU ? dock_vmu() : true;
 }
 static int dock_step(int i, int by) {
 	int to = i + by;
@@ -3056,9 +3064,15 @@ static SDL_Rect consoles_button(int scr) {
 	float px = ui_px(scr);
 	return (SDL_Rect) { vb.x + vb.w + px * 3, vb.y, vb.w, vb.h };
 }
+/* and VMU Manager's after the ones there are */
+static SDL_Rect vmu_button(int scr) {
+	SDL_Rect b = dock_has(DOCK_CONSOLES) ? consoles_button(scr) : view_button(scr);
+	b.x += b.w + (int) (ui_px(scr) * 3);
+	return b;
+}
 /* the last of the round ones there now */
 static SDL_Rect last_round_button(int scr) {
-	return dock_has(DOCK_CONSOLES) ? consoles_button(scr) : dock_has(DOCK_VIEW) ? view_button(scr) : theme_button(scr);
+	return dock_has(DOCK_VMU) ? vmu_button(scr) : dock_has(DOCK_CONSOLES) ? consoles_button(scr) : dock_has(DOCK_VIEW) ? view_button(scr) : theme_button(scr);
 }
 
 /* a moon (the dark theme is on) or a sun (the light one) */
@@ -3147,6 +3161,15 @@ static void draw_consoles_button(int scr) {
 	ui_fill_round(scr, (SDL_Rect) { cx - w / 2, cy - h / 2, w, h }, ink, SDL_max(2, h / 5));
 	ui_fill_round(scr, (SDL_Rect) { cx - d / 2, cy - h / 2 + s / 2, d, d }, mid, d / 2);
 	for (int k = -1; k <= 1; k += 2) ui_fill_round(scr, (SDL_Rect) { cx + k * w * 36 / 100 - s / 2, cy + h / 2 - s * 2, s, s }, mid, s / 2);
+}
+
+static void draw_vmu_button(int scr) {
+	if (!dock_has(DOCK_VMU)) return;
+	SDL_Rect b = vmu_button(scr);
+	SDL_Color ink, mid;
+	dock_round(scr, b, dockSel == DOCK_VMU, &ink, &mid);
+	int d = b.h * 60 / 100;
+	vmushow_sign(scr, (SDL_Rect) { b.x + (b.w - d) / 2, b.y + (b.h - d) / 2, d, d }, ink, mid);
 }
 
 /* library.cfg: the game list's own settings (and, on Android, the ROM and
@@ -3240,8 +3263,8 @@ static SDL_Rect storage_note(int scr) {
  * storage note): the dock's, never the game under it (#140) */
 static bool on_dock(int scr, int x, int y) {
 	SDL_Point pt = { x, y };
-	SDL_Rect tb = theme_button(scr), vb = view_button(scr), cb = consoles_button(scr), pl = dock_pill(scr).pill, sm = storage_note(scr);
-	return SDL_PointInRect(&pt, &tb) || (dock_has(DOCK_VIEW) && SDL_PointInRect(&pt, &vb)) || (dock_has(DOCK_CONSOLES) && SDL_PointInRect(&pt, &cb)) || SDL_PointInRect(&pt, &pl) || (sm.w > 0 && SDL_PointInRect(&pt, &sm));
+	SDL_Rect tb = theme_button(scr), vb = view_button(scr), cb = consoles_button(scr), mb = vmu_button(scr), pl = dock_pill(scr).pill, sm = storage_note(scr);
+	return SDL_PointInRect(&pt, &tb) || (dock_has(DOCK_VIEW) && SDL_PointInRect(&pt, &vb)) || (dock_has(DOCK_CONSOLES) && SDL_PointInRect(&pt, &cb)) || (dock_has(DOCK_VMU) && SDL_PointInRect(&pt, &mb)) || SDL_PointInRect(&pt, &pl) || (sm.w > 0 && SDL_PointInRect(&pt, &sm));
 }
 
 /* "Single screen only" on a game's row or tile (on: the selected one): a
@@ -3543,6 +3566,7 @@ static void draw_dock(int scr) {
 	draw_theme_button(scr);
 	if (dock_has(DOCK_VIEW)) draw_view_button(scr);
 	draw_consoles_button(scr);
+	draw_vmu_button(scr);
 	draw_dock_pill(scr);
 }
 
@@ -4159,11 +4183,11 @@ static const char* const rdxSteps[] = {
 	N_("Resolution, Graphics driver and Show FPS: Left and Right to choose; it's sent to RetroDX a moment later."),
 };
 #define RDX_GROUP 5 /* (integrations[]'s RetroDX) */
-static void vmusync_open(const Config* cfg, const char* first); /* (the VMU cards page, #175: below) */
+static void vmusync_open(const Config* cfg, const char* first); /* (VMU Manager, #175: below) */
 /* the VMU Pro (#175): the Dreamcast games' VMU cards, synced with 8BitMods'
  * VMU Pro over Wi-Fi through RetroDS Sync, an app on it (vmusync_page.c) */
 static const char* const vmuSteps[] = {
-	N_("Your Dreamcast games' VMU cards on this device and on an 8BitMods VMU Pro, side by side: copy saves between them, and sync each game's card."),
+	N_("Your Dreamcast games' VMU cards on this device and on an 8BitMods VMU Pro, side by side: copy saves between them, sync each game's card, and put a backup back."),
 	N_("On the VMU Pro: open RetroDS Sync, on the same Wi-Fi as this device. RetroDS finds it, or uses the address typed here."),
 };
 static const PaneGroup integrations[] = {
@@ -4611,7 +4635,7 @@ static const char* action_label(const char* id) {
 	if (!strcmp(id, "@hotkeys")) return N_("Hotkeys");
 	if (!strcmp(id, "@cocoon")) return N_("Export player files");
 	if (!strcmp(id, "@esde")) return N_("RetroDS in ES-DE");
-	if (!strcmp(id, "@vmu_cards")) return N_("VMU cards");
+	if (!strcmp(id, "@vmu_cards")) return N_("VMU Manager");
 	if (!strcmp(id, "@vmupro_addr")) return N_("VMU Pro address");
 	if (!strcmp(id, "@ra_look")) return N_("Banner style");
 	if (!strcmp(id, "@ra")) {
@@ -7192,6 +7216,15 @@ static void page_other_screen(int scr) {
 	else preview_again(scr);
 	hintPillOff = false;
 }
+static SDL_Rect page_pill_alone(int scr) {
+	load_brand();
+	return draw_hint_pill(crcCfg, scr);
+}
+static int page_pill_hit(const Pointer* p) {
+	static const int keys[] = { [HK_A] = PH_A, [HK_B] = PH_B, [HK_X] = PH_X, [HK_Y] = PH_Y, [HK_LR] = PH_LR, [HK_DPAD] = PH_DPAD };
+	int k = hint_tapped(p);
+	return k < 0 ? -1 : keys[k];
+}
 /* Settings' pages without their heading (the owner's pick, Dec 18, 2026: the top screen's header
  * names the page), the room at the panel's sides kept above their content: with two screens, but
  * not Look and Feel (its top screen is the art), the setup (its own header) or the update screen. */
@@ -7893,7 +7926,7 @@ static struct {
 	int game, scroll;
 } askOver;
 static void ask_behind(int scr) {
-	/* (nothing chosen under a question: the question's key is the chosen one, as on the VMU cards page) */
+	/* (nothing chosen under a question: the question's key is the chosen one, as in VMU Manager) */
 	int was = gamepage_sel();
 	if (pageShown) gamepage_select(-1), draw_game_page(scr), gamepage_select(was);
 	else draw_list(askOver.cfg, scr, -1, askOver.scroll);
@@ -8204,7 +8237,7 @@ static void con_anim_tick(void) {
 }
 
 bool library_run(Config* cfg, char* outPath, size_t outSize) {
-	static const PageHost pages = { page_behind, page_other_screen, page_hint, page_header_screen, settings_head_pad, draw_shoulders };
+	static const PageHost pages = { page_behind, page_other_screen, page_hint, page_header_screen, settings_head_pad, draw_shoulders, page_pill_alone, page_pill_hit };
 	page_host(&pages);
 	storage_check(cfg);
 	haptics_none(); /* (the list as it opens, or back from a game: no tick) */
@@ -8784,6 +8817,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 			if (dockUse == DOCK_THEME) toggle_theme(cfg);
 			else if (dockUse == DOCK_VIEW) toggle_view(cfg), scroll = sel >= 0 ? keep_visible(ls, sel, 0) : 0;
 			else if (dockUse == DOCK_CONSOLES) con_show(cfg, ls, sel, scroll, false);
+			else if (dockUse == DOCK_VMU) vmusync_open(cfg, sel >= 0 ? games[sel].code : NULL);
 			else if (dockUse == DOCK_HELP) supportedOpen = true, supportedSel = 1, help_show(HELP_GAMES);
 			else settingsOpen = true, setPage = SP_HOME, setSel = 0, settingsSel = 0, settingsMsg[0] = 0, integMsg[0] = 0;
 			continue;
@@ -8869,8 +8903,14 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 				continue;
 			}
 			if (p.kind == 1) {
-				SDL_Rect sb = settings_button(ls), vb = view_button(ls), tb = theme_button(ls), gb = games_button(ls), cb = consoles_button(ls);
+				SDL_Rect sb = settings_button(ls), vb = view_button(ls), tb = theme_button(ls), gb = games_button(ls), cb = consoles_button(ls), mb = vmu_button(ls);
 				SDL_Point pt = { p.x, p.y };
+				if (dock_has(DOCK_VMU) && SDL_PointInRect(&pt, &mb)) {
+					fprintf(stderr, "library: the dock's VMU Manager (a tap)\n");
+					vmusync_open(cfg, sel >= 0 ? games[sel].code : NULL);
+					pressed = false;
+					break;
+				}
 				if (dock_has(DOCK_CONSOLES) && SDL_PointInRect(&pt, &cb)) {
 					fprintf(stderr, "library: the dock's consoles button (a tap)\n");
 					con_show(cfg, ls, sel, scroll, false);

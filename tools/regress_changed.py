@@ -200,7 +200,7 @@ SHARED = ["Makefile",
           "src/menus.h", "src/menus_data.c", "src/menus_ra_data.c", "src/sound.[ch]", "src/sound_*.c",
           "src/mapcap.[ch]", "src/mapper.[ch]", "src/mic.[ch]", "src/netgate.[ch]", "src/modules.[ch]", "src/patch.[ch]", "src/paths.[ch]", "src/profiles.[ch]", "src/ra.[ch]", "src/ra_game.[ch]", "src/secret.[ch]", "src/sgdb.[ch]",
           "src/sgdb_ui.c", "src/sha256.[ch]", "src/json.[ch]", "src/retrodx.[ch]", "src/stb_image.h", "src/stb_image_write.h", "src/stb_truetype.h", "src/system.[ch]",
-          "src/textfont.[ch]", "src/ui.[ch]", "src/update.[ch]", "src/version.[ch]", "src/vmucard.[ch]", "src/vmupro.[ch]", "src/vmusync.[ch]", "src/vmusync_page.[ch]", "src/wipe.[ch]", "src/writes.h"]
+          "src/textfont.[ch]", "src/ui.[ch]", "src/update.[ch]", "src/version.[ch]", "src/vmucard.[ch]", "src/vmupro.[ch]", "src/vmusync.[ch]", "src/vmushow.[ch]", "src/vmusync_page.[ch]", "src/wipe.[ch]", "src/writes.h"]
 
 
 # what the theme check (tools/theme_check.py) draws or runs: every UI page
