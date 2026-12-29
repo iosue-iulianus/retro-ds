@@ -119,6 +119,15 @@ static void test_cards(void) {
 	check("a save, not a VMU game", !card.files[0].game && !card.files[0].copy_protected);
 	uint32_t icon[VMU_ICON * VMU_ICON];
 	check("a save with no icons in its header: none", !vmucard_icon(c, sizeof(c), &card.files[0], icon));
+	/* an icon's last 8 rows are in the save's second block, which is the one before on the card, not after
+	 * (#207: they were read from the save beside it) */
+	static uint8_t pic[VMU_CARD_BYTES];
+	memcpy(pic, c, sizeof(pic));
+	uint8_t* head = pic + card.files[1].first_block * VMU_BLOCK;
+	put16(head + 0x40, 1), put16(head + 0x60 + 2 * 3, 0xFF00), put16(head + 0x60 + 2 * 7, 0xF0F0);
+	memset(head + 0x80, 0x33, VMU_BLOCK - 0x80), memset(head - VMU_BLOCK, 0x77, 0x80);
+	check("a save's icon: its rows of 24", vmucard_icon(pic, sizeof(pic), &card.files[1], icon) && icon[0] == 0xFF0000FF && icon[24 * VMU_ICON - 1] == 0xFF0000FF);
+	check("and its last 8, from the save's next block", icon[24 * VMU_ICON] == 0x00FF00FF && icon[VMU_ICON * VMU_ICON - 1] == 0x00FF00FF);
 
 	/* the organizer on made cards */
 	static uint8_t d1[VMU_CARD_BYTES];
