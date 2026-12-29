@@ -896,8 +896,8 @@ def free_port():
         return sk.getsockname()[1]
 
 
-def start_mock(kind, work, notes=None):
-    """a stand-in server (kind: "ra" or "update"; notes: the release notes to send, a file): (process, settings)"""
+def start_mock(kind, work, notes=None, more=()):
+    """a stand-in server (kind: "ra" or "update"; notes: the release notes to send, a file; more: update_mock.py's other options): (process, settings)"""
     port = free_port()
     if kind == "ra":
         cmd = [sys.executable, os.path.join(REPO, "tools", "ra_mock.py"), "--mode", "supported", "--port", str(port)]
@@ -909,6 +909,7 @@ def start_mock(kind, work, notes=None):
         cmd = [sys.executable, os.path.join(REPO, "tools", "update_mock.py"), "--zip", z, "--version", "99.0.0", "--port", str(port)]
         if notes:
             cmd += ["--notes", notes]
+        cmd += more
         settings = {"update_check": 1, "update_url": "http://127.0.0.1:%d/repos/iosue-iulianus/retro-ds/releases/latest" % port}
     srv = subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     for _ in range(50):
