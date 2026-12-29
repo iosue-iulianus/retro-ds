@@ -668,7 +668,8 @@ The menus as they are today are `docs/MENUS.md`; this is why.
   each device from Wikimedia Commons, never packaged. They turn
   clockwise by themselves, and the flap over the Super Nintendo's slot is shut with
   no cartridge in it: one going in, as a game starts, pushes it down; it's the
-  case's light grey (the owner on the Duo, Dec 29, 2026).
+  case's light grey. Most of the smudges on the Xbox's chrome are out, its brushing,
+  scratches and reflections as they were (the owner on the Duo, Dec 29, 2026).
 - **RetroDX's launch animation is gone** (Dec 28, 2026, #277, above). As it was
   (Dec 13, 2026, #130): when RetroDS starts
   NFL 2K5 through RetroDX, the top screen plays RetroDX's own start, not

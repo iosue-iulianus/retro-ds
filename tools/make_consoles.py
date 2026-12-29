@@ -397,10 +397,24 @@ def as_webp(im, quality):
     return o.getvalue()
 
 
+SMUDGE_SIZE = 7   # pixels of 512: what's broader is a smudge
+SMUDGES = .12   # how much of them is left (the owner, Dec 29, 2026: most of them gone, the metal as it is)
+
+
+def without_smudges(g):
+    """a roughness picture's broad cloudy patches taken out; the brushing and the scratches, finer, stay"""
+    f = [np.fft.fftfreq(n) for n in g.shape]
+    soft = np.exp(-2 * (np.pi * SMUDGE_SIZE) ** 2 * (f[0][:, None] ** 2 + f[1][None] ** 2))
+    broad = np.fft.ifft2(np.fft.fft2(g) * soft).real       # (the picture repeats, and so does this)
+    cloud = broad - np.median(broad)
+    mottled = np.clip(np.abs(cloud) / (2 * cloud.std()), 0, 1)
+    return np.median(broad) + cloud * SMUDGES + (g - broad) * (1 - .55 * mottled)
+
+
 def wear(im, chrome):
-    """the file's own wear (its roughness picture: brushing, scratches, smudges), strong enough
-    to see: how rough, and a slight relief"""
-    g = np.asarray(im.convert("RGB"))[..., 1].astype(float)
+    """the file's own wear (its roughness picture: brushing, scratches, a trace of its smudges),
+    strong enough to see: how rough, and a slight relief"""
+    g = without_smudges(np.asarray(im.convert("RGB"))[..., 1].astype(float))
     v = np.clip(g / 72 if chrome else (134 - g) / 86, 0, 1) ** (.9 if chrome else 1)
     low = .05 if chrome else .1
     rough = np.full(g.shape + (3,), 255.)
