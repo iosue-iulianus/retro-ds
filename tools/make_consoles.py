@@ -454,7 +454,7 @@ def as_webp(im, quality):
 
 
 SMUDGE_SIZE = 7   # pixels of 512: what's broader is a smudge
-SMUDGES = .42    # how much of them is left (the owner, Dec 29, 2026: most of them gone, the metal as it is; .12 was too clean beside the other consoles)
+SMUDGES = .35    # how much of them is left (the owner's pick of four, Dec 29, 2026: .12 was too clean beside the other consoles)
 
 
 def without_smudges(g):

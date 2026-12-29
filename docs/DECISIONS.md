@@ -668,7 +668,7 @@ The menus as they are today are `docs/MENUS.md`; this is why.
   each device from Wikimedia Commons, never packaged. They turn
   clockwise by themselves, and the flap over the Super Nintendo's slot is shut with
   no cartridge in it: one going in, as a game starts, pushes it down; it's the
-  case's light grey, a little dirty as the rest of it is, and flush with its top. More than half of the smudging on the Xbox's chrome is out, as
+  case's light grey, a little dirty as the rest of it is, and flush with its top. About two thirds of the smudging on the Xbox's chrome is out, as
   worn as the other consoles, its brushing,
   scratches and reflections as they were (the owner on the Duo, Dec 29, 2026).
 - **RetroDX's launch animation is gone** (Dec 28, 2026, #277, above). As it was
