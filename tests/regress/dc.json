@@ -1043,6 +1043,11 @@
      "type": "log",
      "what": "among those of a state",
      "match": "^new backup: state: disc 1's$"
+    },
+    {
+     "type": "log",
+     "what": "among those of a state",
+     "match": "^new backup: state: disc 1's$"
     }
    ],
    "sanitize": true
@@ -2109,6 +2114,341 @@
      "type": "log",
      "what": "written after the page was closed",
      "match": "^vmusync: the page was closed; its work is done, 1 of 1 card\\(s\\) written"
+    }
+   ],
+   "sanitize": true,
+   "paced": true
+  },
+  {
+   "id": "dc-vmu-manager-move",
+   "rules": [
+    "DC-11",
+    "DC-12"
+   ],
+   "expect": "#207: a save moved to the VMU Pro: copied there first, deleted from the Duo only after the VMU Pro has it (at there: two saves left on the Duo, one on the VMU Pro, Moved). Then back: on the Duo first, then deleted there (at back: three and none).",
+   "state": "list",
+   "golden": [
+    "there",
+    "back"
+   ],
+   "settings": {
+    "save_dir": "",
+    "game_start_animation": "off"
+   },
+   "env": {
+    "RETRODS_NOW": "1798603200",
+    "TZ": "UTC",
+    "RETRODS_VMUSYNC_GAME": "T0031N",
+    "RETRODS_VMUSYNC": "pro={out}/vmupro;address=192.168.1.20",
+    "SDL_RENDER_DRIVER": "opengles2"
+   },
+   "fill_discs": {
+    "sets": [
+     {
+      "name": "A Card Test",
+      "i": 31,
+      "of": 1,
+      "discs": [
+       1
+      ],
+      "cards": {
+       "1": 3
+      }
+     }
+    ]
+   },
+   "script": [
+    "60 -",
+    "+12 A",
+    "+4 -",
+    "+12 DOWN",
+    "+4 -",
+    "+12 A",
+    "+4 -",
+    "+30 SHOT:there",
+    "+12 RIGHT",
+    "+4 -",
+    "+12 RIGHT",
+    "+4 -",
+    "+12 RIGHT",
+    "+4 -",
+    "+12 RIGHT",
+    "+4 -",
+    "+12 A",
+    "+4 -",
+    "+12 DOWN",
+    "+4 -",
+    "+12 A",
+    "+4 -",
+    "+30 SHOT:back"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the copy first, then the deletion",
+     "match": "^vmusync: 1 card\\(s\\) written to the VMU Pro\\n(?:.*\\n)*?vmusync: moved to the VMU Pro: deleted from the Duo"
+    },
+    {
+     "type": "log",
+     "what": "and back",
+     "match": "^vmusync: moved to the Duo: deleted from the VMU Pro"
+    },
+    {
+     "type": "log",
+     "what": "the Duo's card with all three, kept before the deletion",
+     "match": "^new backup: duo-delete: disc 1's$"
+    }
+   ],
+   "golden_mask": [
+    [
+     0,
+     0,
+     1920,
+     1080
+    ]
+   ],
+   "sanitize": true
+  },
+  {
+   "id": "dc-vmu-manager-move-breaks",
+   "rules": [
+    "DC-11",
+    "DC-12"
+   ],
+   "expect": "#207: a save moved to the VMU Pro, whose copy breaks off halfway: the Duo's card is byte for byte as it was, the save on it, and the page says so (at still).",
+   "state": "list",
+   "golden": [
+    "still"
+   ],
+   "settings": {
+    "save_dir": "",
+    "game_start_animation": "off"
+   },
+   "env": {
+    "RETRODS_NOW": "1798603200",
+    "TZ": "UTC",
+    "RETRODS_VMUSYNC_GAME": "T0031N",
+    "RETRODS_VMUSYNC": "pro={work}/home/vmupro;address=192.168.1.20;fail=pro",
+    "SDL_RENDER_DRIVER": "opengles2"
+   },
+   "fill_discs": {
+    "sets": [
+     {
+      "name": "A Card Test",
+      "i": 31,
+      "of": 1,
+      "discs": [
+       1
+      ],
+      "cards": {
+       "1": 3
+      },
+      "pro": {
+       "1": {
+        "saves": 1,
+        "day": 4
+       }
+      }
+     }
+    ]
+   },
+   "script": [
+    "60 -",
+    "+12 RIGHT",
+    "+4 -",
+    "+12 A",
+    "+4 -",
+    "+12 DOWN",
+    "+4 -",
+    "+12 A",
+    "+4 -",
+    "+30 SHOT:still"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the VMU Pro hasn't it",
+     "match": "^vmusync: 0 card\\(s\\) written to the VMU Pro: "
+    },
+    {
+     "type": "log",
+     "what": "not moved",
+     "match": "^vmusync: not moved: the VMU Pro hasn't the copy, the Duo keeps the save"
+    },
+    {
+     "type": "log",
+     "what": "the Duo's card as it was",
+     "match": "^made card: A Card Test, disc 1: as it was"
+    },
+    {
+     "type": "no_log",
+     "what": "nothing deleted",
+     "match": "^new backup: duo-delete"
+    },
+    {
+     "type": "log",
+     "what": "the VMU Pro's card, as it was before the break, kept",
+     "match": "^new backup: vmupro-copy: T0031N-1.vmu$"
+    }
+   ],
+   "golden_mask": [
+    [
+     0,
+     0,
+     1920,
+     1080
+    ]
+   ],
+   "sanitize": true
+  },
+  {
+   "id": "dc-vmu-manager-move-back-breaks",
+   "rules": [
+    "DC-11",
+    "DC-12"
+   ],
+   "expect": "#207: the other way: a save moved to the Duo, whose copy breaks off halfway: the Duo's card is the old one, whole, and the VMU Pro's is byte for byte as it was, the save on it (at still).",
+   "state": "list",
+   "golden": [
+    "still"
+   ],
+   "settings": {
+    "save_dir": "",
+    "game_start_animation": "off"
+   },
+   "env": {
+    "RETRODS_NOW": "1798603200",
+    "TZ": "UTC",
+    "RETRODS_VMUSYNC_GAME": "T0031N",
+    "RETRODS_VMUSYNC": "pro={work}/home/vmupro;address=192.168.1.20;fail=duo",
+    "SDL_RENDER_DRIVER": "opengles2"
+   },
+   "fill_discs": {
+    "sets": [
+     {
+      "name": "A Card Test",
+      "i": 31,
+      "of": 1,
+      "discs": [
+       1
+      ],
+      "cards": {
+       "1": 1
+      },
+      "pro": {
+       "1": 3
+      }
+     }
+    ]
+   },
+   "script": [
+    "60 -",
+    "+12 RIGHT",
+    "+4 -",
+    "+12 RIGHT",
+    "+4 -",
+    "+12 A",
+    "+4 -",
+    "+12 DOWN",
+    "+4 -",
+    "+12 A",
+    "+4 -",
+    "+30 SHOT:still"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the Duo's card as it was",
+     "match": "^made card: A Card Test, disc 1: as it was"
+    },
+    {
+     "type": "log",
+     "what": "the VMU Pro's too",
+     "match": "^made T0031N-1.vmu: as it was$"
+    },
+    {
+     "type": "no_log",
+     "what": "nothing deleted",
+     "match": "^new backup: vmupro-delete"
+    },
+    {
+     "type": "no_log",
+     "what": "not said to be moved",
+     "match": "^vmusync: moved"
+    }
+   ],
+   "golden_mask": [
+    [
+     0,
+     0,
+     1920,
+     1080
+    ]
+   ],
+   "sanitize": true
+  },
+  {
+   "id": "dc-vmu-manager-move-closed",
+   "rules": [
+    "DC-11",
+    "DC-12"
+   ],
+   "expect": "#207: a save moved to the VMU Pro, and B before it answers: the VMU Pro gets its copy, and the Duo's card is as it was: on both, never on neither.",
+   "state": "list",
+   "golden": [],
+   "settings": {
+    "save_dir": "",
+    "game_start_animation": "off"
+   },
+   "env": {
+    "RETRODS_NOW": "1798603200",
+    "TZ": "UTC",
+    "RETRODS_VMUSYNC_GAME": "T0031N",
+    "RETRODS_VMUSYNC": "pro={out}/vmupro;address=192.168.1.20;slow=1200",
+    "SDL_RENDER_DRIVER": "opengles2"
+   },
+   "fill_discs": {
+    "sets": [
+     {
+      "name": "A Card Test",
+      "i": 31,
+      "of": 1,
+      "discs": [
+       1
+      ],
+      "cards": {
+       "1": 3
+      }
+     }
+    ]
+   },
+   "script": [
+    "150 -",
+    "+12 A",
+    "+4 -",
+    "+12 DOWN",
+    "+4 -",
+    "+12 A",
+    "+4 -",
+    "+12 B",
+    "+4 -",
+    "+200 -"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "copied after the page was closed",
+     "match": "^vmusync: the page was closed; its work is done, 1 of 1 card\\(s\\) written"
+    },
+    {
+     "type": "log",
+     "what": "the Duo's card as it was",
+     "match": "^made card: A Card Test, disc 1: as it was"
+    },
+    {
+     "type": "no_log",
+     "what": "nothing deleted",
+     "match": "^new backup: duo-delete"
     }
    ],
    "sanitize": true,

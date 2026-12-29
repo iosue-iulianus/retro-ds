@@ -207,6 +207,16 @@ msgstr ""
 msgid "%s as the hotkey button, with Start, R1, L1, X, Y and B."
 msgstr ""
 
+#: src/vmusync_page.c
+#, c-format
+msgid "%s couldn't be copied to the Duo, so it's still on the VMU Pro."
+msgstr ""
+
+#: src/vmusync_page.c
+#, c-format
+msgid "%s couldn't be copied to the VMU Pro, so it's still on the Duo."
+msgstr ""
+
 #: src/game.c
 #, c-format
 msgid "%s games need the BIOS %s: put it in %s"
@@ -1289,6 +1299,16 @@ msgstr ""
 
 #: src/library.c
 msgid "Controls"
+msgstr ""
+
+#: src/vmusync_page.c
+#, c-format
+msgid "Copied %s to the Duo, but it couldn't be deleted from the VMU Pro: it's on both."
+msgstr ""
+
+#: src/vmusync_page.c
+#, c-format
+msgid "Copied %s to the VMU Pro, but it couldn't be deleted from the Duo: it's on both."
 msgstr ""
 
 #: src/vmusync_page.c

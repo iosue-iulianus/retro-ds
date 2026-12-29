@@ -17,6 +17,7 @@
 #include <string.h>
 #include <sys/stat.h>
 #include <time.h>
+#include <unistd.h>
 
 #define MAX_ROWS 64
 #define MAX_SAVES 64
@@ -156,7 +157,14 @@ bool vmusync_set_address(const Config* cfg, const char* address) {
 	return fclose(f) == 0;
 }
 
-/* a file written whole, through a temporary one renamed over it */
+static bool test_breaks(const char* side) { /* (a test's: a card written to that side breaks off halfway) */
+	char v[8];
+	return test_value("fail", v, sizeof(v)) && !strcmp(v, side);
+}
+
+static uint8_t* read_card(const char* path, size_t* len);
+
+/* a card's file written whole: through a temporary one, read back, then renamed over it */
 static bool write_whole(const char* path, const uint8_t* data, size_t len) {
 	char dir[1200], tmp[1300];
 	snprintf(dir, sizeof(dir), "%s", path);
@@ -165,8 +173,12 @@ static bool write_whole(const char* path, const uint8_t* data, size_t len) {
 	snprintf(tmp, sizeof(tmp), "%s.new", path);
 	FILE* f = fopen(tmp, "wb");
 	if (!f) return false;
-	bool ok = fwrite(data, 1, len, f) == len;
+	size_t n = test_breaks("duo") ? len / 2 : len, got = 0;
+	bool ok = fwrite(data, 1, n, f) == len && fflush(f) == 0 && fsync(fileno(f)) == 0;
 	ok = fclose(f) == 0 && ok;
+	uint8_t* back = ok ? read_card(tmp, &got) : NULL;
+	ok = back && got == len && !memcmp(back, data, len);
+	free(back);
 	if (!ok || rename(tmp, path) != 0) {
 		remove(tmp);
 		return false;
@@ -326,7 +338,7 @@ static void job_run(Job* j) {
 		for (int w = 0; j->kind == JOB_WRITE && w < j->nw; ++w) {
 			const char* id = j->wId[w];
 			snprintf(path, sizeof(path), "%s/Dreamcast/%s/%s-%d.vmu", proRoot, id, id, j->wCh[w] + 1);
-			j->wOk[w] = write_whole(path, j->wData[w], VMU_CARD_BYTES);
+			j->wOk[w] = write_whole(path, j->wData[w], test_breaks("pro") ? VMU_CARD_BYTES / 2 : VMU_CARD_BYTES) && !test_breaks("pro");
 			j->ok = j->ok && j->wOk[w];
 		}
 		if (!j->ok) snprintf(j->error, sizeof(j->error), "%s", tr("A card couldn't be written."));
@@ -398,6 +410,16 @@ static bool job_busy(void) {
 	return jobRunning;
 }
 
+/* A save being moved: copied first, and deleted from its card only once the other side has the copy. From
+ * the Duo, when the VMU Pro has said so (move_done); to it, its deletion on the VMU Pro is what's waited for */
+static struct {
+	bool on;
+	int from, game;
+	VmuFile f;
+	char path[1100]; /* from the Duo: the card's file, whichever of two it was on */
+} moving;
+static void move_done(bool ok);
+
 /* start a job (job filled in but for its address): at once for the test's folder */
 static void job_start(void) {
 	snprintf(job->address, sizeof(job->address), "%s", cfgAddress);
@@ -411,6 +433,7 @@ static void job_start(void) {
 		jobRunning = false;
 		job_free(job), job = NULL;
 		snprintf(status, sizeof(status), "%s", tr("Couldn't start talking to the VMU Pro."));
+		moving.on = false;
 		return;
 	}
 	pthread_detach(t);
@@ -469,7 +492,8 @@ static void job_poll(void) {
 			card_free(&g->pro[c]);
 			card_load(&g->pro[c], job->wData[w], VMU_CARD_BYTES);
 			if (c + 1 > g->nCh) g->nCh = c + 1;
-			if (c == 0 && g->duo.data && g->duo.len == VMU_CARD_BYTES && !memcmp(g->duo.data, job->wData[w], VMU_CARD_BYTES)) {
+			/* (not while a save moves: it's still on both, and remembered as synced the next sync would take it off again) */
+			if (!moving.on && c == 0 && g->duo.data && g->duo.len == VMU_CARD_BYTES && !memcmp(g->duo.data, job->wData[w], VMU_CARD_BYTES)) {
 				VmuSide s;
 				vmusync_side(&s, job->wData[w], VMU_CARD_BYTES);
 				vmusync_remember(recs, g->key, s.hash, time(NULL));
@@ -483,8 +507,9 @@ static void job_poll(void) {
 	vmusync_records_save(recs, recPath);
 	linkOk = job->ok;
 	if (job->ok) snprintf(status, sizeof(status), wrote == 1 ? tr("Written to the VMU Pro: 1 card.") : tr("Written to the VMU Pro: %d cards."), wrote);
-	else snprintf(status, sizeof(status), tr("Not all written to the VMU Pro: %s"), job->error);
+	else snprintf(status, sizeof(status), tr("Not all written to the VMU Pro: %s"), job->error), snprintf(linkLine, sizeof(linkLine), "%s", job->error);
 	fprintf(stderr, "vmusync: %d card(s) written to the VMU Pro%s%s\n", wrote, job->ok ? "" : ": ", job->ok ? "" : job->error);
+	if (moving.on) move_done(job->ok && wrote > 0);
 }
 
 /* ---------------------------------------------------------------- the backups (#207, DC-25) */
@@ -599,6 +624,7 @@ void vmusync_page_close(void) {
 		free(job); /* (its cards were taken by the page) */
 	}
 	job = NULL, jobRunning = false;
+	moving.on = false; /* (from the Duo: copied, and still there) */
 	for (int i = 0; i < nGames; ++i) {
 		card_free(&games[i].duo);
 		card_free(&games[i].alt);
@@ -834,6 +860,39 @@ static void use_card(void) {
 	snprintf(status, sizeof(status), tr("The game uses Disc %d's card now. The other one is unchanged."), g->g.disc[0]);
 }
 
+static void move_done(bool ok) {
+	Game* g = &games[moving.game];
+	const char* what = moving.f.desc[0] ? moving.f.desc : moving.f.name;
+	moving.on = false;
+	if (moving.from == PRO) {
+		/* (the Duo has it since before the VMU Pro was asked to delete it) */
+		if (ok) snprintf(status, sizeof(status), tr("Moved %s."), what), selSave = 0;
+		else snprintf(status, sizeof(status), tr("Copied %s to the Duo, but it couldn't be deleted from the VMU Pro: it's on both."), what);
+		fprintf(stderr, "vmusync: moved to the Duo: %s\n", ok ? "deleted from the VMU Pro" : "NOT deleted from the VMU Pro");
+		return;
+	}
+	if (!ok) {
+		snprintf(status, sizeof(status), tr("%s couldn't be copied to the VMU Pro, so it's still on the Duo."), what);
+		fprintf(stderr, "vmusync: not moved: the VMU Pro hasn't the copy, the Duo keeps the save\n");
+		return;
+	}
+	/* (the card it was on, as it is now) */
+	bool alt = strcmp(moving.path, g->g.duo) != 0;
+	const Card* c = alt ? &g->alt : &g->duo;
+	uint8_t* after = NULL;
+	for (int i = 0; i < saves_of(c) && !after; ++i) {
+		if (strcmp(c->card->files[i].name, moving.f.name)) continue;
+		after = copy_of(c->data, VMU_CARD_BYTES);
+		if (after && vmucard_delete(after, &c->card->files[i]) != VMUCARD_OK) free(after), after = NULL;
+		break;
+	}
+	ok = after && write_duo(g, alt, after, "delete");
+	decide(g);
+	if (ok) snprintf(status, sizeof(status), tr("Moved %s."), what), selSave = 0;
+	else snprintf(status, sizeof(status), tr("Copied %s to the VMU Pro, but it couldn't be deleted from the Duo: it's on both."), what);
+	fprintf(stderr, "vmusync: moved to the VMU Pro: %s\n", ok ? "deleted from the Duo" : "NOT deleted from the Duo");
+}
+
 /* the chosen save copied (and with move, deleted) onto a side's card: a backup's onto either, else the other
  * side's. One the card has already is replaced only from a backup, and only once that was asked (replace) */
 static void copy_save(int to, bool move, bool replace) {
@@ -874,14 +933,22 @@ static void copy_save(int to, bool move, bool replace) {
 			return;
 		}
 	}
-	if (!job_new(JOB_WRITE)) return;
+	if (!job_new(JOB_WRITE)) {
+		free(dst), free(srcAfter);
+		return;
+	}
 	bool ok = to == DUO ? write_duo(g, g->viewAlt, dst, "copy") : queue_pro(cur[selSide], toCh, dst, "copy");
-	if (ok && move) ok = selSide == DUO ? write_duo(g, g->viewAlt, srcAfter, "delete") : queue_pro(cur[selSide], proCh, srcAfter, "delete");
-	else if (move) free(srcAfter);
+	if (ok && move) {
+		moving.from = selSide, moving.game = cur[selSide], moving.f = f;
+		snprintf(moving.path, sizeof(moving.path), "%s", g->viewAlt ? g->g.other : g->g.duo);
+		if (selSide == DUO) moving.on = true;
+		else moving.on = queue_pro(cur[PRO], proCh, srcAfter, "delete"), srcAfter = NULL;
+	}
+	free(srcAfter);
 	decide(g);
-	if (ok) snprintf(status, sizeof(status), move ? tr("Moved %s.") : tr("Copied %s."), f.desc[0] ? f.desc : f.name);
+	if (ok) snprintf(status, sizeof(status), tr("Copied %s."), f.desc[0] ? f.desc : f.name);
+	else if (move && to == DUO) snprintf(status, sizeof(status), tr("%s couldn't be copied to the Duo, so it's still on the VMU Pro."), f.desc[0] ? f.desc : f.name);
 	if (job->nw) job_start(), job_poll();
-	if (move) selSave = 0;
 }
 
 /* the backup shown put back whole, on a side: the VMU Pro's onto the channel it came from. The sync then has
@@ -898,7 +965,10 @@ static void put_back(int to) {
 	}
 	uint8_t* data = copy_of(b->data, VMU_CARD_BYTES);
 	if (!data) return;
-	if (!job_new(JOB_WRITE)) return;
+	if (!job_new(JOB_WRITE)) {
+		free(data);
+		return;
+	}
 	bool ok = to == DUO ? write_duo(g, g->viewAlt, data, "back") : queue_pro(cur[PRO], c, data, "back");
 	fprintf(stderr, "vmusync: %s: a backup put back on the %s: %s\n", g->id, to == DUO ? "Duo" : "VMU Pro", ok ? "yes" : "NO");
 	if (!ok) return;

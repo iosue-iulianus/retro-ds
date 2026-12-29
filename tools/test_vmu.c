@@ -405,6 +405,26 @@ static void* app_thread(void* arg) {
 	}
 }
 
+/* a VMU Pro whose Wi-Fi goes halfway through a card */
+static void* half_thread(void* arg) {
+	int c = accept((int) (intptr_t) arg, NULL, NULL);
+	static uint8_t buf[4096];
+	size_t got = 0;
+	const char hello[] = "retrods-sync 1 test";
+	uint8_t head[8];
+	if (recv(c, head, 5, MSG_WAITALL) == 5) { /* (the hello, answered as the app does: sync_proto.h) */
+		uint8_t back[5] = { 'h', sizeof(hello) - 1, 0, 0, 0 };
+		send(c, back, 5, MSG_NOSIGNAL), send(c, hello, sizeof(hello) - 1, MSG_NOSIGNAL);
+	}
+	while (got < VMU_CARD_BYTES / 2) {
+		ssize_t n = recv(c, buf, sizeof(buf), 0);
+		if (n <= 0) break;
+		got += (size_t) n;
+	}
+	close(c);
+	return NULL;
+}
+
 static void test_link(void) {
 	snprintf(sdcard, sizeof(sdcard), "%s/sdcard", scratch);
 	mkdir(sdcard, 0755);
@@ -463,6 +483,17 @@ static void test_link(void) {
 	check("connected again", vmupro_connect(&v, "127.0.0.1", port, 2000) && vmupro_card_size(&v, "MK51117", 1) == VMU_CARD_BYTES);
 	vmupro_close(&v);
 	check("not an address: refused", !vmupro_connect(&v, "vmupro.local", port, 500) && strstr(v.error, "address"));
+
+	/* the connection gone halfway through a card: not written, whatever got there (a move waits for the yes, #207) */
+	int broken = socket(AF_INET, SOCK_STREAM, 0);
+	struct sockaddr_in h = { .sin_family = AF_INET, .sin_addr.s_addr = htonl(INADDR_LOOPBACK) };
+	len = sizeof(h);
+	bind(broken, (struct sockaddr*) &h, sizeof(h)), listen(broken, 1), getsockname(broken, (struct sockaddr*) &h, &len);
+	pthread_create(&t, NULL, half_thread, (void*) (intptr_t) broken);
+	check("connected to one that will drop", vmupro_connect(&v, "127.0.0.1", ntohs(h.sin_port), 2000));
+	check("the connection gone halfway through a card: it says not written", !vmupro_card_put(&v, "MK51117", 1, c) && v.error[0]);
+	pthread_join(t, NULL);
+	vmupro_close(&v), close(broken);
 
 	/* nothing listening there */
 	int gone = socket(AF_INET, SOCK_STREAM, 0);

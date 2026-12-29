@@ -81,6 +81,16 @@
   "lit": "2a4f0b6c52d3763777247fc1e3845cfe52a72ba80eea6ffcef65c3506221f5a4",
   "snes": "08ca7c8fa9f4f8a52eff011a04fd894915a2c696ce9754987a60d94339c77e84"
  },
+ "dc-vmu-manager-move": {
+  "back": "5c98d1aebb571ff9970f51b86f4bab1a977540a7b50c9ed9fbc5150e238d07c2",
+  "there": "89a34a354aa308dcf650cdc801678c160982b8909f3778fd5dcc6d000c2cf39e"
+ },
+ "dc-vmu-manager-move-back-breaks": {
+  "still": "d10158f8ac3278ddb181092836316c3814b1bff8eaf61dafe91573d22fb1871b"
+ },
+ "dc-vmu-manager-move-breaks": {
+  "still": "3e60b6c49d42296ed3069e55f22680be13d3e8874fb7f07c74090144f3758fa6"
+ },
  "dc-vmu-manager-no-backup": {
   "refused": "6367dfa2997fe056a1a6f5a9a842a79b10085d1fd3d87e49a7f4e3252fe8b575"
  },
