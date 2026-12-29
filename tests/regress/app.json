@@ -1132,6 +1132,13 @@
    "never_log": []
   },
   {
+   "id": "app-game-settings-deleted",
+   "rules": [],
+   "check": "gamecfg",
+   "expect": "#271: Settings > System > Delete per-game settings, chosen twice: each game's own settings file is deleted; RetroDX's three files, the load times, Easter Eggs' and the settings for all games stay.",
+   "never_log": []
+  },
+  {
    "id": "app-start-saved",
    "rules": [],
    "check": "startsaved",

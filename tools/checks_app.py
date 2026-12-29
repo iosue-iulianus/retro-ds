@@ -11,6 +11,7 @@ The app itself, whichever game it has (filed under Super Mario World):
   discpics   the disc and cartridge pictures made ready, and which game gets which (#267)
   startsaved the Game start animation saved by an older version, or since (#273)
   artmoved   states/ as versions before 2.1 left it, moved to art/ and cache/ (#271)
+  gamecfg    Delete per-game settings deletes those, and nothing else (#271)
 """
 import os
 import re
@@ -423,8 +424,30 @@ def art_moved(rom, data, out):
     say(True, "asset_dir the states folder: the player's own logos and the cache left alone", wrong(home, want))
 
 
+def game_settings_deleted(rom, data, out):
+    """Settings > System > Delete per-game settings (#271): every game's own file goes, and nothing else."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import look
+    home = os.path.join(out, "home")
+    games_ = {"states/%s.cfg" % g: b"scale = 2\n" for g in ("Super Mario World (USA)", "A game", "retrodx 2")}
+    others = {"states/" + f: ("# %s\n" % f).encode() for f in ("prefs.cfg", "library.cfg", "hotkeys.cfg", "retrodx.cfg", "retrodx-installed.cfg", "retrodx-skip.cfg", "surprise.cfg",
+                                                               "A game.slot0.state", "A game.played", "steamgriddb/key.cfg")}
+    others["states/update.cfg"] = b"skip = 9.9.9\n"
+    put(home, dict(games_, **others, **{"states/load-times.cfg": b"A game = 5\n"}))
+    script = ["60 START", "+4 -", "+10 DOWN", "+4 -"] + ["+6 DOWN", "+4 -"] * 2 + ["+6 RIGHT", "+4 -", "+6 A", "+4 -"] + ["+10 DOWN", "+4 -"] * 5 + ["+10 RIGHT", "+4 -"] + \
+        ["+10 SHOT:row", "+2 A", "+4 -", "+10 SHOT:asked", "+2 A", "+4 -", "+10 SHOT:done"]
+    r = look.run("smw", "list", "\n".join(script), out=os.path.join(out, "run"), home=home)
+    got = folder_files(home)
+    said = re.search(r"settings: deleted (\d+) per-game", r["log"])
+    left = [f for f in games_ if f in got]
+    lost = [f for f in others if f not in got or (got[f] != others[f] and f != "states/update.cfg")]
+    report("gamecfg", bool(said) and said.group(1) == str(len(games_)) and not left and not lost and b"skip = 9.9.9" in got.get("states/update.cfg", b"") and "cache/load-times.cfg" in got,
+           "%s games' own settings deleted%s%s" % (said.group(1) if said else "no", ", left: " + ", ".join(left) if left else "", ", lost or changed: " + ", ".join(lost) if lost else ", RetroDX's files, the load times and the rest as they were"))
+
+
 CHECKS = {
     "artmoved": ("smw", art_moved),
+    "gamecfg": ("smw", game_settings_deleted),
     "conlogos": ("smw", console_logos),
     "discpics": ("smw", disc_pictures),
     "startsaved": ("smw", start_saved),

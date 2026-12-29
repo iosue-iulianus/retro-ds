@@ -5333,7 +5333,8 @@ static int reset_settings(Config* cfg) {
 }
 
 static int delete_game_settings(const Config* cfg) {
-	static const char* const keep[] = { "prefs.cfg", "library.cfg", "hotkeys.cfg", "update.cfg" };
+	/* (the .cfg there that are no game's: a new one goes here too) */
+	static const char* const keep[] = { "prefs.cfg", "library.cfg", "hotkeys.cfg", "update.cfg", "retrodx.cfg", "retrodx-installed.cfg", "retrodx-skip.cfg", "surprise.cfg", "load-times.cfg" };
 	DIR* d = opendir(cfg->stateDir);
 	if (!d) return 0;
 	int n = 0;
