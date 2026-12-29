@@ -38,13 +38,13 @@ short; this is each in full, and the rest of the page the tools.
    COMMIT CASE`.
    **The theme check** (`tools/theme_check.py`, #86; `--pages` for the
    pages a branch changes, the whole of it in the heavy run): every UI page RetroDS draws, in all 14 Light/dark x Color
-   combinations (one start per page, the colours switched live), against
-   what's hard to read (the owner, Dec 10, 2026, #87: text under 3:1,
-   icons under 2:1; not WCAG's 4.5:1), the selected item told apart, no
-   fixed colour outside the theme; a contact sheet per page in `build/themes/sheets/`. **A new UI
+   combinations (one start per page, the colours switched live): the
+   selected item told apart, no fixed colour outside the theme; a contact
+   sheet per page in `build/themes/sheets/`. Whether the colours read well
+   is judged by eye on that sheet, never by a contrast ratio (the owner,
+   Dec 28, 2026, #278). **A new UI
    page or component isn't done until it's in the check (a run's script
-   and its `MARKS` in `RUNS`) and passes**, its sheet looked at. A greyed-out
-   control is drawn inside `ui_inactive(true)` / `(false)`. Findings left
+   and its `MARKS` in `RUNS`) and passes**, its sheet looked at. Findings left
    for an issue to fix are in `tests/theme-known.json` (`--write-known #N`),
    only with the owner's word.
 4. **Design choices** go to the owner before the build, as mockups from the
@@ -603,15 +603,8 @@ that frame drew that the theme decides (text, icons, keys, panels, fills,
 with their rect and colour: `ui.c`'s `audit_add`), and the check measures
 each against the picture's own pixels:
 
-- **contrast:** text against what's right beside its letters (an outline
-  counts), failed only where it's hard to read (the owner, Dec 10, 2026,
-  #87; not WCAG's 4.5:1): text under 3:1, icons and arrows under 2:1.
-  Anything above passes and isn't listed. A control drawn inside
-  `ui_inactive(true)` / `(false)` (greyed out: it can't be used now) is
-  left out, as WCAG leaves out inactive controls. Text covered by a later
-  panel, or not in the picture, is passed over.
 - **selected:** a selected (or amber) key's face differs from every plain
-  key's on its screen (3:1, or 25 in CIELAB).
+  key's on its screen (25 in CIELAB).
 - **fixed colours:** a surface the same in light and dark, or a coloured
   one the same in all seven colours (the theme's own amber and the red of
   Close RetroDS aside).

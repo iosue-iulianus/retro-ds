@@ -699,6 +699,12 @@ The menus as they are today are `docs/MENUS.md`; this is why.
   only what is hard to read, text under 3:1 and icons under 2:1, and a
   selected item that can't be told from the rest; not WCAG's 4.5:1.
   "We're splitting hairs: a simple emulator for a few hundred people."
+  Dropped on Dec 28, below.
+- **No contrast ratios in the theme check** (Dec 28, 2026, #278): colors
+  are judged by eye, on the contact sheets. It failed pages over a number
+  when they looked fine. It still draws every page in the 14 combinations,
+  and fails a color fixed in the code and a selected key that looks like
+  the plain ones.
 - **Every list carries on after the finger and springs back at its ends**
   (Dec 27, 2026, #266): *"In general our scrolling feels like a device from
   2005. There is no spring or 'trackball' nature to it. Once you lift your
