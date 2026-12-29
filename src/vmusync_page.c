@@ -637,7 +637,7 @@ void vmusync_page_close(void) {
 	nGames = 0;
 	free(recs);
 	recs = NULL;
-	if (shown) vmushow_close();
+	if (shown) vmushow_close(), fprintf(stderr, "vmusync: the page closed\n");
 	shown = asking = menu = false, confirming = CONFIRM_NONE;
 }
 
@@ -1676,18 +1676,19 @@ bool vmusync_page_input(int ls) {
 		for (int k = 0; k < 2; ++k)
 			if (hit(duoTab[k], p.x, p.y)) games[cur[DUO]].viewAlt = k == 1, selSide = DUO, selSave = 0, gridTop[DUO] = 0;
 	}
+	const bool back = PRESSED(B_B) || btn_released(B_HOME); /* (the device's own Back: as B, as on every page) */
 	if (asking) {
 		if (btn_pressed(B_LEFT) && askSel > 0) --askSel;
 		if (btn_pressed(B_RIGHT) && askSel < 2) ++askSel;
 		if (PRESSED(B_A)) choose(askSel);
-		if (PRESSED(B_B)) asking = false, syncAfterAsk = false;
+		if (back) asking = false, syncAfterAsk = false;
 		return true;
 	}
 	if (confirming) {
 		if (btn_pressed(B_LEFT) && confirmSel > 0) --confirmSel;
 		if (btn_pressed(B_RIGHT) && confirmSel < confirm_keys() - 1) ++confirmSel;
 		if (PRESSED(B_A)) confirm_use(confirmSel);
-		else if (PRESSED(B_B)) confirming = CONFIRM_NONE;
+		else if (back) confirming = CONFIRM_NONE;
 		return true;
 	}
 	if (menu) {
@@ -1695,7 +1696,7 @@ bool vmusync_page_input(int ls) {
 		int items[6];
 		if (btn_pressed(B_DOWN) && menuSel < menu_items(items) - 1) ++menuSel;
 		if (PRESSED(B_A)) menu_use(menuSel);
-		if (PRESSED(B_B)) menu = false;
+		if (back) menu = false;
 		return true;
 	}
 	int ps = ownPickers ? selSide : DUO;
@@ -1715,7 +1716,7 @@ bool vmusync_page_input(int ls) {
 			onHead = false;
 			return true;
 		}
-		if (!PRESSED(B_B)) return true;
+		if (!back) return true;
 	}
 	if (btn_pressed(B_LEFT) && !onSync) grid_move(-1, 0);
 	if (btn_pressed(B_RIGHT) && !onSync) grid_move(1, 0);
@@ -1723,7 +1724,7 @@ bool vmusync_page_input(int ls) {
 	if (btn_pressed(B_DOWN) && !onSync) grid_move(0, 1);
 	if (PRESSED(B_A)) use_selected();
 	if (btn_pressed(B_Y) && nGames && !on_backups() && games[cur[DUO]].act == VMUSYNC_ASK && linkOk) asking = true, askSel = games[cur[DUO]].why == WHY_EMPTIED_DUO ? 1 : 0;
-	if (PRESSED(B_B)) {
+	if (back) {
 		vmusync_page_close();
 		return false;
 	}

@@ -78,6 +78,11 @@
   "pro": "0780eed349a7e9e09440b6d71f791bc6ffc301c68f83b972e1d69507cd7a0146",
   "tapped": "fcf5b49a73831d9817fd6addc30173bbd301aef84da29eb2fd6f9544f1bb619a"
  },
+ "dc-vmu-manager-back": {
+  "asked": "2c0af68ee8b9e697118d368f8b5f2bfe587e13061ba903affbd998a0ae8d241c",
+  "list": "3b096045c0ae95e0edcc00d510f30e660d3e74f5f026bc567e44dbbc84ea019b",
+  "menu": "332639497e192cf478e7c695198168e7b2e617f6896c17c91d2a5d1d26383f75"
+ },
  "dc-vmu-manager-button": {
   "dc": "fc980da8614ce4a2b3d30b79f00690ccf45ea66ab4376e723b1758d137af799d",
   "lit": "2a4f0b6c52d3763777247fc1e3845cfe52a72ba80eea6ffcef65c3506221f5a4",
