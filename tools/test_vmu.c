@@ -119,6 +119,15 @@ static void test_cards(void) {
 	check("a save, not a VMU game", !card.files[0].game && !card.files[0].copy_protected);
 	uint32_t icon[VMU_ICON * VMU_ICON];
 	check("a save with no icons in its header: none", !vmucard_icon(c, sizeof(c), &card.files[0], icon));
+	/* an icon's last 8 rows are in the save's second block, which is the one before on the card, not after
+	 * (#207: they were read from the save beside it) */
+	static uint8_t pic[VMU_CARD_BYTES];
+	memcpy(pic, c, sizeof(pic));
+	uint8_t* head = pic + card.files[1].first_block * VMU_BLOCK;
+	put16(head + 0x40, 1), put16(head + 0x60 + 2 * 3, 0xFF00), put16(head + 0x60 + 2 * 7, 0xF0F0);
+	memset(head + 0x80, 0x33, VMU_BLOCK - 0x80), memset(head - VMU_BLOCK, 0x77, 0x80);
+	check("a save's icon: its rows of 24", vmucard_icon(pic, sizeof(pic), &card.files[1], icon) && icon[0] == 0xFF0000FF && icon[24 * VMU_ICON - 1] == 0xFF0000FF);
+	check("and its last 8, from the save's next block", icon[24 * VMU_ICON] == 0x00FF00FF && icon[VMU_ICON * VMU_ICON - 1] == 0x00FF00FF);
 
 	/* the organizer on made cards */
 	static uint8_t d1[VMU_CARD_BYTES];
@@ -305,6 +314,9 @@ static void test_records(void) {
 	check("remember a card", vmusync_remember(recs, "MK51117-1", h1, 1797718500));
 	check("remember another", vmusync_remember(recs, "T1204N-1", h2, 1797718600));
 	check("remember the first again (updated, not added)", vmusync_remember(recs, "MK51117-1", h2, 1797718700) && recs->count == 2);
+	vmusync_remember(recs, "MK51052-1", h1, 1);
+	vmusync_forget(recs, "MK51052-1");
+	check("a card forgotten, the others kept", recs->count == 2 && !vmusync_last(recs, "MK51052-1") && vmusync_last(recs, "T1204N-1"));
 	check("a card named with a slash is refused", !vmusync_remember(recs, "../x", h1, 0));
 	check("the records written", vmusync_records_save(recs, path));
 	check("no temporary file left", access("records.txt.new", F_OK) != 0);
@@ -346,8 +358,30 @@ static void test_backups(void) {
 	check("two in one second: the second a second on", vmusync_backup(dir, "MK51117-1", "vmupro", c, sizeof(c), t0 + 360, VMUSYNC_KEEP)
 	                                                  && count_files(folder, "20261219-222101-vmupro.vmu") == 5);
 	check("a card named with a slash is refused", !vmusync_backup(dir, "../MK51117-1", "duo", c, sizeof(c), t0, VMUSYNC_KEEP));
+	/* the clock set back: what was just made is never the one dropped (it sorts first) */
+	c[0] = 0x77;
+	check("a backup made with the clock two days behind", vmusync_backup(dir, "MK51117-1", "duo-sync", c, sizeof(c), t0 - 172800, VMUSYNC_KEEP));
+	check("it's there, and still five", count_files(folder, "20261217-221500-duo-sync.vmu") == 5);
+	check("the oldest of the others went", count_files(folder, "20261219-221700-vmupro.vmu") < 0);
+	/* those before a state are counted apart (#207) */
+	for (int i = 0; i < 7; ++i) vmusync_backup(dir, "MK51117-1", VMUSYNC_STATE, c, sizeof(c), t0 + 3600 + i, VMUSYNC_KEEP);
+	check("seven states loaded: five of theirs kept, the sync's five too", count_files(folder, "20261219-222000-duo.vmu") == 10);
+	vmusync_backup(dir, "MK51117-2", "vmupro-sync", c, sizeof(c), t0 + 7200, VMUSYNC_KEEP);
+	snprintf(path, sizeof(path), "%s/notes.vmu", folder);
+	FILE* f = fopen(path, "w");
+	fclose(f);
+	static VmuBackup b2[40];
+	int n = vmusync_backups(dir, "MK51117", b2, 40);
+	check("the game's backups, all its channels', without a file that isn't one", n == 11);
+	check("the newest first: channel 2's", b2[0].channel == 2 && b2[0].when == t0 + 7200 && !strcmp(b2[0].kind, "vmupro-sync"));
+	check("then a state's", b2[1].channel == 1 && b2[1].when == t0 + 3606 && !strcmp(b2[1].kind, VMUSYNC_STATE));
+	check("the oldest last", b2[10].when == t0 - 172800 && !strcmp(b2[10].kind, "duo-sync"));
+	check("only as many as asked for", vmusync_backups(dir, "MK51117", b2, 3) <= 3);
+	check("a game with none", vmusync_backups(dir, "MK51052", b2, 40) == 0);
+	remove(path);
+	snprintf(folder, sizeof(folder), "%s/T1204N-1", dir);
 	check("each card its own folder", vmusync_backup(dir, "T1204N-1", "vmupro", c, sizeof(c), t0, VMUSYNC_KEEP)
-	                                    && count_files(folder, NULL) == 5);
+	                                    && count_files(folder, NULL) == 1);
 }
 
 /* the VMU Pro app's side, on the PC: POSIX's files for the firmware's */
@@ -369,6 +403,26 @@ static void* app_thread(void* arg) {
 		sync_serve(c, &host, buf, back);
 		close(c);
 	}
+}
+
+/* a VMU Pro whose Wi-Fi goes halfway through a card */
+static void* half_thread(void* arg) {
+	int c = accept((int) (intptr_t) arg, NULL, NULL);
+	static uint8_t buf[4096];
+	size_t got = 0;
+	const char hello[] = "retrods-sync 1 test";
+	uint8_t head[8];
+	if (recv(c, head, 5, MSG_WAITALL) == 5) { /* (the hello, answered as the app does: sync_proto.h) */
+		uint8_t back[5] = { 'h', sizeof(hello) - 1, 0, 0, 0 };
+		send(c, back, 5, MSG_NOSIGNAL), send(c, hello, sizeof(hello) - 1, MSG_NOSIGNAL);
+	}
+	while (got < VMU_CARD_BYTES / 2) {
+		ssize_t n = recv(c, buf, sizeof(buf), 0);
+		if (n <= 0) break;
+		got += (size_t) n;
+	}
+	close(c);
+	return NULL;
 }
 
 static void test_link(void) {
@@ -429,6 +483,17 @@ static void test_link(void) {
 	check("connected again", vmupro_connect(&v, "127.0.0.1", port, 2000) && vmupro_card_size(&v, "MK51117", 1) == VMU_CARD_BYTES);
 	vmupro_close(&v);
 	check("not an address: refused", !vmupro_connect(&v, "vmupro.local", port, 500) && strstr(v.error, "address"));
+
+	/* the connection gone halfway through a card: not written, whatever got there (a move waits for the yes, #207) */
+	int broken = socket(AF_INET, SOCK_STREAM, 0);
+	struct sockaddr_in h = { .sin_family = AF_INET, .sin_addr.s_addr = htonl(INADDR_LOOPBACK) };
+	len = sizeof(h);
+	bind(broken, (struct sockaddr*) &h, sizeof(h)), listen(broken, 1), getsockname(broken, (struct sockaddr*) &h, &len);
+	pthread_create(&t, NULL, half_thread, (void*) (intptr_t) broken);
+	check("connected to one that will drop", vmupro_connect(&v, "127.0.0.1", ntohs(h.sin_port), 2000));
+	check("the connection gone halfway through a card: it says not written", !vmupro_card_put(&v, "MK51117", 1, c) && v.error[0]);
+	pthread_join(t, NULL);
+	vmupro_close(&v), close(broken);
 
 	/* nothing listening there */
 	int gone = socket(AF_INET, SOCK_STREAM, 0);

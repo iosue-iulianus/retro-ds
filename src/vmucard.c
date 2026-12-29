@@ -93,7 +93,7 @@ void vmucard_read(const uint8_t* data, size_t len, VmuCard* out) {
 			}
 			/* its blocks, by the FAT's chain: as long as its entry says,
 			 * on the save blocks, no block twice */
-			unsigned b = f->first_block, n = 0, header_block = 0xFFFF;
+			unsigned b = f->first_block, n = 0, header_block = 0xFFFF, header_next = 0xFFFF;
 			while (b < user) {
 				if (used[b]) {
 					snprintf(why, sizeof(why), "%s: block %u used twice", f->name, b);
@@ -102,6 +102,7 @@ void vmucard_read(const uint8_t* data, size_t len, VmuCard* out) {
 				}
 				used[b] = true;
 				if (n == header) header_block = b;
+				if (n == header + 1) header_next = b;
 				++n;
 				unsigned next = u16(fat + 2 * b);
 				if (next == FAT_END) break;
@@ -112,7 +113,7 @@ void vmucard_read(const uint8_t* data, size_t len, VmuCard* out) {
 				fail(out, why);
 				return;
 			}
-			f->header_block = (uint16_t) header_block;
+			f->header_block = (uint16_t) header_block, f->header_next = (uint16_t) header_next;
 			if (header_block != 0xFFFF) {
 				text(f->title, sizeof(f->title), data + header_block * VMU_BLOCK, 16);
 				text(f->desc, sizeof(f->desc), data + header_block * VMU_BLOCK + 16, 32);
@@ -173,11 +174,10 @@ bool vmucard_pro_id(const char* product, const char* date, char* out, size_t siz
 bool vmucard_icon(const uint8_t* data, size_t len, const VmuFile* f, uint32_t out[VMU_ICON * VMU_ICON]) {
 	/* the header: the number of icons at 0x40, 16 colours at 0x60 (ARGB,
 	 * 4 bits each), the first icon at 0x80 (4 bits a pixel, the left one
-	 * in the high bits): 512 bytes, which must be on the card */
-	if (len != VMU_CARD_BYTES || f->header_block == 0xFFFF || f->header_block >= 256) return false;
-	size_t at = (size_t) f->header_block * VMU_BLOCK;
-	if (at + 0x80 + VMU_ICON * VMU_ICON / 2 > len) return false;
-	const uint8_t* h = data + at;
+	 * in the high bits): 512 bytes, the last 128 in the save's next block
+	 * (a save runs down the card: that's the one before, not after) */
+	if (len != VMU_CARD_BYTES || f->header_block >= 256 || f->header_next >= 256) return false;
+	const uint8_t *h = data + f->header_block * VMU_BLOCK, *rest = data + f->header_next * VMU_BLOCK;
 	if (u16(h + 0x40) == 0) return false;
 	uint32_t pal[16];
 	for (int i = 0; i < 16; ++i) {
@@ -186,8 +186,9 @@ bool vmucard_icon(const uint8_t* data, size_t len, const VmuFile* f, uint32_t ou
 		pal[i] = (uint32_t) (r * 17) << 24 | (uint32_t) (g * 17) << 16 | (uint32_t) (b * 17) << 8 | a * 17;
 	}
 	for (int i = 0; i < VMU_ICON * VMU_ICON / 2; ++i) {
-		out[2 * i] = pal[h[0x80 + i] >> 4];
-		out[2 * i + 1] = pal[h[0x80 + i] & 15];
+		uint8_t two = 0x80 + i < VMU_BLOCK ? h[0x80 + i] : rest[0x80 + i - VMU_BLOCK];
+		out[2 * i] = pal[two >> 4];
+		out[2 * i + 1] = pal[two & 15];
 	}
 	return true;
 }

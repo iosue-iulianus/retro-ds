@@ -47,6 +47,8 @@ What a run does:
 --env RETRODS_NAME=value   a variable for the run (a .testrun line), as a
                case's "env" ("RETRODS_TEST_RETRODX=1<tab>1000": NFL 2K5's start with a
                stand-in, never the RetroDX on the Duo, #277)
+--cards DIR    made-up VMU cards for VMU Manager (#207): the folder pushed to the run's in/cards,
+               which --env names as {cards} ("RETRODS_VMUSYNC=duo={cards}/duo;pro=none;data={cards}")
 --soak MIN     no script: the game's soak (its case in tests/regress, the
                same seeded taps, swipes and presses) for MIN minutes, from
                STATE (#166: a long run for the memory curve)
@@ -350,6 +352,7 @@ def main():
     ap.add_argument("script", nargs="?", default="")
     ap.add_argument("--out")
     ap.add_argument("--set", action="append", default=[], metavar="key=value")
+    ap.add_argument("--cards")
     ap.add_argument("--env", action="append", default=[], metavar="RETRODS_NAME=value")
     ap.add_argument("--save")
     ap.add_argument("--device-save", action="store_true")
@@ -481,7 +484,10 @@ def main():
             ra["RETRODS_RA_OFFLINE"] = RUN + "/in/ra-set.json"
             ra["RETRODS_RA_BADGES"] = RUN + "/in/badges"
             args += ["%s=%s" % kv for kv in ra.items()]
+        if a.cards:
+            duo.push(os.path.join(a.cards, "."), RUN + "/in/cards")
         for kv in a.env:
+            kv = kv.replace("{cards}", RUN + "/in/cards")
             if not kv.startswith("RETRODS_") or "=" not in kv or " " in kv:
                 die("--env %s: RETRODS_NAME=value, no spaces" % kv)
             args.append(kv)

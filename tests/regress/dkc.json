@@ -535,6 +535,7 @@
   },
   {
    "id": "dkc-check-enter-3",
+   "heavy": true,
    "rules": [
     "DKC-1",
     "DKC-2",
@@ -563,6 +564,7 @@
   },
   {
    "id": "dkc-check-walk-1",
+   "heavy": true,
    "rules": [
     "DKC-1"
    ],

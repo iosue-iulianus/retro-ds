@@ -266,7 +266,11 @@ def set_disc(folder, name, i, disc, of, form="gdi", says=None):
 
 
 def card(saves):
-    """a VMU card with this many made-up saves of two blocks, an icon of our own on each (a square in a square), dated Dec 1, 2026 on"""
+    """a VMU card with this many made-up saves of two blocks, an icon of our own on each (a square in a square), dated Dec 1, 2026 on;
+    or {"saves": 2, "day": 9}: from that many days later on"""
+    day = 0
+    if isinstance(saves, dict):
+        saves, day = saves["saves"], saves.get("day", 0)
     c = bytearray(131072)
     root, fat, first = 255 * 512, 254 * 512, 253 * 512
     c[root:root + 16] = b"\x55" * 16
@@ -281,7 +285,7 @@ def card(saves):
         c[e] = 0x33
         struct.pack_into("<H", c, e + 2, b)
         c[e + 4:e + 16] = b"TESTSAVE__%02d" % (k + 1)
-        c[e + 16:e + 24] = bytes([0x20, 0x26, 0x12, k + 1, 0x12, 0, 0, 0])
+        c[e + 16:e + 24] = bytes([0x20, 0x26, 0x12, int(str(day + k + 1), 16), 0x12, 0, 0, 0])
         struct.pack_into("<HH", c, e + 24, 2, 0)
         head = bytearray(b"Test save".ljust(16) + (b"A made-up save %d" % (k + 1)).ljust(32) + b"RETRODS TEST".ljust(16))
         head += struct.pack("<HHHHI", 1, 0, 0, 0, 0).ljust(0x20, b"\0") + struct.pack("<16H", 0xFC30, 0xFFFF, *[0xF000] * 14)
@@ -302,12 +306,25 @@ def product(s):
     return s["i"] if isinstance(s["i"], str) else "T%04dN" % s["i"]
 
 
+def backups_of(s, states):
+    return os.path.join(states, "vmu-sync", "backups", product(s).replace("-", "") + "-1")
+
+
+def made_cards(s, states):
+    """a set's backups and its cards on the made-up VMU Pro: (path, its saves)"""
+    i = product(s).replace("-", "")
+    return [(os.path.join(backups_of(s, states), k + ".vmu"), v) for k, v in s.get("backups", {}).items()] + \
+           [(os.path.join(os.path.dirname(states), "vmupro", "Dreamcast", i, "%s-%s.vmu" % (i, k)), v) for k, v in s.get("pro", {}).items()]
+
+
 def make_sets(folder, sets, states):
     """a case's games on discs, in folder: each {"name", "i": the product number, "of", "discs": the ones that are there,
     "form", "where": "each" a folder of its own or "one" for all, "cards": {"1": how many saves disc 1's folder has on its
     card}, "states": {"2": ["slot3", "auto"]}: made-up files under that disc's own name in states, the later the newer,
     "settings": {"2": "shader = 1"}: that disc's own settings file, "colors": {"1": [220, 30, 30]}: its picture for the
-    console's start (#267), a plain disc of that color, "voice": 4.2: a voice of that many seconds on each (#263)}.
+    console's start (#267), a plain disc of that color, "backups": {"20261224-204500-duo-sync": 1}: its VMU card's backups
+    under those names, with so many saves (#207), "pro": {"1": 2}: its cards' channels on a VMU Pro, in vmupro/ beside
+    states, "locked": the backups' folder can't be written, "voice": 4.2: a voice of that many seconds on each (#263)}.
     Left as they are when they're there (a case's second start)."""
     if os.path.isdir(folder):
         return
@@ -329,6 +346,13 @@ def make_sets(folder, sets, states):
                 art = os.path.join(os.path.dirname(states), "art", "dreamcast", product(s) + ("-%d" % d if d > 1 else ""))
                 os.makedirs(art, exist_ok=True)
                 Image.new("RGBA", (1024, 1024), tuple(s["colors"][str(d)]) + (255,)).save(os.path.join(art, "disc.png"))
+        for path, saves in made_cards(s, states):
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            with open(path, "wb") as f:
+                f.write(card(saves))
+        if s.get("locked"):
+            os.chmod(backups_of(s, states), 0o555)
+        for d in s["discs"]:
             for k in s.get("states", {}).get(str(d), []):
                 when += 60
                 path = os.path.join(states, "%s.%s.state" % (set_name(s, d), k))
@@ -347,6 +371,21 @@ def report(folder, sets, states):
             if os.path.exists(path) or was is not None:
                 now = open(path, "rb").read() if os.path.exists(path) else b""
                 lines.append("made card: %s, disc %d: %s" % (s["name"], d, "new" if was is None else "as it was" if now == card(was) else "CHANGED"))
+                same = [os.path.basename(p) for p, v in made_cards(s, states) if now == card(v)]
+                if same and was is not None and now != card(was):
+                    lines.append("made card: %s, disc %d: now %s, byte for byte" % (s["name"], d, " ".join(same)))
+        have = {"disc %s's" % d: card(v) for d, v in s.get("cards", {}).items()}
+        have.update({os.path.basename(p): card(v) for p, v in made_cards(s, states)})
+        for path, v in made_cards(s, states):
+            now = open(path, "rb").read() if os.path.exists(path) else None
+            lines.append("made %s: %s" % (os.path.basename(path), "gone" if now is None else "as it was" if now == card(v) else "now " + " ".join([k for k, c in have.items() if c == now] or ["CHANGED"])))
+        folder_b = backups_of(s, states)
+        if os.path.isdir(folder_b):
+            if s.get("locked"):
+                os.chmod(folder_b, 0o755)
+            for f in sorted(os.listdir(folder_b)):
+                if f[:-4] not in s.get("backups", {}):
+                    lines.append("new backup: %s: %s" % (f[16:-4], " ".join([k for k, c in have.items() if c == open(os.path.join(folder_b, f), "rb").read()] or ["another card"])))
     for f in sorted(os.listdir(states)) if os.path.isdir(states) else []:
         if f.endswith(".state"):
             with open(os.path.join(states, f), "rb") as h:

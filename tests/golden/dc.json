@@ -8,21 +8,21 @@
   "this-game": "d72de503f0a332c6fbc667cf4a2f9b2d28cea13651beb45b96c21becec363edb"
  },
  "dc-re2": {
-  "asked": "f60bc79367faeae62e69caa8ba3bf9c5869db5b0c3a41e01a51f598f1002d94c",
-  "menu": "b12c665c13cf384a2cef5b88886d134d818381b30a41a45f43ea4df61aba95b8"
+  "asked": "a264bb92b582433d303b5f215c42e2982b1ca61e8422d2db6f53cde270deb6bc",
+  "menu": "4817b5081c29b2679b7babd466aaaa6b991c133cf82ee1264c71a258f734ae26"
  },
  "dc-re2-discs": {
-  "asked": "d053b61d4306bc97e2d6944e8d69adceeb4ba7263a224bab906c175704382d50",
-  "claire": "49e8d9e4c77e73289d0d0cfb375a5d6903c00c4840ae6f8d5d3e90914b1d9f08"
+  "asked": "0d4239c19697d5b69d27f5c13336976b181f660ba62cc4f0b6493b636a7395f1",
+  "claire": "e80e5fe9e5fdbe7795e310cb7f391e791f7fb31a991e478ee99f9901b9d202fb"
  },
  "dc-re2-discs-thor": {
-  "asked": "6f47bbe785bf36464faba115cd32d56c07ef5da62cd4e5195d3addc101735356"
+  "asked": "49b04667058bb965c5efd55241e9fe655e9d04627740d09a4589048fda6fc3cd"
  },
  "dc-re2-name-tags": {
-  "asked": "46182e8384ad46bc8d31c9fdf10e7aae79d593fa579c081afd2eeec32e390972"
+  "asked": "d21bd463a7c1a834c73ccd4e77369744146486bfc1563db6330a25509d77ee4a"
  },
  "dc-re2-one-picture": {
-  "asked": "46182e8384ad46bc8d31c9fdf10e7aae79d593fa579c081afd2eeec32e390972"
+  "asked": "d21bd463a7c1a834c73ccd4e77369744146486bfc1563db6330a25509d77ee4a"
  },
  "dc-run-ahead": {
   "x": "406717f21ec0e322825500cafe00616292f03b8b9214a8a1e8f38e5c1b8ccf3f"
@@ -48,28 +48,72 @@
   "gallery": "3de444f7e8e9e5f136ea38e5b0f1bfbf68ba5629eabd6d80316482691b1404a9"
  },
  "dc-set-list": {
-  "list": "a5d51186b46a65fcc5a28fedea16982e7c4c81879f4462391a6b6f03a10e76c3"
+  "list": "3bace08d3b87966d2e2c65b80b168552138527cec2065559275705c148ce250f"
  },
  "dc-set-states-full": {
-  "list": "3219b72d82681d2d7515aa3c9c52efd054513a5138409e9efb3f1de73a83168c"
+  "list": "9466fcf4df813e6d5be3c65656efebc76e51b88011f011bea1931903dd2c5e10"
  },
  "dc-set-two-cards": {
-  "asked": "2a766a1d17ab519375c6767f1bc5c79f23ee1924493af1ccb291c9f0dce57098"
+  "asked": "e6e45096b6d9775ca1bc296dece9f836df58202e74047906b99cc40bee56b802"
  },
  "dc-set-undo": {
   "undo": "9722f76b9ed40e4e326f16d2e9a507988d5c29c332aeabd3f56ca1a82c5d096a"
  },
  "dc-set-vmu-page": {
-  "menu": "cc0433a642148ce4f80c9d7451971dcf78aa7acdfb1149133217311b238b7027",
-  "two": "6f6a925f7b1b7e9cc42b1b57097a9625a5eecaca61461e8ef955338d32051bf5",
-  "used": "c1df45efa1962f4232382f9f39de9cb06672dba57c6e99a826338a2df14381dc"
+  "menu": "02543892b527ed948eea6807334b03f2ceb44b3724917b30f9b5537bfe577b5c",
+  "two": "e84e280fc8c83530e0d18ecdd878388f24a51efd10058aac125a59d7f80c8366",
+  "used": "6311f39d6f2e9873a368fb2ee3cf4a4e2bc92382a5b50ed610447b44e9887fa1"
  },
  "dc-vmu": {
   "vmu": "fad26d5b4890010d352ab4336dfe80b8aa680e3ac90a8a7c1e417c30faf3d006"
  },
  "dc-vmu-cards": {
-  "page": "c414674aeb68f0f27abd79575a6dbde3aedbefb4b325f546c3bfcf58aa59f5c9",
-  "synced": "be2540edc089bf80f4e4937b4a5d33ed8a543152b6a9d8828831f386a8408878"
+  "page": "b231ddaaafafcd15fa6f5a38a276e4637c108560a6e258c70b729013af965c0e",
+  "synced": "fb1c794fff56593f3c55237dcf483d6c4f7e60b78a80da82bc296e35eb76b105"
+ },
+ "dc-vmu-manager": {
+  "backups": "112a8dbbb5f2aa004e407f476eab7e2a9cd5f2e3e9d73b78c638034651900cb1",
+  "older": "b37c1ebbb3984aba70fef1e63f7e09735621cc545c8bed1d27a45be4bc9c608b",
+  "page": "a3d4c5f928e7231ce8182f66765886a58f58a0d87abc7ea4942cf22d3505316b",
+  "pro": "0780eed349a7e9e09440b6d71f791bc6ffc301c68f83b972e1d69507cd7a0146",
+  "tapped": "fcf5b49a73831d9817fd6addc30173bbd301aef84da29eb2fd6f9544f1bb619a"
+ },
+ "dc-vmu-manager-back": {
+  "asked": "2c0af68ee8b9e697118d368f8b5f2bfe587e13061ba903affbd998a0ae8d241c",
+  "list": "3b096045c0ae95e0edcc00d510f30e660d3e74f5f026bc567e44dbbc84ea019b",
+  "menu": "332639497e192cf478e7c695198168e7b2e617f6896c17c91d2a5d1d26383f75"
+ },
+ "dc-vmu-manager-button": {
+  "dc": "fc980da8614ce4a2b3d30b79f00690ccf45ea66ab4376e723b1758d137af799d",
+  "lit": "2a4f0b6c52d3763777247fc1e3845cfe52a72ba80eea6ffcef65c3506221f5a4",
+  "snes": "08ca7c8fa9f4f8a52eff011a04fd894915a2c696ce9754987a60d94339c77e84"
+ },
+ "dc-vmu-manager-move": {
+  "back": "aa740dd7f950c9a2d146c936d458080cb4eccec329c52fc634de15220df73951",
+  "there": "41905ccc6b3be654db483ebd68ea538cb82d5ec4074e5fd5787a8ec880bb19f3"
+ },
+ "dc-vmu-manager-move-back-breaks": {
+  "still": "9cfd6f2518c70190a26e0f4a3c48d55a6634a55d55c9359972cda8ff7b3f0724"
+ },
+ "dc-vmu-manager-move-breaks": {
+  "still": "2879f64392125a79a4ba589b0a6fbeac1eaa9c309789fa9a532955862a798e59"
+ },
+ "dc-vmu-manager-no-backup": {
+  "refused": "3b477032b5b98469f40839b4228cd1c87921f5baba81c23345051e8b4622afbf"
+ },
+ "dc-vmu-manager-one-save": {
+  "asked": "d70d8527642420899a36c16a6b0c5cb4d623d9df29853458f405cae6925d853d",
+  "both": "b6542f46ad0a325ca2df9c7eb908b569340cbf262889a7ca936907a60972ddbe",
+  "menu": "089f295c0f25023b32f198c00fb2d718d94d18b71909e39790be54eb4a2a538c"
+ },
+ "dc-vmu-manager-put-back": {
+  "asked": "41ce07d30813c0a29cf8a8f26efe87c7ed769d9d6764cac6b75bc43c1255e13a",
+  "done": "e72dfb764f1132d5d4197d048654ef268d46faca4ec987b422102d06f30b3493",
+  "same": "f5fe276c335d0f2904b5b325aff6a57ebe89f648880a7e5edd237eeedde328ea"
+ },
+ "dc-vmu-manager-put-back-pro": {
+  "asked": "5fd06d35cca3b25ee55fe409c559187409378272f5b1638f02241f1a85f0f991",
+  "done": "e8f66f33a73a1b6fd9719e4d7e9a132d1a2b7ad5cf252f1dfe2aaae035685254"
  },
  "dc-vmu-plain": {
   "vmu": "b2f79537a3a07aa7031544e2582e7126abdf27094ff9a75657c913870115d689"

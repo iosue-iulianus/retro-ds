@@ -7,6 +7,8 @@
  * left and the setup's buttons beside it, the hint pill on the other
  * screen. library.c says how the game list, the other screen and the brand
  * header are drawn (page_host). */
+#include "ui.h"
+
 #include <SDL.h>
 #include <stdbool.h>
 
@@ -27,7 +29,11 @@ typedef struct {
 	 * kept above the content instead, in layout units; -1: the heading's there */
 	int (*head_pad)(void);
 	/* the L1 and R1 keys at the ends of a bar of tabs (#107) */
-	void (*shoulders)(int scr, SDL_Rect first, SDL_Rect last);
+	void (*shoulders)(int scr, bool second, SDL_Rect first, SDL_Rect last); /* (second: L2 and R2) */
+	/* the hint pill alone, with what page_hint asked: where it is */
+	SDL_Rect (*pill)(int scr);
+	/* the hint a tap was on: its key, or -1 */
+	int (*tapped)(const Pointer* p);
 } PageHost;
 void page_host(const PageHost* h);
 
@@ -45,6 +51,7 @@ int page_head_h(int scr);
 
 /* the L1 and R1 keys left of a bar of tabs' first and right of its last, and how wide one is with its gap */
 void page_shoulders(int scr, SDL_Rect first, SDL_Rect last);
+void page_shoulders2(int scr, SDL_Rect first, SDL_Rect last); /* (L2 and R2) */
 int page_shoulder_w(int scr, int tabH);
 
 /* the bottom strip: Back at the left (#107), the setup's Next at the
@@ -80,6 +87,9 @@ int page_text_end(int scr, int y, const char* text); /* (where it would end: mea
 void page_other(int scr, ...);
 /* the other screen as the brand header (host's), these hints in its pill */
 void page_header(int scr, const char* topRight, const char* title, const char* sub, ...);
+/* only the pill, on a screen the page draws itself; where it is */
+SDL_Rect page_pill(int scr, ...);
+int page_pill_tapped(const Pointer* p); /* the hint's key (PH_*), or -1 */
 
 /* A question over the page: the box, its title, the question and a dim note
  * under it (either NULL for none); returns the box and where its keys go. */

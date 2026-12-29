@@ -68,7 +68,10 @@ void page_begin(int scr, const char* title, int icon) {
 }
 
 void page_shoulders(int scr, SDL_Rect first, SDL_Rect last) {
-	if (host.shoulders) host.shoulders(scr, first, last);
+	if (host.shoulders) host.shoulders(scr, false, first, last);
+}
+void page_shoulders2(int scr, SDL_Rect first, SDL_Rect last) {
+	if (host.shoulders) host.shoulders(scr, true, first, last);
 }
 int page_shoulder_w(int scr, int tabH) {
 	return tabH * 9 / 10 + (int) ui_px(scr) * 3;
@@ -195,6 +198,18 @@ void page_header(int scr, const char* topRight, const char* title, const char* s
 	hints(ap);
 	va_end(ap);
 	if (host.header) host.header(scr, topRight, title, sub);
+}
+
+SDL_Rect page_pill(int scr, ...) {
+	va_list ap;
+	va_start(ap, scr);
+	hints(ap);
+	va_end(ap);
+	return host.pill ? host.pill(scr) : (SDL_Rect) { screens[scr].rect.w, screens[scr].rect.h, 0, 0 };
+}
+
+int page_pill_tapped(const Pointer* p) {
+	return host.tapped ? host.tapped(p) : -1;
 }
 
 void page_present(void) {

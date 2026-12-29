@@ -15,8 +15,8 @@
 
 SDL_Surface* image_load_mem(const unsigned char* data, size_t size); /* image.c */
 
-const float con3dGlow[CON_COUNT][3] = { { 0.9047f, 0.1714f, 0.0103f }, { 0.0284f, 0.1529f, 1.f }, { 0.7454f, 0.0052f, 0.0137f }, { 0.0742f, 1.f, 0.0423f } };
-const float con3dLight[CON_COUNT][3] = { { 1.f, 0.1441f, 0.0024f }, { 0.0356f, 1.f, 0.1221f }, { 1.f, 0.0103f, 0.0103f }, { 1.f, 1.f, 1.f } };
+const float con3dGlow[CON_COUNT][3] = { { 0.9047f, 0.1714f, 0.0103f }, { 0.0284f, 0.1529f, 1.f }, { 0.7454f, 0.0052f, 0.0137f }, { 0.0742f, 1.f, 0.0423f }, { 0.9047f, 0.1714f, 0.0103f } };
+const float con3dLight[CON_COUNT][3] = { { 1.f, 0.1441f, 0.0024f }, { 0.0356f, 1.f, 0.1221f }, { 1.f, 0.0103f, 0.0103f }, { 1.f, 1.f, 1.f }, { 1.f, 0.1441f, 0.0024f } };
 
 /* ---- a console's file ---- */
 #define MAX_PARTS 8
@@ -295,7 +295,7 @@ static void read_loft(void) {
 }
 
 void con3d_read(int kind) {
-	static const unsigned char* const file[CON_COUNT][2] = { { con3dDreamcast, con3dDreamcastEnd }, { con3dPlaystation, con3dPlaystationEnd }, { con3dSnesUs, con3dSnesUsEnd }, { con3dXbox, con3dXboxEnd } };
+	static const unsigned char* const file[CON_COUNT][2] = { { con3dDreamcast, con3dDreamcastEnd }, { con3dPlaystation, con3dPlaystationEnd }, { con3dSnesUs, con3dSnesUsEnd }, { con3dXbox, con3dXboxEnd }, { con3dVmu, con3dVmuEnd } };
 	if (kind < 0 || kind >= CON_COUNT) return;
 	if (!readLock) readLock = SDL_CreateMutex();
 	SDL_LockMutex(readLock);
@@ -430,6 +430,15 @@ static const char fragmentShade[] =
     "    float cv = clamp(dot(n0, v), 0.0, 1.0); vec2 cd = dfg(cv, coatRough); float cf = 0.04 * cd.x + cd.y;\n"
     "    top += room(normalize(mix(reflect(-v, n0), n0, coatRough * coatRough)), coatRough) * cf;\n"
     "    float fc = 0.04 + 0.96 * pow(1.0 - cv, 5.0); c = c * (1.0 - coat * fc) + top * coat;\n"
+    "  }\n"
+    /* a clear plastic window over a screen (the VMU's, #207): a little domed, a slanted light in it
+     * that slides as it's turned, wide and a thin one beside it */
+    "  if (uSurface2.z > 0.0) {\n"
+    "    vec3 t = normalize(vT.xyz), w = normalize(n0 + (t * (vUv.x - 0.5) + cross(n0, t) * (0.5 - vUv.y)) * 0.14), m = reflect(-v, w);\n"
+    "    float q = mod(atan(m.x, m.z) + m.y * 0.75 + 0.89, 1.1) - 0.55;\n"
+    "    float wide = smoothstep(-0.13, -0.10, q) * (1.0 - smoothstep(0.03, 0.06, q)), thin = smoothstep(0.085, 0.10, q) * (1.0 - smoothstep(0.125, 0.14, q));\n"
+    "    float edge = pow(1.0 - clamp(dot(w, v), 0.0, 1.0), 3.0);\n"
+    "    c += uSurface2.z * (wide * (0.55 + 0.45 * vUv.y) + thin * 0.6 + edge * 2.0);\n"
     "  }\n"
     "  gl_FragColor = vec4(srgb(film(c)) * base.a, base.a);\n"
     "}\n";
@@ -810,9 +819,9 @@ static void soft_light(const Mat* view, const float at[4][3], const float color[
 
 /* the light on the ground, or behind what's alone. (Each the color of its band; purer and brighter
  * than the glow on the console, or it's dark and the Dreamcast's brown: the owner, Dec 27, 2026) */
-static const float con3dBelow[CON_COUNT][3] = { { 1.2f, 0.103f, 0 }, { 0.0284f, 0.1529f, 1.f }, { 0.7454f, 0.0052f, 0.0137f }, { 0.0284f, 0.6308f, 0.0144f } };
+static const float con3dBelow[CON_COUNT][3] = { { 1.2f, 0.103f, 0 }, { 0.0284f, 0.1529f, 1.f }, { 0.7454f, 0.0052f, 0.0137f }, { 0.0284f, 0.6308f, 0.0144f }, { 1.2f, 0.103f, 0 } };
 /* where the ground is, how far its glow reaches and how strong it is; how large the glow round the light */
-static const float con3dGround[CON_COUNT][4] = { { -0.7225f, 4.2f, 2.3f, 0.17f }, { -0.215f, 4.2f, 2.3f, 0.17f }, { -0.285f, 4.2f, 2.3f, 0.17f }, { -0.687f, 4.5f, 1, 0.575f } };
+static const float con3dGround[CON_COUNT][4] = { { -0.7225f, 4.2f, 2.3f, 0.17f }, { -0.215f, 4.2f, 2.3f, 0.17f }, { -0.285f, 4.2f, 2.3f, 0.17f }, { -0.687f, 4.5f, 1, 0.575f }, { -1.05f, 4.2f, 2.3f, 0 } };
 
 /* below it, a disc on its way in isn't seen */
 static float slot_at(const Model* m, const Draw* d, const Con3DPose* p) {
@@ -881,7 +890,7 @@ static void draw_scene(const Con3DPose* p, float aspect) {
 			if (a->kind == K_PICTURE) base = g.face;
 			if (a->kind == K_FOLD) base = g.fold;
 			if (a->kind == K_PICTURE || a->kind == K_FOLD) color[0] = color[1] = color[2] = base ? 1 : 0.45f;
-			const float surface[4] = { under ? 0.22f : a->rough, under ? 1 : a->metal, a->coat, a->coatRough }, surface2[4] = { a->specular, a->shade, 0, 0 };
+			const float surface[4] = { under ? 0.22f : a->rough, under ? 1 : a->metal, a->coat, a->coatRough }, surface2[4] = { a->specular, a->shade, p->kind == CON_VMU && a->kind == K_PICTURE ? 0.12f : 0, 0 };
 			const float has[4] = { base != 0, a->orm >= 0, a->kind == K_CORE || a->normal < 0 ? 0 : a->kind == K_WORN ? 0.25f : 1, a->kind == K_CORE };
 			const float room[4] = { loft ? LOFT_H : 32, loft ? LOFT_H * LOFT_N : 256, !loft ? 0.42f : a->kind == K_PICTURE ? 0.3f : 1, loft ? 10 : 5 };
 			gl.glUniform4fv(g.shade.roomSize, 1, room), gl.glUniform1f(g.shade.slot, slot_at(m, d, p));
@@ -1035,6 +1044,23 @@ void con3d_drop(void) {
 	pictureNew = true;
 }
 
+static void let_go(int k) {
+	if (g.ready && k == CON_XBOX && g.loft) gl.glDeleteTextures(1, &g.loft), g.loft = 0;
+	if (g.ready && (g.up[k] || g.sent[k] || g.part[k])) {
+		gl.glDeleteTextures(g.sent[k] + (g.part[k] > 0), g.pic[k]);
+		if (g.up[k]) gl.glDeleteBuffers(2, g.buf[k]);
+		g.up[k] = false, g.sent[k] = g.part[k] = 0;
+	}
+	free_model(&models[k]);
+}
+
+void con3d_let_go(int kind) {
+	ahead_end();
+	if (readLock) SDL_LockMutex(readLock);
+	let_go(kind);
+	if (readLock) SDL_UnlockMutex(readLock);
+}
+
 void con3d_keep(int kind) {
 	ahead_end();
 	if (readLock) SDL_LockMutex(readLock);
@@ -1046,13 +1072,7 @@ void con3d_keep(int kind) {
 			m->given = true;
 			continue;
 		}
-		if (g.ready && k == CON_XBOX && g.loft) gl.glDeleteTextures(1, &g.loft), g.loft = 0;
-		if (g.ready && (g.up[k] || g.sent[k] || g.part[k])) {
-			gl.glDeleteTextures(g.sent[k] + (g.part[k] > 0), g.pic[k]);
-			if (g.up[k]) gl.glDeleteBuffers(2, g.buf[k]);
-			g.up[k] = false, g.sent[k] = g.part[k] = 0;
-		}
-		free_model(m);
+		let_go(k);
 	}
 	if (readLock) SDL_UnlockMutex(readLock);
 }

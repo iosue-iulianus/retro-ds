@@ -135,6 +135,14 @@ bool vmusync_remember(VmuSyncRecords* recs, const char* card, const uint8_t hash
 	return true;
 }
 
+void vmusync_forget(VmuSyncRecords* recs, const char* card) {
+	for (int i = 0; i < recs->count; ++i)
+		if (!strcmp(recs->r[i].card, card)) {
+			recs->r[i] = recs->r[--recs->count];
+			return;
+		}
+}
+
 static bool make_dir(const char* path) {
 	return mkdir(path, 0755) == 0 || errno == EEXIST;
 }
@@ -167,9 +175,15 @@ static int list_backups(const char* folder, char*** names) {
 	return n;
 }
 
-bool vmusync_backup(const char* dir, const char* card, const char* side,
+/* one made before a state was loaded, by its name */
+static bool before_state(const char* name) {
+	size_t n = strlen(name), k = strlen("-" VMUSYNC_STATE ".vmu");
+	return n > k && !strcmp(name + n - k, "-" VMUSYNC_STATE ".vmu");
+}
+
+bool vmusync_backup(const char* dir, const char* card, const char* kind,
                     const uint8_t* data, size_t len, time_t when, int keep) {
-	if (!card_name_ok(card) || !card_name_ok(side) || keep < 1) return false;
+	if (!card_name_ok(card) || !card_name_ok(kind) || keep < 1) return false;
 	char folder[1024], path[1100], tmp[1110];
 	if (snprintf(folder, sizeof(folder), "%s/%s", dir, card) >= (int) sizeof(folder)) return false;
 	if (!make_dir(dir) || !make_dir(folder)) return false;
@@ -182,7 +196,7 @@ bool vmusync_backup(const char* dir, const char* card, const char* side,
 		if (!gmtime_r(&at, &t)) return false;
 		char stamp[32];
 		strftime(stamp, sizeof(stamp), "%Y%m%d-%H%M%S", &t);
-		snprintf(path, sizeof(path), "%s/%s-%s.vmu", folder, stamp, side);
+		snprintf(path, sizeof(path), "%s/%s-%s.vmu", folder, stamp, kind);
 		if (access(path, F_OK) != 0) break;
 		if (tries == 60) return false;
 	}
@@ -196,10 +210,15 @@ bool vmusync_backup(const char* dir, const char* card, const char* side,
 		return false;
 	}
 
+	/* (never the one just made, whatever its name says: with the clock set back it sorts
+	 * before the others, and what it replaces is about to be written over) */
 	char** names;
-	int n = list_backups(folder, &names);
+	const char* made = strrchr(path, '/') + 1;
+	int n = list_backups(folder, &names), others = 0;
+	bool state = !strcmp(kind, VMUSYNC_STATE);
+	for (int i = 0; i < n; ++i) others += before_state(names[i]) == state && strcmp(names[i], made);
 	for (int i = 0; i < n; ++i) {
-		if (i < n - keep) {
+		if (before_state(names[i]) == state && strcmp(names[i], made) && others-- > keep - 1) {
 			char old[1100];
 			snprintf(old, sizeof(old), "%s/%s", folder, names[i]);
 			remove(old);
@@ -208,4 +227,36 @@ bool vmusync_backup(const char* dir, const char* card, const char* side,
 	}
 	free(names);
 	return true;
+}
+
+static int newest_first(const void* a, const void* b) {
+	const VmuBackup *x = a, *y = b;
+	return x->when != y->when ? (x->when < y->when ? 1 : -1) : strcmp(y->path, x->path);
+}
+
+int vmusync_backups(const char* dir, const char* id, VmuBackup* out, int max) {
+	int n = 0;
+	if (!card_name_ok(id)) return 0;
+	for (int ch = 1; ch <= 9; ++ch) {
+		char folder[1100];
+		if (snprintf(folder, sizeof(folder), "%s/%s-%d", dir, id, ch) >= (int) sizeof(folder)) return n;
+		char** names;
+		int k = list_backups(folder, &names);
+		for (int i = k - 1; i >= 0; --i) { /* (from the newest: the oldest are the ones left out) */
+			struct tm t = { 0 };
+			char kind[24];
+			int end = 0;
+			if (n < max && sscanf(names[i], "%4d%2d%2d-%2d%2d%2d-%23[A-Za-z0-9-].vmu%n", &t.tm_year, &t.tm_mon, &t.tm_mday, &t.tm_hour, &t.tm_min, &t.tm_sec, kind, &end) == 7 && end && !names[i][end]) {
+				VmuBackup* b = &out[n++];
+				t.tm_year -= 1900, --t.tm_mon;
+				b->when = timegm(&t), b->channel = ch;
+				snprintf(b->kind, sizeof(b->kind), "%s", kind);
+				snprintf(b->path, sizeof(b->path), "%s/%s", folder, names[i]);
+			}
+			free(names[i]);
+		}
+		free(names);
+	}
+	qsort(out, (size_t) n, sizeof(*out), newest_first);
+	return n;
 }

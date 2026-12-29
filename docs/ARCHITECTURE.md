@@ -560,6 +560,12 @@ its RAM, its stick): they are about the core, not about a second screen.
   are in its CREDITS.md) from the workspace's kit, the Xbox (#277) with the room
   its chrome reflects. `wipe.c` plays it, `library.c` for NFL 2K5
   (`wipe_hand_over`, then RetroDX).
+- `vmusync_page.c`, `vmusync.c`, `vmucard.c`, `vmupro.c`, `vmushow.c`: VMU
+  Manager (#175, #207; `docs/games/dreamcast.md`, DC-11 to DC-13 and DC-23 to
+  DC-25): the page, which way a sync goes with its records and backups, a card
+  read and changed, the VMU Pro over the network, and the VMU on the other
+  screen (`con3d.c`'s fifth model). What's asked of the VMU Pro is a `Job` with
+  a copy of all it needs: the page can close while it runs.
 - `consoles.c`: the consoles whose games the list has (#194,
   `docs/MENUS.md`, The game list's tabs): each one's color, its logo at the
   top left (`tools/make_brand.py --consoles`), and the tabs the games make.

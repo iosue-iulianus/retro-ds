@@ -6,6 +6,7 @@
 #include "paths.h"
 #include "system.h"
 #include "ui.h"
+#include "vmushow.h"
 
 #include <math.h>
 #include <stdio.h>
@@ -697,6 +698,14 @@ void gamepage_draw(int scr, SDL_Rect in) {
 			int x0 = b.x + (b.w - lw - px * 3 - nw) / 2;
 			ui_font_text(scr, TF_BOLD, x0, b.y + b.h / 2, cap, label, faded(c, k), -1);
 			ui_font_text(scr, TF_BOLD, x0 + lw + px * 3, b.y + b.h / 2, cap, num, faded(on ? c : ui_value_color(false), k), -1);
+			continue;
+		}
+		if (i == 3) {
+			/* (VMU Manager's sign before the word, as on the game list's button: #207) */
+			int d = b.h * 58 / 100, sw = d * 62 / 100 + px * 3, cap = fit(TF_BOLD, px * 5, b.w - px * 8 - sw, tr(label)), lw = ui_font_width(TF_BOLD, cap, tr(label));
+			int x0 = b.x + (b.w - sw - lw) / 2;
+			if (k > 0.5f) vmushow_sign(scr, (SDL_Rect) { x0 - d * 19 / 100, b.y + (b.h - d) / 2, d, d }, faded(c, k), ui_key_mid(on ? KEY_SEL : KEY_PLAIN));
+			ui_font_text(scr, TF_BOLD, x0 + sw, b.y + b.h / 2, cap, label, faded(c, k), -1);
 			continue;
 		}
 		ui_font_text(scr, TF_BOLD, b.x + b.w / 2, b.y + b.h / 2, fit(TF_BOLD, px * 5, b.w - px * 8, tr(label)), label, faded(c, k), 0);

@@ -30,6 +30,7 @@ typedef struct {
 	uint16_t first_block;
 	uint16_t blocks;      /* its size in blocks, as its directory entry says */
 	uint16_t header_block; /* the block its header (title, icon) is in; 0xFFFF: none found */
+	uint16_t header_next;  /* the save's block after it, where the rest of its icon is; 0xFFFF: none */
 	uint16_t dir_block;   /* where its directory entry is: the block, and the entry in it */
 	uint8_t dir_slot;
 	/* when it was saved, from its directory entry (the console's or

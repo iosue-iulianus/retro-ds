@@ -12,7 +12,11 @@
  * While the owner picks from the mockups, these are a test's variables:
  * RETRODS_VMUSYNC opens it at start with the VMU Pro's cards read from a
  * folder standing for its SD card ("duo=DIR;pro=DIR;records=FILE;
- * address=TEXT": the mockups' staged link, no network);
+ * address=TEXT": the mockups' staged link, no network; pro=none: no VMU
+ * Pro answers; data=DIR: where vmu-sync/ is; slow=MS: the VMU Pro's side
+ * takes that long, on its thread as the network's does; fail=pro or duo: a
+ * card written there breaks off halfway; wait=1: not opened
+ * at start);
  * RETRODS_VMUSYNC_SWITCH=pick gives each side its own game picker (else
  * one for both); _GAME the game shown first (its VMU Pro id), _SIDE and
  * _SAVE the save chosen first, _MENU=1 a save's menu open, _ASK=1 the

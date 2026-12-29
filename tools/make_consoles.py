@@ -9,6 +9,8 @@ ship and quick to load: from about 150 MB of models to a few MB for all three.
                                             the Xbox and the room its chrome reflects (#277): the
                                             workspace's system-3d-models/xbox_2000_prototype.glb and
                                             ui-mockups/xbox-model/source/hdr/photo_studio_loft_hall.hdr
+    tools/make_consoles.py --vmu GLB        the VMU of VMU Manager (#207): the workspace's
+                                            system-3d-models/dreamcast_vmu.glb
     tools/make_consoles.py --check          the baked files read back: their parts and sizes
 
 The models are other people's (CC BY 4.0, CREDITS says whose), changed as the owner
@@ -675,9 +677,56 @@ def loft(path):
         f.write(b"RDSLIT2\0" + struct.pack("<4I", w, h, levels, len(packed)) + packed)
 
 
+# ---- the VMU (#207): not a console, the memory card with a screen, in VMU Manager
+VMU = "vmu"
+VMU_HIGH = 2                               # it's 2 high, standing, its face to the player
+VMU_CAP = -.835                            # the file has its cap floating above it: down onto its ledges (the file's units)
+
+
+def vmu_paint(im):
+    """its picture without what its owner wrote on it: the battery's door plain where a strip of tape
+    was, and the back's letters under the mirrored other side, which has the same holes"""
+    a = im.copy()
+    door = tuple(int(v) for v in np.median(np.asarray(im.crop((170, 300, 360, 380))).reshape(-1, 3), axis=0))
+    ImageDraw.Draw(a).rounded_rectangle((147, 386, 379, 576), 15, fill=door)
+    left = im.crop((109, 680, 211, 745)).transpose(Image.FLIP_LEFT_RIGHT)
+    a.paste(left, (314, 680))
+    return a
+
+
+def vmu(path):
+    j, blob = read_glb(path)
+    v = j["bufferViews"][j["images"][0]["bufferView"]]
+    at = v.get("byteOffset", 0)
+    picture = vmu_paint(Image.open(io.BytesIO(blob[at:at + v["byteLength"]])).convert("RGB"))
+    k = VMU_HIGH / (2.566 + VMU_CAP + 1.843)
+    middle = np.array([-.017, (2.566 + VMU_CAP - 1.843) / 2, -.08])
+    #            color, rough, metal, coat, coatRough, specular, shade; base, orm, normal, kind
+    materials = [(1, 1, 1, 1, .52, 0, 0, 0, 1, 0, 0, -1, -1, 0),       # all of it, by its picture
+                 (1, 1, 1, 1, .6, 0, .35, .12, 1, 0, -1, -1, -1, 1)]         # its screen, what's on it given
+    parts, groups = [("body", np.zeros(3)), ("screen", np.zeros(3))], {}
+    for mesh in j["meshes"]:
+        q = mesh["primitives"][0]
+        pos, nrm, uv = (accessor(j, blob, q["attributes"][a]) for a in ("POSITION", "NORMAL", "TEXCOORD_0"))
+        idx = accessor(j, blob, q["indices"]).astype(int).reshape(-1, 3)
+        pos[pos[:, 1] > 1.9, 1] += VMU_CAP
+        glass = (uv[idx][..., 0] > .565).all(1) & (uv[idx][..., 0] < .853).all(1) & (uv[idx][..., 1] > .455).all(1) & (uv[idx][..., 1] < .7).all(1) & (np.ptp(uv[idx][..., 0], axis=1) > .2)
+        for part, tri in ((0, idx[~glass]), (1, idx[glass])):
+            if not len(tri):
+                continue
+            keep, back = np.unique(tri, return_inverse=True)
+            p, t = pos[keep], uv[keep]
+            if part:                                                         # (its own picture's corners: top row first)
+                lo, hi = p.min(0), p.max(0)
+                t = np.stack([(p[:, 0] - lo[0]) / (hi[0] - lo[0]), (hi[1] - p[:, 1]) / (hi[1] - lo[1])], 1)
+                print("the screen: %.3f wide for 1 high" % ((hi[0] - lo[0]) / (hi[1] - lo[1])))
+            groups.setdefault((part, part), []).append(((p - middle) * k, nrm[keep], t, back.reshape(-1, 3)))
+    return write(VMU, parts, materials, [as_webp(picture, 92)], groups)
+
+
 def check():
     total = 0
-    for name in NAMES + [XBOX]:
+    for name in NAMES + [XBOX, VMU]:
         path = os.path.join(OUT, name + ".con")
         b = open(path, "rb").read()
         assert b[:8] == MAGIC, path
@@ -705,10 +754,11 @@ def main():
     ap.add_argument("--kit", metavar="FOLDER")
     ap.add_argument("--xbox", metavar="GLB")
     ap.add_argument("--loft", metavar="HDR")
+    ap.add_argument("--vmu", metavar="GLB")
     ap.add_argument("--check", action="store_true")
     a = ap.parse_args()
-    if not (a.kit or a.xbox or a.loft or a.check):
-        ap.error("--kit FOLDER, --xbox GLB, --loft HDR, or --check")
+    if not (a.kit or a.xbox or a.loft or a.vmu or a.check):
+        ap.error("--kit FOLDER, --xbox GLB, --loft HDR, --vmu GLB, or --check")
     if a.kit:
         os.makedirs(OUT, exist_ok=True)
         for name in NAMES:
@@ -718,6 +768,8 @@ def main():
         xbox(a.xbox)
     if a.loft:
         loft(a.loft)
+    if a.vmu:
+        vmu(a.vmu)
     check()
 
 

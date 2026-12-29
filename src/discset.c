@@ -322,7 +322,7 @@ bool discset_ask_card(const Config* cfg, const DiscSet* s, DiscCards* cards, con
 	}
 	PageAsk a = { .title = tr("Choose VMU card"), .about = name, .n = 3,
 	              .why = tr("Two of its discs have a VMU card with saves. A game uses one card for all its discs, as on the console. Which one should it use?"),
-	              .note = tr("The other card stays where it is, unchanged. VMU cards shows both, to copy saves across or to use the other one.") };
+	              .note = tr("The other card stays where it is, unchanged. VMU Manager shows both, to copy saves across or to use the other one.") };
 	for (int k = 0; k < 2; ++k) {
 		const DiscCard* c = &cards->card[at[k]];
 		char disc[40], date[40];
@@ -344,7 +344,7 @@ void discset_use_card(const Config* cfg, const DiscSet* s, const char* dir) {
 	fprintf(stderr, "discs: %s uses the card in %s\n", s->product, dir);
 }
 
-void discset_keep_card(const Config* cfg, const char* cardPath, const char* product, const char* date) {
+bool discset_keep_card(const Config* cfg, const char* cardPath, const char* product, const char* date) {
 	size_t len = 0;
 	uint8_t* now = read_card(cardPath, &len);
 	VmuCard* c = malloc(sizeof(*c));
@@ -352,7 +352,7 @@ void discset_keep_card(const Config* cfg, const char* cardPath, const char* prod
 	if (now && c) vmucard_read(now, len, c);
 	if (!now || !c || !c->ok || !c->count || !vmucard_pro_id(product, date, id, sizeof(id))) {
 		free(now), free(c);
-		return; /* (nothing saved on it) */
+		return false; /* (nothing saved on it) */
 	}
 	free(c);
 	snprintf(key, sizeof(key), "%s-1", id);
@@ -372,12 +372,14 @@ void discset_keep_card(const Config* cfg, const char* cardPath, const char* prod
 		free(b);
 	}
 	if (d) closedir(d);
+	bool ok = false;
 	if (!there) {
 		mkdirs(dir);
-		bool ok = vmusync_backup(dir, key, "duo", now, len, time(NULL), VMUSYNC_KEEP);
+		ok = vmusync_backup(dir, key, VMUSYNC_STATE, now, len, time(NULL), VMUSYNC_KEEP);
 		fprintf(stderr, "vmu: the card before a state's %s: %s\n", ok ? "is kept" : "COULDN'T BE KEPT", kept);
 	}
 	free(now);
+	return ok;
 }
 
 /* ---------------------------------------------------------------- a later disc's own states and settings */

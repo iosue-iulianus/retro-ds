@@ -332,6 +332,31 @@ are any.
   card replaced going to the backups; the page opens from a Dreamcast
   game's page (a VMU card key, on that game) and from Settings >
   Integrations (a VMU Pro row, with its address).
+- **VMU Manager** (Dec 29, 2026, #207), the VMU cards page's name now: *"Can
+  we rename VMU cards to VMU Manager"*; a game's own key stays "VMU card". Its
+  top screen is black "like the settings screens do", with the VMU in 3D: *"I'm
+  also not feeling the design of the top screen."* From the mockups (the
+  workspace's `ui-mockups/vmu-cards-207/`, every recommendation): a round button
+  in the game list, on the Dreamcast tab only, a whole VMU as its sign, on the
+  game page's key too; the whole VMU at the right, the chosen save's icon in its
+  dots; the backups in the right half, where the VMU Pro's card is; a dot on a
+  save that's newer. How full a card is, is a pill with "2/200" in its middle.
+  The VMU's screen has *"that bit of a glossy plastic look that the real device
+  has"*. The chosen save's glow lies over the saves beside it.
+- **VMU Pro and Backups by L2 and R2** (Dec 29, 2026, #207): *"there's no way to
+  dpad select between the new VMU Pro / Backups. We should put those below the
+  counter pill on hte right side and center it, make it L2 and R2"*. What L2 and
+  R2 changed before (backups, channels, discs) is a line over each grid, by the
+  D-pad. X does nothing there now.
+- **How the two sides stand, not what a sync would do** (Dec 29, 2026, #207):
+  *"THe whole "at the sync" wording is strange."* The top screen said "At the
+  sync: The same on both"; now "Both sides are the same", "Duo files are newer",
+  "VMU Pro files are newer". ("VMU Pro", as the Duo's card is a VMU card too.)
+- **A save moved is deleted last** (Dec 29, 2026, #207): *"a save is only deleted
+  once the other side has its copy, both ways"*. It left the Duo as the copy was
+  sent to the VMU Pro.
+- **The backups before a state are counted apart** (Dec 29, 2026, #207): five of
+  a sync's and the page's, five of those, 1.3 MB a card at most.
 - **The start:** the dot-trail take of the RetroDC logo, "beta" under DC
   as RetroDX has, the animation first and the game after it (the logo has
   the game's screen) (Dec 19, 2026). The beep picked with it is gone
