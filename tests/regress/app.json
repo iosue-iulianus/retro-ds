@@ -396,7 +396,7 @@
     "150 SHOT:lit",
     "185 SHOT:wiping"
    ],
-   "expect": "#267, a Super Nintendo game started from the list on a device that can draw it in 3D: the list fades to black, RetroDS's logo stays where the list has it, the American Super Nintendo comes up, the game's cartridge (its logo on a dark label: no picture is fetched in a test) goes in, the power light comes on with a red glow under it, and a red band wipes it all away to the game. At cartridge, the console on black, the cartridge over it or in it; at lit, the glow; at wiping, the band, the game left of it.",
+   "expect": "#267, a Super Nintendo game started from the list on a device that can draw it in 3D: the list fades to black, RetroDS's logo stays where the list has it, the American Super Nintendo comes up, the game's cartridge (its logo on a dark label: no picture is fetched in a test) goes in, the power light comes on with a red glow under it, and a red band wipes it all away to the game. At cartridge, the console on black, the cartridge over it or in it; at lit, the glow; at wiping, the band, the game left of it. The flap over the slot is shut until the cartridge pushes it down (#269).",
    "checks": [
     {
      "type": "log",
@@ -459,7 +459,7 @@
     "+1 -",
     "+200 SHOT:again"
    ],
-   "expect": "#267, Close game in the pause menu (the game on the bottom screen): the band goes back over the console, lit, the game's picture left of it; the power goes off, the eject button is pressed and the cartridge comes out; the console spins round and fades, and the list is back, RetroDS's logo there all the while. The bottom screen has the list from the band on. Then the game started again: the console is still on the GPU, not read a second time.",
+   "expect": "#267, Close game in the pause menu (the game on the bottom screen): the band goes back over the console, lit, the game's picture left of it; the power goes off, the eject button is pressed and the cartridge comes out; the console spins round and fades, and the list is back, RetroDS's logo there all the while. The bottom screen has the list from the band on. Then the game started again: the console is still on the GPU, not read a second time. The slot's flap is shut again once the cartridge is out (#269).",
    "checks": [
     {
      "type": "log",
@@ -2275,7 +2275,7 @@
   {
    "id": "app-consoles-walk",
    "rules": [],
-   "expect": "#269, RetroDS opens on the consoles (docs/MENUS.md, The console menu). At first: four tiles in the middle of the bottom screen, Super Nintendo's lit red, the names in words (a test fetches no logos), the dock without the list / grid button; the top screen black with the Super Nintendo in 3D right of the middle, lit, its name and \"3 games\" at the bottom left, A Games and B Quit. PlayStation: blue. Xbox, under it: green, \"1 game, plays in RetroDX\". Dreamcast: orange; A goes into its games, the Dreamcast tab lit (at games); B comes back up to it (at up), and B there quits. At closing the band is coming in over the consoles.",
+   "expect": "#269, RetroDS opens on the consoles (docs/MENUS.md, The console menu). At first: four tiles in the middle of the bottom screen, Super Nintendo's lit red, the names in words (a test fetches no logos), the dock without the list / grid button; the top screen black with the Super Nintendo in 3D right of the middle, lit, the flap over its slot shut, its name and \"3 games\" at the bottom left, A Games and B Quit. PlayStation: blue. Xbox, under it: green, \"1 game, plays in RetroDX\". Dreamcast: orange; A goes into its games, the Dreamcast tab lit (at games); B comes back up to it (at up), and B there quits. At closing the band is coming in over the consoles.",
    "state": "list",
    "settings": {
     "show_all": "1",

@@ -53,7 +53,7 @@ typedef struct {
 	const Corner* corner;
 	const Uint16* index;
 	SDL_Surface* picture[MAX_PICTURES]; /* (gone once the GPU has them) */
-	int lid, disc, power, light, cart, open; /* the parts that move, or -1 */
+	int lid, disc, power, light, cart, open, flap; /* the parts that move, or -1 */
 	float lightTop[3];                  /* the power light's middle, at its top */
 } Model;
 static Model models[CON_COUNT];
@@ -80,7 +80,7 @@ static bool read_model(Model* m, const unsigned char* b, const unsigned char* en
 	memcpy(m->draw, p, m->draws * sizeof(Draw)), p += m->draws * sizeof(Draw);
 	m->corner = (const Corner*) p, p += m->corners * sizeof(Corner);
 	m->index = (const Uint16*) p;
-	m->lid = m->disc = m->power = m->light = m->cart = m->open = -1;
+	m->lid = m->disc = m->power = m->light = m->cart = m->open = m->flap = -1;
 	for (int i = 0; i < m->parts; ++i) {
 		const char* n = m->part[i].name;
 		if (!strcmp(n, "lid")) m->lid = i;
@@ -89,6 +89,7 @@ static bool read_model(Model* m, const unsigned char* b, const unsigned char* en
 		if (!strcmp(n, "light")) m->light = i;
 		if (!strcmp(n, "cartridge")) m->cart = i;
 		if (!strcmp(n, "open")) m->open = i;
+		if (!strcmp(n, "flap")) m->flap = i;
 	}
 	/* where the light is: the middle of its corners, at the top */
 	float lo[3] = { 9, 9, 9 }, hi[3] = { -9, -9, -9 };
@@ -745,6 +746,14 @@ static Mat look_at(const float eye[3], const float at[3], float right[3], float 
 	return mul(r, move(-eye[0], -eye[1], -eye[2]));
 }
 
+/* The flap over the Super Nintendo's slot: shut (flat, 0) with no cartridge at it, pushed down and back
+ * by one going in, up again as it comes out (a spring's): only where the cartridge is says how far.
+ * (Its foot is 0.31 under the flap when it's home; it meets it a little in front of the hinge.) */
+#define FLAP_FOOT 0.308f
+static float flap_down(const Con3DPose* p) {
+	float in = p->cart ? FLAP_FOOT - p->cartUp : 0;
+	return in <= 0 ? 0 : SDL_min(atan2f(in, 0.045f) * 1.09f, (float) M_PI / 2);
+}
 static Mat part_in(const Model* m, int part, const Con3DPose* p) {
 	const float* v = m->part[part].pivot;
 	float x = v[0], y = v[1] - p->sink, z = v[2];
@@ -757,6 +766,7 @@ static Mat part_in(const Model* m, int part, const Con3DPose* p) {
 		static const float bar[2] = { 0.1f, 0.12f };
 		return mul(mul(move(0, bar[0] - p->sink - p->open, bar[1]), turn(0, p->openTilt)), move(x, v[1] - bar[0], z - bar[1]));
 	}
+	if (part == m->flap) return mul(move(x, y, z), turn(0, flap_down(p) - (float) M_PI / 2)); /* (it hangs down as it's read) */
 	if (part == m->cart) return move(x, y + p->cartUp, z);
 	return move(x, y, z);
 }

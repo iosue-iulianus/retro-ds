@@ -309,7 +309,7 @@ for one console only there's no menu, and B in the list quits.
   its console's own). Super Nintendo and PlayStation each have one, also while
   they share a tab. The dock has no list / grid button here.
 - **The other screen:** the console in 3D on black in both themes, lit and
-  turning slowly (once round in 15 seconds), its name and how many games at the
+  turning slowly (clockwise from above, once round in 15 seconds), its name and how many games at the
   bottom left; NFL 2K5's says it plays in RetroDX. **A finger turns it,** its
   front staying under the finger, tips it a little up and down, and it carries on
   and slows down as the lists do (Scrolling), then turns by itself the way it was
@@ -595,7 +595,8 @@ logo staying where the list has it. The start: the game's logo glides to the
 middle and becomes the console; on a disc console the open button is pressed,
 the lid opens, the disc goes in, the lid shuts, a moment, the power button,
 the light and the glow (the wipe from 3.2 s); on the Super Nintendo the
-cartridge goes in and the power switch slides (2.2 s). The band then comes in
+cartridge pushes the flap over the slot down as it goes in (it springs shut as
+one comes out) and the power switch slides (2.2 s). The band then comes in
 from the left in the console's color. Closing: the band back over the lit
 console, power off, the open or eject button (the Super Nintendo's a lever,
 turning on a bar at its top), the disc or cartridge out by the top, and the

@@ -665,7 +665,10 @@ The menus as they are today are `docs/MENUS.md`; this is why.
   the console's name in the corner, the tile growing into the list, a round
   button at the bottom to go up, RetroDS opens on Consoles or Games. Closing a
   game goes to the list, not the consoles. The consoles' logos are fetched by
-  each device from Wikimedia Commons, never packaged.
+  each device from Wikimedia Commons, never packaged. They turn
+  clockwise by themselves, and the flap over the Super Nintendo's slot is shut with
+  no cartridge in it: one going in, as a game starts, pushes it down (the owner on
+  the Duo, Dec 29, 2026).
 - **RetroDX's launch animation is gone** (Dec 28, 2026, #277, above). As it was
   (Dec 13, 2026, #130): when RetroDS starts
   NFL 2K5 through RetroDX, the top screen plays RetroDX's own start, not

@@ -13,6 +13,7 @@ Made from these models, each under the
 
 **Changed:** the controllers, the discs and the stickers taken off; lids and buttons made to
 move; a floor and an inside of the lid added to the PlayStation; the Super Nintendo's
+flap over its slot made to move, its
 cartridge evened out, its label taken off, its second controller port cleaned; the pictures
 made smaller. The Xbox was given a slot for the disc in its top right arm and a disc, the wear
 on its chrome was made strong enough to see, and the core was painted again with the X behind

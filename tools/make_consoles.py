@@ -57,11 +57,14 @@ OUT = os.path.join(ROOT, "assets", "consoles")
 MAGIC = b"RDSCON1\0"
 NAMES = ["dreamcast", "playstation", "super-nintendo-us"]
 XBOX = "xbox-prototype"
-PARTS = ["lid", "disc-spin", "power", "light", "cartridge"]   # (what moves; the rest is "body", but for "open")
+PARTS = ["lid", "disc-spin", "power", "light", "cartridge"]   # (what moves; the rest is "body", but for "open" and "flap")
 # the button that opens the lid or lifts the cartridge out: its node, and where it's one piece
 # of a larger one, the box round it (low corner, high corner)
 OPEN = {"dreamcast": ("Buttons_Case_0", None), "super-nintendo-us": ("snes_Elements12_Material_#958_0", None),
         "playstation": ("MainBody_LP_2_phong1_0", ((.58, .155, .335), (.86, .21, .615)))}
+# the flap over the slot, which a cartridge pushes down: its node (it stands open there, against the slot's
+# back), and its hinge along the top (up, to the player)
+FLAP = {"super-nintendo-us": ("snes_Elements27_Material_#958_0", (.261, -.2665))}
 SPAN = 2.0          # a coordinate's reach from its part's pivot
 SIZE = 2048         # the largest side of a picture
 QUALITY = {"base": 82, "orm": 72, "normal": 82}
@@ -256,6 +259,9 @@ def bake(kit, name):
         called = node.get("name", "")
         if called in PARTS:
             parts.append((called, m[:3, 3].copy()))
+            part = len(parts) - 1
+        if name in FLAP and called == FLAP[name][0]:
+            parts.append(("flap", np.array([0, *FLAP[name][1]])))
             part = len(parts) - 1
         kind = {"disc-face": 1, "label": 1, "label-fold": 3, "light": 2}.get(called, kind)
         if "mesh" in node:
