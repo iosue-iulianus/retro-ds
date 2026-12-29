@@ -10,7 +10,7 @@
 #include <SDL.h>
 #include <stdbool.h>
 
-typedef enum { CON_DREAMCAST, CON_PLAYSTATION, CON_SNES_US, CON_XBOX, CON_COUNT } Con3DKind;
+typedef enum { CON_DREAMCAST, CON_PLAYSTATION, CON_SNES_US, CON_XBOX, CON_VMU /* the VMU, its screen the picture (#207) */, CON_COUNT } Con3DKind;
 
 typedef struct {
 	int kind;              /* Con3DKind */
@@ -69,5 +69,7 @@ void con3d_drop(void);
 /* Done with them for now. The one of this kind stays on the GPU, for a game's
  * closing and the next start (-1: none); the rest's memory is given back. */
 void con3d_keep(int kind);
+/* This one's memory alone (the VMU's, its page closed) */
+void con3d_let_go(int kind);
 
 #endif

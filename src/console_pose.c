@@ -353,3 +353,14 @@ Con3DPose console_pose_menu(int kind, float turn, float tilt, float zoom, float 
 float console_menu_reach(int kind, float zoom) {
 	return 0.85f * 1.02f * zoom / (menus[kind].far * 2 * HALF_VIEW);
 }
+
+/* ---- the VMU (#207): 2 high, its middle at 0; the camera level with it, or it leans */
+Con3DPose console_pose_vmu(float turn, float tilt, float x, float y, float high, float aspect, float much) {
+	Con3DPose p = { .kind = CON_VMU, .turn = turn, .exposure = 0.95f * much, .discScale = 1 };
+	float far = 2 / (high * 2 * HALF_VIEW), up = tilt < -1.2f ? -1.2f : tilt > 1.2f ? 1.2f : tilt;
+	float right = x * far * 2 * HALF_VIEW * aspect, top = y * far * 2 * HALF_VIEW;
+	float at[3] = { -right, -top * cosf(up), top * sinf(up) };
+	for (int i = 0; i < 3; ++i) p.look[i] = at[i];
+	p.eye[0] = at[0], p.eye[1] = at[1] + far * sinf(up), p.eye[2] = at[2] + far * cosf(up);
+	return p;
+}

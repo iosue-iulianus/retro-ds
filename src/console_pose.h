@@ -31,4 +31,8 @@ Con3DPose console_pose_menu(int kind, float turn, float tilt, float zoom, float 
 /* how far a point of its front moves, in shares of the picture's height, for each radian it's turned */
 float console_menu_reach(int kind, float zoom);
 
+/* The VMU of VMU Manager (#207): turned and tipped by a finger (radians), standing at x, y
+ * (shares of the picture from its middle, right and up), high: its height, a share of the picture's */
+Con3DPose console_pose_vmu(float turn, float tilt, float x, float y, float high, float aspect, float much);
+
 #endif
