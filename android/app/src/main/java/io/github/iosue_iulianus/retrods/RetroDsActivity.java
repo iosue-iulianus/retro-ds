@@ -247,6 +247,9 @@ public class RetroDsActivity extends SDLActivity {
         if (oldStates.isDirectory() && !newStates.exists()) {
             Log.i(TAG, "moving " + oldStates + " to " + newStates);
             if (copyTree(oldStates, newStates)) deleteTree(oldStates);
+            /* (the games' art, with the player's picks: beside states/ since 2.1) */
+            File oldArt = new File(appDir, "art"), newArt = new File(shared, "art");
+            if (oldArt.isDirectory() && !newArt.exists() && copyTree(oldArt, newArt)) deleteTree(oldArt);
         }
         importSnesDs(shared);
         return shared;

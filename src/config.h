@@ -112,7 +112,7 @@ typedef struct Config {
 	bool sgdbSave;        /* steamgriddb_save: the picture of where the game carries on from over it, bottom right */
 	char sgdbKey[80];     /* steamgriddb_key: the API key, instead of the one entered in Settings (never written by RetroDS) */
 	char esConfigDir[512]; /* EmulationStation's config folder (Settings: RetroDS in EmulationStation) */
-	char assetDir[512]; /* logos etc.; default: the data folder */
+	char assetDir[512]; /* art/ and cache/ (folders.h), logos/ etc.; default: the data folder */
 	char logoFolder[512]; /* scraped logos, found by the ROM's file name (GEN-11); empty: none */
 	int customLogos;      /* the player's own and scraped logos (GEN-11): CL_PIXELATED, CL_FULL or CL_OFF */
 	char dataDir[512]; /* data_dir: RetroDS's data folder (states/, cheats/...); default: the app's folder (paths.c data_dir_setup) */

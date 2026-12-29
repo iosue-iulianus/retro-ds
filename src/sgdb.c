@@ -8,6 +8,7 @@
 #include "sgdb.h"
 #include "secret.h"
 
+#include "folders.h"
 #include "http.h"
 #include "i18n.h"
 #include "paths.h"
@@ -43,7 +44,7 @@ int stbi_write_jpg(char const* filename, int w, int h, int comp, const void* dat
 
 static pthread_mutex_t L = PTHREAD_MUTEX_INITIALIZER;
 static pthread_cond_t wake = PTHREAD_COND_INITIALIZER;
-static char dir[1100];      /* <state_dir>/steamgriddb */
+static char dir[1100];      /* <state_dir>/steamgriddb: the key's (the art: folders.h) */
 static char key[80];        /* (never logged) */
 static bool keyFromCfg;
 static bool keyBad;         /* refused: nothing more is asked until it changes */
@@ -425,14 +426,10 @@ typedef struct {
 	long long tried; /* when the automatic match last ran */
 } Rec;
 
-static void game_dir(const char* code, char* out, size_t n) {
-	snprintf(out, n, "%s/%s", dir, code);
-}
-
 static bool rec_read(const char* code, Rec* r) {
 	memset(r, 0, sizeof(*r));
 	char path[1300], line[300];
-	game_dir(code, path, sizeof(path) - 12);
+	art_sgdb_dir(code, path, sizeof(path) - 12);
 	strcat(path, "/art.cfg");
 	FILE* f = fopen(path, "r");
 	if (!f) return false;
@@ -450,7 +447,7 @@ static bool rec_read(const char* code, Rec* r) {
 
 static void rec_write(const char* code, const Rec* r) {
 	char d[1200], path[1300], tmp[1310];
-	game_dir(code, d, sizeof(d));
+	art_sgdb_dir(code, d, sizeof(d));
 	mkdirs(d);
 	snprintf(path, sizeof(path), "%s/art.cfg", d);
 	snprintf(tmp, sizeof(tmp), "%s.part", path);
@@ -470,9 +467,7 @@ static const char* const exts[] = { "png", "jpg", "webp" };
 
 static bool art_file(const char* code, int kind, char* out, size_t n) {
 	char d[1200];
-	pthread_mutex_lock(&L);
-	game_dir(code, d, sizeof(d));
-	pthread_mutex_unlock(&L);
+	art_sgdb_dir(code, d, sizeof(d));
 	for (int e = 0; e < N_EXTS; ++e) {
 		snprintf(out, n, "%s/%s.%s", d, baseName[kind], exts[e]);
 		struct stat st;
@@ -554,9 +549,7 @@ const char* const sgdbLookKeys[SGDB_LOOK_KEYS] = { "steamgriddb_layout", "steamg
 
 static void look_path(const char* code, char* out, size_t n) {
 	char d[1200];
-	pthread_mutex_lock(&L);
-	game_dir(code, d, sizeof(d));
-	pthread_mutex_unlock(&L);
+	art_sgdb_dir(code, d, sizeof(d));
 	snprintf(out, n, "%s/look.cfg", d);
 }
 
@@ -793,9 +786,7 @@ static bool too_big(int kind, int w, int h) {
  * background). Each step's time in the log. */
 static bool fetch_art(const char* code, int kind, const char* url, int w0, int h0) {
 	char d[1200], dl[1300], out[1300], part[1310], err[200];
-	pthread_mutex_lock(&L);
-	game_dir(code, d, sizeof(d));
-	pthread_mutex_unlock(&L);
+	art_sgdb_dir(code, d, sizeof(d));
 	mkdirs(d);
 	snprintf(dl, sizeof(dl), "%s/%s.download", d, baseName[kind]);
 	snprintf(part, sizeof(part), "%s.part", dl);
@@ -952,9 +943,7 @@ static void run_job(const Job* j, unsigned seq);
  * a match or a search the player makes meanwhile goes first */
 static void job_thumbs(const Job* j, unsigned seq) {
 	char d[1300];
-	pthread_mutex_lock(&L);
-	game_dir(j->code, d, sizeof(d) - 10);
-	pthread_mutex_unlock(&L);
+	art_sgdb_dir(j->code, d, sizeof(d) - 10);
 	strcat(d, "/thumbs");
 	mkdirs(d);
 	for (int i = 0;; ++i) {
@@ -1000,9 +989,7 @@ static void job_setgame(const Job* j) {
 	r.tried = (long long) time(NULL);
 	snprintf(r.name, sizeof(r.name), "%.127s", j->text);
 	char d[1200];
-	pthread_mutex_lock(&L);
-	game_dir(j->code, d, sizeof(d));
-	pthread_mutex_unlock(&L);
+	art_sgdb_dir(j->code, d, sizeof(d));
 	for (int k = 0; k < SGDB_KINDS; ++k) art_clear(d, k, -1);
 	rec_write(j->code, &r);
 	bump();
@@ -1015,9 +1002,7 @@ static void job_choose(const Job* j) {
 	rec_read(j->code, &r);
 	if (j->id < 0) {
 		char d[1200];
-		pthread_mutex_lock(&L);
-		game_dir(j->code, d, sizeof(d));
-		pthread_mutex_unlock(&L);
+		art_sgdb_dir(j->code, d, sizeof(d));
 		art_clear(d, j->what, -1);
 		r.pick[j->what] = -1;
 		rec_write(j->code, &r);

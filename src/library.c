@@ -21,6 +21,7 @@
 #include "disc.h"
 #include "cocoon.h"
 #include "esde.h"
+#include "folders.h"
 #include "hotkeys.h"
 #include "folderpick.h"
 #include "mapper.h"
@@ -118,7 +119,7 @@ static int cmp_games(const void* a, const void* b) {
 /* Game codes of the ROMs, remembered by path, size and date: reading one
  * means opening the file (unpacking the whole ROM for a .7z), which adds up
  * in a big library, above all on Android's shared storage (issue #49).
- * Saved as <state_dir>/codes.cache: "codes 2 VERSION", then lines "size mtime
+ * Saved as cache/codes.cache: "codes 2 VERSION", then lines "size mtime
  * code system path". The system is a .chd's, "dc" or "psx" ("-" for any other
  * file): without it each is opened at every start to ask (#192). A code "-" is
  * a file with no game in it, believed by the version that said so only.
@@ -218,9 +219,9 @@ static void code_cache_load(const Config* cfg) {
 	nCodeCache = capCodeCache = nCodeIndex = 0;
 	codeCacheDirty = false;
 	char path[1100];
-	snprintf(path, sizeof(path), "%s/codes.cache", cfg->stateDir);
+	cache_path("codes.cache", path, sizeof(path));
 	if (!code_cache_read(path, 1)) {
-		snprintf(path, sizeof(path), "%s/archives.cache", cfg->stateDir);
+		cache_path("archives.cache", path, sizeof(path));
 		codeCacheDirty = code_cache_read(path, 8); /* (written again as codes.cache) */
 	}
 }
@@ -230,7 +231,7 @@ static void code_cache_save(const Config* cfg) {
 	for (int i = 0; i < nCodeCache; ++i) unused |= !codeCache[i].used;
 	if (!codeCacheDirty && !unused) return;
 	char path[1100];
-	snprintf(path, sizeof(path), "%s/codes.cache", cfg->stateDir);
+	cache_path("codes.cache", path, sizeof(path));
 	FILE* f = fopen(path, "w");
 	if (!f) return;
 	static const char* const sys[] = { "-", "dc", "psx" };
@@ -573,7 +574,7 @@ static void scan_dir(Config* cfg, const char* d, int depth) {
  * Reading a whole ROM takes a moment, so it's done once per file, for the
  * selected game only, on a worker thread (inline with RETRODS_SYNC=1), and
  * remembered in
- * <state_dir>/roms.cache, lines "size mtime crc32 patch path" (crc32 0:
+ * cache/roms.cache, lines "size mtime crc32 patch path" (crc32 0:
  * unreadable; the ROM as played: patched when a patch file beside it fits,
  * patch its PatchResult, GEN-9). */
 typedef struct {
@@ -649,7 +650,7 @@ static void rom_crc_load(const Config* cfg) {
 	pthread_mutex_lock(&crcLock);
 	if (!romCrcs) {
 		char path[1100];
-		snprintf(path, sizeof(path), "%s/roms.cache", cfg->stateDir);
+		cache_path("roms.cache", path, sizeof(path));
 		FILE* f = fopen(path, "r");
 		RomCrc c;
 		while (f && fscanf(f, "%lld %lld %x %d %1023[^\n]", &c.size, &c.mtime, &c.crc, &c.patch, c.path) == 5) {
@@ -665,7 +666,7 @@ static void rom_crc_save(const Config* cfg) {
 	pthread_mutex_lock(&crcLock);
 	if (romCrcsDirty) {
 		char path[1100];
-		snprintf(path, sizeof(path), "%s/roms.cache", cfg->stateDir);
+		cache_path("roms.cache", path, sizeof(path));
 		FILE* f = fopen(path, "w");
 		if (f) {
 			for (int i = 0; i < nRomCrcs; ++i)
@@ -1051,8 +1052,7 @@ static void scan(Config* cfg) {
 	/* (no region flags yet: SNES game codes are checksums, with no region
 	 * letter to tell one release of a game from another's) */
 	for (int i = 0; i < nGames; ++i) games[i].flag = -1;
-	if (nGames) ui_logo_folder(cfg);
-	for (int i = 0; i < nGames; ++i) ui_logo_queue(cfg, games[i].path, games[i].code);
+	for (int i = 0; i < nGames; ++i) ui_logo_queue(games[i].path, games[i].code);
 	scanned = true;
 	snprintf(scannedRomDir, sizeof(scannedRomDir), "%s", cfg->romDir);
 	snprintf(scannedPsxDir, sizeof(scannedPsxDir), "%s", cfg->psxDir);

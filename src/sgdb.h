@@ -3,7 +3,7 @@
  * public). Off by default. Everything that touches the network runs on a
  * worker thread of its own, and pictures are decoded on another: the game
  * list never waits for either. What's been downloaded is kept in
- * <state_dir>/steamgriddb/<CODE>/ (hero.png, logo.png and art.cfg: the
+ * art/<system>/<CODE>/ (folders.h: hero.png, logo.png and art.cfg: the
  * SteamGridDB game and pictures chosen), so a game's art shows offline once
  * it's been fetched. The key is kept in <state_dir>/steamgriddb/key.cfg,
  * readable by the app only, and never logged. */

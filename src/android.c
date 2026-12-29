@@ -171,7 +171,7 @@ void android_config_defaults(Config* c) {
 				fclose(f);
 			}
 		}
-		/* the extracted logos in states/ aren't photos */
+		/* the save states' pictures aren't photos */
 		char nomedia[1100];
 		snprintf(nomedia, sizeof(nomedia), "%s/states", home);
 		mkdirs(nomedia);

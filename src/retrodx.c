@@ -1,5 +1,6 @@
 #include "retrodx.h"
 
+#include "folders.h"
 #include "http.h"
 #include "i18n.h"
 #include "json.h"
@@ -399,7 +400,7 @@ static struct {
 	RetrodxRelease rel;
 } R;
 
-static char workDir[1100]; /* (state_dir/retrodx: RetroDX's APK downloaded) */
+static char workDir[1100]; /* (cache/retrodx: RetroDX's APK downloaded) */
 
 static const char* package(const Config* cfg) {
 	return cfg->retrodxDebugTest ? RDX_PACKAGE ".debug" : RDX_PACKAGE;
@@ -433,7 +434,7 @@ static bool bridge(const char* req, char* out, size_t n) {
 		const char* e = getenv("RETRODS_TEST_RETRODX");
 		snprintf(out, n, "%s", e ? e : "0 0");
 	} else if (!strncmp(req, "dir", 3)) {
-		snprintf(out, n, "%s", workDir); /* (the state folder's retrodx/) */
+		snprintf(out, n, "%s", workDir); /* (cache/retrodx) */
 	} else if (!strncmp(req, "open\n", 5) && strstr(req, "\nsettings")) {
 		snprintf(out, n, "app"); /* (the stand-in RetroDX has no SETTINGS action yet) */
 	}
@@ -938,7 +939,7 @@ static void setup_answered(Config* cfg, char* a) {
 
 void retrodx_start(Config* cfg, const char* rom, int ls) {
 	if (!R.lock) R.lock = SDL_CreateMutex();
-	snprintf(workDir, sizeof(workDir), "%s/retrodx", cfg->stateDir);
+	cache_path("retrodx", workDir, sizeof(workDir));
 	mkdirs(workDir);
 	memset(R.pages, 0, sizeof(R.pages));
 	snprintf(R.rom, sizeof(R.rom), "%s", rom);
@@ -1327,6 +1328,7 @@ void retrodx_frame(Config* cfg) {
 				snprintf(line, sizeof(line), tr("Couldn't start installing RetroDX: %s."), e);
 				work_failed(line);
 			}
+			unlink(path); /* (the installer has its own copy; five old ones were 36 MB on a device) */
 #else
 			fprintf(stderr, "retrodx: would install %s\n", path); /* (the PC: installed at once) */
 #endif
@@ -1532,7 +1534,7 @@ const char* retrodx_row_off(const Config* cfg, const char* id) {
 
 void retrodx_row_use(Config* cfg, const char* id, int dir) {
 	if (!R.lock) R.lock = SDL_CreateMutex();
-	snprintf(workDir, sizeof(workDir), "%s/retrodx", cfg->stateDir);
+	cache_path("retrodx", workDir, sizeof(workDir));
 	char out[300] = "", req[300];
 	if (!strcmp(id, "@rdx_app")) {
 		if (dir < 0 || (R.fromSettings && R.phase != PH_IDLE)) return;

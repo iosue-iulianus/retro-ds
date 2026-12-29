@@ -1,5 +1,6 @@
 #include "gamepage.h"
 #include "discset.h"
+#include "folders.h"
 #include "android.h"
 #include "i18n.h"
 #include "paths.h"
@@ -32,7 +33,7 @@ typedef struct {
 	int texW, texH, madeW, madeH, madeRad;
 } PageState;
 
-/* an achievement as the page shows it: its badge (a file in <state_dir>/ra/badges), its title, and
+/* an achievement as the page shows it: its badge (a file in art/retroachievements), its title, and
  * for one not unlocked yet how far it is, in its own words ("8/10") and as a share */
 typedef struct {
 	char title[120], badge[1200], progress[32];
@@ -46,7 +47,7 @@ typedef struct {
 
 /* a clip or a screenshot of the game (Pictures/RetroDS on Android, <state_dir>/clips and
  * /screenshots elsewhere: <game>-DATE-TIME.mp4 or .png); a clip's picture is kept apart, in
- * <state_dir>/clip-pictures (not beside it: Android's own gallery would list it) */
+ * art/clips (not beside it: Android's own gallery would list it) */
 typedef struct {
 	char path[1300], pic[1400];
 	bool video;
@@ -154,10 +155,10 @@ static void media_scan(const Config* cfg, const char* dir, const char* base, boo
 		snprintf(m->path, sizeof(m->path), "%s", path);
 		m->video = video, m->when = sb.st_mtime;
 		if (video) {
-			char lengths[1300], v[96];
-			snprintf(m->pic, sizeof(m->pic), "%s/clip-pictures/%s.png", cfg->stateDir, e->d_name);
-			snprintf(lengths, sizeof(lengths), "%s/clip-pictures/lengths.cfg", cfg->stateDir);
-			if (kv_get(lengths, e->d_name, v, sizeof(v))) {
+			char pic[300], v[96];
+			snprintf(pic, sizeof(pic), "%s.png", e->d_name);
+			art_clip(pic, m->pic, sizeof(m->pic));
+			if (art_clip_length(e->d_name, v, sizeof(v))) {
 				int c[4] = { 0 };
 				if (sscanf(v, "%d %d %d %d %d", &m->seconds, &c[0], &c[1], &c[2], &c[3]) == 5 && c[2] > 0 && c[3] > 0)
 					for (int k = 0; k < 4; ++k) m->crop[k] = c[k] / 10000.f;
@@ -222,7 +223,7 @@ void gamepage_open(const Config* cfg, const PageGame* g) {
 			if (c[0] == ' ' && c[1] == '|' && c[2] == ' ') *c = 0, part[np++] = c + 3, c += 2;
 		if (np < want) continue;
 		if (part[0][0] == '/') snprintf(a->badge, sizeof(a->badge), "%s", part[0]); /* (a test's offline set: its badges' own folder) */
-		else snprintf(a->badge, sizeof(a->badge), "%s/ra/badges/%s", cfg->stateDir, part[0]);
+		else art_badge(part[0], a->badge, sizeof(a->badge));
 		snprintf(a->title, sizeof(a->title), "%s", part[want - 1]);
 		if (cl) a->percent = atoi(part[1]), snprintf(a->progress, sizeof(a->progress), "%s", part[2]);
 		if (cl) ++pg.nClose;

@@ -6,6 +6,7 @@
  * changes; both kept as pictures. RetroDS's own record, each level's best
  * run (YI-10), is kept here: beside the battery save and in save states,
  * never in the save. Nothing is written to the game. */
+#include "folders.h"
 #include "game_screens.h"
 #include "yi.h"
 #include "i18n.h"
@@ -276,6 +277,9 @@ static void* work(void* arg) {
 			if (opened) emu_close(&e);
 			remove(save);
 			fprintf(stderr, "Yoshi's Island: the glyph sheet %s in %.1f s\n", ok ? "made" : "NOT made", (SDL_GetTicks64() - t0) / 1000.0);
+			char folder[1200];
+			art_game_dir(emu.gameCode, folder, sizeof folder);
+			mkdirs(folder);
 			if (ok) png_out(glyphPath, g, YI_FW, YI_FH * YI_GLYPH_PLATES);
 			pthread_mutex_lock(&lock);
 			if (ok) doneGlyphs = g;
@@ -381,10 +385,9 @@ static bool yi_open(const char* rom, const char* code) {
 	yi_close();
 	yiOn = true;
 	snprintf(rom_, sizeof rom_, "%s", rom);
-	snprintf(tmpDir, sizeof tmpDir, "%s/cache", cfg->stateDir);
-	mkdir(tmpDir, 0755);
-	snprintf(glyphPath, sizeof glyphPath, "%s/logos/%s-yi-glyphs.png", cfg->stateDir, emu.gameCode);
-	snprintf(panelPath, sizeof panelPath, "%s/cache/yi-%s-panels.png", cfg->stateDir, gp.base);
+	snprintf(tmpDir, sizeof tmpDir, "%s", cache_dir());
+	art_title(emu.gameCode, "yi-glyphs.png", glyphPath, sizeof glyphPath);
+	snprintf(panelPath, sizeof panelPath, "%s/yi-%s-panels.png", tmpDir, gp.base);
 	snprintf(recordPath, sizeof recordPath, "%s.yi", gp.sav);
 	record_load();
 	uint32_t* g = png_in(glyphPath, YI_FW, YI_FH * YI_GLYPH_PLATES);
@@ -978,8 +981,9 @@ static void yi_tick(void) {
 	 * scrolls); in its fades the last one, as bright as the game */
 	if (!coverLogo && (frameCount % 120 == 0 || !coverMade)) {
 		/* (YI-13's logo, as the logo job made it; tried again now and then till it's there) */
-		char lp[1200];
-		snprintf(lp, sizeof lp, "%s/logos/%s-r%d.png", cfg->stateDir, emu.gameCode, yiModule.logo->rev);
+		char lp[1200], name[32];
+		snprintf(name, sizeof name, "title-r%d.png", yiModule.logo->rev);
+		art_title(emu.gameCode, name, lp, sizeof lp);
 		int ln = 0;
 		coverLogo = stbi_load(lp, &coverLogoW, &coverLogoH, &ln, 4);
 	}

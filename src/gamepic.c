@@ -276,10 +276,6 @@ static void make_folder(const char* sys, const char* code) {
 	char p[1200];
 	snprintf(p, sizeof p, "%s/%s/%s", dir, sys, code);
 	mkdirs(p);
-	/* (not among the player's photos in Android's gallery) */
-	snprintf(p, sizeof p, "%s/.nomedia", dir);
-	FILE* f = there(p) ? NULL : fopen(p, "w");
-	if (f) fclose(f);
 }
 static unsigned table_stamp(void) {
 	return (unsigned) hash(0xcbf29ce484222325ull, "") ^ (unsigned) (launchboxTableEnd - launchboxTable) ^ (unsigned) u64(launchboxTable + 12);
