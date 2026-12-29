@@ -17,6 +17,7 @@
 #include "system.h"
 
 SDL_Surface* image_load(const char* path); /* image.c */
+SDL_Surface* image_scaled(const SDL_Surface* s, SDL_Rect from, int w, int h);
 int stbi_write_jpg(char const* filename, int w, int h, int comp, const void* data, int quality); /* (logo.c) */
 
 #define UA "RetroDS/" RETRODS_VERSION
@@ -196,31 +197,6 @@ static int edge_near(const SDL_Surface* s, int at, int reach, int from, int to, 
 	}
 	return n && most > 2.5f * sum / (float) n ? best : at;
 }
-static SDL_Surface* cut(const SDL_Surface* s, SDL_Rect from, int w, int h) {
-	SDL_Surface* o = SDL_CreateRGBSurfaceWithFormat(0, w, h, 32, SDL_PIXELFORMAT_RGBA32);
-	if (!o) return NULL;
-	/* (each pixel the mean of what's under it: these are made smaller; never past the picture) */
-	for (int y = 0; y < h; ++y) {
-		float fy0 = from.y + (float) from.h * y / h, fy1 = from.y + (float) from.h * (y + 1) / h;
-		int sy0 = SDL_clamp((int) fy0, 0, s->h - 1), sy1 = SDL_clamp((int) ceilf(fy1) - 1, sy0, s->h - 1);
-		for (int x = 0; x < w; ++x) {
-			float fx0 = from.x + (float) from.w * x / w, fx1 = from.x + (float) from.w * (x + 1) / w;
-			int sx0 = SDL_clamp((int) fx0, 0, s->w - 1), sx1 = SDL_clamp((int) ceilf(fx1) - 1, sx0, s->w - 1);
-			unsigned c[4] = { 0 }, n = 0;
-			for (int yy = sy0; yy <= sy1; ++yy)
-				for (int xx = sx0; xx <= sx1; ++xx) {
-					Uint32 p = px_at(s, xx, yy);
-					unsigned a = p >> 24;
-					c[0] += (p & 255) * a, c[1] += (p >> 8 & 255) * a, c[2] += (p >> 16 & 255) * a, c[3] += a, ++n;
-				}
-			unsigned a = c[3] / n;
-			Uint32 v = a ? c[0] / c[3] | c[1] / c[3] << 8 | c[2] / c[3] << 16 | a << 24 : 0;
-			((Uint32*) ((Uint8*) o->pixels + y * o->pitch))[x] = v;
-		}
-	}
-	return o;
-}
-
 SDL_Surface* gamepic_prepare(const SDL_Surface* scan, bool cart) {
 	SDL_Surface* s = SDL_ConvertSurfaceFormat((SDL_Surface*) scan, SDL_PIXELFORMAT_RGBA32, 0);
 	if (!s) return NULL;
@@ -228,7 +204,7 @@ SDL_Surface* gamepic_prepare(const SDL_Surface* scan, bool cart) {
 	float shape = (float) r.w / (float) r.h;
 	SDL_Surface* o = NULL;
 	if (!cart) {
-		if (shape > 0.96f && shape < 1.04f && r.w >= 300) o = cut(s, r, DISC_PX, DISC_PX);
+		if (shape > 0.96f && shape < 1.04f && r.w >= 300) o = image_scaled(s, r, DISC_PX, DISC_PX);
 	} else if (shape > 1.42f && shape < 1.68f && r.w >= 300) {
 		/* (an American cartridge, straight on: the label's edges are where they are on the real one, give or take) */
 		int near = r.w / 40, top = r.y + r.h / 12, low = r.y + r.h / 3;
@@ -236,7 +212,7 @@ SDL_Surface* gamepic_prepare(const SDL_Surface* scan, bool cart) {
 		int y1 = edge_near(s, r.y + (int) (r.h * SLOT_B), near, x0 + (x1 - x0) / 5, x1 - (x1 - x0) / 5, true);
 		int y0 = r.y + r.h / 128; /* (it goes on over the top: past the outline's soft edge) */
 		float label = (float) (x1 - x0) / (float) (y1 - y0);
-		if (label > 1.95f && label < 2.45f) o = cut(s, (SDL_Rect) { x0 + 1, y0, x1 - x0 - 1, y1 - y0 }, LABEL_W, LABEL_H);
+		if (label > 1.95f && label < 2.45f) o = image_scaled(s, (SDL_Rect) { x0 + 1, y0, x1 - x0 - 1, y1 - y0 }, LABEL_W, LABEL_H);
 	}
 	SDL_FreeSurface(s);
 	return o;
@@ -265,7 +241,7 @@ static SDL_Surface* of_logo(const char* path, bool cart) {
 		float k = SDL_min((float) room.w / all.w, (float) room.h / all.h);
 		SDL_Rect at = { 0, 0, SDL_max(1, (int) (all.w * k)), SDL_max(1, (int) (all.h * k)) };
 		at.x = room.x + (room.w - at.w) / 2, at.y = room.y + (room.h - at.h) / 2;
-		SDL_Surface* small = cut(l, all, at.w, at.h);
+		SDL_Surface* small = image_scaled(l, all, at.w, at.h);
 		if (small) SDL_SetSurfaceBlendMode(small, SDL_BLENDMODE_BLEND), SDL_BlitSurface(small, NULL, o, &at);
 		SDL_FreeSurface(small);
 	}

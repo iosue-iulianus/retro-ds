@@ -57,11 +57,23 @@ OUT = os.path.join(ROOT, "assets", "consoles")
 MAGIC = b"RDSCON1\0"
 NAMES = ["dreamcast", "playstation", "super-nintendo-us"]
 XBOX = "xbox-prototype"
-PARTS = ["lid", "disc-spin", "power", "light", "cartridge"]   # (what moves; the rest is "body", but for "open")
+PARTS = ["lid", "disc-spin", "power", "light", "cartridge"]   # (what moves; the rest is "body", but for "open" and "flap")
 # the button that opens the lid or lifts the cartridge out: its node, and where it's one piece
 # of a larger one, the box round it (low corner, high corner)
 OPEN = {"dreamcast": ("Buttons_Case_0", None), "super-nintendo-us": ("snes_Elements12_Material_#958_0", None),
         "playstation": ("MainBody_LP_2_phong1_0", ((.58, .155, .335), (.86, .21, .615)))}
+# the flap over the slot, which a cartridge pushes down: its node (it stands open there, against the slot's
+# back), and its hinge along the top (up, to the player): where its face, domed as the case is there, is level
+# with the slot's rim when it's shut (.2751 at its edges), as far from one edge as from the other
+FLAP = {"super-nintendo-us": ("snes_Elements27_Material_#958_0", (.2709, -.2694))}
+FLAP_LINES = .25    # the two lines molded on it, of their height: all of it stood out of the case
+# It was painted for the slot's back, dark and with no light on it: painted again (flap_paint) from the strip of
+# the case behind the slot, as long and as deep, and the dirt of its own paint, lightly, more of it at the seams.
+# Where that strip is in the picture: u and v for each z and x, and at 0
+STRIP = ((.2215, .2881), (.2225, .2690))
+STRIP_AT = -.554       # the strip's z and the shut flap's, added (the other way round, or they show the same marks)
+FLAP_PAINT = (1024, 256)
+FLAP_DIRT, SEAM_DIRT, FLAP_ROUGH = .24, .26, .67
 SPAN = 2.0          # a coordinate's reach from its part's pivot
 SIZE = 2048         # the largest side of a picture
 QUALITY = {"base": 82, "orm": 72, "normal": 82}
@@ -186,6 +198,42 @@ def only_used(im, tris, use, hidden):
     return out
 
 
+def flap_paint(j, blob, material, at, uv, hinge):
+    """the shut flap's top from above: across, and from its hinge to the player. at, uv: its face's corners"""
+    def picture(tex):
+        v = j["bufferViews"][j["images"][j["textures"][tex["index"]]["source"]]["bufferView"]]
+        o = v.get("byteOffset", 0)
+        return np.asarray(Image.open(io.BytesIO(blob[o:o + v["byteLength"]])).convert("RGB")).astype(float)
+
+    def taken(im, u, v):
+        h, w = im.shape[:2]
+        return im[(v * h).astype(int) % h, (u * w).astype(int) % w]
+
+    def soft(a, r):
+        return np.asarray(Image.fromarray(np.uint8(np.clip(a * 128, 0, 255))).filter(ImageFilter.GaussianBlur(r))) / 128.
+
+    m = j["materials"][material]
+    base, orm = picture(m["pbrMetallicRoughness"]["baseColorTexture"]), picture(m["pbrMetallicRoughness"]["metallicRoughnessTexture"])
+    w, h = FLAP_PAINT
+    lo, hi = at.min(0), at.max(0)
+    x, y = np.meshgrid(lo[0] + (hi[0] - lo[0]) * (np.arange(w) + .5) / w, hi[1] - (hi[1] - lo[1]) * (np.arange(h) + .5) / h)
+    (du, u0), (dv, v0) = STRIP
+    u, v = du * (STRIP_AT - (sum(hinge) - y)) + u0, dv * -x + v0
+    case = taken(base, u, v) * (.7 + .3 * taken(orm, u, v)[..., :1] / 255)
+    # its own paint, as a share of its middle grey: over 1 lighter, under 1 dirt
+    to = np.linalg.lstsq(np.c_[at[:, :2], np.ones(len(at))], uv, rcond=None)[0]
+    own = taken(base, *np.moveaxis(np.stack([x, y, np.ones_like(x)], -1) @ to, -1, 0))
+    own = own / np.median(own, axis=(0, 1))
+    dirt = np.clip(1.06 - own, 0, .5) * FLAP_DIRT
+    # the seams: darkest at the edge, broken up by the same dirt
+    edge = np.minimum(np.minimum(np.arange(w) + .5, w - np.arange(w) - .5)[None] * (hi[0] - lo[0]) / w, np.minimum(np.arange(h) + .5, h - np.arange(h) - .5)[:, None] * (hi[1] - lo[1]) / h)
+    grain = own.mean(2) - soft(own.mean(2), 24)
+    grain = np.clip(.55 - 2.2 * grain / max(grain.std() * 4, 1e-6), 0, 1.3)
+    seam = np.exp(-edge / .011) * SEAM_DIRT * grain
+    out = case * (1 - dirt) * (1 - seam[..., None] * np.array([.94, 1, 1.02]))
+    return Image.fromarray(np.uint8(np.clip(np.round(out), 0, 255)))
+
+
 def bake(kit, name):
     j, blob = read_glb(os.path.join(kit, name + ".glb"))
     # which parts of each picture are on something
@@ -245,6 +293,14 @@ def bake(kit, name):
                               picture(m.get("normalTexture"), "normal"), kind))
         return mats[(i, kind)]
 
+    def flap(i, at, uv):
+        """its own material: painted again, its place in the picture its place from above"""
+        o = io.BytesIO()
+        flap_paint(j, blob, i, at, uv, FLAP[name][1]).save(o, "WEBP", quality=88, method=6)
+        pictures.append(o.getvalue())
+        materials.append((1, 1, 1, 1, FLAP_ROUGH, 0, 0, 0, 1, 0, len(pictures) - 1, -1, -1, 0))
+        return len(materials) - 1
+
     def opens(at):
         at = at.reshape(-1, 3)
         parts.append(("open", (at.min(0) + at.max(0)) / 2))
@@ -257,6 +313,9 @@ def bake(kit, name):
         if called in PARTS:
             parts.append((called, m[:3, 3].copy()))
             part = len(parts) - 1
+        if name in FLAP and called == FLAP[name][0]:
+            parts.append(("flap", np.array([0, *FLAP[name][1]])))
+            part = len(parts) - 1
         kind = {"disc-face": 1, "label": 1, "label-fold": 3, "light": 2}.get(called, kind)
         if "mesh" in node:
             for q in j["meshes"][node["mesh"]]["primitives"]:
@@ -264,6 +323,11 @@ def bake(kit, name):
                 if name in FLOOR and called == FLOOR[name][0]:
                     _, (low, high), down = FLOOR[name]
                     pos[((pos > low) & (pos < high)).all(axis=1), 1] -= down
+                if parts[part][0] == "flap":
+                    face = pos[(np.abs(pos[:, 0]) > .4) & (pos[:, 2] > -.27)]      # (its face where there's no line on it)
+                    high = np.unique(np.round(face[:, 1], 3))
+                    bow = np.interp(pos[:, 1], high, [face[np.round(face[:, 1], 3) == h, 2].max() for h in high])
+                    pos[:, 2] -= np.maximum(pos[:, 2] - bow, 0) * (1 - FLAP_LINES)
                 turn = np.linalg.inv(m[:3, :3])
                 nrm = accessor(j, blob, q["attributes"]["NORMAL"]) @ turn
                 nrm /= np.maximum(np.linalg.norm(nrm, axis=1, keepdims=True), 1e-12)
@@ -272,6 +336,11 @@ def bake(kit, name):
                 idx = idx.reshape(-1, 3)
                 if np.linalg.det(m[:3, :3]) < 0:
                     idx = idx[:, ::-1]
+                if parts[part][0] == "flap":
+                    top = (nrm[:, 2] > .95) & (np.abs(pos[:, 2] - bow) < .001)
+                    mats[(q["material"], "flap")] = flap(q["material"], pos[top], uv[top])
+                    lo, hi = pos[top].min(0), pos[top].max(0)
+                    uv = np.clip(np.stack([(pos[:, 0] - lo[0]) / (hi[0] - lo[0]), (hi[1] - pos[:, 1]) / (hi[1] - lo[1])], 1), .002, .998)
                 uv = uv - np.floor(uv[idx].min(axis=(0, 1)))   # (a picture repeats: the same place, from 0 up)
                 if kind in (1, 3):
                     uv[:, 1] = 1 - uv[:, 1]                    # (a game's picture is given top row first)
@@ -282,7 +351,7 @@ def bake(kit, name):
                 for its, tri in ((opens(pos[idx[own]]) if own.any() else 0, idx[own]), (part, idx[~own])):
                     if len(tri):
                         keep, back = np.unique(tri, return_inverse=True)
-                        groups.setdefault((its, material(q["material"], kind)), []).append((pos[keep], nrm[keep], uv[keep], back.reshape(-1, 3)))
+                        groups.setdefault((its, mats[(q["material"], "flap")] if parts[its][0] == "flap" else material(q["material"], kind)), []).append((pos[keep], nrm[keep], uv[keep], back.reshape(-1, 3)))
         for k in node.get("children", []):
             walk(k, m, part, kind)
 
@@ -384,10 +453,24 @@ def as_webp(im, quality):
     return o.getvalue()
 
 
+SMUDGE_SIZE = 7   # pixels of 512: what's broader is a smudge
+SMUDGES = .15    # how much of them is left (the owner on the Duo, Dec 29, 2026: .35 was still a bit much)
+
+
+def without_smudges(g):
+    """a roughness picture's broad cloudy patches taken out; the brushing and the scratches, finer, stay"""
+    f = [np.fft.fftfreq(n) for n in g.shape]
+    soft = np.exp(-2 * (np.pi * SMUDGE_SIZE) ** 2 * (f[0][:, None] ** 2 + f[1][None] ** 2))
+    broad = np.fft.ifft2(np.fft.fft2(g) * soft).real       # (the picture repeats, and so does this)
+    cloud = broad - np.median(broad)
+    mottled = np.clip(np.abs(cloud) / (2 * cloud.std()), 0, 1)
+    return np.median(broad) + cloud * SMUDGES + (g - broad) * (1 - .62 * (1 - SMUDGES) * mottled)
+
+
 def wear(im, chrome):
-    """the file's own wear (its roughness picture: brushing, scratches, smudges), strong enough
-    to see: how rough, and a slight relief"""
-    g = np.asarray(im.convert("RGB"))[..., 1].astype(float)
+    """the file's own wear (its roughness picture: brushing, scratches, a trace of its smudges),
+    strong enough to see: how rough, and a slight relief"""
+    g = without_smudges(np.asarray(im.convert("RGB"))[..., 1].astype(float))
     v = np.clip(g / 72 if chrome else (134 - g) / 86, 0, 1) ** (.9 if chrome else 1)
     low = .05 if chrome else .1
     rough = np.full(g.shape + (3,), 255.)

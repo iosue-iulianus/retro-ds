@@ -23,4 +23,12 @@ Con3DPose console_pose(int kind, bool alone, double t);
 double console_close_len(int kind, bool alone);
 Con3DPose console_pose_close(int kind, bool alone, double t);
 
+/* The console menu (#269, the owner's pick 1A): the console alone and lit, a
+ * little right of the middle. turn: round, tilt: the camera higher (both
+ * radians); zoom: 1 as the menu has it; aspect: the picture's width over its
+ * height; much: 0 dark to 1. */
+Con3DPose console_pose_menu(int kind, float turn, float tilt, float zoom, float aspect, float much);
+/* how far a point of its front moves, in shares of the picture's height, for each radian it's turned */
+float console_menu_reach(int kind, float zoom);
+
 #endif

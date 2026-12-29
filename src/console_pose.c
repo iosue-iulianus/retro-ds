@@ -324,3 +324,32 @@ Con3DPose console_pose_close(int kind, bool alone, double t) {
 	p.floor = (0.14f + 0.36f * p.glow) * left;
 	return p;
 }
+
+/* ---- the console menu (#269): the approved mockup's camera (the workspace's
+ * ui-mockups/console-menu-269), the Xbox's from its own start */
+#define HALF_VIEW 0.26795f /* con3d.c's: 15 degrees */
+static const struct {
+	float far, high, look; /* how far the camera is, degrees up, the height it looks at */
+} menus[CON_COUNT] = {
+	[CON_DREAMCAST] = { 5.9f, 38, 0.1f },
+	[CON_PLAYSTATION] = { 4.5f, 38, 0.08f },
+	[CON_SNES_US] = { 5.3f, 27, 0.08f },
+	[CON_XBOX] = { 6.2f, 17, 0.05f },
+};
+Con3DPose console_pose_menu(int kind, float turn, float tilt, float zoom, float aspect, float much) {
+	Con3DPose p = kind == CON_XBOX ? xbox_at(XBOX_WIPE, 1, 0) : console_pose(kind, false, console_wipe_at(kind, false) - 0.02);
+	p.cart = p.disc = false, p.sink = 0;
+	float far = menus[kind].far / (1.02f * zoom), high = menus[kind].high * PI_F / 180 + tilt, round = -20 * PI_F / 180;
+	high = high < 0.1f ? 0.1f : high > 1.35f ? 1.35f : high;
+	/* (a hundredth of the picture up, nine to the right: the camera moved the other way) */
+	float down = 0.01f * far * 2 * HALF_VIEW, left = 0.09f * far * 2 * HALF_VIEW * aspect;
+	float at[3] = { -left * cosf(round), menus[kind].look - down * cosf(high), left * sinf(round) + down * sinf(high) };
+	for (int i = 0; i < 3; ++i) p.look[i] = at[i];
+	p.eye[0] = at[0] + far * cosf(high) * sinf(round), p.eye[1] = at[1] + far * sinf(high), p.eye[2] = at[2] + far * cosf(high) * cosf(round);
+	p.turn = turn;
+	p.exposure = 0.95f * much, p.floor *= 0.8f * much, p.behind *= much;
+	return p;
+}
+float console_menu_reach(int kind, float zoom) {
+	return 0.85f * 1.02f * zoom / (menus[kind].far * 2 * HALF_VIEW);
+}

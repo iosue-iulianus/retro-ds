@@ -24,6 +24,7 @@ enum {
 	HP_PAUSE, HP_CHEATS, HP_PATCHES, HP_OVERLAYS, HP_COLOR, HP_KEYPAD, HP_NOTE, HP_CARD, HP_ACHIEVEMENTS,
 	HP_SETUP, /* (the setup, #81: HP(HP_SETUP, its step)) */
 	HP_GAMEPAGE, HP_GALLERY, /* (a game's page and its gallery, #170) */
+	HP_CONSOLES, /* (the console menu, #269) */
 };
 #define HP(menu, part) ((menu) | ((part) + 1) << 8)
 #define HP_ROLL 0x40000000

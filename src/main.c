@@ -327,6 +327,7 @@ int main(int argc, char** argv) {
 
 	bool toList = !cfg.rom[0];
 	if (cfg.rom[0]) {
+		library_open_in_games();
 		enum GameExit x;
 		while ((x = game_run(&cfg, cfg.rom, false)) == GAME_RELOAD && !uiQuit) fprintf(stderr, "restarting %s\n", cfg.rom);
 		/* (a game a frontend sent that didn't open: the game list, saying why) */

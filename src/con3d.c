@@ -7,6 +7,7 @@
 #define SDL_USE_BUILTIN_OPENGL_DEFINITIONS /* (SDL's own copy, as crt.c) */
 #include <SDL_opengles2.h>
 #include <math.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -43,7 +44,7 @@ SDL_COMPILE_TIME_ASSERT(material_size, sizeof(Material) == 56);
 SDL_COMPILE_TIME_ASSERT(corner_size, sizeof(Corner) == 20);
 typedef struct {
 	bool read, failed;
-	bool given; /* the GPU has it: only what drawing needs is still here */
+	bool given; /* the GPU has it, or some of it: only what drawing needs is still here */
 	int parts, materials, pictures, corners, indices, draws;
 	Part part[MAX_PARTS];
 	Material material[MAX_MATERIALS];
@@ -52,7 +53,7 @@ typedef struct {
 	const Corner* corner;
 	const Uint16* index;
 	SDL_Surface* picture[MAX_PICTURES]; /* (gone once the GPU has them) */
-	int lid, disc, power, light, cart, open; /* the parts that move, or -1 */
+	int lid, disc, power, light, cart, open, flap; /* the parts that move, or -1 */
 	float lightTop[3];                  /* the power light's middle, at its top */
 } Model;
 static Model models[CON_COUNT];
@@ -79,7 +80,7 @@ static bool read_model(Model* m, const unsigned char* b, const unsigned char* en
 	memcpy(m->draw, p, m->draws * sizeof(Draw)), p += m->draws * sizeof(Draw);
 	m->corner = (const Corner*) p, p += m->corners * sizeof(Corner);
 	m->index = (const Uint16*) p;
-	m->lid = m->disc = m->power = m->light = m->cart = m->open = -1;
+	m->lid = m->disc = m->power = m->light = m->cart = m->open = m->flap = -1;
 	for (int i = 0; i < m->parts; ++i) {
 		const char* n = m->part[i].name;
 		if (!strcmp(n, "lid")) m->lid = i;
@@ -88,6 +89,7 @@ static bool read_model(Model* m, const unsigned char* b, const unsigned char* en
 		if (!strcmp(n, "light")) m->light = i;
 		if (!strcmp(n, "cartridge")) m->cart = i;
 		if (!strcmp(n, "open")) m->open = i;
+		if (!strcmp(n, "flap")) m->flap = i;
 	}
 	/* where the light is: the middle of its corners, at the top */
 	float lo[3] = { 9, 9, 9 }, hi[3] = { -9, -9, -9 };
@@ -184,6 +186,7 @@ void con3d_picture(const SDL_Surface* face, const SDL_Surface* fold) {
 	F(void, glDeleteTextures, (GLsizei, const GLuint*)) \
 	F(void, glBindTexture, (GLenum, GLuint)) \
 	F(void, glTexImage2D, (GLenum, GLint, GLint, GLsizei, GLsizei, GLint, GLenum, GLenum, const void*)) \
+	F(void, glTexSubImage2D, (GLenum, GLint, GLint, GLint, GLsizei, GLsizei, GLenum, GLenum, const void*)) \
 	F(void, glTexParameteri, (GLenum, GLenum, GLint)) \
 	F(void, glGenerateMipmap, (GLenum)) \
 	F(void, glGenFramebuffers, (GLsizei, GLuint*)) \
@@ -228,6 +231,8 @@ static struct {
 	int w, h, samples;
 	GLuint buf[CON_COUNT][2], pic[CON_COUNT][MAX_PICTURES];
 	bool up[CON_COUNT], warm[CON_COUNT];
+	int sent[CON_COUNT]; /* how many of its pictures the GPU has so far, */
+	int part[CON_COUNT]; /* and how many parts of the next one */
 	GLuint face, fold, quad;
 } g;
 static double lastMs;
@@ -295,7 +300,7 @@ void con3d_read(int kind) {
 	if (!readLock) readLock = SDL_CreateMutex();
 	SDL_LockMutex(readLock);
 	Model* m = &models[kind];
-	if (m->given && !g.up[kind]) free_model(m); /* (given to a context that's gone) */
+	if (m->given && !g.up[kind] && !g.sent[kind]) free_model(m); /* (given to a context that's gone) */
 	if (!m->read && !m->failed) {
 		Uint64 t = SDL_GetPerformanceCounter();
 		if (kind == CON_XBOX && !loftPx && !g.loft) read_loft();
@@ -532,6 +537,7 @@ static GLuint surface_texture(int unit, SDL_Surface* s, bool mips, bool repeat) 
 	return id;
 }
 
+static void bind(int unit, GLuint id);
 static bool make(SDL_Renderer* ren) {
 	if (g.ren != ren) memset(&g, 0, sizeof g), g.ren = ren, pictureNew = true;
 	if (g.ready || g.unusable) return g.ready;
@@ -608,22 +614,95 @@ static bool scene(int w, int h) {
 	return ok;
 }
 
-static bool upload(int kind) {
-	if (g.up[kind]) return true;
-	con3d_read(kind);
+/* A picture in PICTURE_PARTS strips, then its smaller copies: 20 ms at once on the
+ * Duo, longer than a frame. True: all of it is there */
+#define PICTURE_PARTS 6
+static bool picture_part(GLuint* id, SDL_Surface* s, int part) {
+	if (s->format->format != SDL_PIXELFORMAT_RGBA32 || s->pitch != s->w * 4) return *id = surface_texture(U_BASE, s, true, true), true;
+	if (!part) *id = texture(U_BASE, s->w, s->h, NULL, false, true);
+	bind(U_BASE, *id);
+	if (part == PICTURE_PARTS) {
+		gl.glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR), gl.glGenerateMipmap(GL_TEXTURE_2D);
+		return true;
+	}
+	int y = s->h * part / PICTURE_PARTS, end = s->h * (part + 1) / PICTURE_PARTS;
+	gl.glTexSubImage2D(GL_TEXTURE_2D, 0, 0, y, s->w, end - y, GL_RGBA, GL_UNSIGNED_BYTE, (const Uint8*) s->pixels + y * s->pitch);
+	return false;
+}
+
+/* a part of one of its pictures given to the GPU, or its shape once those are there; true: that was all */
+static bool upload_step(int kind) {
 	Model* m = &models[kind];
-	if (!m->read) return false;
-	Uint64 t = SDL_GetPerformanceCounter();
-	for (int i = 0; i < m->pictures; ++i) {
-		g.pic[kind][i] = surface_texture(U_BASE, m->picture[i], true, true);
+	if (g.up[kind]) return true;
+	int i = g.sent[kind];
+	if (i < m->pictures) {
+		if (!picture_part(&g.pic[kind][i], m->picture[i], g.part[kind]++)) return false;
+		g.part[kind] = 0;
+		SDL_FreeSurface(m->picture[i]), m->picture[i] = NULL;
+		m->given = true;
+		++g.sent[kind];
+		return false;
 	}
 	if (kind == CON_XBOX && loftPx) g.loft = texture(U_ROOM, LOFT_W, LOFT_H * LOFT_N, loftPx, false, true), free(loftPx), loftPx = NULL;
 	gl.glGenBuffers(2, g.buf[kind]);
 	gl.glBindBuffer(GL_ARRAY_BUFFER, g.buf[kind][0]), gl.glBufferData(GL_ARRAY_BUFFER, (GLsizeiptr) (m->corners * sizeof(Corner)), m->corner, GL_STATIC_DRAW);
 	gl.glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, g.buf[kind][1]), gl.glBufferData(GL_ELEMENT_ARRAY_BUFFER, (GLsizeiptr) (m->indices * sizeof(Uint16)), m->index, GL_STATIC_DRAW);
-	g.up[kind] = true;
+	return g.up[kind] = true;
+}
+
+static bool upload(int kind) {
+	if (g.up[kind]) return true;
+	con3d_read(kind);
+	if (!models[kind].read) return false;
+	Uint64 t = SDL_GetPerformanceCounter();
+	while (!upload_step(kind)) {
+	}
 	fprintf(stderr, "console: %d given to the GPU in %.0f ms\n", kind, (double) (SDL_GetPerformanceCounter() - t) * 1000. / (double) SDL_GetPerformanceFrequency());
 	return true;
+}
+
+/* ---- got ready a little at a time (#269): read on a thread, then a step a frame */
+static unsigned wanted;
+static SDL_Thread* ahead;
+static SDL_atomic_t aheadDone;
+static int read_ahead(void* kind) {
+	con3d_read((int) (intptr_t) kind);
+	SDL_AtomicSet(&aheadDone, 1);
+	return 0;
+}
+static void ahead_end(void) {
+	if (ahead) SDL_WaitThread(ahead, NULL), ahead = NULL;
+}
+/* hurry: as many steps as a part of a frame has room for (nothing is there yet that would stand still) */
+static bool ready_step(int kind, bool hurry) {
+	if (g.up[kind]) return true;
+	if (ahead) {
+		if (!SDL_AtomicGet(&aheadDone)) return false;
+		ahead_end();
+	}
+	Model* m = &models[kind];
+	if (m->failed) return false;
+	if (!m->read || (m->given && !g.sent[kind])) {
+		if (!readLock) readLock = SDL_CreateMutex();
+		SDL_AtomicSet(&aheadDone, 0);
+		ahead = SDL_CreateThread(read_ahead, "console", (void*) (intptr_t) kind);
+		if (!ahead) con3d_read(kind);
+		return false;
+	}
+	static double most;
+	if (!g.sent[kind] && !g.part[kind]) most = 0;
+	Uint64 t = SDL_GetPerformanceCounter();
+	bool all = upload_step(kind);
+	while (!all && hurry && (double) (SDL_GetPerformanceCounter() - t) < 0.008 * (double) SDL_GetPerformanceFrequency()) all = upload_step(kind);
+	most = SDL_max(most, (double) (SDL_GetPerformanceCounter() - t) * 1000. / (double) SDL_GetPerformanceFrequency());
+	if (all) fprintf(stderr, "console: %d given to the GPU in steps, %.0f ms the longest\n", kind, most);
+	return all;
+}
+void con3d_want(unsigned kinds) {
+	wanted = kinds;
+}
+bool con3d_ready(int kind) {
+	return kind >= 0 && kind < CON_COUNT && g.up[kind];
 }
 
 /* ---- matrices, column by column ---- */
@@ -667,6 +746,14 @@ static Mat look_at(const float eye[3], const float at[3], float right[3], float 
 	return mul(r, move(-eye[0], -eye[1], -eye[2]));
 }
 
+/* The flap over the Super Nintendo's slot: shut (flat, 0) with no cartridge at it, pushed down and back
+ * by one going in, up again as it comes out (a spring's): only where the cartridge is says how far.
+ * (Its foot is 0.32 under the flap when it's home; it meets it a little in front of the hinge.) */
+#define FLAP_FOOT 0.32f
+static float flap_down(const Con3DPose* p) {
+	float in = p->cart ? FLAP_FOOT - p->cartUp : 0;
+	return in <= 0 ? 0 : SDL_min(atan2f(in, 0.045f) * 1.09f, (float) M_PI / 2);
+}
 static Mat part_in(const Model* m, int part, const Con3DPose* p) {
 	const float* v = m->part[part].pivot;
 	float x = v[0], y = v[1] - p->sink, z = v[2];
@@ -679,6 +766,7 @@ static Mat part_in(const Model* m, int part, const Con3DPose* p) {
 		static const float bar[2] = { 0.1f, 0.12f };
 		return mul(mul(move(0, bar[0] - p->sink - p->open, bar[1]), turn(0, p->openTilt)), move(x, v[1] - bar[0], z - bar[1]));
 	}
+	if (part == m->flap) return mul(move(x, y, z), turn(0, flap_down(p) - (float) M_PI / 2)); /* (it hangs down as it's read) */
 	if (part == m->cart) return move(x, y + p->cartUp, z);
 	return move(x, y, z);
 }
@@ -831,11 +919,15 @@ static void draw_scene(const Con3DPose* p, float aspect) {
 		soft_light(&view, wall, con3dBelow[p->kind], p->behind, p->exposure);
 	}
 	gl.glDisable(GL_DEPTH_TEST);
-	const float* c = m->lightTop;
+	/* (round with the console; one on its front gone as that turns away) */
+	const float *l = m->lightTop, sn = sinf(p->turn), cs = cosf(p->turn), c[3] = { l[0] * cs + l[2] * sn, l[1], l[2] * cs - l[0] * sn };
+	bool front = p->kind == CON_XBOX || p->kind == CON_SNES_US;
+	float out[2] = { p->eye[0] - c[0], p->eye[2] - c[2] }, seen = (sn * out[0] + cs * out[1]) / SDL_max(0.01f, sqrtf(out[0] * out[0] + out[1] * out[1])) * 4;
+	float halo = p->halo * (front && p->turn != 0 ? SDL_clamp(seen, 0.f, 1.f) : 1);
 	float ring[4][3];
 	for (int i = 0; i < 4; ++i)
 		for (int k = 0; k < 3; ++k) ring[i][k] = c[k] - (k == 1 ? p->sink : 0) + under[3] * ((i & 1 ? 1.f : -1.f) * right[k] + (i & 2 ? 1.f : -1.f) * up[k]);
-	soft_light(&view, ring, p->kind == CON_PLAYSTATION ? con3dLight[p->kind] : con3dGlow[p->kind], p->halo, p->exposure);
+	soft_light(&view, ring, p->kind == CON_PLAYSTATION ? con3dLight[p->kind] : con3dGlow[p->kind], halo, p->exposure);
 }
 
 bool con3d_can(SDL_Renderer* ren) {
@@ -866,7 +958,7 @@ bool con3d_draw(SDL_Renderer* ren, SDL_Rect dst, const Con3DPose* p) {
 	GLboolean blends = gl.glIsEnabled(GL_BLEND), cuts = gl.glIsEnabled(GL_SCISSOR_TEST);
 	gl.glDisable(GL_SCISSOR_TEST);
 
-	bool ok = make(ren) && upload(p->kind) && scene(dst.w, dst.h);
+	bool made = make(ren), ok = made && (p->wait ? ready_step(p->kind, true) : upload(p->kind)) && scene(dst.w, dst.h);
 	if (ok && pictureNew) {
 		if (g.face) gl.glDeleteTextures(1, &g.face);
 		if (g.fold) gl.glDeleteTextures(1, &g.fold);
@@ -913,6 +1005,9 @@ bool con3d_draw(SDL_Renderer* ren, SDL_Rect dst, const Con3DPose* p) {
 		gl.glUniform4fv(g.show.surface, 1, cut);
 		gl.glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
 		gl.glDisableVertexAttribArray(A_POS);
+		/* (the other consoles wanted, one step of one of them) */
+		for (int k = 0, step = p->wait; step && k < CON_COUNT; ++k)
+			if ((wanted >> k & 1) && !g.up[k] && !models[k].failed) ready_step(k, false), step = 0;
 	}
 	gl.glDepthMask(GL_TRUE), gl.glDisable(GL_DEPTH_TEST);
 	gl.glBindFramebuffer(GL_FRAMEBUFFER, (GLuint) fb);
@@ -941,6 +1036,7 @@ void con3d_drop(void) {
 }
 
 void con3d_keep(int kind) {
+	ahead_end();
 	if (readLock) SDL_LockMutex(readLock);
 	for (int k = 0; k < CON_COUNT; ++k) {
 		Model* m = &models[k];
@@ -951,7 +1047,11 @@ void con3d_keep(int kind) {
 			continue;
 		}
 		if (g.ready && k == CON_XBOX && g.loft) gl.glDeleteTextures(1, &g.loft), g.loft = 0;
-		if (g.ready && g.up[k]) gl.glDeleteTextures(m->pictures, g.pic[k]), gl.glDeleteBuffers(2, g.buf[k]), g.up[k] = false;
+		if (g.ready && (g.up[k] || g.sent[k] || g.part[k])) {
+			gl.glDeleteTextures(g.sent[k] + (g.part[k] > 0), g.pic[k]);
+			if (g.up[k]) gl.glDeleteBuffers(2, g.buf[k]);
+			g.up[k] = false, g.sent[k] = g.part[k] = 0;
+		}
 		free_model(m);
 	}
 	if (readLock) SDL_UnlockMutex(readLock);

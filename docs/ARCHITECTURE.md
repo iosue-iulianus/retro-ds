@@ -563,6 +563,9 @@ its RAM, its stick): they are about the core, not about a second screen.
 - `consoles.c`: the consoles whose games the list has (#194,
   `docs/MENUS.md`, The game list's tabs): each one's color, its logo at the
   top left (`tools/make_brand.py --consoles`), and the tabs the games make.
+- `conmenu.c`, `conlogo.c`: the console menu (#269, `docs/MENUS.md`, The
+  console menu): its tiles, the console turned by a finger (posed by
+  `console_pose.c`), and the consoles' logos, fetched once and kept.
 - `gamepic.c`: each game's printed disc or cartridge label (#267,
   `docs/MENUS.md`): the table that comes with RetroDS, the one fetch, the
   label cut out (`build/host/gamepic-check`).

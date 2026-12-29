@@ -443,6 +443,9 @@ def main():
         # and frame times stay the real frame's, to hold against the PC's and against earlier runs)
         if not any(s.split("=", 1)[0] == "run_ahead" for s in a.set):
             args.append("--run_ahead=0")
+        # (open_on: a run starts in the game list, as look's; the console menu's own say open_on=consoles, #269)
+        if not any(s.split("=", 1)[0] == "open_on" for s in a.set):
+            args.append("--open_on=games")
         for s in a.set:
             if s == "run_ahead=default":
                 continue   # (the app's own default: 2 frames on the Duo, #188)

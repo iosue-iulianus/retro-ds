@@ -15,6 +15,7 @@
 #pragma GCC diagnostic pop
 
 #include <SDL.h>
+#include <math.h>
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -116,4 +117,30 @@ SDL_Surface* image_load_mem(const unsigned char* data, size_t size) {
 	}
 	stbi_image_free(px);
 	return s;
+}
+
+/* A part of an RGBA32 picture at another size (the caller frees), for one made smaller */
+SDL_Surface* image_scaled(const SDL_Surface* s, SDL_Rect from, int w, int h) {
+	SDL_Surface* o = SDL_CreateRGBSurfaceWithFormat(0, w, h, 32, SDL_PIXELFORMAT_RGBA32);
+	if (!o) return NULL;
+	/* (each pixel the mean of what's under it: these are made smaller; never past the picture) */
+	for (int y = 0; y < h; ++y) {
+		float fy0 = from.y + (float) from.h * y / h, fy1 = from.y + (float) from.h * (y + 1) / h;
+		int sy0 = SDL_clamp((int) fy0, 0, s->h - 1), sy1 = SDL_clamp((int) ceilf(fy1) - 1, sy0, s->h - 1);
+		for (int x = 0; x < w; ++x) {
+			float fx0 = from.x + (float) from.w * x / w, fx1 = from.x + (float) from.w * (x + 1) / w;
+			int sx0 = SDL_clamp((int) fx0, 0, s->w - 1), sx1 = SDL_clamp((int) ceilf(fx1) - 1, sx0, s->w - 1);
+			unsigned c[4] = { 0 }, n = 0;
+			for (int yy = sy0; yy <= sy1; ++yy)
+				for (int xx = sx0; xx <= sx1; ++xx) {
+					Uint32 p = ((const Uint32*) ((const Uint8*) s->pixels + yy * s->pitch))[xx];
+					unsigned a = p >> 24;
+					c[0] += (p & 255) * a, c[1] += (p >> 8 & 255) * a, c[2] += (p >> 16 & 255) * a, c[3] += a, ++n;
+				}
+			unsigned a = c[3] / n;
+			Uint32 v = a ? c[0] / c[3] | c[1] / c[3] << 8 | c[2] / c[3] << 16 | a << 24 : 0;
+			((Uint32*) ((Uint8*) o->pixels + y * o->pitch))[x] = v;
+		}
+	}
+	return o;
 }

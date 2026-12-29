@@ -290,6 +290,46 @@ the others keeps it, red too: only then is `accent` in `states/prefs.cfg`.
 NFL 2K5's list tile and page are RetroDX's green with a color chosen too
 (#128). No text says "RetroDC": players would look for another app.
 
+## The console menu
+
+(#269; the owner's picks, Dec 28, 2026, 1A, 2B, 3A, 4A, from pictures the app
+drew. `conmenu.c`: which console is chosen, how it turns, its drawing;
+`conlogo.c`: the logos; `library.c`: the dock, the way in and out.)
+
+The floor above the game list: the consoles there are games for. With games
+for one console only there's no menu, and B in the list quits.
+
+- **RetroDS opens on it,** the console used last chosen (the one the list was
+  on), so A goes straight into its games. Look and Feel > Menus > **RetroDS
+  opens on** (`open_on`): Consoles, or Games, the list on the tab used last.
+  After the first start's setup it comes behind the band. Never after a game:
+  closing one goes to the list, and a frontend's game never shows either.
+- **The list's screen:** a tile for each console, as large as the grid's, two to
+  a row, in the middle; the chosen one a key in the menus' color (Automatic:
+  its console's own). Super Nintendo and PlayStation each have one, also while
+  they share a tab. The dock has no list / grid button here.
+- **The other screen:** the console in 3D on black in both themes, lit and
+  turning slowly (clockwise from above, once round in 15 seconds), its name and how many games at the
+  bottom left; NFL 2K5's says it plays in RetroDX. **A finger turns it,** its
+  front staying under the finger, tips it a little up and down, and it carries on
+  and slows down as the lists do (Scrolling), then turns by itself the way it was
+  flicked. **Two fingers zoom in,** up to 2.4 times, the words out of the way;
+  let go, zoom and tilt drift back. A console is got ready a step a frame
+  (`con3d_want`), and comes out of the dark once it's there. A device that can't
+  draw it (no OpenGL ES 2) has the console's logo there.
+- **A, or a tap on a tile, goes in:** the console's tab, on the game chosen there
+  last if it's that console's, else its first. **B in the list comes up,** or the
+  dock's third round button. The tile grows into the list and the console comes at
+  the player as the game's art comes in; up is the same, the other way (0.4 s; a
+  button pressed meanwhile counts at once). B here quits.
+- Settings, Help and an update open over it as over the list.
+- **The logos** come from Wikimedia Commons, asked for once by each device and
+  kept in `RetroDS/art/consoles/` (none come with RetroDS): only those of the
+  consoles there are games for, only where there's a menu. Until one is there,
+  the console's name. One that isn't there any more is asked for again by the
+  next version; no answer, when RetroDS next starts. Integrations > LaunchBox >
+  Disc and cartridge art turns these downloads off too.
+
 ## The game list's Settings
 
 START on the game list, or the dock's pill. The first page is seven tiles
@@ -311,7 +351,7 @@ The pages:
 | Category | Rows |
 |---|---|
 | **In-Game** | Save on quit, Auto-load, Shader, Pattern strength, Overlays, Overlay style, Bezel logo |
-| **Look and Feel** (App Appearance until #90) | in groups: **Theme** (Light/dark mode, Color), **Menus** (Menu hint, Pause menu, Game names (list view), Game start animation, Easter Eggs, Haptics), **Library Art** (Top screen art, Game list art tiles, Save-state picture), **Library Logos** (Game logo position, Game logo size, Game logo bounce, RetroDS logo (On or Off: always at the top left), RetroDS logo size (Large, Medium, Small)), **Achievements** (Banner style, Banner position, Achievements page; #84) |
+| **Look and Feel** (App Appearance until #90) | in groups: **Theme** (Light/dark mode, Color), **Menus** (RetroDS opens on, Menu hint, Pause menu, Game names (list view), Game start animation, Easter Eggs, Haptics), **Library Art** (Top screen art, Game list art tiles, Save-state picture), **Library Logos** (Game logo position, Game logo size, Game logo bounce, RetroDS logo (On or Off: always at the top left), RetroDS logo size (Large, Medium, Small)), **Achievements** (Banner style, Banner position, Achievements page; #84) |
 | **Dual Screens** | Game screen, Game screen scale, Second screen scale, Gap between screens (Automatic names the device's own where it's known: "Automatic (Duo: 25 mm)", "Automatic (Thor: 20 mm)"), Match display rate |
 | **Controls** | Left stick as D-pad, Map Buttons (the controller mapper, under it: the owner, Dec 18, 2026), the twelve button rows, Turbo speed, Hotkeys (Map Buttons and Hotkeys pages of their own, below) |
 | **Speed and Sound** | Video clips and Clip frame rate (Android), Show FPS, Frame buffer, Run-ahead, Rewind, Rewind length, Fast forward, Sound delay, Performance |
@@ -555,7 +595,8 @@ logo staying where the list has it. The start: the game's logo glides to the
 middle and becomes the console; on a disc console the open button is pressed,
 the lid opens, the disc goes in, the lid shuts, a moment, the power button,
 the light and the glow (the wipe from 3.2 s); on the Super Nintendo the
-cartridge goes in and the power switch slides (2.2 s). The band then comes in
+cartridge pushes the flap over the slot down as it goes in (it springs shut as
+one comes out) and the power switch slides (2.2 s). The band then comes in
 from the left in the console's color. Closing: the band back over the lit
 console, power off, the open or eject button (the Super Nintendo's a lever,
 turning on a bar at its top), the disc or cartridge out by the top, and the

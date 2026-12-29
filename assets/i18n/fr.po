@@ -4419,3 +4419,18 @@ msgstr "L'écran des armes, toujours visible : touchez une arme pour la prendre,
 
 msgid "In a level, your bananas, KONG letters, animal tokens, lives and the bonus rooms found; on the map, the world's levels and the bonus rooms still to find."
 msgstr "Dans un niveau, vos bananes, les lettres KONG, les jetons d'animaux, les vies et les salles bonus trouvées ; sur la carte, les niveaux du monde et les salles bonus encore à trouver."
+
+#: src/library.c (the console menu, #269)
+msgid "Consoles"
+msgstr "Consoles"
+
+msgid "RetroDS opens on"
+msgstr "RetroDS s'ouvre sur"
+
+msgid "Consoles: the one used last, A goes into its games. Games: the list, on the tab used last."
+msgstr "Consoles : la dernière utilisée, A ouvre ses jeux. Jeux : la liste, sur le dernier onglet utilisé."
+
+msgid "%d game, plays in RetroDX"
+msgid_plural "%d games, play in RetroDX"
+msgstr[0] "%d jeu, se joue dans RetroDX"
+msgstr[1] "%d jeux, se jouent dans RetroDX"

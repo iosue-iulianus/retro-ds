@@ -103,7 +103,7 @@ SHORT_CASES = ["ff6-touch-outside-battle",    # touches reach a game's second sc
 TOOLS = {
     "tools/update_mock.py": ["app-update-*"],                    # checks_app.py's updver
     "tools/dc_disc.py": ["app-list-discs-*", "app-sgdb-no-answer", "dc-set-*", "dc-re2*"],   # look.py's fill_discs
-    "tools/list_games.py": ["app-tabs-*"],   # look.py's list_games
+    "tools/list_games.py": ["app-tabs-*", "app-consoles-*"],   # look.py's list_games
     "tools/gamepic_check.c": ["app-disc-pictures"], "tools/con3d_check.c": ["app-console-start", "app-console-xbox-start"],
     "tools/make_launchbox.py": ["app-disc-pictures"], "tools/make_consoles.py": ["app-console-*", "app-blow*"], "assets/launchbox.table": ["app-disc-pictures"], 
     **{"assets/consoles/" + f: ["app-console-*"] for f in ("CREDITS.md", "dreamcast.con", "light.con", "loft.con", "playstation.con", "super-nintendo-us.con", "xbox-prototype.con")},
@@ -193,7 +193,7 @@ EVERY = [
 # the short set (#215). Named one by one (#99): a new file goes on a game's
 # OWN list, here or on NO_EFFECT, or tools/suite_check.py warns.
 SHARED = ["Makefile",
-          "src/bezel.[ch]", "src/bezel_logo.c", "src/blow.[ch]", "src/brand.h", "src/brand_data.c", "src/cheats.[ch]", "src/clip.[ch]", "src/clocks.[ch]", "src/con3d.[ch]", "src/con3d_data.[ch]", "src/console_launch.[ch]", "src/console_pose.[ch]", "src/consoles.[ch]", "src/crt.[ch]", "src/crt_data.c",
+          "src/bezel.[ch]", "src/bezel_logo.c", "src/blow.[ch]", "src/brand.h", "src/brand_data.c", "src/cheats.[ch]", "src/clip.[ch]", "src/clocks.[ch]", "src/con3d.[ch]", "src/con3d_data.[ch]", "src/console_launch.[ch]", "src/console_pose.[ch]", "src/consoles.[ch]", "src/conlogo.[ch]", "src/conmenu.[ch]", "src/crt.[ch]", "src/crt_data.c",
           "src/cocoon.[ch]", "src/config.[ch]", "src/dumps_data.h", "src/esde.[ch]", "src/folderpick.[ch]", "src/page.[ch]", "src/scroll.[ch]", "src/gamepage.[ch]", "src/gamepic.[ch]", "src/gamesettings.[ch]", "src/font.[ch]",
           "src/fonts_data.[ch]", "src/game.[ch]", "src/pause_menu.h", "src/game_screens.h", "src/audiorate.[ch]", "src/haptics.[ch]", "src/hotkeys.[ch]", "src/http.[ch]", "src/i18n.[ch]", "src/i18n_data.[ch]",
           "src/icons.h", "src/icons_data.c", "src/image.c", "src/library.[ch]", "src/logo.[ch]", "src/main.c",
@@ -209,7 +209,7 @@ SHARED = ["Makefile",
 # and the check itself. A pull request runs the theme check only when one of
 # these changed (scripts/pr-check.sh, #96); --full and a release always.
 UI = ["src/ui.[ch]", "src/library.c", "src/modules.[ch]", "src/game.c", "src/pause_menu.[ch]", "src/game_screens.h", "src/game_smw.c", "src/config.[ch]", "src/ra.[ch]",
-      "src/sgdb_ui.c", "src/retrodx.c", "src/folderpick.c", "src/page.[ch]", "src/discpick.[ch]", "src/scroll.[ch]", "src/gamepage.[ch]", "src/gamesettings.c", "src/mapper.c", "src/hotkeys.c", "src/update.c", "src/main.c", "src/wipe.[ch]",
+      "src/sgdb_ui.c", "src/retrodx.c", "src/folderpick.c", "src/page.[ch]", "src/discpick.[ch]", "src/scroll.[ch]", "src/conmenu.[ch]", "src/conlogo.[ch]", "src/gamepage.[ch]", "src/gamesettings.c", "src/mapper.c", "src/hotkeys.c", "src/update.c", "src/main.c", "src/wipe.[ch]",
       "src/font.[ch]", "src/textfont.[ch]", "src/fonts_data.[ch]", "src/icons.h", "src/icons_data.c", "src/brand.h", "src/brand_data.c",
       "src/menus.h", "src/menus_data.c", "src/menus_ra_data.c", "assets/menus/*", "tools/embed_menus.py",
       "src/i18n.[ch]", "src/i18n_data.[ch]", "assets/fonts/*", "assets/icons/*", "assets/i18n/*",

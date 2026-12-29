@@ -54,6 +54,13 @@ msgid_plural "%d files checked"
 msgstr[0] ""
 msgstr[1] ""
 
+#: src/conmenu.c
+#, c-format
+msgid "%d game"
+msgid_plural "%d games"
+msgstr[0] ""
+msgstr[1] ""
+
 #: src/library.c
 #, c-format
 msgid "%d game found"
@@ -65,6 +72,13 @@ msgstr[1] ""
 #, c-format
 msgid "%d game found."
 msgid_plural "%d games found."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/conmenu.c
+#, c-format
+msgid "%d game, plays in RetroDX"
+msgid_plural "%d games, play in RetroDX"
 msgstr[0] ""
 msgstr[1] ""
 
@@ -1221,6 +1235,14 @@ msgstr ""
 msgid "Console"
 msgstr ""
 
+#: src/config.c src/library.c
+msgid "Consoles"
+msgstr ""
+
+#: src/config.c
+msgid "Consoles: the one used last, A goes into its games. Games: the list, on the tab used last."
+msgstr ""
+
 #: src/library.c
 msgid "Continue"
 msgstr ""
@@ -1858,6 +1880,10 @@ msgstr ""
 
 #: src/config.c
 msgid "Game start animation"
+msgstr ""
+
+#: src/config.c src/library.c
+msgid "Games"
 msgstr ""
 
 #: src/config.c
@@ -3476,6 +3502,10 @@ msgstr ""
 msgid "RetroDS looks for a new version when the game list opens, and installs it from Settings > System > Updates. Your saves and states stay through an update."
 msgstr ""
 
+#: src/config.c
+msgid "RetroDS opens on"
+msgstr ""
+
 #: src/library.c
 msgid "RetroDS picked the bottom screen for the game: its picture is biggest there. The second screen goes on the other one."
 msgstr ""
@@ -4656,7 +4686,7 @@ msgid "The picture of where you left off, in the corner of the art."
 msgstr ""
 
 #: src/config.c
-msgid "The printed disc or cartridge label of each of your games, for its start animation. From the LaunchBox Games Database: each is downloaded once and kept."
+msgid "The printed disc or cartridge label of each of your games, for its start animation, from the LaunchBox Games Database, and the consoles' logos, from Wikimedia Commons. Each is downloaded once and kept."
 msgstr ""
 
 #: src/library.c
