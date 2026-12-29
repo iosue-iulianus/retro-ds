@@ -1630,6 +1630,7 @@ static bool state_load(const char* path) {
 	stateLoadKind = emu_state_file_kind(&emu, path, &fromRetrods);
 	stateWhy[0] = 0;
 	int discWas = discIn;
+	bool cardKept = false;
 	if (frameCount > 0 && emu.sys && emu.sys->id == SYS_DC && file_exists(path)) {
 		/* (the state brings the VMU card back as it was then, and the
 		 * game's next save writes that over the file: the card as it is
@@ -1638,7 +1639,7 @@ static bool state_load(const char* path) {
 		snprintf(card, sizeof(card), "%s", gp.sav);
 		if ((slash = strrchr(card, '/')) && disc_dc_card(romPath, name, sizeof(name))) {
 			snprintf(slash + 1, sizeof(card) - (size_t) (slash + 1 - card), "%s", name);
-			discset_keep_card(cfg, card, emu.gameCode, cardDate);
+			cardKept = discset_keep_card(cfg, card, emu.gameCode, cardDate);
 		}
 	}
 	bool ok = disc_for_state(path) && emu_state_load_file(&emu, path);
@@ -1650,6 +1651,7 @@ static bool state_load(const char* path) {
 	}
 	stateWarned = false;
 	if (ok && !stateNoCheck) state_rom_check(path);
+	if (ok && cardKept && !stateWarned) ui_osd_long("The VMU card from before is kept in VMU Manager, Backups."), stateWarned = true;
 	if (ok) {
 		/* (saved by RetroArch over one of RetroDS's: the progress kept with
 		 * that one is another moment's, so achievements start over) */

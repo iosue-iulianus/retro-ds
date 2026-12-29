@@ -314,6 +314,9 @@ static void test_records(void) {
 	check("remember a card", vmusync_remember(recs, "MK51117-1", h1, 1797718500));
 	check("remember another", vmusync_remember(recs, "T1204N-1", h2, 1797718600));
 	check("remember the first again (updated, not added)", vmusync_remember(recs, "MK51117-1", h2, 1797718700) && recs->count == 2);
+	vmusync_remember(recs, "MK51052-1", h1, 1);
+	vmusync_forget(recs, "MK51052-1");
+	check("a card forgotten, the others kept", recs->count == 2 && !vmusync_last(recs, "MK51052-1") && vmusync_last(recs, "T1204N-1"));
 	check("a card named with a slash is refused", !vmusync_remember(recs, "../x", h1, 0));
 	check("the records written", vmusync_records_save(recs, path));
 	check("no temporary file left", access("records.txt.new", F_OK) != 0);
@@ -355,8 +358,30 @@ static void test_backups(void) {
 	check("two in one second: the second a second on", vmusync_backup(dir, "MK51117-1", "vmupro", c, sizeof(c), t0 + 360, VMUSYNC_KEEP)
 	                                                  && count_files(folder, "20261219-222101-vmupro.vmu") == 5);
 	check("a card named with a slash is refused", !vmusync_backup(dir, "../MK51117-1", "duo", c, sizeof(c), t0, VMUSYNC_KEEP));
+	/* the clock set back: what was just made is never the one dropped (it sorts first) */
+	c[0] = 0x77;
+	check("a backup made with the clock two days behind", vmusync_backup(dir, "MK51117-1", "duo-sync", c, sizeof(c), t0 - 172800, VMUSYNC_KEEP));
+	check("it's there, and still five", count_files(folder, "20261217-221500-duo-sync.vmu") == 5);
+	check("the oldest of the others went", count_files(folder, "20261219-221700-vmupro.vmu") < 0);
+	/* those before a state are counted apart (#207) */
+	for (int i = 0; i < 7; ++i) vmusync_backup(dir, "MK51117-1", VMUSYNC_STATE, c, sizeof(c), t0 + 3600 + i, VMUSYNC_KEEP);
+	check("seven states loaded: five of theirs kept, the sync's five too", count_files(folder, "20261219-222000-duo.vmu") == 10);
+	vmusync_backup(dir, "MK51117-2", "vmupro-sync", c, sizeof(c), t0 + 7200, VMUSYNC_KEEP);
+	snprintf(path, sizeof(path), "%s/notes.vmu", folder);
+	FILE* f = fopen(path, "w");
+	fclose(f);
+	static VmuBackup b2[40];
+	int n = vmusync_backups(dir, "MK51117", b2, 40);
+	check("the game's backups, all its channels', without a file that isn't one", n == 11);
+	check("the newest first: channel 2's", b2[0].channel == 2 && b2[0].when == t0 + 7200 && !strcmp(b2[0].kind, "vmupro-sync"));
+	check("then a state's", b2[1].channel == 1 && b2[1].when == t0 + 3606 && !strcmp(b2[1].kind, VMUSYNC_STATE));
+	check("the oldest last", b2[10].when == t0 - 172800 && !strcmp(b2[10].kind, "duo-sync"));
+	check("only as many as asked for", vmusync_backups(dir, "MK51117", b2, 3) <= 3);
+	check("a game with none", vmusync_backups(dir, "MK51052", b2, 40) == 0);
+	remove(path);
+	snprintf(folder, sizeof(folder), "%s/T1204N-1", dir);
 	check("each card its own folder", vmusync_backup(dir, "T1204N-1", "vmupro", c, sizeof(c), t0, VMUSYNC_KEEP)
-	                                    && count_files(folder, NULL) == 5);
+	                                    && count_files(folder, NULL) == 1);
 }
 
 /* the VMU Pro app's side, on the PC: POSIX's files for the firmware's */

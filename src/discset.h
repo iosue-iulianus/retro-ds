@@ -95,7 +95,8 @@ bool discset_continue(const Config* cfg, const char* path, char* state, size_t n
 bool discset_played(const Config* cfg, const char* path, time_t* when);
 
 /* A game's VMU card copied to the sync's backups before a state's takes
- * its place (DC-20), unless a copy is there. date: the disc's (disc_dc_date) */
-void discset_keep_card(const Config* cfg, const char* cardPath, const char* product, const char* date);
+ * its place (DC-20), unless a copy is there. date: the disc's (disc_dc_date).
+ * True: a copy was made */
+bool discset_keep_card(const Config* cfg, const char* cardPath, const char* product, const char* date);
 
 #endif
