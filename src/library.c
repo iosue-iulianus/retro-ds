@@ -3691,7 +3691,7 @@ static void updates_open(bool notice) {
  * there's one; Map Buttons and Hotkeys; Performance, where RetroDS can set
  * the clock governors (clocks.c); Updates. Android: Folders, Updates
  * (RetroAchievements' sign-in is on Integrations since #90). */
-#define SETTINGS_MAX 8
+#define SETTINGS_MAX 12 /* (System has 8 rows at most, settings_rows: room to spare, #290) */
 static int nRows = 1; /* rows shown (Back is row nRows) */
 /* (Hotkeys shares Map Buttons' line: the right half of it, under one text) */
 enum { ROW_MAP, ROW_HOTKEYS, ROW_UPDATES, ROW_FOLDERS, ROW_PERF, ROW_STATES, ROW_STATES_DIR, ROW_RESET, ROW_DELCFG, ROW_ROTATION, ROW_LANGUAGE, ROW_BUG, ROW_SETUP };
@@ -3860,7 +3860,7 @@ static void set_notes(int scr, SDL_Rect panel, SDL_Rect back, const char* t1, SD
  * side, then the OS's integration), a little room, Reset | Delete side by side. A row that shares the
  * one before's slot is its second half. */
 static bool row_second(int i) {
-	return i > 0 && ((rowKind[i] == ROW_STATES_DIR && rowKind[i - 1] == ROW_STATES) || (rowKind[i] == ROW_DELCFG && rowKind[i - 1] == ROW_RESET));
+	return i > 0 && i < nRows && ((rowKind[i] == ROW_STATES_DIR && rowKind[i - 1] == ROW_STATES) || (rowKind[i] == ROW_DELCFG && rowKind[i - 1] == ROW_RESET));
 }
 static int row_slot(int i) { /* i == nRows: Back's */
 	int slot = -1;
