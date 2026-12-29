@@ -590,7 +590,9 @@ The menus as they are today are `docs/MENUS.md`; this is why.
   and store/cache it"). On by default, a switch in Integrations. The list of
   which is whose comes with RetroDS. Kept in `RetroDS/art/<system>/`, not
   `states/`: "only the pictures for actual states should be stored in
-  states" (Dec 28; the older art follows). An exception to "everything on the
+  states" (Dec 28; the older art followed in 2.1, moved once by renaming, with
+  the caches and downloads to `RetroDS/cache/`; the settings and the games' own
+  files after 2.1, #271). An exception to "everything on the
   second screen comes from the game itself": a disc's printed face isn't in
   its data, and it's only on the way into the game (`wiki/Philosophy.md`, 9).
 - **Resident Evil 2 (Dreamcast) is chosen by its two real discs, and says

@@ -360,7 +360,7 @@ The pages:
 
 Library Art's and Library Logos' rows are greyed out while SteamGridDB art
 (Integrations) is off, the group saying where to switch it on; each but the key can also be set for one game on the art picker's
-Layout tab (Y on the game list), kept in `steamgriddb/<CODE>/look.cfg`.
+Layout tab (Y on the game list), kept in `art/<system>/<CODE>/look.cfg`.
 
 **Folders** (Android; the owner, Dec 13, 2026: a page in the setup's design, its rows as Settings' and the setup's, once the big buttons didn't fit with the Xbox folder): a line on what it's for, then Super Nintendo games, PlayStation games, Dreamcast games (#196: `rom_dir_dc`, as the PlayStation's row; none chosen, "Beside the Super Nintendo's": a `dreamcast` folder beside the Super Nintendo games'), Xbox games (**Beta**), Saves (a folder, or next to the games), Keep saves next to the games (with a save folder chosen), Save files (.sav or .srm, stepped) and RetroDS folder, each with its value; A on a folder opens RetroDS's folder picker (below), or Android's own without All files access. Under the rows the chosen row's note and what the last pick did; Back at the bottom left. The rows are closer together where they don't all fit above the notes (all eight on the Duo's bottom screen). The **Beta** tag is a small lit key of the player's Color beside the name (`draw_beta_tag`). The Xbox folder is a row of the settings table of its own kind, `SF_DIR` (a folder: chosen, not stepped; kept in `library.cfg` with the other folders, not in `prefs.cfg`; left out of a bug report's settings and of Reset settings).
 
@@ -434,8 +434,10 @@ RetroDS folder) is refused if it can't write there.
 
 **Reset settings to defaults** removes every key of the settings table
 from `prefs.cfg` (folders and other files untouched). **Delete per-game
-settings** deletes every `states/*.cfg` except `prefs.cfg`, `library.cfg`,
-`hotkeys.cfg` and `update.cfg`. Both ask first, as the pause menu does.
+settings** deletes every `states/*.cfg` but RetroDS's own: `prefs.cfg`,
+`library.cfg`, `hotkeys.cfg`, `update.cfg`, `surprise.cfg`, RetroDX's three
+(`retrodx*.cfg`) and an older version's `load-times.cfg` (#271; a new one goes
+on `delete_game_settings`' list). Both ask first, as the pause menu does.
 
 **Two panes** (#53's layout, the owner's, Dec 10, 2026; one page for both
 since #93): a page's groups listed on the left (a `SetPage`'s `groups`,
@@ -706,7 +708,8 @@ settings, it's used.
 (`snes`, `psx`, `dreamcast`, `xbox`), `disc.png` or a cartridge's `label.png` (the
 player's own) or the same as `.jpg` (fetched), else the game's logo on a dark
 label. In `art/`, not `states/`, so it's where a player looks (the owner, Dec
-28, 2026). Which of LaunchBox's pictures is whose comes with
+28, 2026), with the game's other art: its title logo, SteamGridDB's and the
+player's picks (`folders.h`, #271). Which of LaunchBox's pictures is whose comes with
 RetroDS (`assets/launchbox.table`, `tools/make_launchbox.py`), by the file's
 name: the release's own (USA, Europe, Japan) for a disc, the American one for
 a cartridge, as the console is. NFL 2K5's is found by its disc, whatever its file
@@ -845,7 +848,7 @@ How a clip plays (Android; `ClipPlayer.java`, `android_clip_play`):
 Android's own player draws into a view over RetroDS's picture on that
 display, cut to the game's part of the clip's frame. That part and the
 clip's length are kept as the clip is saved, with a picture of the game
-then, in `<state_dir>/clip-pictures/` (`<the clip's file>.png`, and
+then, in `RetroDS/art/clips/` (`<the clip's file>.png`, and
 `lengths.cfg`: `file = seconds x y w h`, the place in ten-thousandths of
 the frame); not beside the clip in Pictures/RetroDS, where Android's own
 gallery would list the picture. A clip saved before 2.0 has neither: a

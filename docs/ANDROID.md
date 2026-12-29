@@ -84,7 +84,7 @@ design): with All files access it lists the storage itself, from
 | What | Where |
 |---|---|
 | RetroDS's data folder | `/storage/emulated/0/RetroDS/` (with All files access), else the app's own folder (`Android/data/...`, deleted on uninstall) |
-| In it | `states/` (save states, settings files, logos, caches), `bios/` (the player's `scph5501.bin`), `cheats/`, `overlays/`, `logos/`, `patches/`, `retrods.cfg` if the player makes one, `retrods.log`, `launch.log` |
+| In it | `states/` (save states, settings files), `art/` (the games' art, `folders.h`), `cache/` (the ROMs as played, downloads), `bios/` (the player's `scph5501.bin`), `cheats/`, `overlays/`, `logos/`, `patches/`, `retrods.cfg` if the player makes one, `retrods.log`, `launch.log` |
 | ROMs | `/storage/emulated/0/ROMs/snes/` and `/storage/emulated/0/ROMs/psx/` by default, Dreamcast discs in the `dreamcast` folder beside the Super Nintendo's; Settings > System > Folders chooses others (`library.cfg`: `rom_dir`, `rom_dir_psx`, `rom_dir_dc`) |
 | Battery saves | beside the ROM, or a save folder chosen in Folders |
 | Screenshots and clips | `/storage/emulated/0/Pictures/RetroDS/`, told to the media store so the gallery shows them |
@@ -207,7 +207,7 @@ the app comes back (at most every ten minutes): `src/update.c` reads
 GitHub's `releases/latest`, takes the `-android-update.apk` (released as
 `-updater-android-update.apk`, so it is listed after the plain one; or the
 plain `-android.apk` when a release has no update file), downloads it to
-`states/update/`, checks its size and SHA-256, and hands it to Android's
+`cache/update/`, checks its size and SHA-256, and hands it to Android's
 `PackageInstaller` (`RetroDsActivity.installApk`). Android then asks the
 player to confirm (and the first time, to allow RetroDS to install apps);
 it closes RetroDS as it installs. The installer's answers come back
@@ -287,8 +287,8 @@ one answer, `RetrodxBridge.nativeAnswer`.
 - **Installing RetroDX**: only when the player starts NFL 2K5 without it.
   The newest release from GitHub's list (pre-releases included) from the
   one this RetroDS was tested with (`RDX_MIN_TAG`), its size and SHA-256
-  checked, into `states/retrodx/`, handed to `PackageInstaller` as the
-  updater's APK is (`installApkFor`), answered through the same
+  checked, into `cache/retrodx/`, handed to `PackageInstaller` as the
+  updater's APK is (`installApkFor`; deleted once the installer has its copy), answered through the same
   `installStatus`. dev-5 and dev-6 share a version code (9), so a RetroDX
   too old shows only in its answer.
 - **A newer RetroDX** (the owner, Dec 14, 2026: as RetroDS offers its own):
