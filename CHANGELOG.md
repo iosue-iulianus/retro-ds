@@ -4,7 +4,14 @@ RetroDS's history. It started as a fork of GBA DS v1.5.6, then SNES DS;
 GBA DS's own changelog up to then is `git show 3b452dc:CHANGELOG.md` (and
 on [GBA DS's GitHub](https://github.com/kyannon/gba-ds)).
 
-## Unreleased
+## v2.1.0 (December 30, 2026)
+
+**Four new games** get their second screens: Donkey Kong Country 1, 2 and 3
+and Mega Man X. **Dreamcast games** play with their VMU on the second screen,
+with achievements, games on more than one disc, and VMU Manager, which syncs
+saves with an 8BitMods VMU Pro. **Your consoles, in 3D:** RetroDS opens on
+them, and each game starts in its own, with its real disc or cartridge. The
+game list has tabs, and there are three CRT shaders.
 
 - **Dreamcast games, with the VMU on the second screen** (#171,
   [rules](docs/games/dreamcast.md)): the game plays on the top screen, in
