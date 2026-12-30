@@ -3966,8 +3966,8 @@ msgstr "Auf der Karte des Duo ist %s schon. Durch die Version aus dem Backup ers
 msgid "The Duo's cards can be sorted without the VMU Pro."
 msgstr "Die Karten des Duo lassen sich auch ohne den VMU Pro ordnen."
 
-msgid "The game drawn 16:9. Not every game takes it well. From the game's next start."
-msgstr "Das Spiel in 16:9. Nicht jedes Spiel verträgt das gut. Ab dem nächsten Start des Spiels."
+msgid "The game drawn 16:9. Not every game takes it well."
+msgstr "Das Spiel in 16:9. Nicht jedes Spiel verträgt das gut."
 
 msgid "The game makes its card the first time it saves."
 msgstr "Das Spiel legt seine Karte beim ersten Speichern an."

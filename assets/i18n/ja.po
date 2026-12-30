@@ -3953,8 +3953,8 @@ msgstr "Duo のカードには %s がすでにあります。バックアップ�
 msgid "The Duo's cards can be sorted without the VMU Pro."
 msgstr "VMU Pro がなくても Duo のカードは整理できます。"
 
-msgid "The game drawn 16:9. Not every game takes it well. From the game's next start."
-msgstr "ゲームを 16:9 で描きます。合わないゲームもあります。次回のゲーム起動時から。"
+msgid "The game drawn 16:9. Not every game takes it well."
+msgstr "ゲームを 16:9 で描きます。合わないゲームもあります。"
 
 msgid "The game makes its card the first time it saves."
 msgstr "カードは、ゲームが最初にセーブしたときに作られます。"

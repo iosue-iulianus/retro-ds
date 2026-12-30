@@ -3953,8 +3953,8 @@ msgstr "Duo 的卡已有 %s。要用备份中的替换吗？"
 msgid "The Duo's cards can be sorted without the VMU Pro."
 msgstr "没有 VMU Pro 也可以整理 Duo 的卡。"
 
-msgid "The game drawn 16:9. Not every game takes it well. From the game's next start."
-msgstr "以 16:9 绘制游戏。并非每个游戏都适合。从游戏下次启动开始生效。"
+msgid "The game drawn 16:9. Not every game takes it well."
+msgstr "以 16:9 绘制游戏。并非每个游戏都适合。"
 
 msgid "The game makes its card the first time it saves."
 msgstr "游戏第一次存档时会创建自己的卡。"

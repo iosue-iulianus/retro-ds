@@ -698,7 +698,7 @@ static const Setting settingsTable[] = {
 	{ "yi_background", "Second screen backdrop", SF_STR, OFFB(yiBackground), ARR(chYiBackground), 0, 0, 0, NULL, "Behind the second screen's pages: the game's chalkboard in its wooden frame, or black." },
 	{ "dc_resolution", "Picture resolution", SF_INT, OFFB(dcResolution), ARR(chDcRes), 0, 0, 0, NULL, "How finely the game's 3D is drawn. Higher is sharper and more work for the device." },
 	{ "dc_anisotropic", "Anisotropic filtering", SF_INT, OFFB(dcAniso), ARR(chDcAniso), 0, 0, 0, NULL, "Sharper ground and walls seen at a slant. From the game's next start." },
-	{ "dc_widescreen", "Widescreen", SF_BOOL, OFFB(dcWide), ARR(chOnOff), 0, 0, 0, NULL, "The game drawn 16:9. Not every game takes it well. From the game's next start." },
+	{ "dc_widescreen", "Widescreen", SF_BOOL, OFFB(dcWide), ARR(chOnOff), 0, 0, 0, NULL, "The game drawn 16:9. Not every game takes it well." },
 	{ "dc_vga", "Cable", SF_BOOL, OFFB(dcVga), ARR(chDcCable), 0, 0, 0, NULL, "What the game is told is plugged in. VGA is sharper in most games; a few refuse it. From the game's next start." },
 	{ "dc_region", "Region", SF_INT, OFFB(dcRegion), ARR(chDcRegion), 0, 0, 0, NULL, "The console's region, for a disc from another one. From the game's next start." },
 	{ "dc_vmu_size", "VMU size", SF_INT, OFFB(dcVmuSize), ARR(chDcVmu), 0, 0, 0, NULL, "How large the VMU's screen is on the second screen." },

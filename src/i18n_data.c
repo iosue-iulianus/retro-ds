@@ -1107,7 +1107,7 @@ static const char* const lang_de_f1102[] = { "Der Download war unvollst\303\244n
 static const char* const lang_de_f1103[] = { "Der Ordner mit deinen Xbox-Spielen (.xiso oder .iso). RetroDS gibt ihn an RetroDX weiter, das NFL 2K5 einrichtet und startet." };
 static const char* const lang_de_f1104[] = { "Die Ordner mit deinen Spielen. Super-Nintendo-Spiele: .sfc oder .smc. PlayStation-Spiele: .cue und .bin, .chd oder .pbp. Dreamcast-Spiele: .gdi oder .chd. Xbox-Spiele: .xiso oder .iso." };
 static const char* const lang_de_f1105[] = { "Das Spiel" };
-static const char* const lang_de_f1106[] = { "Das Spiel in 16:9. Nicht jedes Spiel vertr\303\244gt das gut. Ab dem n\303\244chsten Start des Spiels." };
+static const char* const lang_de_f1106[] = { "Das Spiel in 16:9. Nicht jedes Spiel vertr\303\244gt das gut." };
 static const char* const lang_de_f1107[] = { "Die Spieleliste" };
 static const char* const lang_de_f1108[] = { "Das Spiel legt seine Karte beim ersten Speichern an." };
 static const char* const lang_de_f1109[] = { "Das Spiel benutzt jetzt die Karte von Disc %d. Die andere ist unver\303\244ndert." };
@@ -2436,7 +2436,7 @@ static const I18nEntry lang_de_entries[] = {
 	{ "The folder your Xbox games (.xiso or .iso) are in. RetroDS passes it to RetroDX, which sets up and starts NFL 2K5.", lang_de_f1103, 1 },
 	{ "The folders your games are in. Super Nintendo games: .sfc or .smc. PlayStation games: .cue and .bin, .chd or .pbp. Dreamcast games: .gdi or .chd. Xbox games: .xiso or .iso.", lang_de_f1104, 1 },
 	{ "The game", lang_de_f1105, 1 },
-	{ "The game drawn 16:9. Not every game takes it well. From the game's next start.", lang_de_f1106, 1 },
+	{ "The game drawn 16:9. Not every game takes it well.", lang_de_f1106, 1 },
 	{ "The game list", lang_de_f1107, 1 },
 	{ "The game makes its card the first time it saves.", lang_de_f1108, 1 },
 	{ "The game uses Disc %d's card now. The other one is unchanged.", lang_de_f1109, 1 },
@@ -3766,7 +3766,7 @@ static const char* const lang_es_f1102[] = { "La descarga estaba incompleta%s. I
 static const char* const lang_es_f1103[] = { "La carpeta con tus juegos de Xbox (.xiso o .iso). RetroDS se la pasa a RetroDX, que prepara e inicia NFL 2K5." };
 static const char* const lang_es_f1104[] = { "Las carpetas de tus juegos. Juegos de Super Nintendo: .sfc o .smc. Juegos de PlayStation: .cue y .bin, .chd o .pbp. Juegos de Dreamcast: .gdi o .chd. Juegos de Xbox: .xiso o .iso." };
 static const char* const lang_es_f1105[] = { "El juego" };
-static const char* const lang_es_f1106[] = { "El juego dibujado en 16:9. No a todos los juegos les sienta bien. Desde el pr\303\263ximo inicio del juego." };
+static const char* const lang_es_f1106[] = { "El juego dibujado en 16:9. No a todos los juegos les sienta bien." };
 static const char* const lang_es_f1107[] = { "La lista de juegos" };
 static const char* const lang_es_f1108[] = { "El juego crea su tarjeta la primera vez que guarda." };
 static const char* const lang_es_f1109[] = { "El juego usa ahora la tarjeta del Disco %d. La otra no cambia." };
@@ -5095,7 +5095,7 @@ static const I18nEntry lang_es_entries[] = {
 	{ "The folder your Xbox games (.xiso or .iso) are in. RetroDS passes it to RetroDX, which sets up and starts NFL 2K5.", lang_es_f1103, 1 },
 	{ "The folders your games are in. Super Nintendo games: .sfc or .smc. PlayStation games: .cue and .bin, .chd or .pbp. Dreamcast games: .gdi or .chd. Xbox games: .xiso or .iso.", lang_es_f1104, 1 },
 	{ "The game", lang_es_f1105, 1 },
-	{ "The game drawn 16:9. Not every game takes it well. From the game's next start.", lang_es_f1106, 1 },
+	{ "The game drawn 16:9. Not every game takes it well.", lang_es_f1106, 1 },
 	{ "The game list", lang_es_f1107, 1 },
 	{ "The game makes its card the first time it saves.", lang_es_f1108, 1 },
 	{ "The game uses Disc %d's card now. The other one is unchanged.", lang_es_f1109, 1 },
@@ -6425,7 +6425,7 @@ static const char* const lang_fr_f1102[] = { "Le t\303\251l\303\251chargement \3
 static const char* const lang_fr_f1103[] = { "Le dossier de vos jeux Xbox (.xiso ou .iso). RetroDS le passe \303\240 RetroDX, qui pr\303\251pare et lance NFL 2K5." };
 static const char* const lang_fr_f1104[] = { "Les dossiers de vos jeux. Jeux Super Nintendo : .sfc ou .smc. Jeux PlayStation : .cue et .bin, .chd ou .pbp. Jeux Dreamcast : .gdi ou .chd. Jeux Xbox : .xiso ou .iso." };
 static const char* const lang_fr_f1105[] = { "Le jeu" };
-static const char* const lang_fr_f1106[] = { "Le jeu dessin\303\251 en 16:9. Tous les jeux ne le supportent pas bien. Au prochain d\303\251marrage du jeu." };
+static const char* const lang_fr_f1106[] = { "Le jeu dessin\303\251 en 16:9. Tous les jeux ne le supportent pas bien." };
 static const char* const lang_fr_f1107[] = { "La liste des jeux" };
 static const char* const lang_fr_f1108[] = { "Le jeu cr\303\251e sa carte \303\240 sa premi\303\250re sauvegarde." };
 static const char* const lang_fr_f1109[] = { "Le jeu utilise maintenant la carte du Disque %d. L'autre est inchang\303\251e." };
@@ -7754,7 +7754,7 @@ static const I18nEntry lang_fr_entries[] = {
 	{ "The folder your Xbox games (.xiso or .iso) are in. RetroDS passes it to RetroDX, which sets up and starts NFL 2K5.", lang_fr_f1103, 1 },
 	{ "The folders your games are in. Super Nintendo games: .sfc or .smc. PlayStation games: .cue and .bin, .chd or .pbp. Dreamcast games: .gdi or .chd. Xbox games: .xiso or .iso.", lang_fr_f1104, 1 },
 	{ "The game", lang_fr_f1105, 1 },
-	{ "The game drawn 16:9. Not every game takes it well. From the game's next start.", lang_fr_f1106, 1 },
+	{ "The game drawn 16:9. Not every game takes it well.", lang_fr_f1106, 1 },
 	{ "The game list", lang_fr_f1107, 1 },
 	{ "The game makes its card the first time it saves.", lang_fr_f1108, 1 },
 	{ "The game uses Disc %d's card now. The other one is unchanged.", lang_fr_f1109, 1 },
@@ -9084,7 +9084,7 @@ static const char* const lang_it_f1102[] = { "Il download era incompleto%s. Ripr
 static const char* const lang_it_f1103[] = { "La cartella dei tuoi giochi Xbox (.xiso o .iso). RetroDS la passa a RetroDX, che prepara e avvia NFL 2K5." };
 static const char* const lang_it_f1104[] = { "Le cartelle dei tuoi giochi. Giochi Super Nintendo: .sfc o .smc. Giochi PlayStation: .cue e .bin, .chd o .pbp. Giochi Dreamcast: .gdi o .chd. Giochi Xbox: .xiso o .iso." };
 static const char* const lang_it_f1105[] = { "Il gioco" };
-static const char* const lang_it_f1106[] = { "Il gioco disegnato in 16:9. Non tutti i giochi lo reggono bene. Dal prossimo avvio del gioco." };
+static const char* const lang_it_f1106[] = { "Il gioco disegnato in 16:9. Non tutti i giochi lo reggono bene." };
 static const char* const lang_it_f1107[] = { "La lista dei giochi" };
 static const char* const lang_it_f1108[] = { "Il gioco crea la sua scheda la prima volta che salva." };
 static const char* const lang_it_f1109[] = { "Ora il gioco usa la scheda del Disco %d. L'altra non \303\250 cambiata." };
@@ -10413,7 +10413,7 @@ static const I18nEntry lang_it_entries[] = {
 	{ "The folder your Xbox games (.xiso or .iso) are in. RetroDS passes it to RetroDX, which sets up and starts NFL 2K5.", lang_it_f1103, 1 },
 	{ "The folders your games are in. Super Nintendo games: .sfc or .smc. PlayStation games: .cue and .bin, .chd or .pbp. Dreamcast games: .gdi or .chd. Xbox games: .xiso or .iso.", lang_it_f1104, 1 },
 	{ "The game", lang_it_f1105, 1 },
-	{ "The game drawn 16:9. Not every game takes it well. From the game's next start.", lang_it_f1106, 1 },
+	{ "The game drawn 16:9. Not every game takes it well.", lang_it_f1106, 1 },
 	{ "The game list", lang_it_f1107, 1 },
 	{ "The game makes its card the first time it saves.", lang_it_f1108, 1 },
 	{ "The game uses Disc %d's card now. The other one is unchanged.", lang_it_f1109, 1 },
@@ -11743,7 +11743,7 @@ static const char* const lang_ja_f1102[] = { "\343\203\200\343\202\246\343\203\2
 static const char* const lang_ja_f1103[] = { "Xbox \343\202\262\343\203\274\343\203\240\357\274\210.xiso \343\201\213 .iso\357\274\211\343\201\256\343\201\202\343\202\213\343\203\225\343\202\251\343\203\253\343\203\200\343\200\202RetroDS \343\201\257\343\201\223\343\202\214\343\202\222 RetroDX \343\201\253\346\270\241\343\201\227\343\200\201RetroDX \343\201\214 NFL 2K5 \343\202\222\346\272\226\345\202\231\343\201\227\343\201\246\350\265\267\345\213\225\343\201\227\343\201\276\343\201\231\343\200\202" };
 static const char* const lang_ja_f1104[] = { "\343\202\262\343\203\274\343\203\240\343\201\256\343\201\202\343\202\213\343\203\225\343\202\251\343\203\253\343\203\200\343\200\202\343\202\271\343\203\274\343\203\221\343\203\274\343\203\225\343\202\241\343\203\237\343\202\263\343\203\263\357\274\232.sfc \343\201\213 .smc\343\200\202PlayStation\357\274\232.cue \343\201\250 .bin\343\200\201.chd\343\200\201.pbp\343\200\202Dreamcast\357\274\232.gdi \343\201\213 .chd\343\200\202Xbox\357\274\232.xiso \343\201\213 .iso\343\200\202" };
 static const char* const lang_ja_f1105[] = { "\343\202\262\343\203\274\343\203\240" };
-static const char* const lang_ja_f1106[] = { "\343\202\262\343\203\274\343\203\240\343\202\222 16:9 \343\201\247\346\217\217\343\201\215\343\201\276\343\201\231\343\200\202\345\220\210\343\202\217\343\201\252\343\201\204\343\202\262\343\203\274\343\203\240\343\202\202\343\201\202\343\202\212\343\201\276\343\201\231\343\200\202\346\254\241\345\233\236\343\201\256\343\202\262\343\203\274\343\203\240\350\265\267\345\213\225\346\231\202\343\201\213\343\202\211\343\200\202" };
+static const char* const lang_ja_f1106[] = { "\343\202\262\343\203\274\343\203\240\343\202\222 16:9 \343\201\247\346\217\217\343\201\215\343\201\276\343\201\231\343\200\202\345\220\210\343\202\217\343\201\252\343\201\204\343\202\262\343\203\274\343\203\240\343\202\202\343\201\202\343\202\212\343\201\276\343\201\231\343\200\202" };
 static const char* const lang_ja_f1107[] = { "\343\202\262\343\203\274\343\203\240\344\270\200\350\246\247" };
 static const char* const lang_ja_f1108[] = { "\343\202\253\343\203\274\343\203\211\343\201\257\343\200\201\343\202\262\343\203\274\343\203\240\343\201\214\346\234\200\345\210\235\343\201\253\343\202\273\343\203\274\343\203\226\343\201\227\343\201\237\343\201\250\343\201\215\343\201\253\344\275\234\343\202\211\343\202\214\343\201\276\343\201\231\343\200\202" };
 static const char* const lang_ja_f1109[] = { "\343\202\262\343\203\274\343\203\240\343\201\257\343\203\207\343\202\243\343\202\271\343\202\257 %d \343\201\256\343\202\253\343\203\274\343\203\211\343\202\222\344\275\277\343\201\206\343\202\210\343\201\206\343\201\253\343\201\252\343\202\212\343\201\276\343\201\227\343\201\237\343\200\202\343\202\202\343\201\206\344\270\200\346\226\271\343\201\257\345\244\211\343\202\217\343\202\212\343\201\276\343\201\233\343\202\223\343\200\202" };
@@ -13072,7 +13072,7 @@ static const I18nEntry lang_ja_entries[] = {
 	{ "The folder your Xbox games (.xiso or .iso) are in. RetroDS passes it to RetroDX, which sets up and starts NFL 2K5.", lang_ja_f1103, 1 },
 	{ "The folders your games are in. Super Nintendo games: .sfc or .smc. PlayStation games: .cue and .bin, .chd or .pbp. Dreamcast games: .gdi or .chd. Xbox games: .xiso or .iso.", lang_ja_f1104, 1 },
 	{ "The game", lang_ja_f1105, 1 },
-	{ "The game drawn 16:9. Not every game takes it well. From the game's next start.", lang_ja_f1106, 1 },
+	{ "The game drawn 16:9. Not every game takes it well.", lang_ja_f1106, 1 },
 	{ "The game list", lang_ja_f1107, 1 },
 	{ "The game makes its card the first time it saves.", lang_ja_f1108, 1 },
 	{ "The game uses Disc %d's card now. The other one is unchanged.", lang_ja_f1109, 1 },
@@ -14402,7 +14402,7 @@ static const char* const lang_ko_f1102[] = { "\353\213\244\354\232\264\353\241\2
 static const char* const lang_ko_f1103[] = { "Xbox \352\262\214\354\236\204(.xiso \353\230\220\353\212\224 .iso)\354\235\264 \354\236\210\353\212\224 \355\217\264\353\215\224. RetroDS\352\260\200 \354\235\264\352\262\203\354\235\204 RetroDX\354\227\220 \353\204\230\352\270\260\352\263\240, RetroDX\352\260\200 NFL 2K5\353\245\274 \354\244\200\353\271\204\355\225\264 \354\213\234\354\236\221\355\225\251\353\213\210\353\213\244." };
 static const char* const lang_ko_f1104[] = { "\352\262\214\354\236\204\354\235\264 \354\236\210\353\212\224 \355\217\264\353\215\224. \354\212\210\355\215\274 \355\214\250\353\257\270\354\273\264 \352\262\214\354\236\204: .sfc \353\230\220\353\212\224 .smc. PlayStation \352\262\214\354\236\204: .cue\354\231\200 .bin, .chd \353\230\220\353\212\224 .pbp. Dreamcast \352\262\214\354\236\204: .gdi \353\230\220\353\212\224 .chd. Xbox \352\262\214\354\236\204: .xiso \353\230\220\353\212\224 .iso." };
 static const char* const lang_ko_f1105[] = { "\352\262\214\354\236\204" };
-static const char* const lang_ko_f1106[] = { "\352\262\214\354\236\204\354\235\204 16:9\353\241\234 \352\267\270\353\246\275\353\213\210\353\213\244. \354\236\230 \353\247\236\354\247\200 \354\225\212\353\212\224 \352\262\214\354\236\204\353\217\204 \354\236\210\354\212\265\353\213\210\353\213\244. \352\262\214\354\236\204\354\235\230 \353\213\244\354\235\214 \354\213\234\354\236\221\353\266\200\355\204\260." };
+static const char* const lang_ko_f1106[] = { "\352\262\214\354\236\204\354\235\204 16:9\353\241\234 \352\267\270\353\246\275\353\213\210\353\213\244. \354\236\230 \353\247\236\354\247\200 \354\225\212\353\212\224 \352\262\214\354\236\204\353\217\204 \354\236\210\354\212\265\353\213\210\353\213\244." };
 static const char* const lang_ko_f1107[] = { "\352\262\214\354\236\204 \353\252\251\353\241\235" };
 static const char* const lang_ko_f1108[] = { "\354\271\264\353\223\234\353\212\224 \352\262\214\354\236\204\354\235\264 \354\262\230\354\235\214 \354\240\200\354\236\245\355\225\240 \353\225\214 \353\247\214\353\223\244\354\226\264\354\247\221\353\213\210\353\213\244." };
 static const char* const lang_ko_f1109[] = { "\354\235\264\354\240\234 \352\262\214\354\236\204\354\235\264 \353\224\224\354\212\244\355\201\254 %d\354\235\230 \354\271\264\353\223\234\353\245\274 \354\224\201\353\213\210\353\213\244. \353\213\244\353\245\270 \354\271\264\353\223\234\353\212\224 \352\267\270\353\214\200\353\241\234\354\236\205\353\213\210\353\213\244." };
@@ -15731,7 +15731,7 @@ static const I18nEntry lang_ko_entries[] = {
 	{ "The folder your Xbox games (.xiso or .iso) are in. RetroDS passes it to RetroDX, which sets up and starts NFL 2K5.", lang_ko_f1103, 1 },
 	{ "The folders your games are in. Super Nintendo games: .sfc or .smc. PlayStation games: .cue and .bin, .chd or .pbp. Dreamcast games: .gdi or .chd. Xbox games: .xiso or .iso.", lang_ko_f1104, 1 },
 	{ "The game", lang_ko_f1105, 1 },
-	{ "The game drawn 16:9. Not every game takes it well. From the game's next start.", lang_ko_f1106, 1 },
+	{ "The game drawn 16:9. Not every game takes it well.", lang_ko_f1106, 1 },
 	{ "The game list", lang_ko_f1107, 1 },
 	{ "The game makes its card the first time it saves.", lang_ko_f1108, 1 },
 	{ "The game uses Disc %d's card now. The other one is unchanged.", lang_ko_f1109, 1 },
@@ -17061,7 +17061,7 @@ static const char* const lang_pt_f1102[] = { "O download ficou incompleto%s. Ten
 static const char* const lang_pt_f1103[] = { "A pasta dos seus jogos de Xbox (.xiso ou .iso). O RetroDS a passa para o RetroDX, que prepara e inicia o NFL 2K5." };
 static const char* const lang_pt_f1104[] = { "As pastas dos seus jogos. Jogos de Super Nintendo: .sfc ou .smc. Jogos de PlayStation: .cue e .bin, .chd ou .pbp. Jogos de Dreamcast: .gdi ou .chd. Jogos de Xbox: .xiso ou .iso." };
 static const char* const lang_pt_f1105[] = { "O jogo" };
-static const char* const lang_pt_f1106[] = { "O jogo desenhado em 16:9. Nem todo jogo lida bem com isso. A partir do pr\303\263ximo in\303\255cio do jogo." };
+static const char* const lang_pt_f1106[] = { "O jogo desenhado em 16:9. Nem todo jogo lida bem com isso." };
 static const char* const lang_pt_f1107[] = { "A lista de jogos" };
 static const char* const lang_pt_f1108[] = { "O jogo cria o cart\303\243o dele na primeira vez que salva." };
 static const char* const lang_pt_f1109[] = { "O jogo usa agora o cart\303\243o do Disco %d. O outro n\303\243o mudou." };
@@ -18390,7 +18390,7 @@ static const I18nEntry lang_pt_entries[] = {
 	{ "The folder your Xbox games (.xiso or .iso) are in. RetroDS passes it to RetroDX, which sets up and starts NFL 2K5.", lang_pt_f1103, 1 },
 	{ "The folders your games are in. Super Nintendo games: .sfc or .smc. PlayStation games: .cue and .bin, .chd or .pbp. Dreamcast games: .gdi or .chd. Xbox games: .xiso or .iso.", lang_pt_f1104, 1 },
 	{ "The game", lang_pt_f1105, 1 },
-	{ "The game drawn 16:9. Not every game takes it well. From the game's next start.", lang_pt_f1106, 1 },
+	{ "The game drawn 16:9. Not every game takes it well.", lang_pt_f1106, 1 },
 	{ "The game list", lang_pt_f1107, 1 },
 	{ "The game makes its card the first time it saves.", lang_pt_f1108, 1 },
 	{ "The game uses Disc %d's card now. The other one is unchanged.", lang_pt_f1109, 1 },
@@ -19720,7 +19720,7 @@ static const char* const lang_zh_CN_f1102[] = { "\344\270\213\350\275\275\344\27
 static const char* const lang_zh_CN_f1103[] = { "\344\275\240\347\232\204 Xbox \346\270\270\346\210\217\357\274\210.xiso \346\210\226 .iso\357\274\211\346\211\200\345\234\250\347\232\204\346\226\207\344\273\266\345\244\271\343\200\202RetroDS \346\212\212\345\256\203\344\272\244\347\273\231 RetroDX\357\274\214\347\224\261 RetroDX \350\256\276\347\275\256\345\271\266\345\220\257\345\212\250 NFL 2K5\343\200\202" };
 static const char* const lang_zh_CN_f1104[] = { "\344\275\240\347\232\204\346\270\270\346\210\217\346\211\200\345\234\250\347\232\204\346\226\207\344\273\266\345\244\271\343\200\202\350\266\205\347\272\247\344\273\273\345\244\251\345\240\202\346\270\270\346\210\217\357\274\232.sfc \346\210\226 .smc\343\200\202PlayStation \346\270\270\346\210\217\357\274\232.cue \345\222\214 .bin\343\200\201.chd \346\210\226 .pbp\343\200\202Dreamcast \346\270\270\346\210\217\357\274\232.gdi \346\210\226 .chd\343\200\202Xbox \346\270\270\346\210\217\357\274\232.xiso \346\210\226 .iso\343\200\202" };
 static const char* const lang_zh_CN_f1105[] = { "\346\270\270\346\210\217" };
-static const char* const lang_zh_CN_f1106[] = { "\344\273\245 16:9 \347\273\230\345\210\266\346\270\270\346\210\217\343\200\202\345\271\266\351\235\236\346\257\217\344\270\252\346\270\270\346\210\217\351\203\275\351\200\202\345\220\210\343\200\202\344\273\216\346\270\270\346\210\217\344\270\213\346\254\241\345\220\257\345\212\250\345\274\200\345\247\213\347\224\237\346\225\210\343\200\202" };
+static const char* const lang_zh_CN_f1106[] = { "\344\273\245 16:9 \347\273\230\345\210\266\346\270\270\346\210\217\343\200\202\345\271\266\351\235\236\346\257\217\344\270\252\346\270\270\346\210\217\351\203\275\351\200\202\345\220\210\343\200\202" };
 static const char* const lang_zh_CN_f1107[] = { "\346\270\270\346\210\217\345\210\227\350\241\250" };
 static const char* const lang_zh_CN_f1108[] = { "\346\270\270\346\210\217\347\254\254\344\270\200\346\254\241\345\255\230\346\241\243\346\227\266\344\274\232\345\210\233\345\273\272\350\207\252\345\267\261\347\232\204\345\215\241\343\200\202" };
 static const char* const lang_zh_CN_f1109[] = { "\346\270\270\346\210\217\347\216\260\345\234\250\344\275\277\347\224\250\345\205\211\347\233\230 %d \347\232\204\345\215\241\343\200\202\345\217\246\344\270\200\345\274\240\346\262\241\346\234\211\346\224\271\345\212\250\343\200\202" };
@@ -21049,7 +21049,7 @@ static const I18nEntry lang_zh_CN_entries[] = {
 	{ "The folder your Xbox games (.xiso or .iso) are in. RetroDS passes it to RetroDX, which sets up and starts NFL 2K5.", lang_zh_CN_f1103, 1 },
 	{ "The folders your games are in. Super Nintendo games: .sfc or .smc. PlayStation games: .cue and .bin, .chd or .pbp. Dreamcast games: .gdi or .chd. Xbox games: .xiso or .iso.", lang_zh_CN_f1104, 1 },
 	{ "The game", lang_zh_CN_f1105, 1 },
-	{ "The game drawn 16:9. Not every game takes it well. From the game's next start.", lang_zh_CN_f1106, 1 },
+	{ "The game drawn 16:9. Not every game takes it well.", lang_zh_CN_f1106, 1 },
 	{ "The game list", lang_zh_CN_f1107, 1 },
 	{ "The game makes its card the first time it saves.", lang_zh_CN_f1108, 1 },
 	{ "The game uses Disc %d's card now. The other one is unchanged.", lang_zh_CN_f1109, 1 },
@@ -22379,7 +22379,7 @@ static const char* const lang_zh_TW_f1102[] = { "\344\270\213\350\274\211\344\27
 static const char* const lang_zh_TW_f1103[] = { "\344\275\240\347\232\204 Xbox \351\201\212\346\210\262\357\274\210.xiso \346\210\226 .iso\357\274\211\346\211\200\345\234\250\347\232\204\350\263\207\346\226\231\345\244\276\343\200\202RetroDS \346\212\212\345\256\203\344\272\244\347\265\246 RetroDX\357\274\214\347\224\261 RetroDX \350\250\255\345\256\232\344\270\246\345\225\237\345\213\225 NFL 2K5\343\200\202" };
 static const char* const lang_zh_TW_f1104[] = { "\344\275\240\347\232\204\351\201\212\346\210\262\346\211\200\345\234\250\347\232\204\350\263\207\346\226\231\345\244\276\343\200\202\350\266\205\347\264\232\344\273\273\345\244\251\345\240\202\351\201\212\346\210\262\357\274\232.sfc \346\210\226 .smc\343\200\202PlayStation \351\201\212\346\210\262\357\274\232.cue \345\222\214 .bin\343\200\201.chd \346\210\226 .pbp\343\200\202Dreamcast \351\201\212\346\210\262\357\274\232.gdi \346\210\226 .chd\343\200\202Xbox \351\201\212\346\210\262\357\274\232.xiso \346\210\226 .iso\343\200\202" };
 static const char* const lang_zh_TW_f1105[] = { "\351\201\212\346\210\262" };
-static const char* const lang_zh_TW_f1106[] = { "\344\273\245 16:9 \347\271\252\350\243\275\351\201\212\346\210\262\343\200\202\344\270\246\351\235\236\346\257\217\345\200\213\351\201\212\346\210\262\351\203\275\351\201\251\345\220\210\343\200\202\345\276\236\351\201\212\346\210\262\344\270\213\346\254\241\345\225\237\345\213\225\351\226\213\345\247\213\347\224\237\346\225\210\343\200\202" };
+static const char* const lang_zh_TW_f1106[] = { "\344\273\245 16:9 \347\271\252\350\243\275\351\201\212\346\210\262\343\200\202\344\270\246\351\235\236\346\257\217\345\200\213\351\201\212\346\210\262\351\203\275\351\201\251\345\220\210\343\200\202" };
 static const char* const lang_zh_TW_f1107[] = { "\351\201\212\346\210\262\346\270\205\345\226\256" };
 static const char* const lang_zh_TW_f1108[] = { "\351\201\212\346\210\262\347\254\254\344\270\200\346\254\241\345\255\230\346\252\224\346\231\202\346\234\203\345\273\272\347\253\213\350\207\252\345\267\261\347\232\204\345\215\241\343\200\202" };
 static const char* const lang_zh_TW_f1109[] = { "\351\201\212\346\210\262\347\217\276\345\234\250\344\275\277\347\224\250\345\205\211\347\242\237 %d \347\232\204\345\215\241\343\200\202\345\217\246\344\270\200\345\274\265\346\262\222\346\234\211\350\256\212\346\233\264\343\200\202" };
@@ -23708,7 +23708,7 @@ static const I18nEntry lang_zh_TW_entries[] = {
 	{ "The folder your Xbox games (.xiso or .iso) are in. RetroDS passes it to RetroDX, which sets up and starts NFL 2K5.", lang_zh_TW_f1103, 1 },
 	{ "The folders your games are in. Super Nintendo games: .sfc or .smc. PlayStation games: .cue and .bin, .chd or .pbp. Dreamcast games: .gdi or .chd. Xbox games: .xiso or .iso.", lang_zh_TW_f1104, 1 },
 	{ "The game", lang_zh_TW_f1105, 1 },
-	{ "The game drawn 16:9. Not every game takes it well. From the game's next start.", lang_zh_TW_f1106, 1 },
+	{ "The game drawn 16:9. Not every game takes it well.", lang_zh_TW_f1106, 1 },
 	{ "The game list", lang_zh_TW_f1107, 1 },
 	{ "The game makes its card the first time it saves.", lang_zh_TW_f1108, 1 },
 	{ "The game uses Disc %d's card now. The other one is unchanged.", lang_zh_TW_f1109, 1 },
