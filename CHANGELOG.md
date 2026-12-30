@@ -25,11 +25,17 @@ on [GBA DS's GitHub](https://github.com/kyannon/gba-ds)).
 - **Resident Evil 2 on the Dreamcast asks Leon or Claire** (#263), by their
   two printed discs, the one played last already chosen. Each keeps their own
   save states, and the game says its name as it starts.
+- **RetroAchievements for Dreamcast games** (#298): the same banners and page
+  as your other games, from a `.gdi` or a `.chd`, and they go on when you
+  change discs.
 - **Dreamcast saves to a real Dreamcast and back** (#175), through an 8BitMods
   VMU Pro on your Wi-Fi: put `retrods-sync.vmupack`, from the release, in the
   `apps` folder on its SD card and open RetroDS Sync on it, then VMU Manager
-  here. A sync copies each game's card whole, asks when both sides changed, and
-  backs up what it replaces.
+  here. The first time, L2 there looks for it. A sync copies each game's card
+  whole, asks when both sides changed, and backs up what it replaces.
+- **Fixed: a Dreamcast game's states shared with RetroArch** went to its
+  `bsnes` folder. They're in `Flycast` now, where RetroArch looks for them
+  (#298).
 - **A game starts in its own console** (#267): its logo glides to the middle
   of the top screen and becomes the console, in 3D: a Super Nintendo, a
   PlayStation or a Dreamcast. The game's own cartridge or disc goes in, the
@@ -41,7 +47,7 @@ on [GBA DS's GitHub](https://github.com/kyannon/gba-ds)).
 - **Your consoles, in 3D** (#269): RetroDS opens on the consoles you have games
   for, the one you used last turning on the top screen. Spin it with a finger,
   zoom in with two. A goes into its games, B comes back up. Rather start in the
-  games? Settings > Look and Feel > RetroDS opens on.
+  games? Settings > Look and Feel > Menus > RetroDS opens on.
 - **Game start animation has new choices** (#273): Console, Disc or cartridge
   (that alone, large), Wipe (the color band), Random between the first two
   (the default), or Off. **It's on again once for everyone:** a length chosen
@@ -65,19 +71,13 @@ on [GBA DS's GitHub](https://github.com/kyannon/gba-ds)).
 - **A small Easter egg** (#268), optional. It asks for the microphone first,
   which is why Android now lists the **microphone** among RetroDS's
   permissions; nothing is saved or sent, and RetroDS works without it.
-  Settings > Look and Feel > Easter Eggs turns it off.
+  Settings > Look and Feel > Menus > Easter Eggs turns it off.
 - **VMU Manager** (#207), for your Dreamcast games' memory cards: a button in the
   game list's Dreamcast tab opens it. The top screen has a VMU in 3D you can turn
   with a finger, the chosen save's icon on its screen. Each card says how full it
   is, and a save that's newer on one side has a dot. And your **backups** are
   there: a card RetroDS replaced, or one from before a save state brought an older
   one back, can be put back whole, or one save of it.
-- **RetroAchievements for Dreamcast games** (#298): the same banners and page
-  as your other games, from a `.gdi` or a `.chd`, and they go on when you
-  change discs.
-- **Fixed: a Dreamcast game's states shared with RetroArch** went to its
-  `bsnes` folder. They're in `Flycast` now, where RetroArch looks for them
-  (#298).
 - **A save's icon is whole** in VMU Manager (#207): its bottom quarter was black,
   or another save's.
 - **Your games' real discs and cartridge labels** (#267), from the LaunchBox
@@ -98,7 +98,7 @@ on [GBA DS's GitHub](https://github.com/kyannon/gba-ds)).
 - **Fixed: the top screen was choppy after a game had been closed** (#267),
   with the game on the bottom screen: the game list, the animations and the
   pause menu were drawn on only one frame in four.
-- **Donkey Kong Country (USA 1.0, 1.1 and 1.2)** gets its second screen
+- **Donkey Kong Country (USA 1.0, Rev 1 and Rev 2)** gets its second screen
   ([rules](docs/games/donkey-kong-country.md)) (#224): in a level, the KONG
   letters, bananas, lives and animal tokens the game only shows for a moment,
   and a barrel for each bonus room, lit once you've found it. On the map, the
@@ -106,7 +106,7 @@ on [GBA DS's GitHub](https://github.com/kyannon/gba-ds)).
   done; swipe for the other worlds you've reached. The icons move as the
   game's own do. The game's own counters are off its screen; **Game screen
   counters** on the This game page brings them back.
-- **Donkey Kong Country 2 (USA 1.0 and 1.1)** gets its second screen too
+- **Donkey Kong Country 2 (USA 1.0 and Rev 1)** gets its second screen too
   ([rules](docs/games/donkey-kong-country-2.md)) (#232): in a level, the KONG
   letters, the level's DK Coin, a Kremkoin for each bonus room, lit once
   you've won it, and your bananas, Banana Coins and lives. On the map, the
@@ -125,7 +125,7 @@ on [GBA DS's GitHub](https://github.com/kyannon/gba-ds)).
   puts snowy mountains, the file select or the world's map behind them
   instead. In French when the game is. The game's own
   counters are off its screen, with the same setting to bring them back.
-- **Mega Man X (USA 1.0 and 1.1)** gets its second screen
+- **Mega Man X (USA 1.0 and Rev 1)** gets its second screen
   ([rules](docs/games/mega-man-x.md)) (#243): the game's own weapons screen,
   always in view, with each weapon's energy, your Sub Tanks, health and
   lives. Tap a weapon and X has it, without going through the ones between.

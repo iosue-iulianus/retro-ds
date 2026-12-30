@@ -58,9 +58,10 @@ field).
    update screen shows them as What's new, up to the first `## Install`,
    `## Checksums` or `## Known` heading. It scrolls, but few will scroll far:
    keep that part short, in a player's words. **Nothing goes above the notes'
-   first line, not even a comment:** the update screen shows it. Preview the
-   notes there before the release (`tools/update_mock.py --notes FILE`). The
-   template:
+   first line, not even a comment:** the update screen shows it. **Each line
+   stays under 600 bytes,** its links' addresses included: the updater cuts a
+   longer one off there. Preview the notes on that screen before the release
+   (`tools/update_mock.py --notes FILE`). The template:
 
    ```md
    - **...:** what's new, in a player's words.

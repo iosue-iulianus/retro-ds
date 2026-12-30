@@ -10,7 +10,7 @@
 
 <p align="center">Maps, menus &amp; items on a live second screen.<br>Not a Nintendo DS emulator.</p>
 
-<p align="center"><strong>New in 2.1:</strong> Donkey Kong Country 1, 2 and 3, Mega Man X, and Dreamcast games with the VMU on the second screen.</p>
+<p align="center"><strong>New in 2.1:</strong> Donkey Kong Country 1, 2 and 3, Mega Man X, Dreamcast games with the VMU on the second screen, and your consoles in 3D.</p>
 
 <p align="center">
   <img src="docs/media/game-list-art.webp" width="45%" alt="RetroDS's menus on both screens: the Super Nintendo turning in 3D over the consoles' tiles, then its games as art tiles, each one's art and logo fading into the next, then Donkey Kong Country 3's cartridge going into the console and a red band wiping to the game">
@@ -143,7 +143,7 @@ RetroAchievements work on Rev 1: their set doesn't support 1.0, which plays as u
 - The game's own counters are off its screen while the second one shows them. **Game screen counters** under *This game* brings them back.
 - Read-only: nothing is written to the game.
 
-[Rules](docs/games/donkey-kong-country.md) · Super Nintendo · USA (1.0, 1.1 and 1.2)
+[Rules](docs/games/donkey-kong-country.md) · Super Nintendo · USA (1.0, Rev 1 and Rev 2)
 
 ## Donkey Kong Country 2: Diddy's Kong Quest (new in 2.1)
 
@@ -206,7 +206,7 @@ The Dreamcast really had a second screen: the VMU in the controller. Games drew 
 - Discs in `.gdi` and `.chd`. No BIOS needed.
 - **A game on more than one disc** is one game in the list, with one VMU card and one set of save states. When it asks for the next disc, choose **Change disc** in the menu. Loading a state puts the right disc in by itself.
 - **Resident Evil 2** asks as it starts: Leon or Claire? Each keeps their own save states.
-- **Optional 16:9 widescreen,** for games that take it well, like Rez: the scene is drawn wider, to fill the screen. Turn it on for each game with **Widescreen** under *This game*, from the game's next start. Some games show glitches at the edges, and flat pictures such as title screens stay 4:3.
+- **Optional 16:9 widescreen,** for games that take it well, like Rez: the scene is drawn wider, to fill the screen. Turn it on for each game with **Widescreen** under *This game*. Some games show glitches at the edges, and flat pictures such as title screens stay 4:3.
 - Picture resolution up to 1920 x 1440, and a television or VGA cable, for each game.
 - **VMU Manager** shows each game's memory card: its saves with their own icons, how full it is, and backups you can put back. It's the VMU button on the Dreamcast tab. With an 8BitMods VMU Pro it [syncs your saves with a real Dreamcast](#dreamcast-saves-with-a-vmu-pro).
 
@@ -239,17 +239,17 @@ Xbox · USA · plays in RetroDX
 
 Any other SNES or PlayStation game plays on one screen with its logo, or its name, on the other, and so do other regional releases of the games above. The launcher remembers the game you played last, so you can jump right back in.
 
-**Your consoles, in 3D:** with games for more than one console, RetroDS opens on them, the one you used last turning on the top screen. Spin it with a finger, or zoom in with two. A goes into its games and B comes back up. Rather start in the games? Settings > Look and Feel > RetroDS opens on.
+**Your consoles, in 3D:** with games for more than one console, RetroDS opens on them, the one you used last turning on the top screen. Spin it with a finger, or zoom in with two. A goes into its games and B comes back up. Rather start in the games? Settings > Look and Feel > Menus > RetroDS opens on.
 
 **Tabs for each system:** SNES / PSX, Dreamcast and Xbox, each in its console's color, with L1 and R1 or a tap to switch. PlayStation games get a tab of their own from four on, and a long list has its letters down the side.
 
-**A game starts in its console:** its own cartridge or disc goes in, the power light comes on, and it's undone when you close the game. Settings > Look and Feel > Game start animation has the disc or cartridge alone, a plain wipe, or none.
+**A game starts in its console:** its own cartridge or disc goes in, the power light comes on, and it's undone when you close the game. Settings > Look and Feel > Menus > Game start animation has the disc or cartridge alone, a plain wipe, or none.
 
 **Art from SteamGridDB (optional, online):** switch on SteamGridDB art in Settings > Integrations and enter your own free API key from [steamgriddb.com](https://www.steamgriddb.com) (your profile > Preferences > API), and the launcher's top screen shows each game's hero art and logo, with where you left off in the corner. It's off unless you turn it on, it needs the internet to fetch the art (once per game; after that it's kept on the device), and Y on the game list picks other art or finds the right game when the match is wrong. Your key stays on your device (encrypted on Android) and is only sent to SteamGridDB, over https.
 
 **Discs and cartridge labels (online):** the pictures of your games' real discs and cartridges come from the [LaunchBox Games Database](https://gamesdb.launchbox-app.com): RetroDS downloads the one for each of your games once and keeps it on the device. The logos of your consoles, on the menu RetroDS opens on, come from [Wikimedia Commons](https://commons.wikimedia.org) the same way. Settings > Integrations > LaunchBox turns both off; a game without a picture shows its logo, a console its name.
 
-**The microphone (optional):** Android lists it among RetroDS's permissions for one small Easter egg on the Super Nintendo. RetroDS asks for it only when that comes up, and listens only then, for 15 seconds at most. The sound is never saved and never leaves the device: it's looked at a twentieth of a second at a time in memory, then wiped, and RetroDS uses no network meanwhile. Say no and everything still works; Easter Eggs in Settings > Look and Feel turns it off altogether.
+**The microphone (optional):** Android lists it among RetroDS's permissions for one small Easter egg. RetroDS asks for it only when that comes up, and listens only then, for 15 seconds at most. The sound is never saved and never leaves the device: it's looked at a twentieth of a second at a time in memory, then wiped, and RetroDS uses no network meanwhile. Say no and everything still works; Settings > Look and Feel > Menus > Easter Eggs turns it off altogether. The code is there to check, by you or your agent: [`src/mic.c`](src/mic.c), [`src/netgate.c`](src/netgate.c) and [`tools/mic_check.py`](tools/mic_check.py) (spoilers).
 
 Tap the game screen or press Back for the menu: save states with undo, screen layout and scaling (4:3 or Pixel Perfect), and global or per-game controls. Also there: video clips (Save clip keeps the last 15 seconds, 30 seconds or minute of both screens and the sound, in Pictures/RetroDS), RetroAchievements (casual mode), ten languages, cheats on the Super Nintendo and PlayStation, and on the Super Nintendo rewind (L2) and fast forward (R2).
 
@@ -277,7 +277,7 @@ An 8BitMods VMU Pro can swap saves with RetroDS over Wi-Fi, with an app of Retro
 
 1. Download `retrods-sync.vmupack` from the [latest release](../../releases/latest) and put it in the `apps/` folder on the VMU Pro's SD card.
 2. Open RetroDS Sync on the VMU Pro, on the same Wi-Fi as your handheld.
-3. Open VMU Manager in RetroDS, with the VMU button on the game list's Dreamcast tab. Your saves and the VMU Pro's are side by side.
+3. Open VMU Manager in RetroDS, with the VMU button on the game list's Dreamcast tab. The first time, press L2 or tap **VMU Pro**, and RetroDS looks for it on your Wi-Fi; after that it does so by itself. Your saves and the VMU Pro's are then side by side.
 
 Sync copies what changed to the other side, and asks when both sides changed. Or copy, move and delete one save at a time. Whatever a sync replaces is backed up first, and Backups puts it back. RetroDS uses the VMU Pro's card for each game, the one openMenu picks when you start a game with it.
 
