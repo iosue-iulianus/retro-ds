@@ -24,12 +24,6 @@ msgstr " 毫秒"
 msgid " s"
 msgstr " 秒"
 
-msgid "\"Swipe up for quick menu\" at a game's start."
-msgstr "游戏开始时显示“上滑打开快捷菜单”。"
-
-msgid "%ca%d"
-msgstr "%ca%d"
-
 msgid "%d file checked"
 msgid_plural "%d files checked"
 msgstr[0] "已检查 %d 个文件"
@@ -64,9 +58,6 @@ msgstr "%s%s。如果 RetroArch 把状态存在别处，请另选。"
 msgid "%s (beside the ROM)"
 msgstr "%s（在 ROM 旁边）"
 
-msgid "%s as the hotkey button, with Start, R1, L1, X, Y and B"
-msgstr "用 %s 当热键键，配合 Start、R1、L1、X、Y 和 B"
-
 msgid "%s has no button now"
 msgstr "%s 现在没有按键"
 
@@ -84,9 +75,6 @@ msgstr "%s 原来是 %s 的：它现在没有按键"
 
 msgid "%s, %s"
 msgstr "%s，%s"
-
-msgid "%s, Select, Start or L3. Tap to keep it as it is"
-msgstr "%s、Select、Start 或 L3。点击可保持原样"
 
 msgid "%u of %u achievements unlocked"
 msgstr "已解锁 %u / %u 个成就"
@@ -154,41 +142,17 @@ msgstr "64 毫秒"
 msgid "96 ms"
 msgstr "96 毫秒"
 
-msgid "A (right) button"
-msgstr "A（右）键"
-
-msgid "A and B buttons"
-msgstr "A 和 B 键"
-
-msgid "A dark line under each row of pixels"
-msgstr "每行像素下面有一条暗线"
-
 msgid "A game's save already next to it, or in the other type, is copied over the first time you play it. .srm is the type RetroArch uses: choose its saves folder too to share each game's save with it."
 msgstr "游戏旁边已有的存档，或是另一种格式的存档，会在第一次玩时复制过来。.srm 是 RetroArch 用的格式：把它的存档文件夹也选上，就能和它共享每个游戏的存档。"
 
-msgid "A new version of RetroDS"
-msgstr "RetroDS 有新版本"
-
 msgid "A pattern over every pixel, on both screens."
 msgstr "两块屏幕上盖住每个像素的图案。"
-
-msgid "A: the one lit above. Y: all games. X: undo this game's value"
-msgstr "A：选上方亮着的。Y：所有游戏。X：取消本游戏的值"
-
-msgid "ACHIEVEMENT UNLOCKED"
-msgstr "成就解锁"
 
 msgid "Achievements"
 msgstr "成就"
 
 msgid "Add a note (optional): what happened, and what you expected to happen."
 msgstr "加个说明（可选）：发生了什么，你原本期望怎样。"
-
-msgid "Adds RetroDS to the emulators for Game Boy Advance games in EmulationStation. Pick it for one game (its Advanced Game Options > Emulator) or for all of them (the system's advanced settings). The other emulators keep working as before."
-msgstr "在 EmulationStation 的 Game Boy Advance 模拟器里加入 RetroDS。可以给单个游戏选（它的高级游戏选项 > 模拟器），也可以给全部游戏选（系统的进阶设置）。其他模拟器照旧可用。"
-
-msgid "All"
-msgstr "全部"
 
 msgid "All %u achievements unlocked"
 msgstr "%u 个成就已全部解锁"
@@ -201,12 +165,6 @@ msgstr "已经是所有游戏的值"
 
 msgid "Always"
 msgstr "总是"
-
-msgid "Always on here"
-msgstr "此处始终开启"
-
-msgid "Always on in this game: it needs it for full speed"
-msgstr "本游戏始终开启：全速运行需要它"
 
 msgid "Always on, applied first (RetroArch's way: a patch named as the ROM). %s"
 msgstr "总是启用，最先应用（RetroArch 的做法：与 ROM 同名的补丁）。%s"
@@ -226,32 +184,17 @@ msgstr "其他模拟器的"
 msgid "Apr"
 msgstr "4月"
 
-msgid "Are You Sure?"
-msgstr "确定吗？"
-
 msgid "Are you sure? A: switch it %s now and carry on from here. Y: not yet (more changes first). B: call it off"
 msgstr "确定吗？A：现在%s它并从当前位置继续。Y：先不（还要改别的）。B：取消"
 
 msgid "Are you sure? A: use them now and carry on from here. B: call it off"
 msgstr "确定吗？A：现在就用并从当前位置继续。B：取消"
 
-msgid "Are you sure? Delete them"
-msgstr "确定吗？删除它们"
-
-msgid "Are you sure? Reset settings"
-msgstr "确定吗？恢复设置"
-
 msgid "Are you sure? Save your game first. A: restart %s it now. Y: not yet (more changes first). B: call it off"
 msgstr "确定吗？请先存档。A：现在%s它重新开始。Y：先不（还要改别的）。B：取消"
 
 msgid "Are you sure? Save your game first. A: restart now. B: call it off"
 msgstr "确定吗？请先存档。A：现在重新开始。B：取消"
-
-msgid "Are you sure? Touch it again to delete every game's own settings. Anything else cancels."
-msgstr "确定吗？再点一次即可删除每个游戏自己的设置，点其他地方则取消。"
-
-msgid "Are you sure? Touch it again to put every setting back to its default. Anything else cancels."
-msgstr "确定吗？再点一次即可把所有设置恢复默认，点其他地方则取消。"
 
 msgid "As fast as it goes"
 msgstr "尽可能快"
@@ -262,32 +205,14 @@ msgstr "与游戏开始时相同"
 msgid "Aug"
 msgstr "8月"
 
-msgid "Auto"
-msgstr "自动"
-
 msgid "Auto-load"
 msgstr "自动读取"
-
-msgid "Auto-Load: Off"
-msgstr "自动读取：关"
-
-msgid "Auto-Load: On"
-msgstr "自动读取：开"
 
 msgid "Automatic"
 msgstr "自动"
 
-msgid "Automatic checks: Off"
-msgstr "自动检查：关"
-
-msgid "Automatic checks: On"
-msgstr "自动检查：开"
-
 msgid "Automatic follows the system. Text that isn't translated yet stays in English."
 msgstr "“自动”跟随系统语言。尚未翻译的文字仍显示英文。"
-
-msgid "B (bottom) button"
-msgstr "B（下）键"
 
 msgid "Back"
 msgstr "返回"
@@ -295,29 +220,17 @@ msgstr "返回"
 msgid "Back online"
 msgstr "已重新联网"
 
-msgid "Back to %s and the buttons it started with"
-msgstr "回到 %s 和它最初的按键"
-
-msgid "BananaOS's systems list has no Game Boy Advance entry."
-msgstr "BananaOS 的系统列表里没有 Game Boy Advance 这一项。"
-
 msgid "Bezel logo"
 msgstr "边框徽标"
 
 msgid "Blue"
 msgstr "蓝"
 
-msgid "Blurry instead of sharp: usually leave off."
-msgstr "模糊而不锐利：一般关掉。"
-
 msgid "Both screens"
 msgstr "两块屏幕"
 
 msgid "Bottom screen"
 msgstr "下屏"
-
-msgid "Bottom screen brightness"
-msgstr "下屏亮度"
 
 msgid "Bug Report"
 msgstr "错误报告"
@@ -340,9 +253,6 @@ msgstr "无法读取"
 msgid "Can't be read: not a patch, or damaged"
 msgstr "无法读取：不是补丁，或者已损坏"
 
-msgid "Can't find the RetroDS folder."
-msgstr "找不到 RetroDS 的文件夹。"
-
 msgid "Can't reach RetroDS's folder, using %s for now: %s"
 msgstr "无法访问 RetroDS 的文件夹，暂时使用 %s：%s"
 
@@ -358,9 +268,6 @@ msgstr "无法保存到所选文件夹，文件未移动：%s"
 msgid "Cancel"
 msgstr "取消"
 
-msgid "Centered"
-msgstr "居中"
-
 msgid "Changes some of the same bytes as %s, and goes over it there: they may not work together"
 msgstr "与 %s 改了同一批字节并覆盖它：两者可能无法一起用"
 
@@ -373,26 +280,11 @@ msgstr "立即检查"
 msgid "Check ra_username and ra_password in retrods.cfg"
 msgstr "检查 retrods.cfg 里的 ra_username 和 ra_password"
 
-msgid "Check the account in EmulationStation's RetroAchievements settings"
-msgstr "检查 EmulationStation 的 RetroAchievements 设置里的账号"
-
 msgid "Choose a folder in Android's file picker..."
 msgstr "在 Android 的文件选择器里选一个文件夹…"
 
-msgid "Choose RetroDS folder"
-msgstr "选择 RetroDS 文件夹"
-
-msgid "Choose it again to close %s: %s"
-msgstr "再选一次关闭%s：%s"
-
 msgid "Choose it again to restart: unsaved progress is lost"
 msgstr "再选一次重新开始：未保存的进度会丢失"
-
-msgid "Choose ROM folder"
-msgstr "选择 ROM 文件夹"
-
-msgid "Choose save folder"
-msgstr "选择存档文件夹"
 
 msgid "Chosen folder is inside RetroDS's own, files not moved: %s"
 msgstr "所选文件夹在 RetroDS 自己的文件夹里面，文件未移动：%s"
@@ -403,20 +295,11 @@ msgstr "找不到所选文件夹，文件未移动：%s"
 msgid "Chosen here:"
 msgstr "在此选择："
 
-msgid "Close Game"
-msgstr "关闭游戏"
-
 msgid "Close RetroDS"
 msgstr "退出 RetroDS"
 
-msgid "Closest to gap"
-msgstr "靠近间隙"
-
 msgid "Closing a game saves where you are."
 msgstr "关闭游戏时会保存当前位置。"
-
-msgid "Cocoon FE, ES-DE"
-msgstr "Cocoon FE、ES-DE"
 
 msgid "Color"
 msgstr "强调色"
@@ -475,18 +358,6 @@ msgstr "然后，在 Cocoon FE 中："
 msgid "color"
 msgstr "颜色"
 
-msgid "Color correction"
-msgstr "颜色校正"
-
-msgid "Color Correction: Off"
-msgstr "颜色校正：关"
-
-msgid "Color Correction: On"
-msgstr "颜色校正：开"
-
-msgid "Colors as a Game Boy Advance's screen showed them."
-msgstr "按 Game Boy Advance 屏幕显示的颜色。"
-
 msgid "Confirm the update to v%s in Android's installer. Android closes RetroDS while it installs; open it again afterwards. If Android asks first, allow RetroDS to install apps."
 msgstr "在 Android 的安装程序里确认更新到 v%s。安装时 Android 会关闭 RetroDS，装完再打开它。如果 Android 先询问，请允许 RetroDS 安装应用。"
 
@@ -505,17 +376,11 @@ msgstr "请连接控制器再试。"
 msgid "Controls"
 msgstr "控制"
 
-msgid "Couldn't change %s."
-msgstr "无法修改 %s。"
-
 msgid "Couldn't change the files in %s/custom_systems: allow RetroDS All files access in Android's settings."
 msgstr "无法修改 %s/custom_systems 里的文件：请在 Android 设置里给 RetroDS“所有文件访问权限”。"
 
 msgid "Couldn't connect"
 msgstr "无法连接"
-
-msgid "Couldn't find RetroDS's folder."
-msgstr "找不到 RetroDS 的文件夹。"
 
 msgid "Couldn't keep that choice."
 msgstr "无法保存这个选择。"
@@ -532,9 +397,6 @@ msgstr "无法打开文件选择器。"
 msgid "Couldn't open the sign-in box."
 msgstr "无法打开登录框。"
 
-msgid "Couldn't remove the setting file."
-msgstr "无法删除设置文件。"
-
 msgid "Couldn't save"
 msgstr "无法保存"
 
@@ -544,26 +406,8 @@ msgstr "无法保存错误报告。"
 msgid "Couldn't sign in as %s%s%s. Sign in to try again."
 msgstr "无法以 %s%s%s 登录。请重新登录。"
 
-msgid "Couldn't write %s."
-msgstr "无法写入 %s。"
-
-msgid "Couldn't write to %s."
-msgstr "无法写入 %s。"
-
 msgid "Custom"
 msgstr "自定义"
-
-msgid "Custom logos"
-msgstr "自定义徽标"
-
-msgid "Custom Logos: Do Not Use"
-msgstr "自定义徽标：不使用"
-
-msgid "Custom Logos: Full Detail"
-msgstr "自定义徽标：完整细节"
-
-msgid "Custom Logos: Pixelated"
-msgstr "自定义徽标：像素化"
 
 msgid "D-pad"
 msgstr "十字键"
@@ -583,12 +427,6 @@ msgstr "十字键 上"
 msgid "Dark"
 msgstr "深色"
 
-msgid "Darkens the bottom screen, in this app only: the device's own brightness is left alone (and this can't go above it)."
-msgstr "只调暗本应用的下屏：不动机器本身的亮度（也不能超过它）。"
-
-msgid "Darkens the top screen, in this app only: the device's own brightness is left alone (and this can't go above it)."
-msgstr "只调暗本应用的上屏：不动机器本身的亮度（也不能超过它）。"
-
 msgid "Dec"
 msgstr "12月"
 
@@ -604,9 +442,6 @@ msgstr "已删除 %d 个游戏的设置。"
 msgid "Deleted the settings of 1 game."
 msgstr "已删除 1 个游戏的设置。"
 
-msgid "Display"
-msgstr "显示"
-
 msgid "Done"
 msgstr "完成"
 
@@ -618,12 +453,6 @@ msgstr "下"
 
 msgid "Downloading"
 msgstr "正在下载"
-
-msgid "Each pixel a little darker toward its edges"
-msgstr "每个像素越靠边越暗一点"
-
-msgid "Earn achievements in casual mode with your retroachievements.org account. RetroDS keeps a sign-in token, not your password."
-msgstr "用你的 retroachievements.org 账号在休闲模式下获得成就。RetroDS 只保存登录令牌，不保存密码。"
 
 msgid "English"
 msgstr "英语"
@@ -637,20 +466,8 @@ msgstr "在登录框里输入你的账号…"
 msgid "ES-DE's folder wasn't found."
 msgstr "找不到 ES-DE 的文件夹。"
 
-msgid "Every 0.5 s"
-msgstr "每 0.5 秒"
-
-msgid "Every 1.5 s"
-msgstr "每 1.5 秒"
-
-msgid "Every 3 s"
-msgstr "每 3 秒"
-
 msgid "Every button was skipped, so nothing changed."
 msgstr "所有按键都被跳过了，什么都没改。"
-
-msgid "Every second"
-msgstr "每秒"
 
 msgid "Fails"
 msgstr "失败"
@@ -660,15 +477,6 @@ msgstr "快（每秒 20 次）"
 
 msgid "Fast forward"
 msgstr "快进"
-
-msgid "Fast Forward: %dx"
-msgstr "快进：%dx"
-
-msgid "Fast Forward: Max"
-msgstr "快进：最快"
-
-msgid "Fast Forward: Off"
-msgstr "快进：关"
 
 msgid "Fast forwarding..."
 msgstr "快进中…"
@@ -682,23 +490,11 @@ msgstr "只在第一次运行时。B：返回"
 msgid "Folders"
 msgstr "文件夹"
 
-msgid "Folders, accounts, updates"
-msgstr "文件夹、账户、更新"
-
 msgid "Follows how you hold the phone, and Android's own rotation lock."
 msgstr "跟随手机的握持方向和 Android 自带的旋转锁定。"
 
 msgid "Frame buffer"
 msgstr "帧缓冲"
-
-msgid "Frame Buffer: Always on here"
-msgstr "帧缓冲：此处始终开启"
-
-msgid "Frame Buffer: Off"
-msgstr "帧缓冲：关"
-
-msgid "Frame Buffer: On"
-msgstr "帧缓冲：开"
 
 msgid "Frames a second above the game, all the time."
 msgstr "游戏上方一直显示每秒帧数。"
@@ -706,23 +502,8 @@ msgstr "游戏上方一直显示每秒帧数。"
 msgid "From RetroArch's settings:"
 msgstr "来自 RetroArch 的设置："
 
-msgid "Full detail"
-msgstr "完整细节"
-
-msgid "Full Width"
-msgstr "全宽"
-
 msgid "Game"
 msgstr "游戏"
-
-msgid "Game below"
-msgstr "游戏在下屏"
-
-msgid "Game names"
-msgstr "游戏名称"
-
-msgid "Game on top"
-msgstr "游戏在上屏"
 
 msgid "Game restarted"
 msgstr "游戏已重新开始"
@@ -733,56 +514,14 @@ msgstr "游戏画面缩放"
 msgid "Games"
 msgstr "游戏"
 
-msgid "Games are read from %s (subfolders too). Saves (%s) are kept in %s."
-msgstr "游戏从 %s 读取（含子文件夹）。存档（%s）保存在 %s。"
-
-msgid "Games are read from %s (subfolders too). Saves (%s) are kept next to the games."
-msgstr "游戏从 %s 读取（含子文件夹）。存档（%s）保存在游戏旁边。"
-
-msgid "Games picked in BananaOS's own Game Boy Advance list start in RetroDS when it has second-screen support for them. Restart BananaOS after switching this."
-msgstr "在 BananaOS 自己的 Game Boy Advance 列表里选中的游戏，只要 RetroDS 支持它的副屏，就用 RetroDS 启动。切换后请重启 BananaOS。"
-
 msgid "Games shown"
 msgstr "显示的游戏"
 
 msgid "Games without second-screen support play on one screen."
 msgstr "没有副屏支持的游戏只在单屏上玩。"
 
-msgid "GBA"
-msgstr "GBA"
-
-msgid "SNES A"
-msgstr "SNES A"
-
-msgid "SNES A on the right button, or on the bottom one."
-msgstr "SNES 的 A 在右键，还是在下键。"
-
-msgid "SNES B"
-msgstr "SNES B"
-
-msgid "SNES Down"
-msgstr "SNES 下"
-
 msgid "RetroDS can't save files there: allow it All files access in Android's settings, or choose another folder."
 msgstr "RetroDS 无法在那里保存文件：在 Android 设置里给它“所有文件访问权限”，或者另选一个文件夹。"
-
-msgid "RetroDS in BananaOS's GBA list: Off"
-msgstr "RetroDS 在 BananaOS 的 GBA 列表中：关"
-
-msgid "RetroDS in BananaOS's GBA list: On"
-msgstr "RetroDS 在 BananaOS 的 GBA 列表中：开"
-
-msgid "RetroDS in EmulationStation: Off"
-msgstr "RetroDS 在 EmulationStation 中：关"
-
-msgid "RetroDS in EmulationStation: On"
-msgstr "RetroDS 在 EmulationStation 中：开"
-
-msgid "RetroDS Logo: Hide"
-msgstr "RetroDS 徽标：隐藏"
-
-msgid "RetroDS Logo: Show"
-msgstr "RetroDS 徽标：显示"
 
 msgid "RetroDS Settings"
 msgstr "RetroDS 设置"
@@ -792,9 +531,6 @@ msgstr "RetroDS v%s 发布了（当前是 v%s）。现在更新会下载它（%.
 
 msgid "RetroDS v%s is out (this is v%s). Update now to download it (%.1f MB) and restart into it; your games, saves, states and settings are kept."
 msgstr "RetroDS v%s 发布了（当前是 v%s）。现在更新会下载它（%.1f MB）并重启进入新版本；你的游戏、存档、状态和设置都保留。"
-
-msgid "RetroDS's bezel, or your own PNGs, round the picture."
-msgstr "画面周围的 RetroDS 边框，或你自己的 PNG。"
 
 msgid "RetroDS's files are kept there already."
 msgstr "RetroDS 的文件已经在那里了。"
@@ -807,21 +543,6 @@ msgstr "RetroDS 自己的文件（即时存档、设置、金手指、覆盖层�
 
 msgid "RetroDS's own files (states, settings, cheats, overlays) are in %s."
 msgstr "RetroDS 自己的文件（即时存档、设置、金手指、覆盖层）在 %s。"
-
-msgid "SNES L"
-msgstr "SNES L"
-
-msgid "SNES Left"
-msgstr "SNES 左"
-
-msgid "SNES R"
-msgstr "SNES R"
-
-msgid "SNES Right"
-msgstr "SNES 右"
-
-msgid "SNES Up"
-msgstr "SNES 上"
 
 msgid "Generated"
 msgstr "生成"
@@ -838,15 +559,6 @@ msgstr "竖持：两个屏幕上下排列，正反方向均可。"
 msgid "hex"
 msgstr "十六进制"
 
-msgid "Hex Color"
-msgstr "十六进制颜色"
-
-msgid "Hold L2 to go back in time."
-msgstr "按住 L2 回到过去。"
-
-msgid "Hold R2 to play faster."
-msgstr "按住 R2 加快游戏。"
-
 msgid "Home"
 msgstr "Home"
 
@@ -856,17 +568,8 @@ msgstr "热键键"
 msgid "Hotkeys"
 msgstr "热键"
 
-msgid "How dark the grid, scanlines and soft cells are."
-msgstr "网格、扫描线和柔化格子的深浅。"
-
 msgid "How far back it goes."
 msgstr "能往回倒多久。"
-
-msgid "How fast Turbo A and Turbo B press."
-msgstr "A、B 连发按多快。"
-
-msgid "How the game's picture fills its screen."
-msgstr "游戏画面如何填满它那块屏幕。"
 
 msgid "How the map or logo fills its screen."
 msgstr "地图或徽标如何填满副屏。"
@@ -874,14 +577,8 @@ msgstr "地图或徽标如何填满副屏。"
 msgid "hue"
 msgstr "色相"
 
-msgid "In a game, hold the hotkey button and press another"
-msgstr "游戏中按住热键键再按另一个键"
-
 msgid "In patches/%s"
 msgstr "在 patches/%s 中"
-
-msgid "Inner Bezel Color"
-msgstr "边框内色"
 
 msgid "Installed"
 msgstr "已安装"
@@ -898,20 +595,8 @@ msgstr "7月"
 msgid "Jun"
 msgstr "6月"
 
-msgid "Keep device aspect ratios"
-msgstr "保持设备比例"
-
-msgid "Keep device shapes"
-msgstr "保持设备形状"
-
 msgid "Keep saves next to the games"
 msgstr "存档放在游戏旁边"
-
-msgid "Kept as it was in %d s if nothing is pressed"
-msgstr "%d 秒内没有按键就保持原样"
-
-msgid "Kept for every game"
-msgstr "对所有游戏都有效"
 
 msgid "Known %s patch, tested: %s"
 msgstr "已知 %s 补丁，已测试：%s"
@@ -928,9 +613,6 @@ msgstr "已知 %s 补丁：%s，为 %s 制作：不能给这个 ROM 开启"
 msgid "Known romhack: %s, untested"
 msgstr "已知改版：%s，未测试"
 
-msgid "L button"
-msgstr "L 键"
-
 msgid "Language"
 msgstr "语言"
 
@@ -939,18 +621,6 @@ msgstr "上次检查：%s。"
 
 msgid "Later"
 msgstr "稍后"
-
-msgid "LCD ghosting"
-msgstr "LCD 拖影"
-
-msgid "LCD Ghosting: Off"
-msgstr "LCD 拖影：关"
-
-msgid "LCD Ghosting: On"
-msgstr "LCD 拖影：开"
-
-msgid "LCD Grid"
-msgstr "LCD 网格"
 
 msgid "Left"
 msgstr "左"
@@ -967,21 +637,11 @@ msgstr "左摇杆：左"
 msgid "Left stick: up"
 msgstr "左摇杆：上"
 
-msgid "Let the System Decide"
-msgstr "由系统决定"
-
 msgid "Light"
 msgstr "浅色"
 
 msgid "Light/dark mode"
 msgstr "浅色/深色模式"
-
-msgid "Like an SNES"
-msgstr "像 SNES"
-
-#, fuzzy
-msgid "Lines between the pixels, like a handheld's LCD"
-msgstr "像素之间有线条，像 GBA 的屏幕"
 
 msgid "Load failed"
 msgstr "读取失败"
@@ -989,26 +649,14 @@ msgstr "读取失败"
 msgid "Load failed."
 msgstr "读取失败。"
 
-msgid "Load State"
-msgstr "读取状态"
-
-msgid "Load State %d"
-msgstr "读取状态 %d"
-
 msgid "Loading games..."
 msgstr "正在载入游戏…"
 
 msgid "Loading the achievements..."
 msgstr "正在载入成就…"
 
-msgid "Loading thumbnail..."
-msgstr "正在载入预览图…"
-
 msgid "Made for another version of the game: it can't be switched on for this ROM"
 msgstr "为另一个版本的游戏制作：不能给这个 ROM 开启"
-
-msgid "Map"
-msgstr "地图"
 
 msgid "Map Buttons"
 msgstr "按键映射"
@@ -1016,35 +664,11 @@ msgstr "按键映射"
 msgid "Map buttons"
 msgstr "按键映射"
 
-msgid "Map refresh"
-msgstr "地图刷新"
-
 msgid "Mar"
 msgstr "3月"
 
-msgid "Match aspect ratios"
-msgstr "匹配比例"
-
 msgid "Match display rate"
 msgstr "匹配屏幕刷新率"
-
-msgid "Match Display Rate: Off"
-msgstr "匹配屏幕刷新率：关"
-
-msgid "Match Display Rate: Off for now"
-msgstr "匹配屏幕刷新率：暂时关"
-
-msgid "Match Display Rate: On"
-msgstr "匹配屏幕刷新率：开"
-
-msgid "Match screen aspect ratios"
-msgstr "匹配屏幕比例"
-
-msgid "Match screen sizes and aspect ratios"
-msgstr "匹配屏幕尺寸和比例"
-
-msgid "Match sizes and shapes"
-msgstr "匹配尺寸和形状"
 
 msgid "Max: full speed, a warmer device and a shorter battery."
 msgstr "最高：全速，机器更热、更费电。"
@@ -1064,10 +688,6 @@ msgstr "移动"
 msgid "Moving it: Up / Down or tap where it goes, then A (or tap it again). The one lower in the list is applied later"
 msgstr "移动：上/下或点它要去的位置，然后按 A（或再点一次）。列表里靠下的补丁后应用"
 
-#, fuzzy
-msgid "Moving things leave a short trail, as on an old handheld's LCD."
-msgstr "移动的东西留下短拖影，像 GBA 屏幕那样。"
-
 msgid "New"
 msgstr "新增"
 
@@ -1085,9 +705,6 @@ msgstr "没有找到金手指（见 wiki 的金手指页）"
 
 msgid "No controller found"
 msgstr "没有找到控制器"
-
-msgid "No es_systems.cfg found."
-msgstr "没有找到 es_systems.cfg。"
 
 msgid "No folder chosen."
 msgstr "没有选择文件夹。"
@@ -1110,32 +727,11 @@ msgstr "还没有快速存档。"
 msgid "No RetroArch states here"
 msgstr "这里没有 RetroArch 即时存档"
 
-msgid "no save state yet!"
-msgstr "还没有即时存档！"
-
-msgid "No supported games in"
-msgstr "这里没有支持的游戏"
-
 msgid "None"
 msgstr "无"
 
-msgid "Not in the folder any more: it's left out"
-msgstr "已不在文件夹里：会被跳过"
-
-msgid "Not resumed: RetroArch's automatic state is from another of its SNES cores. To share states, set RetroArch's SNES core to bsnes."
-msgstr "未继续：RetroArch 的自动状态来自它的另一个 SNES 核心。要共享状态，请把 RetroArch 的 SNES 核心设为 bsnes。"
-
-msgid "Not used"
-msgstr "不使用"
-
-msgid "NOTE: Unsupported games will play in RetroArch, but without BananaOS's own second screen (its game panel and companions)."
-msgstr "注意：不支持的游戏会用 RetroArch 玩，但没有 BananaOS 自己的副屏（它的游戏面板和同伴界面）。"
-
 msgid "Nothing"
 msgstr "无"
-
-msgid "Nothing mapped"
-msgstr "没有映射任何按键"
 
 msgid "Nothing saved in slot %d yet"
 msgstr "%d 号状态还没有存档"
@@ -1158,23 +754,8 @@ msgstr "关"
 msgid "off"
 msgstr "关"
 
-msgid "Off for slower devices: the table on one screen. Close and restart RetroDS to apply."
-msgstr "慢的机器可以关掉：球台只显示在一屏。关闭并重新启动 RetroDS 后生效。"
-
 msgid "Off while a patch is on"
 msgstr "启用补丁时关闭"
-
-msgid "Off."
-msgstr "已关闭。"
-
-msgid "Off. Restart BananaOS (Settings > System) for its menu to use it."
-msgstr "已关闭。重启 BananaOS（设置 > 系统）后它的菜单才会用上。"
-
-msgid "Off. Restart EmulationStation to apply."
-msgstr "已关闭。重启 EmulationStation 后生效。"
-
-msgid "Off: every game plays like an ordinary SNES game."
-msgstr "关：所有游戏都像普通 SNES 游戏一样玩。"
 
 msgid "Off: the left stick does nothing in games."
 msgstr "关：游戏中左摇杆不起作用。"
@@ -1191,56 +772,17 @@ msgstr "开"
 msgid "on"
 msgstr "开"
 
-msgid "On."
-msgstr "已开启。"
-
-msgid "On. Restart BananaOS (Settings > System) for its menu to use it."
-msgstr "已开启。重启 BananaOS（设置 > 系统）后它的菜单才会用上。"
-
-msgid "On. Restart EmulationStation to see it."
-msgstr "已开启。重启 EmulationStation 就能看到。"
-
-msgid "Only games with a map screen are listed (show_all = 1 lists every one)"
-msgstr "只列出有地图画面的游戏（show_all = 1 会列出全部）"
-
-msgid "Only one screen: nothing to move"
-msgstr "只有一块屏幕：无需移动"
-
 msgid "Only patches that are on have an order, and this is the only one"
 msgstr "只有开着的补丁才有顺序，而这是唯一一个"
 
-msgid "Only when your two screens differ in shape. Experimental."
-msgstr "只在两块屏幕形状不同时用。实验性功能。"
-
-msgid "Open quick menu"
-msgstr "打开快捷菜单"
-
-msgid "Opens the bezel's own page, for whichever the game or all games have"
-msgstr "打开边框自己的页面，针对本游戏或所有游戏当前用的那套"
-
 msgid "Orange"
 msgstr "橙"
-
-msgid "Outer Bezel Color"
-msgstr "边框外色"
 
 msgid "Overlay colors and logo"
 msgstr "覆盖层颜色和徽标"
 
 msgid "Overlays"
 msgstr "覆盖层"
-
-msgid "Overlays on"
-msgstr "覆盖层用于"
-
-msgid "Overlays: Custom"
-msgstr "覆盖层：自定义"
-
-msgid "Overlays: Custom (in /overlays)"
-msgstr "覆盖层：自定义（在 /overlays 中）"
-
-msgid "Overlays: Generated"
-msgstr "覆盖层：生成"
 
 msgid "Overlays: Off"
 msgstr "覆盖层：关"
@@ -1250,9 +792,6 @@ msgstr "补丁未应用：无法读取 %s"
 
 msgid "Patch not applied: %s is for another ROM"
 msgstr "补丁未应用：%s 是给另一个 ROM 的"
-
-msgid "Patched, but a patch was left out: see Patches in the game's menu"
-msgstr "已打补丁，但有一个补丁被跳过：见游戏菜单里的补丁"
 
 msgid "Patched: the second screen may not work"
 msgstr "已打补丁：副屏可能不起作用"
@@ -1278,18 +817,6 @@ msgstr "已暂停"
 msgid "Performance"
 msgstr "性能"
 
-msgid "Performance: Let the System Decide"
-msgstr "性能：由系统决定"
-
-msgid "Performance: Set to Max"
-msgstr "性能：设为最高"
-
-msgid "Pictures in the middle of their screens, or close together."
-msgstr "画面在各自屏幕中间，或彼此靠近。"
-
-msgid "Pinball two-screen view"
-msgstr "弹珠台双屏视图"
-
 msgid "Pink"
 msgstr "粉"
 
@@ -1298,12 +825,6 @@ msgstr "已固定：快捷栏会一直显示。"
 
 msgid "Pixel Perfect"
 msgstr "像素精确"
-
-msgid "Pixelated"
-msgstr "像素化"
-
-msgid "Placement, overlays"
-msgstr "摆放、覆盖层"
 
 msgid "Plain"
 msgstr "简洁"
@@ -1335,12 +856,6 @@ msgstr "请按 %s"
 msgid "Press a button"
 msgstr "请按键"
 
-msgid "Press A or tap to close"
-msgstr "按 A 或点击关闭"
-
-msgid "Press A to close"
-msgstr "按 A 关闭"
-
 msgid "press the left stick in"
 msgstr "把左摇杆按下去"
 
@@ -1359,9 +874,6 @@ msgstr "请推动摇杆：这一项不接受按键。"
 msgid "Put .ips, .ups, .bps or .xdelta files in %s"
 msgstr "把 .ips、.ups、.bps 或 .xdelta 文件放进 %s"
 
-msgid "Quick bar hint"
-msgstr "快捷栏提示"
-
 msgid "Quick load state"
 msgstr "快速读取状态"
 
@@ -1371,30 +883,11 @@ msgstr "快速保存状态"
 msgid "Quit"
 msgstr "退出"
 
-msgid "R button"
-msgstr "R 键"
-
 msgid "Raise it if the sound crackles."
 msgstr "声音有杂音就调高。"
 
 msgid "Red"
 msgstr "红"
-
-msgid "Red, green and blue stripes, gentle: for dim screens"
-msgstr "红绿蓝条纹，轻微：适合暗的屏幕"
-
-#, fuzzy
-msgid "Red, green and blue stripes, like a handheld's LCD"
-msgstr "红绿蓝条纹，像 GBA 的屏幕"
-
-msgid "Red, green and blue stripes, strong: for bright screens"
-msgstr "红绿蓝条纹，明显：适合亮的屏幕"
-
-msgid "Reset"
-msgstr "重置"
-
-msgid "Reset Bezels"
-msgstr "重置边框"
 
 msgid "Reset settings to defaults"
 msgstr "恢复默认设置"
@@ -1408,17 +901,8 @@ msgstr "从第一行重新开始才能用上它（否则从下次启动开始生
 msgid "Restart from the top row to play with this order"
 msgstr "从第一行重新开始才会按这个顺序生效"
 
-msgid "Restart Game"
-msgstr "重新开始"
-
-msgid "Restart required"
-msgstr "需要重启"
-
 msgid "Resume"
 msgstr "继续"
-
-msgid "Resumed. Tap or HOME for the menu"
-msgstr "已继续。点屏幕或按 HOME 打开菜单"
 
 msgid "RetroAchievements couldn't start"
 msgstr "RetroAchievements 无法启动"
@@ -1429,29 +913,8 @@ msgstr "RetroAchievements 不允许打过补丁的游戏"
 msgid "RetroAchievements is off"
 msgstr "RetroAchievements 已关闭"
 
-msgid "RETROACHIEVEMENTS · CASUAL"
-msgstr "成就 · 休闲模式"
-
-msgid "RetroAchievements: Off"
-msgstr "RetroAchievements：关"
-
-msgid "RetroAchievements: Sign In"
-msgstr "RetroAchievements：登录"
-
-msgid "RetroAchievements: Sign Out"
-msgstr "RetroAchievements：退出登录"
-
-msgid "RetroAchievements: Signing In..."
-msgstr "RetroAchievements：正在登录…"
-
 msgid "RetroArch's settings weren't found here: choose the folder where it keeps its save states."
 msgstr "这里没找到 RetroArch 的设置：请选择它保存即时存档的文件夹。"
-
-msgid "RetroArch's settings weren't found, so slots 0-9 and the automatic state are RetroDS's own again."
-msgstr "没找到 RetroArch 的设置，0-9 号位和自动状态又归 RetroDS 自己。"
-
-msgid "RetroArch's State Folder"
-msgstr "RetroArch 的状态文件夹"
 
 msgid "RetroArch's state folder is found from its settings again: %s."
 msgstr "又按 RetroArch 的设置找到了它的即时存档文件夹：%s。"
@@ -1461,15 +924,6 @@ msgstr "倒带"
 
 msgid "Rewind length"
 msgstr "倒带时长"
-
-msgid "Rewind, fast forward"
-msgstr "倒带、快进"
-
-msgid "Rewind: Off"
-msgstr "倒带：关"
-
-msgid "Rewind: On"
-msgstr "倒带：开"
 
 msgid "Rewinding..."
 msgstr "正在倒带…"
@@ -1482,9 +936,6 @@ msgstr "改版：%s%s"
 
 msgid "Romhack: %s%s, untested"
 msgstr "改版：%s%s，未测试"
-
-msgid "Rotation: Auto"
-msgstr "旋转：自动"
 
 msgid "Rotation: Landscape"
 msgstr "旋转：横向"
@@ -1504,32 +955,8 @@ msgstr "保存失败"
 msgid "Save failed."
 msgstr "保存失败。"
 
-msgid "Save files: .sav"
-msgstr "存档格式：.sav"
-
-msgid "Save files: .srm (RetroArch's)"
-msgstr "存档格式：.srm（RetroArch 的）"
-
 msgid "Save on quit"
 msgstr "退出时保存"
-
-msgid "Save on Quit: Off"
-msgstr "退出时保存：关"
-
-msgid "Save on Quit: On"
-msgstr "退出时保存：开"
-
-msgid "Save State"
-msgstr "保存状态"
-
-msgid "Save State %d"
-msgstr "保存状态 %d"
-
-msgid "Save States: RetroDS's Own"
-msgstr "即时存档：RetroDS 自己的"
-
-msgid "Save States: Shared with RetroArch"
-msgstr "即时存档：与 RetroArch 共享"
 
 msgid "Saved by another emulator: can't load it"
 msgstr "由其他模拟器保存，无法读取"
@@ -1549,35 +976,8 @@ msgstr "存档会保存在游戏旁边。"
 msgid "Saves will be kept there."
 msgstr "存档会保存在那里。"
 
-msgid "Scale, shader, theme, color"
-msgstr "缩放、滤镜、主题、颜色"
-
-msgid "Scale: Full Width"
-msgstr "缩放：全宽"
-
-msgid "Scale: Pixel Perfect"
-msgstr "缩放：像素精确"
-
-msgid "Scale: Stretch"
-msgstr "缩放：拉伸"
-
-msgid "Scale: Zoom"
-msgstr "缩放：放大"
-
 msgid "Scanlines"
 msgstr "扫描线"
-
-msgid "Screen placement"
-msgstr "屏幕位置"
-
-msgid "Screen Placement: Centered"
-msgstr "屏幕位置：居中"
-
-msgid "Screen Placement: Closest to Gap"
-msgstr "屏幕位置：靠近间隙"
-
-msgid "Screen shapes"
-msgstr "屏幕形状"
 
 msgid "Screens"
 msgstr "屏幕"
@@ -1597,9 +997,6 @@ msgstr "副屏缩放"
 msgid "Select"
 msgstr "Select"
 
-msgid "Select or Start still reach the game when tapped on their own, L3 still opens the quick menu"
-msgstr "单独按 Select 或 Start 仍会传给游戏，L3 仍会打开快捷菜单"
-
 msgid "Sep"
 msgstr "9月"
 
@@ -1608,12 +1005,6 @@ msgstr "独立电池存档"
 
 msgid "Separate save states"
 msgstr "独立即时存档"
-
-msgid "Set for now, but %s couldn't be written."
-msgstr "暂时可用，但无法写入 %s。"
-
-msgid "Set to Max"
-msgstr "设为最高"
 
 msgid "Sets the shortcuts: the hotkey button held with another."
 msgstr "设置快捷键：按住热键键再按另一个键。"
@@ -1651,17 +1042,8 @@ msgstr "滤镜：子像素（轻）"
 msgid "Shader: Subpixels (Strong)"
 msgstr "滤镜：子像素（强）"
 
-msgid "Shorter can make the sound crackle on a slow device."
-msgstr "在慢的机器上调短可能让声音有杂音。"
-
 msgid "Show FPS"
 msgstr "显示帧率"
-
-msgid "Show FPS: Off"
-msgstr "显示帧率：关"
-
-msgid "Show FPS: On"
-msgstr "显示帧率：开"
 
 msgid "Sign in again in the game list's Settings"
 msgstr "在游戏列表的设置里重新登录"
@@ -1699,56 +1081,14 @@ msgstr "有时会有意外的内容。"
 msgid "Skip this version"
 msgstr "跳过这个版本"
 
-msgid "Skipped in %d s if nothing is pressed"
-msgstr "%d 秒内没有按键就跳过"
-
 msgid "Slot %d loaded"
 msgstr "已读取 %d 号状态"
-
-msgid "Slot %d: %s"
-msgstr "存档位 %d（%s）"
-
-msgid "Slot %d: %s %d, %d%s"
-msgstr "存档位 %d：%s%d日，%d年%s"
-
-msgid "Slot %d: %s %d, %d:%02d %s%s"
-msgstr "存档位 %d：%s%d日 %d:%02d %s%s"
-
-msgid "Slot %d: Empty"
-msgstr "存档位 %d：空"
-
-msgid "Slots 0-9 and the automatic state are RetroDS's own again. The states saved in RetroArch's folder stay there."
-msgstr "0-9 号位和自动状态又归 RetroDS 自己。存在 RetroArch 文件夹里的状态仍然留在那里。"
-
-msgid "Slots 0-9 and the automatic state are now RetroArch's. RetroDS's own states stay in its folder, for when this is switched back."
-msgstr "0-9 号位和自动状态现在归 RetroArch。RetroDS 自己的状态留在它的文件夹里，切回来时用。"
-
-msgid "Slots 0-9 and the automatic state are now shared with RetroArch, in %s."
-msgstr "0-9 号位和自动状态现在与 RetroArch 共享，在 %s。"
-
-msgid "Slots 0-9 and the resume point are RetroDS's own. Shared, they're RetroArch's: %s."
-msgstr "0-9 号位和继续点是 RetroDS 自己的。共享时用 RetroArch 的：%s。"
-
-msgid "Slots 0-9 and the resume point are RetroDS's own. To share them, choose RetroArch's state folder."
-msgstr "0-9 号位和继续点都是 RetroDS 自己的。要共享它们，请选择 RetroArch 的即时存档文件夹。"
-
-msgid "Slots 0-9 and the resume point are RetroArch's (its SNES core set to bsnes): %s."
-msgstr "0-9 号位和继续点是 RetroArch 的（它的 SNES 核心设为 bsnes）：%s。"
 
 msgid "Slow (10 a second)"
 msgstr "慢（每秒 10 次）"
 
-msgid "Smooth scaling"
-msgstr "平滑缩放"
-
-msgid "Smoother, one frame more input delay."
-msgstr "更平滑，但多一帧输入延迟。"
-
 msgid "SNES"
 msgstr "SNES"
-
-msgid "Soft Cells"
-msgstr "柔化格子"
 
 msgid "Some files couldn't be moved, they're still in %s"
 msgstr "部分文件无法移动，仍在 %s"
@@ -1759,17 +1099,8 @@ msgstr "声音延迟"
 msgid "Space"
 msgstr "空格"
 
-msgid "Speed"
-msgstr "速度"
-
-msgid "Speed and sound"
-msgstr "速度和声音"
-
 msgid "Start"
 msgstr "Start"
-
-msgid "Starting a game picks up where you closed it."
-msgstr "启动游戏时从上次关闭的地方继续。"
 
 msgid "State loaded."
 msgstr "状态已读取。"
@@ -1783,41 +1114,14 @@ msgstr "状态已保存。"
 msgid "Stick, buttons, hotkeys"
 msgstr "摇杆、按键、热键"
 
-msgid "Stretch"
-msgstr "拉伸"
-
-msgid "Submit a Bug Report"
-msgstr "提交错误报告"
-
-msgid "Subpixels"
-msgstr "子像素"
-
-msgid "Subpixels (Light)"
-msgstr "子像素（轻）"
-
-msgid "Subpixels (Strong)"
-msgstr "子像素（强）"
-
-msgid "Supported"
-msgstr "支持的"
-
 msgid "Supported games only"
 msgstr "仅支持的游戏"
 
 msgid "Sure?"
 msgstr "确定？"
 
-msgid "Swap Screens"
-msgstr "交换屏幕"
-
 msgid "Swap screens"
 msgstr "交换屏幕"
-
-msgid "Swapped"
-msgstr "交换"
-
-msgid "Swipe up for quick menu"
-msgstr "上滑打开快捷菜单"
 
 msgid "Switched off in the settings file."
 msgstr "已在设置文件中关闭。"
@@ -1828,26 +1132,8 @@ msgstr "系统"
 msgid "Tags in a ROM's file name, like (USA) or (En,Fr,De)."
 msgstr "ROM 文件名里的标签，例如 (USA) 或 (En,Fr,De)。"
 
-msgid "Take Screenshot"
-msgstr "截图"
-
-msgid "Takes effect after you close and restart RetroDS"
-msgstr "关闭并重新启动 RetroDS 后生效"
-
 msgid "Tap again to close RetroDS."
 msgstr "再点一次退出 RetroDS。"
-
-msgid "Tap the screen or press HOME for the menu"
-msgstr "点屏幕或按 HOME 打开菜单"
-
-msgid "Tap the touchscreen to skip a button this device doesn't have"
-msgstr "点触摸屏可跳过这台设备上没有的按键"
-
-msgid "Tap to set none"
-msgstr "点击可设为无"
-
-msgid "Tap to skip a button this device doesn't have"
-msgstr "点击可跳过这台设备上没有的按键"
 
 msgid "Teal"
 msgstr "青"
@@ -1873,12 +1159,6 @@ msgstr "下面的主按键"
 msgid "the button that opens RetroDS's menu (Home, Menu or Function)"
 msgstr "打开 RetroDS 菜单的键（Home、Menu 或 Function）"
 
-msgid "the game"
-msgstr "游戏"
-
-msgid "The game's pixels as they are"
-msgstr "游戏画面原样显示"
-
 msgid "The RetroDS logo in the generated bezel."
 msgstr "生成的边框里的 RetroDS 徽标。"
 
@@ -1890,15 +1170,6 @@ msgstr "左边的主按键"
 
 msgid "the left shoulder button"
 msgstr "左肩键"
-
-msgid "The map and the logo"
-msgstr "地图和徽标"
-
-msgid "The menus' buttons: dark grey, or light grey like the web player's."
-msgstr "菜单按键：深灰，或像网页版那样的浅灰。"
-
-msgid "The menus' color for what's selected, with a dark and a light version of each."
-msgstr "菜单里选中项的颜色，每种都有深色和浅色两版。"
 
 msgid "the patch beside the ROM"
 msgstr "ROM 旁边的补丁"
@@ -1921,9 +1192,6 @@ msgstr "左边第二个肩键"
 msgid "the second right shoulder button"
 msgstr "右边第二个肩键"
 
-msgid "The system sets the speed, as for its other emulators. If games stutter or the sound breaks up, try Set to Max."
-msgstr "由系统决定速度，和它的其他模拟器一样。如果游戏卡顿或声音断断续续，可以试试“设为最高”。"
-
 msgid "the top face button"
 msgstr "上面的主按键"
 
@@ -1932,9 +1200,6 @@ msgstr "无法打开这个文件夹"
 
 msgid "This game"
 msgstr "本游戏"
-
-msgid "This game has its own value. X, or going on past the last choice: same as all games"
-msgstr "本游戏有自己的值。按 X 或越过最后一个选项：与所有游戏相同"
 
 msgid "This game has no achievements yet"
 msgstr "这个游戏还没有成就"
@@ -1954,32 +1219,14 @@ msgstr "这个状态是用%s保存的：可能无法使用"
 msgid "Together: %s"
 msgstr "一起：%s"
 
-msgid "Toggle selected shader"
-msgstr "切换所选滤镜"
-
 msgid "Top screen"
 msgstr "上屏"
-
-msgid "Top screen brightness"
-msgstr "上屏亮度"
-
-msgid "Touch or use the D-Pad"
-msgstr "触摸或用十字键"
-
-msgid "Turbo A"
-msgstr "连发 A"
-
-msgid "Turbo B"
-msgstr "连发 B"
 
 msgid "Turbo speed"
 msgstr "连发速度"
 
 msgid "Turns this ROM into another official release: %s"
 msgstr "把这个 ROM 变成另一个官方版本：%s"
-
-msgid "Unexpected es_systems.cfg (see the log)."
-msgstr "es_systems.cfg 的内容不对（见日志）。"
 
 msgid "Unknown version of this game"
 msgstr "这个游戏的版本未知"
@@ -1995,9 +1242,6 @@ msgstr "恢复联网后将发送解锁记录"
 
 msgid "Unpinned: the bar hides after 5 seconds."
 msgstr "已取消固定：快捷栏 5 秒后隐藏。"
-
-msgid "unsaved progress is lost"
-msgstr "未保存的进度会丢失"
 
 msgid "Untested: the second screen may not work with it"
 msgstr "未测试：副屏可能不起作用"
@@ -2016,12 +1260,6 @@ msgstr "现在更新"
 
 msgid "Updates"
 msgstr "更新"
-
-msgid "Updates, integrations"
-msgstr "更新、集成"
-
-msgid "Use This Folder"
-msgstr "用这个文件夹"
 
 msgid "Used from the next time the game starts"
 msgstr "下次游戏启动时使用"
@@ -2044,14 +1282,8 @@ msgstr "十字键上给游戏什么。"
 msgid "What the bottom face button gives the game."
 msgstr "下键给游戏什么。"
 
-msgid "What the L shoulder button gives the game."
-msgstr "L 肩键给游戏什么。"
-
 msgid "What the left face button gives the game."
 msgstr "左键给游戏什么。"
-
-msgid "What the R shoulder button gives the game."
-msgstr "R 肩键给游戏什么。"
 
 msgid "What the right face button gives the game."
 msgstr "右面键给游戏什么。"
@@ -2065,23 +1297,8 @@ msgstr "从哪里读取游戏，以及存档保存在哪个文件夹。"
 msgid "Where games are read from. Their saves are kept next to them."
 msgstr "从哪里读取游戏。存档保存在游戏旁边。"
 
-msgid "Which games, names, saving"
-msgstr "游戏、名称、存档"
-
 msgid "Which screen the game is on."
 msgstr "游戏在哪块屏幕上。"
-
-msgid "Which Screen: Both"
-msgstr "哪块屏幕：两块都"
-
-msgid "Which Screen: Bottom Only"
-msgstr "哪块屏幕：仅下屏"
-
-msgid "Which Screen: Top Only"
-msgstr "哪块屏幕：仅上屏"
-
-msgid "Which screens have them."
-msgstr "哪块屏幕有覆盖层。"
 
 msgid "with"
 msgstr "带"
@@ -2101,15 +1318,6 @@ msgstr "这个游戏的另一个 dump（%s）"
 msgid "with another version of the game (other patches, or another ROM)"
 msgstr "另一个版本的游戏（其他补丁，或另一个 ROM）"
 
-msgid "With automatic checks on, RetroDS looks for a new version once a day when the game list opens, and asks before downloading anything. Updates come from the releases on github.com/iosue-iulianus/retro-ds."
-msgstr "开启自动检查后，RetroDS 每天在打开游戏列表时查找一次新版本，下载前会先询问。更新来自 github.com/iosue-iulianus/retro-ds 的发布页。"
-
-msgid "With Four buttons picked under Controls in the quick bar, the four-button layout replaces these."
-msgstr "在快捷栏的“控制”中选择“四键”后，四键布局会取代这些设置。"
-
-msgid "With SNES picked under Controls in the quick bar, the SNES layout replaces these in levels."
-msgstr "在快捷栏的“控制”中选择 SNES 后，关卡中会用 SNES 布局取代这些设置。"
-
 msgid "With tags, like (USA)"
 msgstr "带标签，如 (USA)"
 
@@ -2121,27 +1329,6 @@ msgstr "不带"
 
 msgid "without the patches on"
 msgstr "没开补丁的 ROM"
-
-msgid "X (top) button"
-msgstr "X（上）键"
-
-msgid "Y (left) button"
-msgstr "Y（左）键"
-
-msgid "Your own and scraped logos on the second screen."
-msgstr "副屏上显示你自己的或抓取来的徽标。"
-
-msgid "Your own PNGs in retrods/overlays/. A screen without one gets the generated bezel in its default colors."
-msgstr "你自己的 PNG 放在 retrods/overlays/。某块屏幕没有就用默认颜色的生成边框。"
-
-msgid "your place is saved"
-msgstr "当前位置已保存"
-
-msgid "Your screens are the same shape: nothing to match"
-msgstr "两块屏幕形状相同：无需匹配"
-
-msgid "Zoom"
-msgstr "放大"
 
 msgid "‹"
 msgstr "‹"
@@ -2156,12 +1343,6 @@ msgstr "机器翻译"
 msgid "Sound delay raised to %d ms: the sound kept breaking up"
 msgstr "声音延迟已提高到 %d 毫秒：声音一直断断续续"
 
-msgid "SNES X"
-msgstr "SNES X"
-
-msgid "SNES Y"
-msgstr "SNES Y"
-
 #, c-format
 msgid "Continue: %s %d, %d:%02d %s"
 msgstr "继续：%s%d日 %d:%02d %s"
@@ -2169,12 +1350,6 @@ msgstr "继续：%s%d日 %d:%02d %s"
 #, c-format
 msgid "Continue: %s %d, %d"
 msgstr "继续：%s%d日，%d年"
-
-msgid "Undo Load"
-msgstr "撤销读取"
-
-msgid "Undo Save"
-msgstr "撤销保存"
 
 msgid "Back to where you were before loading"
 msgstr "已回到读取前的状态"
@@ -2194,12 +1369,6 @@ msgstr "支持的游戏"
 msgid "The area map and the SAMUS page, drawn from the game: drag the map, tap an item to switch it."
 msgstr "根据游戏绘制的区域地图和 SAMUS 页面：拖动地图，点击物品即可切换。"
 
-msgid "The items screen (tap to choose), the world map as far as you've explored it, and the dungeon maps."
-msgstr "物品界面（点击选择）、已探索部分的世界地图，以及地下城地图。"
-
-msgid "Other Super Nintendo games play on one screen, with their title logo on the other."
-msgstr "其他超级任天堂游戏在一个屏幕上运行，另一个屏幕显示标题标志。"
-
 msgid "Tap the screen to open the menu"
 msgstr "点击屏幕打开菜单"
 
@@ -2211,15 +1380,6 @@ msgstr "游戏开始时显示“点击屏幕打开菜单”。"
 
 msgid "Open the menu"
 msgstr "打开菜单"
-
-msgid "Select or Start still reach the game when tapped on their own, L3 still opens the menu"
-msgstr "单独按下 Select 或 Start 仍会传给游戏，L3 仍会打开菜单"
-
-msgid "A frame round the picture, and on which screens."
-msgstr "画面周围的边框，以及显示在哪些屏幕上。"
-
-msgid "For what crosses from one screen to the other. Automatic: the device's, if known."
-msgstr "用于从一个屏幕跨到另一个屏幕的内容。自动：已知时使用设备的值。"
 
 msgid "Game screen"
 msgstr "游戏屏幕"
@@ -2233,35 +1393,14 @@ msgstr "生成：使用你的颜色的 RetroDS 边框。自定义：overlays 文
 msgid "Look"
 msgstr "外观"
 
-msgid "Names, saving, logos"
-msgstr "名称、存档、标志"
-
 msgid "Overlay style"
 msgstr "叠加层样式"
-
-msgid "Overlay Style: Custom (in /overlays)"
-msgstr "叠加层样式：自定义（/overlays 中）"
-
-msgid "Overlay Style: Generated"
-msgstr "叠加层样式：生成"
 
 msgid "Overlays are off"
 msgstr "叠加层已关闭"
 
-msgid "Overlays: Both Screens"
-msgstr "叠加层：两个屏幕"
-
-msgid "Overlays: Bottom Screen"
-msgstr "叠加层：下屏"
-
-msgid "Overlays: Top Screen"
-msgstr "叠加层：上屏"
-
 msgid "RetroDS draws this game's second screen to fit"
 msgstr "RetroDS 按尺寸绘制此游戏的第二屏幕"
-
-msgid "Shader, overlays, theme, color"
-msgstr "着色器、叠加层、主题、颜色"
 
 msgid "Which screen, scale, gap"
 msgstr "哪个屏幕、缩放、间距"
@@ -2299,35 +1438,11 @@ msgstr "4:3：与电视上一样。像素完美：方形像素按整数倍放大
 msgid "Fit"
 msgstr "适应"
 
-msgid "Scale: 4:3"
-msgstr "缩放：4:3"
-
-msgid "Show all games"
-msgstr "显示所有游戏"
-
-msgid "Show supported games only"
-msgstr "仅显示支持的游戏"
-
-msgid "Supported Games > Show all games lists every game."
-msgstr "支持的游戏 > 显示所有游戏 可列出所有游戏。"
-
 msgid "No supported games found"
 msgstr "没有找到支持的游戏"
 
 msgid "%s games need the BIOS %s: put it in %s"
 msgstr "%s 游戏需要 BIOS %s：请放到 %s"
-
-msgid "%s Saves (%s) are kept in %s."
-msgstr "%s 存档（%s）保存在 %s。"
-
-msgid "%s Saves (%s) are kept next to the games."
-msgstr "%s 存档（%s）保存在游戏旁边。"
-
-msgid "a psx folder beside it"
-msgstr "旁边的 psx 文件夹"
-
-msgid "Behind the second screen's panels: the overworld border's pattern, the overworld's sea, or black."
-msgstr "副屏面板后面：地图边框的花纹、地图的海，或黑色。"
 
 msgid "Black"
 msgstr "黑色"
@@ -2343,12 +1458,6 @@ msgstr "游戏画面状态栏"
 
 msgid "Hide"
 msgstr "隐藏"
-
-msgid "Hide: the score, time and lives only on the second screen, the level seen to the game screen's top."
-msgstr "隐藏：分数、时间和命数只显示在副屏上，游戏画面一直显示关卡到顶部。"
-
-msgid "How close Mario is to full speed, and when he can take off, as Super Mario Bros. 3 showed it."
-msgstr "马力欧离全速还有多远、何时可以起飞，按《超级马力欧兄弟3》的方式显示。"
 
 msgid "How dark the scanlines are."
 msgstr "扫描线的深浅。"
@@ -2367,9 +1476,6 @@ msgstr "左按键"
 
 msgid "Pattern"
 msgstr "花纹"
-
-msgid "PlayStation folder"
-msgstr "PlayStation 文件夹"
 
 msgid "PSX L2"
 msgstr "PSX L2"
@@ -2419,12 +1525,6 @@ msgstr "SNES X / PSX △"
 msgid "SNES Y / PSX □"
 msgstr "SNES Y / PSX □"
 
-msgid "Super Nintendo folder"
-msgstr "超级任天堂文件夹"
-
-msgid "Super Nintendo games are read from %s, PlayStation games from %s (subfolders too)."
-msgstr "超级任天堂游戏从 %s 读取，PlayStation 游戏从 %s 读取（包括子文件夹）。"
-
 msgid "The castle map as far as you've explored it, where Alucard is, and the rooms and percentage explored. Start moves the game's own menu to the second screen."
 msgstr "已探索部分的城堡地图、阿鲁卡多的位置，以及已探索的房间和百分比。按 Start 会把游戏自己的菜单移到副屏。"
 
@@ -2452,9 +1552,6 @@ msgstr "L1 肩键传给游戏的按键。"
 msgid "What the R1 shoulder button gives the game."
 msgstr "R1 肩键传给游戏的按键。"
 
-msgid "Save Clip"
-msgstr "保存片段"
-
 msgid "Saving the clip..."
 msgstr "正在保存片段..."
 
@@ -2470,9 +1567,6 @@ msgstr "还没有可保存的片段"
 msgid "Video clips"
 msgstr "视频片段"
 
-msgid "Save Clip keeps this much of what you just played, both screens and the sound, in Pictures/RetroDS."
-msgstr "“保存片段”会把刚才游玩的这段时间（两个屏幕和声音）保存到 Pictures/RetroDS。"
-
 msgid "30 fps"
 msgstr "30 帧"
 
@@ -2481,18 +1575,6 @@ msgstr "60 帧"
 
 msgid "Clip frame rate"
 msgstr "片段帧率"
-
-msgid "60 fps: smoother clips, bigger files and more work for the device while you play."
-msgstr "60 帧：片段更流畅，但文件更大，游玩时设备的负担也更重。"
-
-msgid "Delete (X)"
-msgstr "删除 (X)"
-
-msgid "Save (B)"
-msgstr "保存 (B)"
-
-msgid "Share (A)"
-msgstr "分享 (A)"
 
 msgid "Clip deleted"
 msgstr "片段已删除"
@@ -2505,20 +1587,11 @@ msgstr "无法删除"
 
 # Added Dec 7, 2026 (the text review), machine translation
 
-msgid "%u of %u unlocked · %u of %u points · casual"
-msgstr "已解锁 %u / %u · %u / %u 分 · 休闲"
-
 msgid "60 fps: smoother clips, bigger files, more work for the device."
 msgstr "60 fps：片段更流畅，文件更大，设备负担更重。"
 
 msgid "A frame around the picture, and on which screens."
 msgstr "画面周围的边框，以及显示在哪些屏幕上。"
-
-msgid "A starts the game you've selected. Closing a game saves where you are, and starting it again picks up there (Settings > In-Game)."
-msgstr "按 A 开始所选游戏。关闭游戏会保存当前位置，再次开始时从那里继续（设置 > 游戏中）。"
-
-msgid "A: this game or all games. On a setting, Y changes all games, X removes this game's value"
-msgstr "A：本游戏或所有游戏。在设置项上，Y 修改所有游戏，X 删除本游戏的值"
 
 msgid "A: try again."
 msgstr "A：重试。"
@@ -2537,9 +1610,6 @@ msgstr "Android 不会在这个 RetroDS 上安装 v%s：这是更晚的测试版
 
 msgid "API key"
 msgstr "API 密钥"
-
-msgid "App Appearance"
-msgstr "应用外观"
 
 msgid "Are you sure?"
 msgstr "确定吗？"
@@ -2685,14 +1755,8 @@ msgstr "填满"
 msgid "Fill: the art covers the top screen, sides cut off. Banner: all of it across the top. Only on games with a SteamGridDB hero."
 msgstr "填满：图片覆盖上屏，两侧裁掉。横幅：完整显示在顶部。仅限有SteamGridDB主图的游戏。"
 
-msgid "For this game only. Default follows Settings > App Appearance."
-msgstr "仅本游戏。默认跟随 设置 > 应用外观。"
-
 msgid "Gallery"
 msgstr "画廊"
-
-msgid "GAME COMPLETED"
-msgstr "游戏通关"
 
 msgid "Game list art tiles"
 msgstr "游戏列表图片方块"
@@ -2901,9 +1965,6 @@ msgstr "性能：设为最高"
 msgid "Playing"
 msgstr "游玩"
 
-msgid "Put steamgriddb_key = YOUR KEY in retrods.cfg (from steamgriddb.com: Preferences > API)."
-msgstr "在 retrods.cfg 中写入 steamgriddb_key = 你的密钥（来自 steamgriddb.com：Preferences > API）。"
-
 msgid "Reset all settings?"
 msgstr "重置所有设置？"
 
@@ -2924,15 +1985,6 @@ msgstr "已继续"
 
 msgid "Resumed from slot %d"
 msgstr "已从存档位 %d 继续"
-
-msgid "RetroAchievements: Sign in"
-msgstr "RetroAchievements：登录"
-
-msgid "RetroAchievements: Sign out"
-msgstr "RetroAchievements：退出登录"
-
-msgid "RetroAchievements: Signing in..."
-msgstr "RetroAchievements：正在登录…"
 
 msgid "RetroArch's settings weren't found, so slots 0-9 and the state saved on quit are RetroDS's own again."
 msgstr "没有找到 RetroArch 的设置，所以存档位 0-9 和退出时保存的状态重新归 RetroDS 所有。"
@@ -3039,9 +2091,6 @@ msgstr "分享 (Y)"
 msgid "Sign in"
 msgstr "登录"
 
-msgid "Sign in with your retroachievements.org account. RetroDS keeps a sign-in token, not your password."
-msgstr "用你的 retroachievements.org 帐号登录。RetroDS 只保存登录令牌，不保存你的密码。"
-
 msgid "Slot %d"
 msgstr "存档位 %d"
 
@@ -3087,14 +2136,8 @@ msgstr "SteamGridDB API 密钥"
 msgid "SteamGridDB art"
 msgstr "SteamGridDB 图片"
 
-msgid "SteamGridDB art is off"
-msgstr "SteamGridDB 图片已关闭"
-
 msgid "SteamGridDB asks RetroDS to slow down: try again in a while."
 msgstr "SteamGridDB 要求 RetroDS 放慢速度：请稍后再试。"
-
-msgid "SteamGridDB didn't accept the API key: check it in Settings > App Appearance."
-msgstr "SteamGridDB 不接受这个 API 密钥：请在 设置 > 应用外观 中检查。"
 
 msgid "SteamGridDB didn't answer."
 msgstr "SteamGridDB 没有响应。"
@@ -3177,9 +2220,6 @@ msgstr "画面滤镜已关闭"
 msgid "The system sets the speed, as for its other emulators. If games stutter or the sound breaks up, try Set to max."
 msgstr "由系统决定速度，和它的其他模拟器一样。如果游戏卡顿或声音断断续续，可以试试“设为最高”。"
 
-msgid "Theme, color, menus, art"
-msgstr "主题、颜色、菜单、图片"
-
 msgid "There isn't enough storage free to install the update."
 msgstr "存储空间不足，无法安装更新。"
 
@@ -3222,26 +2262,14 @@ msgstr "用户名"
 msgid "Video clips are off"
 msgstr "视频片段已关闭"
 
-msgid "Where RetroDS's own logo goes. With both logos at the top right, the game's goes under it."
-msgstr "RetroDS 徽标的位置。两个徽标都在右上时，游戏徽标放在它下面。"
-
 msgid "Where the game's logo goes. It moves aside for RetroDS's logo and the save-state picture."
 msgstr "游戏徽标的位置。它会避开 RetroDS 徽标和状态图片。"
-
-msgid "X: list or grid. Y: a game's art (with SteamGridDB on). R2: the buttons at the bottom, L2 back. START: Settings. SELECT: this help."
-msgstr "X：列表或网格。Y：游戏的图片（开启 SteamGridDB 时）。R2：底部按钮，L2 返回。START：设置。SELECT：本帮助。"
 
 msgid "Y"
 msgstr "Y"
 
 msgid "Your games and saves"
 msgstr "你的游戏和存档"
-
-msgid "Your own key, from steamgriddb.com: Preferences > API. It's kept on this device, not shared."
-msgstr "你自己的密钥，来自 steamgriddb.com：Preferences > API。它保存在这台设备上，不会共享。"
-
-msgid "Your own key, from steamgriddb.com: Preferences > API. RetroDS keeps it on this device. Leave it empty to forget it."
-msgstr "你自己的密钥，来自 steamgriddb.com：Preferences > API。RetroDS 把它保存在这台设备上。留空可删除。"
 
 msgid "Your own PNGs in the overlays folder. A screen without one gets the generated bezel in its default colors."
 msgstr "把你自己的 PNG 放在 overlays 文件夹中。没有 PNG 的屏幕使用默认颜色的生成边框。"
@@ -3271,9 +2299,6 @@ msgstr "在世界地图上，可点按的关卡面板（游戏光标会移到那
 
 msgid "With automatic checks on, RetroDS looks for a new version each time the game list opens, and asks before downloading anything. Updates come from the releases on github.com/iosue-iulianus/retro-ds."
 msgstr "开启自动检查后，RetroDS 每次打开游戏列表时都会查找新版本，下载前会先询问。更新来自 github.com/iosue-iulianus/retro-ds 的发布页。"
-
-msgid "Found a problem? Please report it on GitHub: github.com/iosue-iulianus/retro-ds/issues"
-msgstr "发现问题？请在 GitHub 上报告：github.com/iosue-iulianus/retro-ds/issues"
 
 msgid "Theme"
 msgstr "主题"
@@ -3521,12 +2546,6 @@ msgstr "示例成就"
 msgid "Your notices look like this, here."
 msgstr "你的通知是这样的，显示在这里。"
 
-msgid "Unlock sound"
-msgstr "解锁音效"
-
-msgid "A sound with each unlock, a bigger one when it's rare (fewer than 1 in 10 players have it). Green and Blue are two sets of sounds."
-msgstr "每次解锁成就时播放音效，稀有成就（不到十分之一的玩家拥有）的音效更隆重。绿色和蓝色是两套音效。"
-
 msgid "Unlock sound (common)"
 msgstr "解锁音效（普通）"
 
@@ -3722,9 +2741,6 @@ msgstr "按加载节奏"
 msgid "Party list on the game screen"
 msgstr "队伍列表放在游戏屏幕"
 
-msgid "Played in RetroDX, from your Xbox games folder: the game on the top screen, its play-call page on the bottom screen to tap."
-msgstr "在 RetroDX 中游玩，来自你的 Xbox 游戏文件夹：游戏在上屏，可点击的战术选择页在下屏。"
-
 msgid "PlayStation BIOS"
 msgstr "PlayStation BIOS"
 
@@ -3857,9 +2873,6 @@ msgstr "欢迎使用 RetroDS"
 msgid "What went wrong? A few words help; you can leave it empty."
 msgstr "出了什么问题？几句话就有帮助；也可以留空。"
 
-msgid "Where RetroDS reads your games from and keeps their saves and its own files. A row opens Android's folder picker."
-msgstr "RetroDS 从哪里读取你的游戏，以及把存档和自己的文件放在哪里。选择一行会打开 Android 的文件夹选择器。"
-
 msgid "Without it, RetroDS keeps them in its own folder, and Android deletes that folder, save states included, when RetroDS is uninstalled."
 msgstr "没有它，RetroDS 会把这些放在自己的文件夹里，卸载 RetroDS 时 Android 会删除这个文件夹，包括即时存档。"
 
@@ -3931,9 +2944,6 @@ msgstr "正在下载图形驱动..."
 
 msgid "Graphics driver"
 msgstr "图形驱动"
-
-msgid "How sharp RetroDX draws the game: 1x is the Xbox's own resolution. Higher is sharper and works the device harder. You can change it later in RetroDX's settings."
-msgstr "RetroDX 绘制游戏的清晰度：1x 是 Xbox 的原生分辨率。越高越清晰，设备负担也越大。之后可在 RetroDX 的设置中更改。"
 
 msgid "Install"
 msgstr "安装"
@@ -4060,9 +3070,6 @@ msgstr "未安装。"
 
 msgid "Not set up yet"
 msgstr "尚未设置"
-
-msgid "Resolution and Graphics driver: Left and Right to choose; it's sent to RetroDX a moment later."
-msgstr "分辨率和图形驱动：按左右键选择；稍后会发送给 RetroDX。"
 
 msgid "RetroDX"
 msgstr "RetroDX"
@@ -4423,3 +3430,639 @@ msgstr "主机：上次使用的主机，按 A 进入其游戏。游戏：列表
 msgid "%d game, plays in RetroDX"
 msgid_plural "%d games, play in RetroDX"
 msgstr[0] "%d 个游戏，在 RetroDX 中运行"
+
+msgid "%d game"
+msgid_plural "%d games"
+msgstr[0] "%d 个游戏"
+
+msgid "%d games' cards to copy. What a sync replaces is kept: the newest 5 of each card."
+msgstr "有 %d 个游戏的卡要复制。同步所替换的内容会保留：每张卡最新的 5 份。"
+
+msgid "%d saves"
+msgstr "%d 个存档"
+
+msgid "%d saves, the newest %s"
+msgstr "%d 个存档，最新 %s"
+
+msgid "%s   %d blocks"
+msgstr "%s   %d 个区块"
+
+msgid "%s   1 block"
+msgstr "%s   1 个区块"
+
+msgid "%s (%d of %d)"
+msgstr "%s（%d / %d）"
+
+msgid "%s couldn't be copied to the Duo, so it's still on the VMU Pro."
+msgstr "无法将 %s 复制到 Duo，所以它仍在 VMU Pro 上。"
+
+msgid "%s couldn't be copied to the VMU Pro, so it's still on the Duo."
+msgstr "无法将 %s 复制到 VMU Pro，所以它仍在 Duo 上。"
+
+msgid "%s's card"
+msgstr "%s 的卡"
+
+msgid "1 game needs your choice: Sync asks."
+msgstr "有 1 个游戏需要你选择：选择同步时会询问。"
+
+msgid "1 game's card to copy. What a sync replaces is kept: the newest 5 of each card."
+msgstr "有 1 个游戏的卡要复制。同步所替换的内容会保留：每张卡最新的 5 份。"
+
+msgid "1 save, %s"
+msgstr "1 个存档，%s"
+
+msgid "1280 x 960"
+msgstr "1280 x 960"
+
+msgid "1440 x 1080"
+msgstr "1440 x 1080"
+
+msgid "16x"
+msgstr "16x"
+
+msgid "1920 x 1440"
+msgstr "1920 x 1440"
+
+msgid "1x, the real VMU's size"
+msgstr "1x，真实 VMU 的大小"
+
+msgid "640 x 480, the console's"
+msgstr "640 x 480，与主机相同"
+
+msgid "8x"
+msgstr "8x"
+
+msgid "960 x 720"
+msgstr "960 x 720"
+
+msgid "="
+msgstr "="
+
+msgid "?"
+msgstr "?"
+
+msgid "A card couldn't be written."
+msgstr "有一张卡无法写入。"
+
+msgid "A copy is kept here before a card is replaced, and before a save state brings an older one back."
+msgstr "在替换一张卡之前，以及读取即时存档会恢复较旧的卡之前，会在这里保留一份副本。"
+
+msgid "Address"
+msgstr "地址"
+
+msgid "Address saved."
+msgstr "地址已保存。"
+
+msgid "All ten slots are taken: %d state of a later disc stays under its own name"
+msgid_plural "All ten slots are taken: %d states of a later disc stay under their own name"
+msgstr[0] "十个存档位都已占用：后面光盘的 %d 个即时存档保留原来的名称"
+
+msgid "Anisotropic filtering"
+msgstr "各向异性过滤"
+
+msgid "Back to where you were before the disc change"
+msgstr "已回到更换光盘前的状态"
+
+msgid "Backups"
+msgstr "备份"
+
+msgid "Basic scanlines"
+msgstr "基本扫描线"
+
+msgid "Basic scanlines: a pattern over both screens. CRT: both screens drawn as an old television's."
+msgstr "基本扫描线：在两个屏幕上叠加图案。CRT：两个屏幕都像老式电视机那样显示。"
+
+msgid "Both changed since the last sync. Which card should both have?"
+msgstr "上次同步之后两边都有改动。两边都用哪张卡？"
+
+msgid "Both have saves, and they haven't been synced before. Which card should both have?"
+msgstr "两边都有存档，而且从未同步过。两边都用哪张卡？"
+
+msgid "Both sides are the same"
+msgstr "两边相同"
+
+msgid "Both sides changed: choose"
+msgstr "两边都有改动：请选择"
+
+msgid "Bring it back"
+msgstr "取回 Duo"
+
+msgid "Cable"
+msgstr "线缆"
+
+msgid "Change disc"
+msgstr "更换光盘"
+
+msgid "Choose VMU card"
+msgstr "选择 VMU 卡"
+
+msgid "Connected to the VMU Pro at %s"
+msgstr "已连接到 VMU Pro（%s）"
+
+msgid "Connecting to the VMU Pro at %s..."
+msgstr "正在连接 VMU Pro（%s）..."
+
+msgid "Console"
+msgstr "主机"
+
+msgid "Controller window"
+msgstr "控制器窗口"
+
+msgid "Copied %s to the Duo, but it couldn't be deleted from the VMU Pro: it's on both."
+msgstr "已将 %s 复制到 Duo，但无法从 VMU Pro 删除：两边都有。"
+
+msgid "Copied %s to the VMU Pro, but it couldn't be deleted from the Duo: it's on both."
+msgstr "已将 %s 复制到 VMU Pro，但无法从 Duo 删除：两边都有。"
+
+msgid "Copied %s."
+msgstr "已复制 %s。"
+
+msgid "Copied to the Duo: %d cards."
+msgstr "已复制到 Duo：%d 张卡。"
+
+msgid "Copied to the Duo: 1 card."
+msgstr "已复制到 Duo：1 张卡。"
+
+msgid "Copy to Disc %d's card"
+msgstr "复制到光盘 %d 的卡"
+
+msgid "Copy to the Duo"
+msgstr "复制到 Duo"
+
+msgid "Copy to the Duo (your choice)"
+msgstr "复制到 Duo（你的选择）"
+
+msgid "Copy to the VMU Pro"
+msgstr "复制到 VMU Pro"
+
+msgid "Copy to the VMU Pro (your choice)"
+msgstr "复制到 VMU Pro（你的选择）"
+
+msgid "Couldn't open the box for the address."
+msgstr "无法打开地址输入框。"
+
+msgid "Couldn't start talking to the VMU Pro."
+msgstr "无法开始与 VMU Pro 通信。"
+
+msgid "CRT gdv-mini"
+msgstr "CRT gdv-mini"
+
+msgid "CRT pi"
+msgstr "CRT pi"
+
+msgid "CRT shaders work best in medium performance mode or higher. Not tested on the Duo Lite or Pocket DS: use Basic scanlines there."
+msgstr "CRT 滤镜在中等或更高的性能模式下效果最好。未在 Duo Lite 和 Pocket DS 上测试：请在那里使用基本扫描线。"
+
+msgid "CRT zfast"
+msgstr "CRT zfast"
+
+msgid "Delete %s from the Duo's card?"
+msgstr "从 Duo 的卡中删除 %s？"
+
+msgid "Delete %s from the VMU Pro's card?"
+msgstr "从 VMU Pro 的卡中删除 %s？"
+
+msgid "Delete on the Duo"
+msgstr "在 Duo 上删除"
+
+msgid "Delete on the VMU Pro"
+msgstr "在 VMU Pro 上删除"
+
+msgid "Deleted %s. It's kept in the backups."
+msgstr "已删除 %s。它保留在备份中。"
+
+msgid "Deleted on the Duo: choose"
+msgstr "已在 Duo 上删除：请选择"
+
+msgid "Deleted on the VMU Pro: choose"
+msgstr "已在 VMU Pro 上删除：请选择"
+
+msgid "Disc %d"
+msgstr "光盘 %d"
+
+msgid "Disc %d couldn't be read"
+msgstr "无法读取光盘 %d"
+
+msgid "Disc %d is in"
+msgstr "已放入光盘 %d"
+
+msgid "Disc and cartridge art"
+msgstr "光盘和卡带图片"
+
+msgid "Disc or cartridge"
+msgstr "光盘或卡带"
+
+msgid "Duo files are newer"
+msgstr "Duo 的文件较新"
+
+msgid "Europe"
+msgstr "欧洲"
+
+msgid "Every Dreamcast game, with its VMU's screen on the second screen as the game draws it, in a Dreamcast controller's window. Each game's settings have the picture's resolution, widescreen and the VMU's size. A game on more than one disc is one game: when it asks for the next disc, Change disc is in the pause menu."
+msgstr "所有 Dreamcast 游戏：第二屏幕在 Dreamcast 控制器的窗口中显示 VMU 的画面，与游戏绘制的一样。每个游戏的设置里有画面分辨率、宽屏和 VMU 大小。多张光盘的游戏算作一个游戏：当它要求下一张光盘时，请在暂停菜单中选择更换光盘。"
+
+msgid "Find"
+msgstr "查找"
+
+msgid "Find VMU Pro"
+msgstr "查找 VMU Pro"
+
+msgid "Found on Wi-Fi"
+msgstr "自动"
+
+msgid "How finely the game's 3D is drawn. Higher is sharper and more work for the device."
+msgstr "游戏 3D 画面的精细程度。越高越清晰，设备的负担也越大。"
+
+msgid "How large the VMU's screen is on the second screen."
+msgstr "VMU 的画面在第二屏幕上的大小。"
+
+msgid "In the backup"
+msgstr "在备份中"
+
+msgid "in use"
+msgstr "使用中"
+
+msgid "It's kept in the backups."
+msgstr "它会保留在备份中。"
+
+msgid "Its address on your Wi-Fi, as the VMU Pro's Wi-Fi settings show it. Empty: found on the Wi-Fi each time."
+msgstr "它在你的 Wi-Fi 上的地址，见 VMU Pro 的 Wi-Fi 设置。留空：每次都在 Wi-Fi 上查找。"
+
+msgid "Its address on your Wi-Fi, as the VMU Pro's Wi-Fi settings show it. Leave it empty to find it each time."
+msgstr "它在你的 Wi-Fi 上的地址，见 VMU Pro 的 Wi-Fi 设置。留空则每次查找。"
+
+msgid "Its saves were deleted on the Duo since the last sync. Delete them on the VMU Pro too, or bring the VMU Pro's back to the Duo?"
+msgstr "上次同步之后，它的存档在 Duo 上被删除了。要在 VMU Pro 上也删除，还是把 VMU Pro 的存档取回 Duo？"
+
+msgid "Its saves were deleted on the VMU Pro since the last sync. Delete them on the Duo too, or send the Duo's back to the VMU Pro?"
+msgstr "上次同步之后，它的存档在 VMU Pro 上被删除了。要在 Duo 上也删除，还是把 Duo 的存档送回 VMU Pro？"
+
+msgid "Japan"
+msgstr "日本"
+
+msgid "Keep the Duo's"
+msgstr "保留 Duo 的卡"
+
+msgid "Keep the VMU Pro's"
+msgstr "保留 VMU Pro 的卡"
+
+msgid "Kept before a backup was put back"
+msgstr "还原备份之前保留"
+
+msgid "Kept before a save state was loaded"
+msgstr "读取即时存档之前保留"
+
+msgid "Kept before a save was copied here"
+msgstr "存档复制到这里之前保留"
+
+msgid "Kept before a save was deleted or moved"
+msgstr "删除或移动存档之前保留"
+
+msgid "Kept before a sync"
+msgstr "同步之前保留"
+
+msgid "Kept before the card changed"
+msgstr "卡改动之前保留"
+
+msgid "Largest"
+msgstr "最大"
+
+msgid "Later: Settings > Integrations."
+msgstr "以后：设置 > 集成。"
+
+msgid "Left out of this sync"
+msgstr "不参与这次同步"
+
+msgid "Looking for the VMU Pro on this Wi-Fi network..."
+msgstr "正在这个 Wi-Fi 网络上查找 VMU Pro..."
+
+msgid "Looking for the VMU Pro..."
+msgstr "正在查找 VMU Pro..."
+
+msgid "Move to the Duo"
+msgstr "移到 Duo"
+
+msgid "Move to the VMU Pro"
+msgstr "移到 VMU Pro"
+
+msgid "Moved %s."
+msgstr "已移动 %s。"
+
+msgid "Newer than the Duo's"
+msgstr "比 Duo 的新"
+
+msgid "Newer than the VMU Pro's"
+msgstr "比 VMU Pro 的新"
+
+msgid "No backups yet"
+msgstr "还没有备份"
+
+msgid "No card"
+msgstr "没有卡"
+
+msgid "No card yet"
+msgstr "还没有卡"
+
+msgid "No date"
+msgstr "没有日期"
+
+msgid "No Dreamcast games in the list."
+msgstr "列表中没有 Dreamcast 游戏。"
+
+msgid "No saves"
+msgstr "没有存档"
+
+msgid "No saves on either side"
+msgstr "两边都没有存档"
+
+msgid "No VMU Pro found. Open RetroDS Sync on it, on the same Wi-Fi, or type its address in Settings > Integrations."
+msgstr "没有找到 VMU Pro。请在同一 Wi-Fi 下打开它上面的 RetroDS Sync，或在 设置 > 集成 中输入它的地址。"
+
+msgid "Not a VMU card"
+msgstr "不是 VMU 卡"
+
+msgid "Not a VMU card: left as it is"
+msgstr "不是 VMU 卡：保持原样"
+
+msgid "Not all written to the VMU Pro: %s"
+msgstr "没有全部写入 VMU Pro：%s"
+
+msgid "Not connected"
+msgstr "未连接"
+
+msgid "Not connected to the VMU Pro."
+msgstr "未连接到 VMU Pro。"
+
+msgid "Not enough free blocks on that card."
+msgstr "那张卡的空闲区块不够。"
+
+msgid "not used"
+msgstr "未使用"
+
+msgid "Nothing to copy."
+msgstr "没有要复制的内容。"
+
+msgid "On the Duo"
+msgstr "在 Duo 上"
+
+msgid "On the VMU Pro"
+msgstr "在 VMU Pro 上"
+
+msgid "On the VMU Pro, card %d"
+msgstr "在 VMU Pro 上，卡 %d"
+
+msgid "On the VMU Pro: open RetroDS Sync, on the same Wi-Fi as this device. RetroDS finds it, or uses the address typed here."
+msgstr "在 VMU Pro 上：打开 RetroDS Sync，与本设备使用同一 Wi-Fi。RetroDS 会找到它，或使用这里输入的地址。"
+
+msgid "Only Disc %d here"
+msgstr "这里只有光盘 %d"
+
+msgid "Only for Basic scanlines"
+msgstr "仅用于基本扫描线"
+
+msgid "Only the Duo has saves"
+msgstr "只有 Duo 有存档"
+
+msgid "Only the VMU Pro has saves"
+msgstr "只有 VMU Pro 有存档"
+
+msgid "Only when the game asks: at any other time it restarts"
+msgstr "仅在游戏要求时更换：其他时候游戏会重新开始"
+
+msgid "Options"
+msgstr "选项"
+
+msgid "Picture resolution"
+msgstr "画面分辨率"
+
+msgid "Put back"
+msgstr "还原"
+
+msgid "Put back the whole card, or A on one of its saves to copy only that."
+msgstr "还原整张卡，或在其中一个存档上按 A 只复制那一个。"
+
+msgid "Put back. The card it replaced is in the backups."
+msgstr "已还原。被替换的卡在备份中。"
+
+msgid "Put in Disc %d?"
+msgstr "放入光盘 %d？"
+
+msgid "Put the card of %s back, with its %d save? The whole card is replaced."
+msgid_plural "Put the card of %s back, with its %d saves? The whole card is replaced."
+msgstr[0] "还原 %s 的卡（有 %d 个存档）？整张卡都会被替换。"
+
+msgid "Puts the whole card back. The card it replaces is kept in the backups."
+msgstr "还原整张卡。被替换的卡会保留在备份中。"
+
+msgid "Random"
+msgstr "随机"
+
+msgid "Reading the VMU Pro's cards: %s"
+msgstr "正在读取 VMU Pro 的卡：%s"
+
+msgid "Reading..."
+msgstr "正在读取..."
+
+msgid "Region"
+msgstr "地区"
+
+msgid "Replace"
+msgstr "替换"
+
+msgid "Saved with Disc %d, which isn't in the Dreamcast games folder"
+msgstr "保存时使用的是光盘 %d，它不在 Dreamcast 游戏文件夹中"
+
+msgid "Send it back"
+msgstr "送回 VMU Pro"
+
+msgid "Shader on/off"
+msgstr "滤镜开/关"
+
+msgid "Shader: Basic scanlines"
+msgstr "滤镜：基本扫描线"
+
+msgid "Shader: CRT gdv-mini"
+msgstr "滤镜：CRT gdv-mini"
+
+msgid "Shader: CRT pi"
+msgstr "滤镜：CRT pi"
+
+msgid "Shader: CRT zfast"
+msgstr "滤镜：CRT zfast"
+
+msgid "Sharper ground and walls seen at a slant. From the game's next start."
+msgstr "斜看的地面和墙壁更清晰。从游戏下次启动开始生效。"
+
+msgid "Some games need your choice: Sync asks."
+msgstr "有些游戏需要你选择：选择同步时会询问。"
+
+msgid "SteamGridDB gives each game a picture, a logo and art for the game list. It needs your own key, free: sign in at steamgriddb.com, then your profile > Preferences > API. LaunchBox has the printed disc or cartridge label of each game, for its start animation: no key needed."
+msgstr "SteamGridDB 为每个游戏提供图片、标志和游戏列表的图片。需要你自己的免费密钥：在 steamgriddb.com 登录，然后 你的个人资料 > Preferences > API。LaunchBox 有每个游戏的光盘或卡带的印刷标签，用于启动动画：不需要密钥。"
+
+msgid "Sync"
+msgstr "同步"
+
+msgid "Sync copies each game's card the way shown between its grids."
+msgstr "同步会按两个格子之间显示的方向复制每个游戏的卡。"
+
+msgid "That card can't be changed."
+msgstr "那张卡无法更改。"
+
+msgid "That card has a save of the same name already."
+msgstr "那张卡已有同名的存档。"
+
+msgid "That card has a VMU game already."
+msgstr "那张卡已有一个 VMU 游戏。"
+
+msgid "That card has no room for another file."
+msgstr "那张卡放不下更多文件。"
+
+msgid "That card is the same as this backup."
+msgstr "那张卡与这份备份相同。"
+
+msgid "That isn't an address: four numbers with dots between, as 192.168.0.53."
+msgstr "这不是地址：应为用点隔开的四个数字，例如 192.168.0.53。"
+
+msgid "That save can't be deleted here."
+msgstr "那个存档无法在这里删除。"
+
+msgid "The address couldn't be saved."
+msgstr "无法保存地址。"
+
+msgid "The card as it is now is kept in the backups."
+msgstr "现在的卡会保留在备份中。"
+
+msgid "The card couldn't be backed up, so it wasn't replaced."
+msgstr "无法备份这张卡，所以没有替换它。"
+
+msgid "The card replaced is kept in the backups."
+msgstr "被替换的卡会保留在备份中。"
+
+msgid "The console's region, for a disc from another one. From the game's next start."
+msgstr "主机的地区，用于其他地区的光盘。从游戏下次启动开始生效。"
+
+msgid "The Duo's card couldn't be written."
+msgstr "无法写入 Duo 的卡。"
+
+msgid "The Duo's card has %s already. Replace it with the backup's?"
+msgstr "Duo 的卡已有 %s。要用备份中的替换吗？"
+
+msgid "The Duo's cards can be sorted without the VMU Pro."
+msgstr "没有 VMU Pro 也可以整理 Duo 的卡。"
+
+msgid "The game drawn 16:9. Not every game takes it well. From the game's next start."
+msgstr "以 16:9 绘制游戏。并非每个游戏都适合。从游戏下次启动开始生效。"
+
+msgid "The game makes its card the first time it saves."
+msgstr "游戏第一次存档时会创建自己的卡。"
+
+msgid "The game uses Disc %d's card now. The other one is unchanged."
+msgstr "游戏现在使用光盘 %d 的卡。另一张没有改动。"
+
+msgid "The menus' color for what's selected. Automatic: each console's own."
+msgstr "菜单中选中项的颜色。自动：每台主机各自的颜色。"
+
+msgid "The other card stays where it is, unchanged. VMU Manager shows both, to copy saves across or to use the other one."
+msgstr "另一张卡留在原处，没有改动。VMU Manager 会显示两张卡，可以互相复制存档，或改用另一张。"
+
+msgid "The printed disc or cartridge label of each of your games, for its start animation, from the LaunchBox Games Database, and the consoles' logos, from Wikimedia Commons. Each is downloaded once and kept."
+msgstr "你每个游戏的光盘或卡带的印刷标签，用于启动动画，来自 LaunchBox Games Database；主机的标志来自 Wikimedia Commons。每个只下载一次并保留。"
+
+msgid "The two sides differ: choose"
+msgstr "两边不同：请选择"
+
+msgid "The VMU card from before is kept in VMU Manager, Backups."
+msgstr "之前的 VMU 卡在 VMU Manager 的备份中。"
+
+msgid "The VMU in its window in the controller. Off: the VMU's screen alone, on black."
+msgstr "VMU 显示在控制器的窗口中。关：只有 VMU 的画面，黑色背景。"
+
+msgid "The VMU Pro is still taking the last cards copied to it..."
+msgstr "VMU Pro 仍在接收最后复制的卡..."
+
+msgid "The VMU Pro stopped answering."
+msgstr "VMU Pro 停止响应了。"
+
+msgid "The VMU Pro will be found on the Wi-Fi."
+msgstr "将在 Wi-Fi 上查找 VMU Pro。"
+
+msgid "The VMU Pro's card has %s already. Replace it with the backup's?"
+msgstr "VMU Pro 的卡已有 %s。要用备份中的替换吗？"
+
+msgid "The VMU Pro's card, kept before it changed"
+msgstr "VMU Pro 的卡，改动之前保留"
+
+msgid "This save is copy-protected: the Dreamcast doesn't copy it either."
+msgstr "这个存档有复制保护：Dreamcast 也无法复制它。"
+
+msgid "Two cards: choose which one it uses"
+msgstr "有两张卡：请选择使用哪一张"
+
+msgid "Two of its discs have a card: A on a save, then Use this card, for the one the game should use."
+msgstr "它的两张光盘各有一张卡：在游戏要用的那张卡的存档上按 A，然后选择用这张卡。"
+
+msgid "Two of its discs have a VMU card with saves. A game uses one card for all its discs, as on the console. Which one should it use?"
+msgstr "它的两张光盘各有一张带存档的 VMU 卡。与主机上一样，一个游戏的所有光盘共用一张卡。要用哪一张？"
+
+msgid "Type its address, then Enter (Esc: cancel):"
+msgstr "输入它的地址，然后按 Enter（Esc：取消）："
+
+msgid "Undo disc change"
+msgstr "撤销更换光盘"
+
+msgid "USA"
+msgstr "美国"
+
+msgid "Use this card"
+msgstr "用这张卡"
+
+msgid "VGA"
+msgstr "VGA"
+
+msgid "VMU card"
+msgstr "VMU 卡"
+
+msgid "VMU Manager"
+msgstr "VMU Manager"
+
+msgid "VMU Pro"
+msgstr "VMU Pro"
+
+msgid "VMU Pro address"
+msgstr "VMU Pro 地址"
+
+msgid "VMU Pro files are newer"
+msgstr "VMU Pro 的文件较新"
+
+msgid "VMU size"
+msgstr "VMU 大小"
+
+msgid "What the game is told is plugged in. VGA is sharper in most games; a few refuse it. From the game's next start."
+msgstr "告诉游戏接的是什么。VGA 在多数游戏中更清晰；少数游戏不支持。从游戏下次启动开始生效。"
+
+msgid "What you see when a game starts and closes. Console: its disc or cartridge goes into its console. Wipe: a band of color. Random: Console, or Disc or cartridge."
+msgstr "游戏启动和关闭时看到的画面。主机：光盘或卡带放进它的主机。划过：一条色带。随机：主机，或光盘或卡带。"
+
+msgid "Which screen the game is on. Dreamcast games have their own choice: the top screen until you change it."
+msgstr "游戏在哪个屏幕上。Dreamcast 游戏有自己的选项：在你更改之前是上屏。"
+
+msgid "Widescreen"
+msgstr "宽屏"
+
+msgid "Wipe"
+msgstr "划过"
+
+msgid "Working..."
+msgstr "请稍候..."
+
+msgid "Writing to the VMU Pro: %s"
+msgstr "正在写入 VMU Pro：%s"
+
+msgid "Written to the VMU Pro: %d cards."
+msgstr "已写入 VMU Pro：%d 张卡。"
+
+msgid "Written to the VMU Pro: 1 card."
+msgstr "已写入 VMU Pro：1 张卡。"
+
+msgid "Your Dreamcast games' VMU cards on this device and on an 8BitMods VMU Pro, side by side: copy saves between them, sync each game's card, and put a backup back."
+msgstr "并排显示本设备和 8BitMods VMU Pro 上 Dreamcast 游戏的 VMU 卡：互相复制存档、同步每个游戏的卡、还原备份。"

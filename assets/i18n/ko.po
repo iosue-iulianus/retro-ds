@@ -24,12 +24,6 @@ msgstr " ms"
 msgid " s"
 msgstr " s"
 
-msgid "\"Swipe up for quick menu\" at a game's start."
-msgstr "게임을 시작할 때 \"위로 스와이프하여 빠른 메뉴\"."
-
-msgid "%ca%d"
-msgstr "%ca%d"
-
 msgid "%d file checked"
 msgid_plural "%d files checked"
 msgstr[0] "파일 %d개 확인"
@@ -64,9 +58,6 @@ msgstr "%s %s. RetroArch가 상태를 다른 곳에 보관한다면 다른 폴�
 msgid "%s (beside the ROM)"
 msgstr "%s (ROM 옆)"
 
-msgid "%s as the hotkey button, with Start, R1, L1, X, Y and B"
-msgstr "%s을(를) 핫키 버튼으로 사용 (Start, R1, L1, X, Y, B와 함께)"
-
 msgid "%s has no button now"
 msgstr "%s에 할당된 버튼이 없습니다"
 
@@ -84,9 +75,6 @@ msgstr "%s은(는) %s의 것이었습니다. 이제 할당된 버튼이 없습�
 
 msgid "%s, %s"
 msgstr "%s, %s"
-
-msgid "%s, Select, Start or L3. Tap to keep it as it is"
-msgstr "%s, Select, Start 또는 L3. 눌러서 그대로 두기"
 
 msgid "%u of %u achievements unlocked"
 msgstr "업적 %u개 중 %u개 달성"
@@ -154,41 +142,17 @@ msgstr "64 ms"
 msgid "96 ms"
 msgstr "96 ms"
 
-msgid "A (right) button"
-msgstr "A 버튼 (오른쪽)"
-
-msgid "A and B buttons"
-msgstr "A 및 B 버튼"
-
-msgid "A dark line under each row of pixels"
-msgstr "각 픽셀 줄 아래에 어두운 선"
-
 msgid "A game's save already next to it, or in the other type, is copied over the first time you play it. .srm is the type RetroArch uses: choose its saves folder too to share each game's save with it."
 msgstr "옆에 이미 있거나 다른 형식인 게임 저장 데이터는 처음 플레이할 때 복사됩니다. .srm은 RetroArch가 쓰는 형식입니다. RetroArch의 저장 폴더도 선택하면 각 게임의 저장 데이터를 공유할 수 있습니다."
 
-msgid "A new version of RetroDS"
-msgstr "RetroDS 새 버전"
-
 msgid "A pattern over every pixel, on both screens."
 msgstr "모든 픽셀 위에 패턴을 입힙니다 (두 화면 모두)."
-
-msgid "A: the one lit above. Y: all games. X: undo this game's value"
-msgstr "A: 위에서 강조된 값. Y: 모든 게임. X: 이 게임의 값 되돌리기"
-
-msgid "ACHIEVEMENT UNLOCKED"
-msgstr "업적 달성"
 
 msgid "Achievements"
 msgstr "업적"
 
 msgid "Add a note (optional): what happened, and what you expected to happen."
 msgstr "메모를 추가하세요 (선택): 무슨 일이 있었고 어떻게 되길 기대했는지."
-
-msgid "Adds RetroDS to the emulators for Game Boy Advance games in EmulationStation. Pick it for one game (its Advanced Game Options > Emulator) or for all of them (the system's advanced settings). The other emulators keep working as before."
-msgstr "EmulationStation의 게임보이 어드밴스 에뮬레이터에 RetroDS를 추가합니다. 게임 하나(고급 게임 옵션 > 에뮬레이터)나 전체(시스템 고급 설정)에 선택할 수 있습니다. 다른 에뮬레이터는 그대로 작동합니다."
-
-msgid "All"
-msgstr "모두"
 
 msgid "All %u achievements unlocked"
 msgstr "업적 %u개 모두 달성"
@@ -201,12 +165,6 @@ msgstr "이미 모든 게임의 값입니다"
 
 msgid "Always"
 msgstr "항상"
-
-msgid "Always on here"
-msgstr "여기서는 항상 켜짐"
-
-msgid "Always on in this game: it needs it for full speed"
-msgstr "이 게임에서는 항상 켜짐: 최고 속도로 실행하려면 필요합니다"
 
 msgid "Always on, applied first (RetroArch's way: a patch named as the ROM). %s"
 msgstr "항상 켜짐, 가장 먼저 적용 (RetroArch 방식: ROM과 같은 이름의 패치). %s"
@@ -226,32 +184,17 @@ msgstr "다른 에뮬레이터의"
 msgid "Apr"
 msgstr "4월"
 
-msgid "Are You Sure?"
-msgstr "확실한가요?"
-
 msgid "Are you sure? A: switch it %s now and carry on from here. Y: not yet (more changes first). B: call it off"
 msgstr "확실한가요? A: 지금 %s(으)로 바꾸고 여기서 계속. Y: 아직 아님 (먼저 다른 변경). B: 취소"
 
 msgid "Are you sure? A: use them now and carry on from here. B: call it off"
 msgstr "확실한가요? A: 지금 사용하고 여기서 계속. B: 취소"
 
-msgid "Are you sure? Delete them"
-msgstr "확실한가요? 삭제"
-
-msgid "Are you sure? Reset settings"
-msgstr "확실한가요? 설정 초기화"
-
 msgid "Are you sure? Save your game first. A: restart %s it now. Y: not yet (more changes first). B: call it off"
 msgstr "확실한가요? 먼저 게임을 저장하세요. A: 지금 %s 다시 시작. Y: 아직 아님 (먼저 다른 변경). B: 취소"
 
 msgid "Are you sure? Save your game first. A: restart now. B: call it off"
 msgstr "확실한가요? 먼저 게임을 저장하세요. A: 지금 다시 시작. B: 취소"
-
-msgid "Are you sure? Touch it again to delete every game's own settings. Anything else cancels."
-msgstr "정말로 하시겠습니까? 한 번 더 누르면 게임별 설정을 모두 삭제합니다. 다른 곳을 누르면 취소됩니다."
-
-msgid "Are you sure? Touch it again to put every setting back to its default. Anything else cancels."
-msgstr "정말로 하시겠습니까? 한 번 더 누르면 모든 설정을 기본값으로 되돌립니다. 다른 곳을 누르면 취소됩니다."
 
 msgid "As fast as it goes"
 msgstr "가능한 한 빠르게"
@@ -262,32 +205,14 @@ msgstr "게임을 시작했을 때 그대로"
 msgid "Aug"
 msgstr "8월"
 
-msgid "Auto"
-msgstr "자동"
-
 msgid "Auto-load"
 msgstr "자동 불러오기"
-
-msgid "Auto-Load: Off"
-msgstr "자동 불러오기: 끔"
-
-msgid "Auto-Load: On"
-msgstr "자동 불러오기: 켬"
 
 msgid "Automatic"
 msgstr "자동"
 
-msgid "Automatic checks: Off"
-msgstr "자동 확인: 끔"
-
-msgid "Automatic checks: On"
-msgstr "자동 확인: 켬"
-
 msgid "Automatic follows the system. Text that isn't translated yet stays in English."
 msgstr "자동은 시스템 언어를 따릅니다. 아직 번역되지 않은 텍스트는 영어로 표시됩니다."
-
-msgid "B (bottom) button"
-msgstr "B 버튼 (아래)"
 
 msgid "Back"
 msgstr "뒤로"
@@ -295,29 +220,17 @@ msgstr "뒤로"
 msgid "Back online"
 msgstr "다시 온라인"
 
-msgid "Back to %s and the buttons it started with"
-msgstr "%s 및 처음 버튼으로 되돌리기"
-
-msgid "BananaOS's systems list has no Game Boy Advance entry."
-msgstr "BananaOS 시스템 목록에 게임보이 어드밴스 항목이 없습니다."
-
 msgid "Bezel logo"
 msgstr "베젤 로고"
 
 msgid "Blue"
 msgstr "파랑"
 
-msgid "Blurry instead of sharp: usually leave off."
-msgstr "선명하지 않고 흐릿하게: 보통은 끈 채로 두세요."
-
 msgid "Both screens"
 msgstr "두 화면 모두"
 
 msgid "Bottom screen"
 msgstr "아래 화면"
-
-msgid "Bottom screen brightness"
-msgstr "아래 화면 밝기"
 
 msgid "Bug Report"
 msgstr "버그 보고서"
@@ -340,9 +253,6 @@ msgstr "읽을 수 없음"
 msgid "Can't be read: not a patch, or damaged"
 msgstr "읽을 수 없음: 패치가 아니거나 손상됨"
 
-msgid "Can't find the RetroDS folder."
-msgstr "RetroDS 폴더를 찾을 수 없습니다."
-
 msgid "Can't reach RetroDS's folder, using %s for now: %s"
 msgstr "RetroDS 폴더에 접근할 수 없어 당분간 %s을(를) 사용합니다: %s"
 
@@ -358,9 +268,6 @@ msgstr "선택한 폴더에 저장할 수 없어 파일을 옮기지 않았습�
 msgid "Cancel"
 msgstr "취소"
 
-msgid "Centered"
-msgstr "가운데"
-
 msgid "Changes some of the same bytes as %s, and goes over it there: they may not work together"
 msgstr "%s과(와) 같은 바이트 일부를 변경하여 덮어씁니다. 함께 작동하지 않을 수 있습니다"
 
@@ -373,26 +280,11 @@ msgstr "지금 확인"
 msgid "Check ra_username and ra_password in retrods.cfg"
 msgstr "retrods.cfg의 ra_username과 ra_password를 확인하세요"
 
-msgid "Check the account in EmulationStation's RetroAchievements settings"
-msgstr "EmulationStation의 RetroAchievements 설정에서 계정을 확인하세요"
-
 msgid "Choose a folder in Android's file picker..."
 msgstr "Android 파일 선택기에서 폴더를 선택하세요..."
 
-msgid "Choose RetroDS folder"
-msgstr "RetroDS 폴더 선택"
-
-msgid "Choose it again to close %s: %s"
-msgstr "%s을(를) 닫으려면 다시 선택하세요: %s"
-
 msgid "Choose it again to restart: unsaved progress is lost"
 msgstr "다시 시작하려면 다시 선택하세요: 저장하지 않은 진행 상황은 사라집니다"
-
-msgid "Choose ROM folder"
-msgstr "ROM 폴더 선택"
-
-msgid "Choose save folder"
-msgstr "저장 폴더 선택"
 
 msgid "Chosen folder is inside RetroDS's own, files not moved: %s"
 msgstr "선택한 폴더가 RetroDS 자체 폴더 안에 있어 파일을 옮기지 않았습니다: %s"
@@ -403,20 +295,11 @@ msgstr "선택한 폴더를 찾을 수 없어 파일을 옮기지 않았습니�
 msgid "Chosen here:"
 msgstr "여기서 선택됨:"
 
-msgid "Close Game"
-msgstr "게임 닫기"
-
 msgid "Close RetroDS"
 msgstr "RetroDS 닫기"
 
-msgid "Closest to gap"
-msgstr "틈에 가깝게"
-
 msgid "Closing a game saves where you are."
 msgstr "게임을 닫으면 현재 위치가 저장됩니다."
-
-msgid "Cocoon FE, ES-DE"
-msgstr "Cocoon FE, ES-DE"
 
 msgid "Color"
 msgstr "색상"
@@ -475,18 +358,6 @@ msgstr "그다음, Cocoon FE에서:"
 msgid "color"
 msgstr "색상"
 
-msgid "Color correction"
-msgstr "색 보정"
-
-msgid "Color Correction: Off"
-msgstr "색 보정: 끔"
-
-msgid "Color Correction: On"
-msgstr "색 보정: 켬"
-
-msgid "Colors as a Game Boy Advance's screen showed them."
-msgstr "게임보이 어드밴스 화면이 보여 주던 색상입니다."
-
 msgid "Confirm the update to v%s in Android's installer. Android closes RetroDS while it installs; open it again afterwards. If Android asks first, allow RetroDS to install apps."
 msgstr "Android 설치 프로그램에서 v%s 업데이트를 확인하세요. 설치하는 동안 Android가 RetroDS를 종료합니다. 끝나면 다시 여세요. Android가 먼저 묻는다면 RetroDS의 앱 설치를 허용하세요."
 
@@ -505,17 +376,11 @@ msgstr "컨트롤러를 연결한 뒤 다시 시도하세요."
 msgid "Controls"
 msgstr "조작"
 
-msgid "Couldn't change %s."
-msgstr "%s을(를) 변경할 수 없었습니다."
-
 msgid "Couldn't change the files in %s/custom_systems: allow RetroDS All files access in Android's settings."
 msgstr "%s/custom_systems의 파일을 변경할 수 없었습니다. Android 설정에서 RetroDS에 모든 파일 접근 권한을 허용하세요."
 
 msgid "Couldn't connect"
 msgstr "연결할 수 없었습니다"
-
-msgid "Couldn't find RetroDS's folder."
-msgstr "RetroDS 폴더를 찾을 수 없었습니다."
 
 msgid "Couldn't keep that choice."
 msgstr "그 선택을 유지할 수 없었습니다."
@@ -532,9 +397,6 @@ msgstr "파일 선택기를 열 수 없었습니다."
 msgid "Couldn't open the sign-in box."
 msgstr "로그인 창을 열 수 없었습니다."
 
-msgid "Couldn't remove the setting file."
-msgstr "설정 파일을 삭제할 수 없었습니다."
-
 msgid "Couldn't save"
 msgstr "저장할 수 없었습니다"
 
@@ -544,26 +406,8 @@ msgstr "버그 보고서를 저장할 수 없었습니다."
 msgid "Couldn't sign in as %s%s%s. Sign in to try again."
 msgstr "%s%s%s(으)로 로그인할 수 없었습니다. 다시 시도하려면 로그인하세요."
 
-msgid "Couldn't write %s."
-msgstr "%s에 쓸 수 없었습니다."
-
-msgid "Couldn't write to %s."
-msgstr "%s에 쓸 수 없었습니다."
-
 msgid "Custom"
 msgstr "사용자 지정"
-
-msgid "Custom logos"
-msgstr "사용자 지정 로고"
-
-msgid "Custom Logos: Do Not Use"
-msgstr "사용자 지정 로고: 사용 안 함"
-
-msgid "Custom Logos: Full Detail"
-msgstr "사용자 지정 로고: 전체 디테일"
-
-msgid "Custom Logos: Pixelated"
-msgstr "사용자 지정 로고: 도트"
 
 msgid "D-pad"
 msgstr "십자키"
@@ -583,12 +427,6 @@ msgstr "십자키 위"
 msgid "Dark"
 msgstr "어두움"
 
-msgid "Darkens the bottom screen, in this app only: the device's own brightness is left alone (and this can't go above it)."
-msgstr "이 앱에서만 아래 화면을 어둡게 합니다. 기기 자체 밝기는 그대로이며 이 값이 그보다 높아질 수 없습니다."
-
-msgid "Darkens the top screen, in this app only: the device's own brightness is left alone (and this can't go above it)."
-msgstr "이 앱에서만 위 화면을 어둡게 합니다. 기기 자체 밝기는 그대로이며 이 값이 그보다 높아질 수 없습니다."
-
 msgid "Dec"
 msgstr "12월"
 
@@ -604,9 +442,6 @@ msgstr "게임 %d개의 설정을 삭제했습니다."
 msgid "Deleted the settings of 1 game."
 msgstr "게임 1개의 설정을 삭제했습니다."
 
-msgid "Display"
-msgstr "화면 표시"
-
 msgid "Done"
 msgstr "완료"
 
@@ -618,12 +453,6 @@ msgstr "아래"
 
 msgid "Downloading"
 msgstr "다운로드 중"
-
-msgid "Each pixel a little darker toward its edges"
-msgstr "가장자리로 갈수록 각 픽셀이 약간 어두워짐"
-
-msgid "Earn achievements in casual mode with your retroachievements.org account. RetroDS keeps a sign-in token, not your password."
-msgstr "retroachievements.org 계정으로 캐주얼 모드에서 업적을 달성하세요. RetroDS는 비밀번호가 아닌 로그인 토큰을 보관합니다."
 
 msgid "English"
 msgstr "English"
@@ -637,20 +466,8 @@ msgstr "로그인 창에 계정을 입력하세요..."
 msgid "ES-DE's folder wasn't found."
 msgstr "ES-DE 폴더를 찾을 수 없었습니다."
 
-msgid "Every 0.5 s"
-msgstr "0.5초마다"
-
-msgid "Every 1.5 s"
-msgstr "1.5초마다"
-
-msgid "Every 3 s"
-msgstr "3초마다"
-
 msgid "Every button was skipped, so nothing changed."
 msgstr "모든 버튼을 건너뛰어서 아무것도 바뀌지 않았습니다."
-
-msgid "Every second"
-msgstr "1초마다"
 
 msgid "Fails"
 msgstr "실패"
@@ -660,15 +477,6 @@ msgstr "빠름 (초당 20회)"
 
 msgid "Fast forward"
 msgstr "빨리 감기"
-
-msgid "Fast Forward: %dx"
-msgstr "빨리 감기: %dx"
-
-msgid "Fast Forward: Max"
-msgstr "빨리 감기: 최대"
-
-msgid "Fast Forward: Off"
-msgstr "빨리 감기: 끔"
 
 msgid "Fast forwarding..."
 msgstr "빨리 감는 중..."
@@ -682,23 +490,11 @@ msgstr "처음 한 번만. B: 뒤로"
 msgid "Folders"
 msgstr "폴더"
 
-msgid "Folders, accounts, updates"
-msgstr "폴더, 계정, 업데이트"
-
 msgid "Follows how you hold the phone, and Android's own rotation lock."
 msgstr "휴대전화를 잡는 방향과 Android의 회전 잠금을 따릅니다."
 
 msgid "Frame buffer"
 msgstr "프레임 버퍼"
-
-msgid "Frame Buffer: Always on here"
-msgstr "프레임 버퍼: 여기서는 항상 켜짐"
-
-msgid "Frame Buffer: Off"
-msgstr "프레임 버퍼: 끔"
-
-msgid "Frame Buffer: On"
-msgstr "프레임 버퍼: 켬"
 
 msgid "Frames a second above the game, all the time."
 msgstr "게임 위에 초당 프레임 수를 항상 표시합니다."
@@ -706,23 +502,8 @@ msgstr "게임 위에 초당 프레임 수를 항상 표시합니다."
 msgid "From RetroArch's settings:"
 msgstr "RetroArch 설정에서:"
 
-msgid "Full detail"
-msgstr "전체 디테일"
-
-msgid "Full Width"
-msgstr "전체 너비"
-
 msgid "Game"
 msgstr "게임"
-
-msgid "Game below"
-msgstr "게임을 아래에"
-
-msgid "Game names"
-msgstr "게임 이름"
-
-msgid "Game on top"
-msgstr "게임을 위에"
 
 msgid "Game restarted"
 msgstr "게임을 다시 시작했습니다"
@@ -733,56 +514,14 @@ msgstr "게임 화면 배율"
 msgid "Games"
 msgstr "게임"
 
-msgid "Games are read from %s (subfolders too). Saves (%s) are kept in %s."
-msgstr "게임은 %s에서 읽어 옵니다 (하위 폴더 포함). 저장 데이터(%s)는 %s에 보관됩니다."
-
-msgid "Games are read from %s (subfolders too). Saves (%s) are kept next to the games."
-msgstr "게임은 %s에서 읽어 옵니다 (하위 폴더 포함). 저장 데이터(%s)는 게임 옆에 보관됩니다."
-
-msgid "Games picked in BananaOS's own Game Boy Advance list start in RetroDS when it has second-screen support for them. Restart BananaOS after switching this."
-msgstr "BananaOS 자체 게임보이 어드밴스 목록에서 고른 게임은, RetroDS가 해당 게임의 두 번째 화면을 지원하면 RetroDS에서 시작됩니다. 이것을 바꾼 뒤에는 BananaOS를 다시 시작하세요."
-
 msgid "Games shown"
 msgstr "표시할 게임"
 
 msgid "Games without second-screen support play on one screen."
 msgstr "두 번째 화면을 지원하지 않는 게임은 한 화면으로 실행됩니다."
 
-msgid "GBA"
-msgstr "GBA"
-
-msgid "SNES A"
-msgstr "SNES A"
-
-msgid "SNES A on the right button, or on the bottom one."
-msgstr "SNES A를 오른쪽 버튼에 또는 아래쪽 버튼에."
-
-msgid "SNES B"
-msgstr "SNES B"
-
-msgid "SNES Down"
-msgstr "SNES 아래"
-
 msgid "RetroDS can't save files there: allow it All files access in Android's settings, or choose another folder."
 msgstr "RetroDS가 그곳에 파일을 저장할 수 없습니다. Android 설정에서 모든 파일 접근을 허용하거나 다른 폴더를 선택하세요."
-
-msgid "RetroDS in BananaOS's GBA list: Off"
-msgstr "BananaOS GBA 목록의 RetroDS: 끔"
-
-msgid "RetroDS in BananaOS's GBA list: On"
-msgstr "BananaOS GBA 목록의 RetroDS: 켬"
-
-msgid "RetroDS in EmulationStation: Off"
-msgstr "EmulationStation의 RetroDS: 끔"
-
-msgid "RetroDS in EmulationStation: On"
-msgstr "EmulationStation의 RetroDS: 켬"
-
-msgid "RetroDS Logo: Hide"
-msgstr "RetroDS 로고: 숨김"
-
-msgid "RetroDS Logo: Show"
-msgstr "RetroDS 로고: 표시"
 
 msgid "RetroDS Settings"
 msgstr "RetroDS 설정"
@@ -792,9 +531,6 @@ msgstr "RetroDS v%s이(가) 나왔습니다 (현재 v%s). 지금 업데이트를
 
 msgid "RetroDS v%s is out (this is v%s). Update now to download it (%.1f MB) and restart into it; your games, saves, states and settings are kept."
 msgstr "RetroDS v%s이(가) 나왔습니다 (현재 v%s). 지금 업데이트를 누르면 다운로드(%.1f MB)한 뒤 다시 시작합니다. 게임, 저장 데이터, 상태, 설정은 유지됩니다."
-
-msgid "RetroDS's bezel, or your own PNGs, round the picture."
-msgstr "RetroDS 베젤 또는 직접 만든 PNG를 화면 주위에 표시합니다."
 
 msgid "RetroDS's files are kept there already."
 msgstr "RetroDS 파일은 이미 그곳에 있습니다."
@@ -807,21 +543,6 @@ msgstr "RetroDS 자체 파일(상태, 설정, 치트, 오버레이)은 %s에 있
 
 msgid "RetroDS's own files (states, settings, cheats, overlays) are in %s."
 msgstr "RetroDS 자체 파일(상태, 설정, 치트, 오버레이)은 %s에 있습니다."
-
-msgid "SNES L"
-msgstr "SNES L"
-
-msgid "SNES Left"
-msgstr "SNES 왼쪽"
-
-msgid "SNES R"
-msgstr "SNES R"
-
-msgid "SNES Right"
-msgstr "SNES 오른쪽"
-
-msgid "SNES Up"
-msgstr "SNES 위"
 
 msgid "Generated"
 msgstr "생성됨"
@@ -838,15 +559,6 @@ msgstr "세로로 잡기: 두 화면이 위아래로. 어느 방향이든 가능
 msgid "hex"
 msgstr "hex"
 
-msgid "Hex Color"
-msgstr "16진수 색상"
-
-msgid "Hold L2 to go back in time."
-msgstr "L2를 누르고 있으면 시간을 되감습니다."
-
-msgid "Hold R2 to play faster."
-msgstr "R2를 누르고 있으면 더 빠르게 플레이합니다."
-
 msgid "Home"
 msgstr "홈"
 
@@ -856,17 +568,8 @@ msgstr "핫키 버튼"
 msgid "Hotkeys"
 msgstr "핫키"
 
-msgid "How dark the grid, scanlines and soft cells are."
-msgstr "격자, 주사선, 부드러운 셀의 어두운 정도."
-
 msgid "How far back it goes."
 msgstr "얼마나 뒤로 갈 수 있는지."
-
-msgid "How fast Turbo A and Turbo B press."
-msgstr "터보 A와 터보 B가 눌리는 속도."
-
-msgid "How the game's picture fills its screen."
-msgstr "게임 화면이 자기 화면을 채우는 방식."
 
 msgid "How the map or logo fills its screen."
 msgstr "지도 또는 로고가 자기 화면을 채우는 방식."
@@ -874,14 +577,8 @@ msgstr "지도 또는 로고가 자기 화면을 채우는 방식."
 msgid "hue"
 msgstr "색조"
 
-msgid "In a game, hold the hotkey button and press another"
-msgstr "게임 중 핫키 버튼을 누른 채 다른 버튼을 누르세요"
-
 msgid "In patches/%s"
 msgstr "patches/%s 안"
-
-msgid "Inner Bezel Color"
-msgstr "안쪽 베젤 색상"
 
 msgid "Installed"
 msgstr "설치됨"
@@ -898,20 +595,8 @@ msgstr "7월"
 msgid "Jun"
 msgstr "6월"
 
-msgid "Keep device aspect ratios"
-msgstr "기기 화면 비율 유지"
-
-msgid "Keep device shapes"
-msgstr "기기 모양 유지"
-
 msgid "Keep saves next to the games"
 msgstr "저장 데이터를 게임 옆에 보관"
-
-msgid "Kept as it was in %d s if nothing is pressed"
-msgstr "아무것도 누르지 않으면 %d초 후 원래대로 유지됩니다"
-
-msgid "Kept for every game"
-msgstr "모든 게임에 유지됨"
 
 msgid "Known %s patch, tested: %s"
 msgstr "알려진 %s 패치, 테스트됨: %s"
@@ -928,9 +613,6 @@ msgstr "알려진 %s 패치: %s (%s용). 이 ROM에서는 켤 수 없습니다"
 msgid "Known romhack: %s, untested"
 msgstr "알려진 롬핵: %s, 테스트 안 됨"
 
-msgid "L button"
-msgstr "L 버튼"
-
 msgid "Language"
 msgstr "언어"
 
@@ -939,18 +621,6 @@ msgstr "마지막 확인: %s."
 
 msgid "Later"
 msgstr "나중에"
-
-msgid "LCD ghosting"
-msgstr "LCD 잔상"
-
-msgid "LCD Ghosting: Off"
-msgstr "LCD 잔상: 끔"
-
-msgid "LCD Ghosting: On"
-msgstr "LCD 잔상: 켬"
-
-msgid "LCD Grid"
-msgstr "LCD 격자"
 
 msgid "Left"
 msgstr "왼쪽"
@@ -967,21 +637,11 @@ msgstr "왼쪽 스틱: 왼쪽"
 msgid "Left stick: up"
 msgstr "왼쪽 스틱: 위"
 
-msgid "Let the System Decide"
-msgstr "시스템이 결정"
-
 msgid "Light"
 msgstr "밝음"
 
 msgid "Light/dark mode"
 msgstr "밝은/어두운 모드"
-
-msgid "Like an SNES"
-msgstr "SNES처럼"
-
-#, fuzzy
-msgid "Lines between the pixels, like a handheld's LCD"
-msgstr "GBA 화면처럼 픽셀 사이에 선"
 
 msgid "Load failed"
 msgstr "불러오기 실패"
@@ -989,20 +649,11 @@ msgstr "불러오기 실패"
 msgid "Load failed."
 msgstr "불러오기에 실패했습니다."
 
-msgid "Load State"
-msgstr "상태 불러오기"
-
-msgid "Load State %d"
-msgstr "상태 %d 불러오기"
-
 msgid "Loading games..."
 msgstr "게임을 불러오는 중..."
 
 msgid "Loading the achievements..."
 msgstr "업적을 불러오는 중..."
-
-msgid "Loading thumbnail..."
-msgstr "썸네일을 불러오는 중..."
 
 msgid "machine translated"
 msgstr "기계 번역"
@@ -1010,44 +661,17 @@ msgstr "기계 번역"
 msgid "Made for another version of the game: it can't be switched on for this ROM"
 msgstr "게임의 다른 버전용으로 만들어져 이 ROM에서는 켤 수 없습니다"
 
-msgid "Map"
-msgstr "지도"
-
 msgid "Map Buttons"
 msgstr "버튼 매핑"
 
 msgid "Map buttons"
 msgstr "버튼 매핑"
 
-msgid "Map refresh"
-msgstr "지도 갱신"
-
 msgid "Mar"
 msgstr "3월"
 
-msgid "Match aspect ratios"
-msgstr "화면 비율 맞추기"
-
 msgid "Match display rate"
 msgstr "화면 주사율 맞추기"
-
-msgid "Match Display Rate: Off"
-msgstr "화면 주사율 맞추기: 끔"
-
-msgid "Match Display Rate: Off for now"
-msgstr "화면 주사율 맞추기: 지금은 끔"
-
-msgid "Match Display Rate: On"
-msgstr "화면 주사율 맞추기: 켬"
-
-msgid "Match screen aspect ratios"
-msgstr "화면들의 비율 맞추기"
-
-msgid "Match screen sizes and aspect ratios"
-msgstr "화면들의 크기와 비율 맞추기"
-
-msgid "Match sizes and shapes"
-msgstr "크기와 모양 맞추기"
 
 msgid "Max: full speed, a warmer device and a shorter battery."
 msgstr "최대: 최고 속도, 기기가 더 뜨거워지고 배터리가 더 빨리 닳습니다."
@@ -1067,10 +691,6 @@ msgstr "이동"
 msgid "Moving it: Up / Down or tap where it goes, then A (or tap it again). The one lower in the list is applied later"
 msgstr "이동 중: 위 / 아래 또는 갈 위치를 누른 뒤 A (또는 다시 누르기). 목록에서 아래에 있는 것이 나중에 적용됩니다"
 
-#, fuzzy
-msgid "Moving things leave a short trail, as on an old handheld's LCD."
-msgstr "움직이는 것이 GBA처럼 짧은 잔상을 남깁니다."
-
 msgid "New"
 msgstr "새로 만들기"
 
@@ -1088,9 +708,6 @@ msgstr "치트를 찾을 수 없습니다 (위키의 Cheats 참조)"
 
 msgid "No controller found"
 msgstr "컨트롤러를 찾을 수 없습니다"
-
-msgid "No es_systems.cfg found."
-msgstr "es_systems.cfg를 찾을 수 없습니다."
 
 msgid "No folder chosen."
 msgstr "선택한 폴더가 없습니다."
@@ -1113,32 +730,11 @@ msgstr "아직 저장된 빠른 상태가 없습니다."
 msgid "No RetroArch states here"
 msgstr "여기에 RetroArch 상태가 없습니다"
 
-msgid "no save state yet!"
-msgstr "아직 저장된 상태가 없습니다!"
-
-msgid "No supported games in"
-msgstr "지원되는 게임이 없습니다:"
-
 msgid "None"
 msgstr "없음"
 
-msgid "Not in the folder any more: it's left out"
-msgstr "더 이상 폴더에 없음: 제외됩니다"
-
-msgid "Not resumed: RetroArch's automatic state is from another of its SNES cores. To share states, set RetroArch's SNES core to bsnes."
-msgstr "이어하지 않음: RetroArch의 자동 상태는 RetroArch의 다른 SNES 코어에서 온 것입니다. 상태를 공유하려면 RetroArch의 SNES 코어를 bsnes로 설정하세요."
-
-msgid "Not used"
-msgstr "사용 안 함"
-
-msgid "NOTE: Unsupported games will play in RetroArch, but without BananaOS's own second screen (its game panel and companions)."
-msgstr "참고: 지원되지 않는 게임은 RetroArch에서 실행되지만 BananaOS 자체의 두 번째 화면(게임 패널과 동반 기능)은 쓸 수 없습니다."
-
 msgid "Nothing"
 msgstr "없음"
-
-msgid "Nothing mapped"
-msgstr "할당된 것 없음"
 
 msgid "Nothing saved in slot %d yet"
 msgstr "슬롯 %d에 아직 저장된 것이 없습니다"
@@ -1161,23 +757,8 @@ msgstr "끔"
 msgid "off"
 msgstr "꺼짐"
 
-msgid "Off for slower devices: the table on one screen. Close and restart RetroDS to apply."
-msgstr "느린 기기용으로 꺼짐: 테이블을 한 화면에. 적용하려면 RetroDS를 닫고 다시 시작하세요."
-
 msgid "Off while a patch is on"
 msgstr "패치가 켜져 있는 동안 꺼짐"
-
-msgid "Off."
-msgstr "아니요."
-
-msgid "Off. Restart BananaOS (Settings > System) for its menu to use it."
-msgstr "아니요. 메뉴에 반영하려면 BananaOS(설정 > 시스템)를 다시 시작하세요."
-
-msgid "Off. Restart EmulationStation to apply."
-msgstr "아니요. 적용하려면 EmulationStation을 다시 시작하세요."
-
-msgid "Off: every game plays like an ordinary SNES game."
-msgstr "아니요: 모든 게임이 일반 SNES 게임처럼 실행됩니다."
 
 msgid "Off: the left stick does nothing in games."
 msgstr "아니요: 왼쪽 스틱은 게임에서 아무 일도 하지 않습니다."
@@ -1194,56 +775,17 @@ msgstr "예"
 msgid "on"
 msgstr "켜짐"
 
-msgid "On."
-msgstr "예."
-
-msgid "On. Restart BananaOS (Settings > System) for its menu to use it."
-msgstr "예. 메뉴에 반영하려면 BananaOS(설정 > 시스템)를 다시 시작하세요."
-
-msgid "On. Restart EmulationStation to see it."
-msgstr "예. 확인하려면 EmulationStation을 다시 시작하세요."
-
-msgid "Only games with a map screen are listed (show_all = 1 lists every one)"
-msgstr "지도 화면이 있는 게임만 표시됩니다 (show_all = 1이면 모두 표시)"
-
-msgid "Only one screen: nothing to move"
-msgstr "화면이 하나뿐입니다: 옮길 것이 없습니다"
-
 msgid "Only patches that are on have an order, and this is the only one"
 msgstr "켜진 패치에만 순서가 있으며, 이것이 유일합니다"
 
-msgid "Only when your two screens differ in shape. Experimental."
-msgstr "두 화면의 모양이 다를 때만 적용됩니다. 실험적 기능."
-
-msgid "Open quick menu"
-msgstr "빠른 메뉴 열기"
-
-msgid "Opens the bezel's own page, for whichever the game or all games have"
-msgstr "게임 또는 모든 게임에 있는 베젤 자체 페이지를 엽니다"
-
 msgid "Orange"
 msgstr "주황"
-
-msgid "Outer Bezel Color"
-msgstr "바깥쪽 베젤 색상"
 
 msgid "Overlay colors and logo"
 msgstr "오버레이 색상과 로고"
 
 msgid "Overlays"
 msgstr "오버레이"
-
-msgid "Overlays on"
-msgstr "오버레이 켜짐"
-
-msgid "Overlays: Custom"
-msgstr "오버레이: 사용자 지정"
-
-msgid "Overlays: Custom (in /overlays)"
-msgstr "오버레이: 사용자 지정 (/overlays 안)"
-
-msgid "Overlays: Generated"
-msgstr "오버레이: 생성됨"
 
 msgid "Overlays: Off"
 msgstr "오버레이: 끔"
@@ -1253,9 +795,6 @@ msgstr "패치가 적용되지 않음: %s을(를) 읽을 수 없습니다"
 
 msgid "Patch not applied: %s is for another ROM"
 msgstr "패치가 적용되지 않음: %s은(는) 다른 ROM용입니다"
-
-msgid "Patched, but a patch was left out: see Patches in the game's menu"
-msgstr "패치는 적용되었지만 하나는 제외되었습니다: 게임 메뉴의 패치를 확인하세요"
 
 msgid "Patched: the second screen may not work"
 msgstr "패치됨: 두 번째 화면이 작동하지 않을 수 있습니다"
@@ -1281,18 +820,6 @@ msgstr "일시정지됨"
 msgid "Performance"
 msgstr "성능"
 
-msgid "Performance: Let the System Decide"
-msgstr "성능: 시스템이 결정"
-
-msgid "Performance: Set to Max"
-msgstr "성능: 최대"
-
-msgid "Pictures in the middle of their screens, or close together."
-msgstr "화면 가운데 또는 함께 놓는 그림."
-
-msgid "Pinball two-screen view"
-msgstr "핀볼 두 화면 보기"
-
 msgid "Pink"
 msgstr "분홍"
 
@@ -1301,12 +828,6 @@ msgstr "고정됨: 바가 계속 보입니다."
 
 msgid "Pixel Perfect"
 msgstr "픽셀 퍼펙트"
-
-msgid "Pixelated"
-msgstr "도트"
-
-msgid "Placement, overlays"
-msgstr "배치, 오버레이"
 
 msgid "Plain"
 msgstr "단순"
@@ -1338,12 +859,6 @@ msgstr "%s을(를) 누르세요"
 msgid "Press a button"
 msgstr "버튼을 누르세요"
 
-msgid "Press A or tap to close"
-msgstr "A를 누르거나 탭하여 닫기"
-
-msgid "Press A to close"
-msgstr "A를 눌러 닫기"
-
 msgid "press the left stick in"
 msgstr "왼쪽 스틱을 누르세요"
 
@@ -1362,9 +877,6 @@ msgstr "스틱을 미세요: 이것에는 버튼을 쓸 수 없습니다."
 msgid "Put .ips, .ups, .bps or .xdelta files in %s"
 msgstr ".ips, .ups, .bps 또는 .xdelta 파일을 %s에 넣으세요"
 
-msgid "Quick bar hint"
-msgstr "빠른 바 힌트"
-
 msgid "Quick load state"
 msgstr "빠른 상태 불러오기"
 
@@ -1374,30 +886,11 @@ msgstr "빠른 상태 저장"
 msgid "Quit"
 msgstr "종료"
 
-msgid "R button"
-msgstr "R 버튼"
-
 msgid "Raise it if the sound crackles."
 msgstr "소리가 갈라지면 올리세요."
 
 msgid "Red"
 msgstr "빨강"
-
-msgid "Red, green and blue stripes, gentle: for dim screens"
-msgstr "빨강, 초록, 파랑 줄무늬, 부드럽게: 어두운 화면용"
-
-#, fuzzy
-msgid "Red, green and blue stripes, like a handheld's LCD"
-msgstr "GBA 화면처럼 빨강, 초록, 파랑 줄무늬"
-
-msgid "Red, green and blue stripes, strong: for bright screens"
-msgstr "빨강, 초록, 파랑 줄무늬, 강하게: 밝은 화면용"
-
-msgid "Reset"
-msgstr "초기화"
-
-msgid "Reset Bezels"
-msgstr "베젤 초기화"
 
 msgid "Reset settings to defaults"
 msgstr "설정을 기본값으로 초기화"
@@ -1411,17 +904,8 @@ msgstr "위 줄에서 다시 시작하여 이 패치로 플레이하세요 (또�
 msgid "Restart from the top row to play with this order"
 msgstr "위 줄에서 다시 시작하여 이 순서로 플레이하세요"
 
-msgid "Restart Game"
-msgstr "게임 다시 시작"
-
-msgid "Restart required"
-msgstr "다시 시작 필요"
-
 msgid "Resume"
 msgstr "계속"
-
-msgid "Resumed. Tap or HOME for the menu"
-msgstr "이어서 플레이합니다. 탭하거나 HOME으로 메뉴"
 
 msgid "RetroAchievements couldn't start"
 msgstr "RetroAchievements couldn't start"
@@ -1432,29 +916,8 @@ msgstr "RetroAchievements를 시작할 수 없었습니다"
 msgid "RetroAchievements is off"
 msgstr "RetroAchievements는 패치된 게임을 허용하지 않습니다"
 
-msgid "RETROACHIEVEMENTS · CASUAL"
-msgstr "RetroAchievements가 꺼져 있습니다"
-
-msgid "RetroAchievements: Off"
-msgstr "RetroAchievements: 끔"
-
-msgid "RetroAchievements: Sign In"
-msgstr "RetroAchievements: 로그인"
-
-msgid "RetroAchievements: Sign Out"
-msgstr "RetroAchievements: 로그아웃"
-
-msgid "RetroAchievements: Signing In..."
-msgstr "RetroAchievements: 로그인하는 중..."
-
 msgid "RetroArch's settings weren't found here: choose the folder where it keeps its save states."
 msgstr "여기서 RetroArch 설정을 찾을 수 없습니다. RetroArch가 상태를 보관하는 폴더를 선택하세요."
-
-msgid "RetroArch's settings weren't found, so slots 0-9 and the automatic state are RetroDS's own again."
-msgstr "RetroArch 설정을 찾을 수 없어 슬롯 0-9와 자동 상태가 다시 RetroDS 자체 것이 됩니다."
-
-msgid "RetroArch's State Folder"
-msgstr "RetroArch 상태 폴더"
 
 msgid "RetroArch's state folder is found from its settings again: %s."
 msgstr "RetroArch 상태 폴더를 다시 RetroArch 설정에서 찾았습니다: %s."
@@ -1464,15 +927,6 @@ msgstr "되감기"
 
 msgid "Rewind length"
 msgstr "되감기 길이"
-
-msgid "Rewind, fast forward"
-msgstr "되감기, 빨리 감기"
-
-msgid "Rewind: Off"
-msgstr "되감기: 끔"
-
-msgid "Rewind: On"
-msgstr "되감기: 켬"
 
 msgid "Rewinding..."
 msgstr "되감는 중..."
@@ -1485,9 +939,6 @@ msgstr "롬핵: %s%s"
 
 msgid "Romhack: %s%s, untested"
 msgstr "롬핵: %s%s, 테스트 안 됨"
-
-msgid "Rotation: Auto"
-msgstr "회전: 자동"
 
 msgid "Rotation: Landscape"
 msgstr "회전: 가로"
@@ -1507,32 +958,8 @@ msgstr "저장 실패"
 msgid "Save failed."
 msgstr "저장에 실패했습니다."
 
-msgid "Save files: .sav"
-msgstr "저장 파일: .sav"
-
-msgid "Save files: .srm (RetroArch's)"
-msgstr "저장 파일: .srm (RetroArch)"
-
 msgid "Save on quit"
 msgstr "종료 시 저장"
-
-msgid "Save on Quit: Off"
-msgstr "종료 시 저장: 끔"
-
-msgid "Save on Quit: On"
-msgstr "종료 시 저장: 켬"
-
-msgid "Save State"
-msgstr "상태 저장"
-
-msgid "Save State %d"
-msgstr "상태 %d 저장"
-
-msgid "Save States: RetroDS's Own"
-msgstr "상태: RetroDS 자체"
-
-msgid "Save States: Shared with RetroArch"
-msgstr "상태: RetroArch와 공유"
 
 msgid "Saved by another emulator: can't load it"
 msgstr "다른 에뮬레이터에서 저장됨: 불러올 수 없습니다"
@@ -1552,35 +979,8 @@ msgstr "저장 데이터는 게임 옆에 보관됩니다."
 msgid "Saves will be kept there."
 msgstr "저장 데이터는 그곳에 보관됩니다."
 
-msgid "Scale, shader, theme, color"
-msgstr "배율, 셰이더, 테마, 색상"
-
-msgid "Scale: Full Width"
-msgstr "배율: 전체 너비"
-
-msgid "Scale: Pixel Perfect"
-msgstr "배율: 픽셀 퍼펙트"
-
-msgid "Scale: Stretch"
-msgstr "배율: 늘이기"
-
-msgid "Scale: Zoom"
-msgstr "배율: 확대"
-
 msgid "Scanlines"
 msgstr "주사선"
-
-msgid "Screen placement"
-msgstr "화면 배치"
-
-msgid "Screen Placement: Centered"
-msgstr "화면 배치: 가운데"
-
-msgid "Screen Placement: Closest to Gap"
-msgstr "화면 배치: 틈에 가깝게"
-
-msgid "Screen shapes"
-msgstr "화면 모양"
 
 msgid "Screens"
 msgstr "화면"
@@ -1600,9 +1000,6 @@ msgstr "두 번째 화면 배율"
 msgid "Select"
 msgstr "Select"
 
-msgid "Select or Start still reach the game when tapped on their own, L3 still opens the quick menu"
-msgstr "Select나 Start를 단독으로 누르면 여전히 게임에 전달되고, L3는 여전히 빠른 메뉴를 엽니다"
-
 msgid "Sep"
 msgstr "9월"
 
@@ -1611,12 +1008,6 @@ msgstr "배터리 저장 데이터 분리"
 
 msgid "Separate save states"
 msgstr "상태 분리"
-
-msgid "Set for now, but %s couldn't be written."
-msgstr "지금은 설정되었지만 %s에 쓸 수 없었습니다."
-
-msgid "Set to Max"
-msgstr "최대로 설정"
 
 msgid "Sets the shortcuts: the hotkey button held with another."
 msgstr "핫키를 설정합니다: 핫키 버튼을 누른 채 다른 버튼."
@@ -1654,17 +1045,8 @@ msgstr "셰이더: 서브픽셀 (약하게)"
 msgid "Shader: Subpixels (Strong)"
 msgstr "셰이더: 서브픽셀 (강하게)"
 
-msgid "Shorter can make the sound crackle on a slow device."
-msgstr "낮추면 느린 기기에서 소리가 갈라질 수 있습니다."
-
 msgid "Show FPS"
 msgstr "FPS 표시"
-
-msgid "Show FPS: Off"
-msgstr "FPS 표시: 끔"
-
-msgid "Show FPS: On"
-msgstr "FPS 표시: 켬"
 
 msgid "Sign in again in the game list's Settings"
 msgstr "게임 목록 설정에서 다시 로그인하세요"
@@ -1702,56 +1084,14 @@ msgstr "가끔 나타나는 작은 재미입니다."
 msgid "Skip this version"
 msgstr "이 버전 건너뛰기"
 
-msgid "Skipped in %d s if nothing is pressed"
-msgstr "아무것도 누르지 않으면 %d초 후 건너뜁니다"
-
 msgid "Slot %d loaded"
 msgstr "슬롯 %d 불러옴"
-
-msgid "Slot %d: %s"
-msgstr "슬롯 %d: %s"
-
-msgid "Slot %d: %s %d, %d%s"
-msgstr "슬롯 %1$d: %4$d년 %2$s %3$d일%5$s"
-
-msgid "Slot %d: %s %d, %d:%02d %s%s"
-msgstr "슬롯 %1$d: %4$d년 %2$s %3$d일 %6$s %4$d:%5$02d%7$s"
-
-msgid "Slot %d: Empty"
-msgstr "슬롯 %d: 비어 있음"
-
-msgid "Slots 0-9 and the automatic state are RetroDS's own again. The states saved in RetroArch's folder stay there."
-msgstr "슬롯 0-9와 자동 상태가 다시 RetroDS 자체 것이 됩니다. RetroArch 폴더에 저장된 상태는 그곳에 남습니다."
-
-msgid "Slots 0-9 and the automatic state are now RetroArch's. RetroDS's own states stay in its folder, for when this is switched back."
-msgstr "슬롯 0-9와 자동 상태가 이제 RetroArch 것입니다. RetroDS 자체 상태는 이것을 되돌릴 때를 위해 RetroDS 폴더에 남습니다."
-
-msgid "Slots 0-9 and the automatic state are now shared with RetroArch, in %s."
-msgstr "슬롯 0-9와 자동 상태는 이제 %s에서 RetroArch와 공유됩니다."
-
-msgid "Slots 0-9 and the resume point are RetroDS's own. Shared, they're RetroArch's: %s."
-msgstr "슬롯 0-9와 이어하기 지점은 RetroDS 자체 것입니다. 공유하면 RetroArch 것이 됩니다: %s."
-
-msgid "Slots 0-9 and the resume point are RetroDS's own. To share them, choose RetroArch's state folder."
-msgstr "슬롯 0-9와 이어하기 지점은 RetroDS 자체 것입니다. 공유하려면 RetroArch의 상태 폴더를 선택하세요."
-
-msgid "Slots 0-9 and the resume point are RetroArch's (its SNES core set to bsnes): %s."
-msgstr "슬롯 0-9와 이어하기 지점은 RetroArch 것입니다 (RetroArch의 SNES 코어를 bsnes로 설정): %s."
 
 msgid "Slow (10 a second)"
 msgstr "느림 (초당 10회)"
 
-msgid "Smooth scaling"
-msgstr "부드러운 배율"
-
-msgid "Smoother, one frame more input delay."
-msgstr "더 부드럽지만 입력 지연이 한 프레임 늘어납니다."
-
 msgid "SNES"
 msgstr "SNES"
-
-msgid "Soft Cells"
-msgstr "부드러운 셀"
 
 msgid "Some files couldn't be moved, they're still in %s"
 msgstr "일부 파일을 옮길 수 없어 %s에 남아 있습니다"
@@ -1762,17 +1102,8 @@ msgstr "소리 지연"
 msgid "Space"
 msgstr "공백"
 
-msgid "Speed"
-msgstr "속도"
-
-msgid "Speed and sound"
-msgstr "속도와 소리"
-
 msgid "Start"
 msgstr "Start"
-
-msgid "Starting a game picks up where you closed it."
-msgstr "게임을 시작하면 닫았던 곳에서 이어집니다."
 
 msgid "State loaded."
 msgstr "상태를 불러왔습니다."
@@ -1786,41 +1117,14 @@ msgstr "상태를 저장했습니다."
 msgid "Stick, buttons, hotkeys"
 msgstr "스틱, 버튼, 핫키"
 
-msgid "Stretch"
-msgstr "늘이기"
-
-msgid "Submit a Bug Report"
-msgstr "버그 보고서 제출"
-
-msgid "Subpixels"
-msgstr "서브픽셀"
-
-msgid "Subpixels (Light)"
-msgstr "서브픽셀 (약하게)"
-
-msgid "Subpixels (Strong)"
-msgstr "서브픽셀 (강하게)"
-
-msgid "Supported"
-msgstr "지원됨"
-
 msgid "Supported games only"
 msgstr "지원되는 게임만"
 
 msgid "Sure?"
 msgstr "확실한가요?"
 
-msgid "Swap Screens"
-msgstr "화면 바꾸기"
-
 msgid "Swap screens"
 msgstr "화면 바꾸기"
-
-msgid "Swapped"
-msgstr "바뀜"
-
-msgid "Swipe up for quick menu"
-msgstr "위로 스와이프하여 빠른 메뉴"
 
 msgid "Switched off in the settings file."
 msgstr "설정 파일에서 꺼져 있습니다."
@@ -1831,26 +1135,8 @@ msgstr "시스템"
 msgid "Tags in a ROM's file name, like (USA) or (En,Fr,De)."
 msgstr "ROM 파일 이름의 태그, 예: (USA) 또는 (En,Fr,De)."
 
-msgid "Take Screenshot"
-msgstr "스크린샷 찍기"
-
-msgid "Takes effect after you close and restart RetroDS"
-msgstr "RetroDS를 닫고 다시 시작한 뒤에 적용됩니다"
-
 msgid "Tap again to close RetroDS."
 msgstr "RetroDS를 닫으려면 다시 탭하세요."
-
-msgid "Tap the screen or press HOME for the menu"
-msgstr "메뉴는 화면을 탭하거나 HOME을 누르세요"
-
-msgid "Tap the touchscreen to skip a button this device doesn't have"
-msgstr "이 기기에 없는 버튼은 터치스크린을 탭하여 건너뛰세요"
-
-msgid "Tap to set none"
-msgstr "탭하여 아무것도 지정하지 않기"
-
-msgid "Tap to skip a button this device doesn't have"
-msgstr "이 기기에 없는 버튼은 탭하여 건너뛰세요"
 
 msgid "Teal"
 msgstr "청록"
@@ -1876,12 +1162,6 @@ msgstr "아래 버튼"
 msgid "the button that opens RetroDS's menu (Home, Menu or Function)"
 msgstr "RetroDS 메뉴를 여는 버튼 (Home, Menu 또는 Function)"
 
-msgid "the game"
-msgstr "게임"
-
-msgid "The game's pixels as they are"
-msgstr "게임의 픽셀을 있는 그대로"
-
 msgid "The RetroDS logo in the generated bezel."
 msgstr "생성된 베젤의 RetroDS 로고."
 
@@ -1893,15 +1173,6 @@ msgstr "왼쪽 버튼"
 
 msgid "the left shoulder button"
 msgstr "왼쪽 어깨 버튼"
-
-msgid "The map and the logo"
-msgstr "지도와 로고"
-
-msgid "The menus' buttons: dark grey, or light grey like the web player's."
-msgstr "메뉴 버튼: 어두운 회색, 또는 웹 플레이어처럼 밝은 회색."
-
-msgid "The menus' color for what's selected, with a dark and a light version of each."
-msgstr "선택된 항목의 메뉴 색상. 각각 어두운 버전과 밝은 버전이 있습니다."
 
 msgid "the patch beside the ROM"
 msgstr "ROM 옆의 패치"
@@ -1924,9 +1195,6 @@ msgstr "두 번째 왼쪽 어깨 버튼"
 msgid "the second right shoulder button"
 msgstr "두 번째 오른쪽 어깨 버튼"
 
-msgid "The system sets the speed, as for its other emulators. If games stutter or the sound breaks up, try Set to Max."
-msgstr "시스템이 다른 에뮬레이터와 마찬가지로 속도를 정합니다. 게임이 끊기거나 소리가 불안정하면 최대로 설정을 시도하세요."
-
 msgid "the top face button"
 msgstr "위 버튼"
 
@@ -1935,9 +1203,6 @@ msgstr "이 폴더를 열 수 없습니다"
 
 msgid "This game"
 msgstr "이 게임"
-
-msgid "This game has its own value. X, or going on past the last choice: same as all games"
-msgstr "이 게임에는 자체 값이 있습니다. X 또는 마지막 옵션을 넘어서면: 모든 게임과 같게"
 
 msgid "This game has no achievements yet"
 msgstr "이 게임에는 아직 업적이 없습니다"
@@ -1957,32 +1222,14 @@ msgstr "이 상태는 %s에 저장되었습니다: 작동하지 않을 수 있�
 msgid "Together: %s"
 msgstr "함께: %s"
 
-msgid "Toggle selected shader"
-msgstr "선택한 셰이더 전환"
-
 msgid "Top screen"
 msgstr "위 화면"
-
-msgid "Top screen brightness"
-msgstr "위 화면 밝기"
-
-msgid "Touch or use the D-Pad"
-msgstr "탭하거나 십자키 사용"
-
-msgid "Turbo A"
-msgstr "Turbo A"
-
-msgid "Turbo B"
-msgstr "Turbo B"
 
 msgid "Turbo speed"
 msgstr "터보 속도"
 
 msgid "Turns this ROM into another official release: %s"
 msgstr "이 ROM을 다른 공식 버전으로 바꿉니다: %s"
-
-msgid "Unexpected es_systems.cfg (see the log)."
-msgstr "예상치 못한 es_systems.cfg입니다 (로그 참조)."
 
 msgid "Unknown version of this game"
 msgstr "이 게임의 알 수 없는 버전"
@@ -1998,9 +1245,6 @@ msgstr "연결이 돌아오면 달성 내역을 전송합니다"
 
 msgid "Unpinned: the bar hides after 5 seconds."
 msgstr "고정 해제됨: 바가 5초 후 숨겨집니다."
-
-msgid "unsaved progress is lost"
-msgstr "저장하지 않은 진행 상황은 사라집니다"
 
 msgid "Untested: the second screen may not work with it"
 msgstr "테스트되지 않음: 두 번째 화면이 작동하지 않을 수 있습니다"
@@ -2019,12 +1263,6 @@ msgstr "지금 업데이트"
 
 msgid "Updates"
 msgstr "업데이트"
-
-msgid "Updates, integrations"
-msgstr "업데이트, 연동"
-
-msgid "Use This Folder"
-msgstr "이 폴더 사용"
 
 msgid "Used from the next time the game starts"
 msgstr "다음에 게임을 시작할 때부터 사용됩니다"
@@ -2047,14 +1285,8 @@ msgstr "십자키 위가 게임에 주는 것."
 msgid "What the bottom face button gives the game."
 msgstr "아래 버튼이 게임에 주는 것."
 
-msgid "What the L shoulder button gives the game."
-msgstr "L 어깨 버튼이 게임에 주는 것."
-
 msgid "What the left face button gives the game."
 msgstr "왼쪽 버튼이 게임에 주는 것."
-
-msgid "What the R shoulder button gives the game."
-msgstr "R 어깨 버튼이 게임에 주는 것."
 
 msgid "What the right face button gives the game."
 msgstr "오른쪽 버튼이 게임에 주는 것."
@@ -2068,23 +1300,8 @@ msgstr "게임을 읽어 오는 곳과 저장 데이터를 보관하는 폴더."
 msgid "Where games are read from. Their saves are kept next to them."
 msgstr "게임을 읽어 오는 곳. 저장 데이터는 게임 옆에 보관됩니다."
 
-msgid "Which games, names, saving"
-msgstr "표시할 게임, 이름, 저장"
-
 msgid "Which screen the game is on."
 msgstr "게임이 놓이는 화면."
-
-msgid "Which Screen: Both"
-msgstr "화면: 두 화면 모두"
-
-msgid "Which Screen: Bottom Only"
-msgstr "화면: 아래 화면만"
-
-msgid "Which Screen: Top Only"
-msgstr "화면: 위 화면만"
-
-msgid "Which screens have them."
-msgstr "어느 화면에 있는지."
 
 msgid "with"
 msgstr "패치와 함께"
@@ -2104,15 +1321,6 @@ msgstr "게임의 다른 덤프와 함께 (%s)"
 msgid "with another version of the game (other patches, or another ROM)"
 msgstr "게임의 다른 버전과 함께 (다른 패치 또는 다른 ROM)"
 
-msgid "With automatic checks on, RetroDS looks for a new version once a day when the game list opens, and asks before downloading anything. Updates come from the releases on github.com/iosue-iulianus/retro-ds."
-msgstr "자동 확인을 켜면 RetroDS가 게임 목록을 열 때 하루에 한 번 새 버전을 확인하고, 다운로드하기 전에 먼저 묻습니다. 업데이트는 github.com/iosue-iulianus/retro-ds에 공개된 버전에서 가져옵니다."
-
-msgid "With Four buttons picked under Controls in the quick bar, the four-button layout replaces these."
-msgstr "빠른 바의 조작에서 4버튼을 선택하면 4버튼 배치가 이 설정을 대신합니다."
-
-msgid "With SNES picked under Controls in the quick bar, the SNES layout replaces these in levels."
-msgstr "빠른 바의 조작에서 SNES를 선택하면 스테이지에서 SNES 배치가 이 설정을 대신합니다."
-
 msgid "With tags, like (USA)"
 msgstr "태그 포함, 예: (USA)"
 
@@ -2125,27 +1333,6 @@ msgstr "패치 없이"
 msgid "without the patches on"
 msgstr "켜진 패치 없이"
 
-msgid "X (top) button"
-msgstr "X 버튼 (위)"
-
-msgid "Y (left) button"
-msgstr "Y 버튼 (왼쪽)"
-
-msgid "Your own and scraped logos on the second screen."
-msgstr "직접 만든 로고와 두 번째 화면에서 가져온 로고."
-
-msgid "Your own PNGs in retrods/overlays/. A screen without one gets the generated bezel in its default colors."
-msgstr "retrods/overlays/ 안의 직접 만든 PNG. PNG가 없는 화면에는 기본 색상의 생성된 베젤이 표시됩니다."
-
-msgid "your place is saved"
-msgstr "위치가 저장되어 있습니다"
-
-msgid "Your screens are the same shape: nothing to match"
-msgstr "화면의 모양이 같습니다: 맞출 것이 없습니다"
-
-msgid "Zoom"
-msgstr "확대"
-
 msgid "‹"
 msgstr "‹"
 
@@ -2156,12 +1343,6 @@ msgstr "›"
 msgid "Sound delay raised to %d ms: the sound kept breaking up"
 msgstr "소리 지연을 %d ms로 올렸습니다: 소리가 계속 끊겼습니다"
 
-msgid "SNES X"
-msgstr "SNES X"
-
-msgid "SNES Y"
-msgstr "SNES Y"
-
 #, c-format
 msgid "Continue: %s %d, %d:%02d %s"
 msgstr "이어하기: %1$s %2$d일 %5$s %3$d:%4$02d"
@@ -2169,12 +1350,6 @@ msgstr "이어하기: %1$s %2$d일 %5$s %3$d:%4$02d"
 #, c-format
 msgid "Continue: %s %d, %d"
 msgstr "이어하기: %3$d년 %1$s %2$d일"
-
-msgid "Undo Load"
-msgstr "불러오기 취소"
-
-msgid "Undo Save"
-msgstr "저장 취소"
 
 msgid "Back to where you were before loading"
 msgstr "불러오기 전 상태로 돌아갔습니다"
@@ -2194,12 +1369,6 @@ msgstr "지원 게임"
 msgid "The area map and the SAMUS page, drawn from the game: drag the map, tap an item to switch it."
 msgstr "게임에서 그린 지역 지도와 SAMUS 페이지: 지도를 드래그하고, 아이템을 탭해 전환합니다."
 
-msgid "The items screen (tap to choose), the world map as far as you've explored it, and the dungeon maps."
-msgstr "아이템 화면 (탭해서 선택), 탐험한 만큼의 월드 맵, 던전 지도."
-
-msgid "Other Super Nintendo games play on one screen, with their title logo on the other."
-msgstr "다른 슈퍼 패미컴 게임은 한 화면에서 실행되고, 다른 화면에는 타이틀 로고가 표시됩니다."
-
 msgid "Tap the screen to open the menu"
 msgstr "화면을 탭하여 메뉴 열기"
 
@@ -2211,15 +1380,6 @@ msgstr "게임 시작 시 \"화면을 탭하여 메뉴 열기\"를 표시합니�
 
 msgid "Open the menu"
 msgstr "메뉴 열기"
-
-msgid "Select or Start still reach the game when tapped on their own, L3 still opens the menu"
-msgstr "Select나 Start는 단독으로 누르면 게임에 전달되고, L3는 계속 메뉴를 엽니다"
-
-msgid "A frame round the picture, and on which screens."
-msgstr "화면 주위의 테두리와, 표시할 화면."
-
-msgid "For what crosses from one screen to the other. Automatic: the device's, if known."
-msgstr "한 화면에서 다른 화면으로 넘어가는 것을 위해. 자동: 알려진 경우 기기의 값."
 
 msgid "Game screen"
 msgstr "게임 화면"
@@ -2233,35 +1393,14 @@ msgstr "생성: 내 색상의 RetroDS 베젤. 사용자 지정: overlays 폴더�
 msgid "Look"
 msgstr "모양"
 
-msgid "Names, saving, logos"
-msgstr "이름, 저장, 로고"
-
 msgid "Overlay style"
 msgstr "오버레이 스타일"
-
-msgid "Overlay Style: Custom (in /overlays)"
-msgstr "오버레이 스타일: 사용자 지정 (/overlays)"
-
-msgid "Overlay Style: Generated"
-msgstr "오버레이 스타일: 생성"
 
 msgid "Overlays are off"
 msgstr "오버레이가 꺼져 있습니다"
 
-msgid "Overlays: Both Screens"
-msgstr "오버레이: 두 화면 모두"
-
-msgid "Overlays: Bottom Screen"
-msgstr "오버레이: 아래 화면"
-
-msgid "Overlays: Top Screen"
-msgstr "오버레이: 위 화면"
-
 msgid "RetroDS draws this game's second screen to fit"
 msgstr "이 게임의 두 번째 화면은 RetroDS가 맞춰서 그립니다"
-
-msgid "Shader, overlays, theme, color"
-msgstr "셰이더, 오버레이, 테마, 색상"
 
 msgid "Which screen, scale, gap"
 msgstr "표시할 화면, 크기, 간격"
@@ -2299,35 +1438,11 @@ msgstr "4:3: TV에서처럼. 픽셀 퍼펙트: 정사각형 픽셀을 정수 배
 msgid "Fit"
 msgstr "맞춤"
 
-msgid "Scale: 4:3"
-msgstr "배율: 4:3"
-
-msgid "Show all games"
-msgstr "모든 게임 보기"
-
-msgid "Show supported games only"
-msgstr "지원 게임만 보기"
-
-msgid "Supported Games > Show all games lists every game."
-msgstr "지원 게임 > 모든 게임 보기 를 누르면 모든 게임이 표시됩니다."
-
 msgid "No supported games found"
 msgstr "지원 게임을 찾을 수 없습니다"
 
 msgid "%s games need the BIOS %s: put it in %s"
 msgstr "%s 게임에는 BIOS %s가 필요합니다: %s에 넣으세요"
-
-msgid "%s Saves (%s) are kept in %s."
-msgstr "%s 세이브(%s)는 %s에 보관됩니다."
-
-msgid "%s Saves (%s) are kept next to the games."
-msgstr "%s 세이브(%s)는 게임 옆에 보관됩니다."
-
-msgid "a psx folder beside it"
-msgstr "그 옆의 psx 폴더"
-
-msgid "Behind the second screen's panels: the overworld border's pattern, the overworld's sea, or black."
-msgstr "두 번째 화면 패널 뒤: 월드맵 테두리 무늬, 월드맵의 바다, 또는 검정."
 
 msgid "Black"
 msgstr "검정"
@@ -2343,12 +1458,6 @@ msgstr "게임 화면 상태 표시줄"
 
 msgid "Hide"
 msgstr "숨기기"
-
-msgid "Hide: the score, time and lives only on the second screen, the level seen to the game screen's top."
-msgstr "숨기기: 점수, 시간, 목숨은 두 번째 화면에만 표시하고, 게임 화면은 맨 위까지 스테이지를 보여 줍니다."
-
-msgid "How close Mario is to full speed, and when he can take off, as Super Mario Bros. 3 showed it."
-msgstr "마리오가 최고 속도에 얼마나 가까운지, 언제 날아오를 수 있는지를 슈퍼 마리오브라더스 3처럼 보여 줍니다."
 
 msgid "How dark the scanlines are."
 msgstr "주사선의 어두운 정도."
@@ -2367,9 +1476,6 @@ msgstr "왼쪽 버튼"
 
 msgid "Pattern"
 msgstr "무늬"
-
-msgid "PlayStation folder"
-msgstr "PlayStation 폴더"
 
 msgid "PSX L2"
 msgstr "PSX L2"
@@ -2419,12 +1525,6 @@ msgstr "SNES X / PSX △"
 msgid "SNES Y / PSX □"
 msgstr "SNES Y / PSX □"
 
-msgid "Super Nintendo folder"
-msgstr "슈퍼 패미컴 폴더"
-
-msgid "Super Nintendo games are read from %s, PlayStation games from %s (subfolders too)."
-msgstr "슈퍼 패미컴 게임은 %s에서, PlayStation 게임은 %s에서 읽습니다(하위 폴더 포함)."
-
 msgid "The castle map as far as you've explored it, where Alucard is, and the rooms and percentage explored. Start moves the game's own menu to the second screen."
 msgstr "탐험한 만큼의 성 지도, 알루카드의 위치, 탐험한 방과 퍼센트. Start를 누르면 게임 자체의 메뉴가 두 번째 화면으로 옮겨집니다."
 
@@ -2452,9 +1552,6 @@ msgstr "L1 숄더 버튼이 게임에 보내는 버튼."
 msgid "What the R1 shoulder button gives the game."
 msgstr "R1 숄더 버튼이 게임에 보내는 버튼."
 
-msgid "Save Clip"
-msgstr "클립 저장"
-
 msgid "Saving the clip..."
 msgstr "클립을 저장하는 중..."
 
@@ -2470,9 +1567,6 @@ msgstr "아직 저장할 클립이 없습니다"
 msgid "Video clips"
 msgstr "비디오 클립"
 
-msgid "Save Clip keeps this much of what you just played, both screens and the sound, in Pictures/RetroDS."
-msgstr "'클립 저장'은 방금 플레이한 내용을 이만큼, 두 화면과 소리까지 Pictures/RetroDS에 저장합니다."
-
 msgid "30 fps"
 msgstr "30fps"
 
@@ -2481,18 +1575,6 @@ msgstr "60fps"
 
 msgid "Clip frame rate"
 msgstr "클립 프레임 레이트"
-
-msgid "60 fps: smoother clips, bigger files and more work for the device while you play."
-msgstr "60fps: 클립이 더 부드럽지만 파일이 커지고 플레이하는 동안 기기의 부담이 늘어납니다."
-
-msgid "Delete (X)"
-msgstr "삭제 (X)"
-
-msgid "Save (B)"
-msgstr "저장 (B)"
-
-msgid "Share (A)"
-msgstr "공유 (A)"
 
 msgid "Clip deleted"
 msgstr "클립 삭제됨"
@@ -2505,20 +1587,11 @@ msgstr "삭제할 수 없습니다"
 
 # Added Dec 7, 2026 (the text review), machine translation
 
-msgid "%u of %u unlocked · %u of %u points · casual"
-msgstr "%u / %u 달성 · %u / %u 점 · 캐주얼"
-
 msgid "60 fps: smoother clips, bigger files, more work for the device."
 msgstr "60 fps: 클립이 부드러워지고 파일이 커지며 기기 부담이 늘어납니다."
 
 msgid "A frame around the picture, and on which screens."
 msgstr "화면 주위의 테두리와, 표시할 화면."
-
-msgid "A starts the game you've selected. Closing a game saves where you are, and starting it again picks up there (Settings > In-Game)."
-msgstr "A로 선택한 게임을 시작합니다. 게임을 닫으면 지금 위치를 저장하고, 다시 시작하면 거기서 이어집니다 (설정 > 게임 중)."
-
-msgid "A: this game or all games. On a setting, Y changes all games, X removes this game's value"
-msgstr "A: 이 게임 또는 모든 게임. 설정에서 Y는 모든 게임을 바꾸고, X는 이 게임의 값을 지웁니다"
 
 msgid "A: try again."
 msgstr "A: 다시 시도."
@@ -2537,9 +1610,6 @@ msgstr "Android는 이 RetroDS에 v%s를 설치하지 않습니다: 이 사본�
 
 msgid "API key"
 msgstr "API 키"
-
-msgid "App Appearance"
-msgstr "앱 모양"
 
 msgid "Are you sure?"
 msgstr "확실한가요?"
@@ -2685,14 +1755,8 @@ msgstr "채우기"
 msgid "Fill: the art covers the top screen, sides cut off. Banner: all of it across the top. Only on games with a SteamGridDB hero."
 msgstr "채우기: 아트가 위 화면을 덮고 양옆이 잘립니다. 배너: 전체를 위쪽에 가로로. SteamGridDB 히어로 이미지가 있는 게임에서만."
 
-msgid "For this game only. Default follows Settings > App Appearance."
-msgstr "이 게임만. 기본값은 설정 > 앱 모양을 따릅니다."
-
 msgid "Gallery"
 msgstr "갤러리"
-
-msgid "GAME COMPLETED"
-msgstr "게임 완료"
 
 msgid "Game list art tiles"
 msgstr "게임 목록 아트 타일"
@@ -2901,9 +1965,6 @@ msgstr "성능: 최대"
 msgid "Playing"
 msgstr "플레이"
 
-msgid "Put steamgriddb_key = YOUR KEY in retrods.cfg (from steamgriddb.com: Preferences > API)."
-msgstr "retrods.cfg에 steamgriddb_key = 내 키 를 넣으세요 (steamgriddb.com: Preferences > API에서)."
-
 msgid "Reset all settings?"
 msgstr "모든 설정을 초기화할까요?"
 
@@ -2924,15 +1985,6 @@ msgstr "이어서 함"
 
 msgid "Resumed from slot %d"
 msgstr "슬롯 %d에서 이어서 함"
-
-msgid "RetroAchievements: Sign in"
-msgstr "RetroAchievements: 로그인"
-
-msgid "RetroAchievements: Sign out"
-msgstr "RetroAchievements: 로그아웃"
-
-msgid "RetroAchievements: Signing in..."
-msgstr "RetroAchievements: 로그인하는 중..."
 
 msgid "RetroArch's settings weren't found, so slots 0-9 and the state saved on quit are RetroDS's own again."
 msgstr "RetroArch 설정을 찾지 못해 슬롯 0-9와 종료 시 저장한 상태는 다시 RetroDS의 것입니다."
@@ -3039,9 +2091,6 @@ msgstr "공유 (Y)"
 msgid "Sign in"
 msgstr "로그인"
 
-msgid "Sign in with your retroachievements.org account. RetroDS keeps a sign-in token, not your password."
-msgstr "retroachievements.org 계정으로 로그인하세요. RetroDS는 비밀번호가 아니라 로그인 토큰만 보관합니다."
-
 msgid "Slot %d"
 msgstr "슬롯 %d"
 
@@ -3087,14 +2136,8 @@ msgstr "SteamGridDB API 키"
 msgid "SteamGridDB art"
 msgstr "SteamGridDB 아트"
 
-msgid "SteamGridDB art is off"
-msgstr "SteamGridDB 아트가 꺼져 있습니다"
-
 msgid "SteamGridDB asks RetroDS to slow down: try again in a while."
 msgstr "SteamGridDB가 RetroDS에 천천히 하라고 요청합니다: 잠시 후 다시 시도하세요."
-
-msgid "SteamGridDB didn't accept the API key: check it in Settings > App Appearance."
-msgstr "SteamGridDB가 API 키를 받아들이지 않았습니다: 설정 > 앱 모양에서 확인하세요."
 
 msgid "SteamGridDB didn't answer."
 msgstr "SteamGridDB가 응답하지 않았습니다."
@@ -3177,9 +2220,6 @@ msgstr "셰이더가 꺼져 있습니다"
 msgid "The system sets the speed, as for its other emulators. If games stutter or the sound breaks up, try Set to max."
 msgstr "시스템이 다른 에뮬레이터와 마찬가지로 속도를 정합니다. 게임이 끊기거나 소리가 불안정하면 최대로 설정을 시도하세요."
 
-msgid "Theme, color, menus, art"
-msgstr "테마, 색, 메뉴, 아트"
-
 msgid "There isn't enough storage free to install the update."
 msgstr "업데이트를 설치할 저장 공간이 부족합니다."
 
@@ -3222,26 +2262,14 @@ msgstr "사용자 이름"
 msgid "Video clips are off"
 msgstr "비디오 클립이 꺼져 있습니다"
 
-msgid "Where RetroDS's own logo goes. With both logos at the top right, the game's goes under it."
-msgstr "RetroDS 로고의 위치. 두 로고가 모두 오른쪽 위면 게임 로고는 그 아래로."
-
 msgid "Where the game's logo goes. It moves aside for RetroDS's logo and the save-state picture."
 msgstr "게임 로고의 위치. RetroDS 로고와 저장 상태 그림을 피합니다."
-
-msgid "X: list or grid. Y: a game's art (with SteamGridDB on). R2: the buttons at the bottom, L2 back. START: Settings. SELECT: this help."
-msgstr "X: 목록 또는 격자. Y: 게임의 아트 (SteamGridDB 켬일 때). R2: 아래 버튼, L2로 돌아가기. START: 설정. SELECT: 이 도움말."
 
 msgid "Y"
 msgstr "Y"
 
 msgid "Your games and saves"
 msgstr "게임과 세이브"
-
-msgid "Your own key, from steamgriddb.com: Preferences > API. It's kept on this device, not shared."
-msgstr "내 키, steamgriddb.com: Preferences > API에서. 이 기기에만 보관되고 공유되지 않습니다."
-
-msgid "Your own key, from steamgriddb.com: Preferences > API. RetroDS keeps it on this device. Leave it empty to forget it."
-msgstr "내 키, steamgriddb.com: Preferences > API에서. RetroDS가 이 기기에 보관합니다. 비우면 지웁니다."
 
 msgid "Your own PNGs in the overlays folder. A screen without one gets the generated bezel in its default colors."
 msgstr "overlays 폴더에 내 PNG를. PNG가 없는 화면은 기본 색의 생성된 베젤을 씁니다."
@@ -3271,9 +2299,6 @@ msgstr "월드 맵에서는 탭할 수 있는 레벨 패널(게임 커서가 그
 
 msgid "With automatic checks on, RetroDS looks for a new version each time the game list opens, and asks before downloading anything. Updates come from the releases on github.com/iosue-iulianus/retro-ds."
 msgstr "자동 확인을 켜면 RetroDS가 게임 목록을 열 때마다 새 버전을 확인하고, 다운로드하기 전에 먼저 묻습니다. 업데이트는 github.com/iosue-iulianus/retro-ds에 공개된 버전에서 가져옵니다."
-
-msgid "Found a problem? Please report it on GitHub: github.com/iosue-iulianus/retro-ds/issues"
-msgstr "문제를 발견했나요? GitHub에 알려 주세요: github.com/iosue-iulianus/retro-ds/issues"
 
 msgid "Theme"
 msgstr "테마"
@@ -3521,12 +2546,6 @@ msgstr "샘플 도전 과제"
 msgid "Your notices look like this, here."
 msgstr "알림은 이런 모습으로 여기에 나옵니다."
 
-msgid "Unlock sound"
-msgstr "달성 소리"
-
-msgid "A sound with each unlock, a bigger one when it's rare (fewer than 1 in 10 players have it). Green and Blue are two sets of sounds."
-msgstr "도전 과제를 달성할 때마다 소리가 나고, 희귀하면(달성한 플레이어가 10명 중 1명 미만) 더 큰 소리가 납니다. 그린과 블루는 두 가지 소리 세트입니다."
-
 msgid "Unlock sound (common)"
 msgstr "달성 소리(일반)"
 
@@ -3722,9 +2741,6 @@ msgstr "로딩에 맞춤"
 msgid "Party list on the game screen"
 msgstr "게임 화면에 파티 목록"
 
-msgid "Played in RetroDX, from your Xbox games folder: the game on the top screen, its play-call page on the bottom screen to tap."
-msgstr "RetroDX에서 플레이, Xbox 게임 폴더에서: 게임은 위 화면, 탭할 플레이 콜 페이지는 아래 화면."
-
 msgid "PlayStation BIOS"
 msgstr "PlayStation BIOS"
 
@@ -3857,9 +2873,6 @@ msgstr "RetroDS에 오신 것을 환영합니다"
 msgid "What went wrong? A few words help; you can leave it empty."
 msgstr "무엇이 잘못됐나요? 몇 마디면 도움이 됩니다. 비워 둬도 됩니다."
 
-msgid "Where RetroDS reads your games from and keeps their saves and its own files. A row opens Android's folder picker."
-msgstr "RetroDS가 게임을 읽고 세이브와 자신의 파일을 두는 곳. 줄을 고르면 Android의 폴더 선택기가 열립니다."
-
 msgid "Without it, RetroDS keeps them in its own folder, and Android deletes that folder, save states included, when RetroDS is uninstalled."
 msgstr "없으면 RetroDS는 자신의 폴더에 두고, RetroDS를 제거하면 Android가 상태를 포함해 그 폴더를 지웁니다."
 
@@ -3931,9 +2944,6 @@ msgstr "그래픽 드라이버 다운로드 중..."
 
 msgid "Graphics driver"
 msgstr "그래픽 드라이버"
-
-msgid "How sharp RetroDX draws the game: 1x is the Xbox's own resolution. Higher is sharper and works the device harder. You can change it later in RetroDX's settings."
-msgstr "RetroDX가 게임을 그리는 선명도: 1x는 Xbox 본래의 해상도입니다. 높을수록 선명하고 기기 부담도 커집니다. 나중에 RetroDX 설정에서 바꿀 수 있습니다."
 
 msgid "Install"
 msgstr "설치"
@@ -4060,9 +3070,6 @@ msgstr "설치되지 않았습니다."
 
 msgid "Not set up yet"
 msgstr "아직 설정 안 됨"
-
-msgid "Resolution and Graphics driver: Left and Right to choose; it's sent to RetroDX a moment later."
-msgstr "해상도와 그래픽 드라이버: 왼쪽과 오른쪽으로 고르면 잠시 뒤 RetroDX로 보냅니다."
 
 msgid "RetroDX"
 msgstr "RetroDX"
@@ -4423,3 +3430,639 @@ msgstr "게임기: 마지막에 사용한 게임기, A로 그 게임으로. 게�
 msgid "%d game, plays in RetroDX"
 msgid_plural "%d games, play in RetroDX"
 msgstr[0] "게임 %d개, RetroDX에서 실행"
+
+msgid "%d game"
+msgid_plural "%d games"
+msgstr[0] "게임 %d개"
+
+msgid "%d games' cards to copy. What a sync replaces is kept: the newest 5 of each card."
+msgstr "복사할 카드: 게임 %d개. 동기화로 바뀐 것은 보관됩니다: 카드마다 최신 5개."
+
+msgid "%d saves"
+msgstr "세이브 %d개"
+
+msgid "%d saves, the newest %s"
+msgstr "세이브 %d개, 최신 %s"
+
+msgid "%s   %d blocks"
+msgstr "%s   %d블록"
+
+msgid "%s   1 block"
+msgstr "%s   1블록"
+
+msgid "%s (%d of %d)"
+msgstr "%s (%d / %d)"
+
+msgid "%s couldn't be copied to the Duo, so it's still on the VMU Pro."
+msgstr "%s을(를) Duo로 복사하지 못해 아직 VMU Pro에 있습니다."
+
+msgid "%s couldn't be copied to the VMU Pro, so it's still on the Duo."
+msgstr "%s을(를) VMU Pro로 복사하지 못해 아직 Duo에 있습니다."
+
+msgid "%s's card"
+msgstr "%s의 카드"
+
+msgid "1 game needs your choice: Sync asks."
+msgstr "게임 1개는 선택이 필요합니다: 동기화를 누르면 묻습니다."
+
+msgid "1 game's card to copy. What a sync replaces is kept: the newest 5 of each card."
+msgstr "복사할 카드: 게임 1개. 동기화로 바뀐 것은 보관됩니다: 카드마다 최신 5개."
+
+msgid "1 save, %s"
+msgstr "세이브 1개, %s"
+
+msgid "1280 x 960"
+msgstr "1280 x 960"
+
+msgid "1440 x 1080"
+msgstr "1440 x 1080"
+
+msgid "16x"
+msgstr "16x"
+
+msgid "1920 x 1440"
+msgstr "1920 x 1440"
+
+msgid "1x, the real VMU's size"
+msgstr "1x, 실제 VMU 크기"
+
+msgid "640 x 480, the console's"
+msgstr "640 x 480, 게임기와 같음"
+
+msgid "8x"
+msgstr "8x"
+
+msgid "960 x 720"
+msgstr "960 x 720"
+
+msgid "="
+msgstr "="
+
+msgid "?"
+msgstr "?"
+
+msgid "A card couldn't be written."
+msgstr "카드에 쓰지 못했습니다."
+
+msgid "A copy is kept here before a card is replaced, and before a save state brings an older one back."
+msgstr "카드를 바꾸기 전과, 상태를 불러와 이전 카드로 돌아가기 전에 여기에 사본을 보관합니다."
+
+msgid "Address"
+msgstr "주소"
+
+msgid "Address saved."
+msgstr "주소를 저장했습니다."
+
+msgid "All ten slots are taken: %d state of a later disc stays under its own name"
+msgid_plural "All ten slots are taken: %d states of a later disc stay under their own name"
+msgstr[0] "슬롯 10개가 모두 찼습니다: 뒤 디스크의 상태 %d개는 원래 이름으로 남습니다"
+
+msgid "Anisotropic filtering"
+msgstr "비등방성 필터링"
+
+msgid "Back to where you were before the disc change"
+msgstr "디스크를 바꾸기 전 상태로 돌아갔습니다"
+
+msgid "Backups"
+msgstr "백업"
+
+msgid "Basic scanlines"
+msgstr "기본 주사선"
+
+msgid "Basic scanlines: a pattern over both screens. CRT: both screens drawn as an old television's."
+msgstr "기본 주사선: 두 화면에 무늬를 덮습니다. CRT: 두 화면을 옛날 텔레비전처럼 표시합니다."
+
+msgid "Both changed since the last sync. Which card should both have?"
+msgstr "마지막 동기화 이후 둘 다 바뀌었습니다. 양쪽에 어느 카드를 둘까요?"
+
+msgid "Both have saves, and they haven't been synced before. Which card should both have?"
+msgstr "둘 다 세이브가 있고 아직 동기화한 적이 없습니다. 양쪽에 어느 카드를 둘까요?"
+
+msgid "Both sides are the same"
+msgstr "양쪽이 같습니다"
+
+msgid "Both sides changed: choose"
+msgstr "양쪽이 바뀜: 선택하세요"
+
+msgid "Bring it back"
+msgstr "Duo로 되가져오기"
+
+msgid "Cable"
+msgstr "케이블"
+
+msgid "Change disc"
+msgstr "디스크 바꾸기"
+
+msgid "Choose VMU card"
+msgstr "VMU 카드 선택"
+
+msgid "Connected to the VMU Pro at %s"
+msgstr "VMU Pro(%s)에 연결됨"
+
+msgid "Connecting to the VMU Pro at %s..."
+msgstr "VMU Pro(%s)에 연결 중..."
+
+msgid "Console"
+msgstr "게임기"
+
+msgid "Controller window"
+msgstr "컨트롤러 창"
+
+msgid "Copied %s to the Duo, but it couldn't be deleted from the VMU Pro: it's on both."
+msgstr "%s을(를) Duo로 복사했지만 VMU Pro에서 삭제하지 못했습니다: 양쪽에 있습니다."
+
+msgid "Copied %s to the VMU Pro, but it couldn't be deleted from the Duo: it's on both."
+msgstr "%s을(를) VMU Pro로 복사했지만 Duo에서 삭제하지 못했습니다: 양쪽에 있습니다."
+
+msgid "Copied %s."
+msgstr "%s을(를) 복사했습니다."
+
+msgid "Copied to the Duo: %d cards."
+msgstr "Duo로 복사함: 카드 %d장."
+
+msgid "Copied to the Duo: 1 card."
+msgstr "Duo로 복사함: 카드 1장."
+
+msgid "Copy to Disc %d's card"
+msgstr "디스크 %d의 카드로 복사"
+
+msgid "Copy to the Duo"
+msgstr "Duo로 복사"
+
+msgid "Copy to the Duo (your choice)"
+msgstr "Duo로 복사 (직접 선택)"
+
+msgid "Copy to the VMU Pro"
+msgstr "VMU Pro로 복사"
+
+msgid "Copy to the VMU Pro (your choice)"
+msgstr "VMU Pro로 복사 (직접 선택)"
+
+msgid "Couldn't open the box for the address."
+msgstr "주소 입력란을 열지 못했습니다."
+
+msgid "Couldn't start talking to the VMU Pro."
+msgstr "VMU Pro와 통신을 시작하지 못했습니다."
+
+msgid "CRT gdv-mini"
+msgstr "CRT gdv-mini"
+
+msgid "CRT pi"
+msgstr "CRT pi"
+
+msgid "CRT shaders work best in medium performance mode or higher. Not tested on the Duo Lite or Pocket DS: use Basic scanlines there."
+msgstr "CRT 셰이더는 성능 모드 보통 이상에서 가장 좋습니다. Duo Lite와 Pocket DS에서는 확인하지 않았습니다: 거기서는 기본 주사선을 쓰세요."
+
+msgid "CRT zfast"
+msgstr "CRT zfast"
+
+msgid "Delete %s from the Duo's card?"
+msgstr "Duo의 카드에서 %s을(를) 삭제할까요?"
+
+msgid "Delete %s from the VMU Pro's card?"
+msgstr "VMU Pro의 카드에서 %s을(를) 삭제할까요?"
+
+msgid "Delete on the Duo"
+msgstr "Duo에서 삭제"
+
+msgid "Delete on the VMU Pro"
+msgstr "VMU Pro에서 삭제"
+
+msgid "Deleted %s. It's kept in the backups."
+msgstr "%s을(를) 삭제했습니다. 백업에 보관됩니다."
+
+msgid "Deleted on the Duo: choose"
+msgstr "Duo에서 삭제됨: 선택하세요"
+
+msgid "Deleted on the VMU Pro: choose"
+msgstr "VMU Pro에서 삭제됨: 선택하세요"
+
+msgid "Disc %d"
+msgstr "디스크 %d"
+
+msgid "Disc %d couldn't be read"
+msgstr "디스크 %d을(를) 읽지 못했습니다"
+
+msgid "Disc %d is in"
+msgstr "디스크 %d을(를) 넣었습니다"
+
+msgid "Disc and cartridge art"
+msgstr "디스크와 카트리지 그림"
+
+msgid "Disc or cartridge"
+msgstr "디스크 또는 카트리지"
+
+msgid "Duo files are newer"
+msgstr "Duo의 파일이 더 최신"
+
+msgid "Europe"
+msgstr "유럽"
+
+msgid "Every Dreamcast game, with its VMU's screen on the second screen as the game draws it, in a Dreamcast controller's window. Each game's settings have the picture's resolution, widescreen and the VMU's size. A game on more than one disc is one game: when it asks for the next disc, Change disc is in the pause menu."
+msgstr "모든 Dreamcast 게임. VMU 화면을 게임이 그리는 그대로, Dreamcast 컨트롤러의 창 안에 두 번째 화면으로 보여 줍니다. 게임마다 설정에 그림 해상도, 와이드스크린, VMU 크기가 있습니다. 디스크가 여러 장인 게임은 하나의 게임입니다: 다음 디스크를 요구하면 일시정지 메뉴의 디스크 바꾸기를 쓰세요."
+
+msgid "Find"
+msgstr "찾기"
+
+msgid "Find VMU Pro"
+msgstr "VMU Pro 찾기"
+
+msgid "Found on Wi-Fi"
+msgstr "자동"
+
+msgid "How finely the game's 3D is drawn. Higher is sharper and more work for the device."
+msgstr "게임의 3D를 얼마나 세밀하게 그릴지 정합니다. 높을수록 선명하지만 기기의 부담이 커집니다."
+
+msgid "How large the VMU's screen is on the second screen."
+msgstr "두 번째 화면에 표시하는 VMU 화면의 크기."
+
+msgid "In the backup"
+msgstr "백업 안"
+
+msgid "in use"
+msgstr "사용 중"
+
+msgid "It's kept in the backups."
+msgstr "백업에 보관됩니다."
+
+msgid "Its address on your Wi-Fi, as the VMU Pro's Wi-Fi settings show it. Empty: found on the Wi-Fi each time."
+msgstr "VMU Pro의 Wi-Fi 설정에 나오는 Wi-Fi 주소입니다. 비워 두면 매번 Wi-Fi에서 찾습니다."
+
+msgid "Its address on your Wi-Fi, as the VMU Pro's Wi-Fi settings show it. Leave it empty to find it each time."
+msgstr "VMU Pro의 Wi-Fi 설정에 나오는 Wi-Fi 주소입니다. 매번 찾으려면 비워 두세요."
+
+msgid "Its saves were deleted on the Duo since the last sync. Delete them on the VMU Pro too, or bring the VMU Pro's back to the Duo?"
+msgstr "마지막 동기화 이후 Duo에서 세이브가 삭제되었습니다. VMU Pro에서도 삭제할까요, 아니면 VMU Pro의 세이브를 Duo로 되가져올까요?"
+
+msgid "Its saves were deleted on the VMU Pro since the last sync. Delete them on the Duo too, or send the Duo's back to the VMU Pro?"
+msgstr "마지막 동기화 이후 VMU Pro에서 세이브가 삭제되었습니다. Duo에서도 삭제할까요, 아니면 Duo의 세이브를 VMU Pro로 되돌려 보낼까요?"
+
+msgid "Japan"
+msgstr "일본"
+
+msgid "Keep the Duo's"
+msgstr "Duo의 카드 유지"
+
+msgid "Keep the VMU Pro's"
+msgstr "VMU Pro의 카드 유지"
+
+msgid "Kept before a backup was put back"
+msgstr "백업을 복원하기 전에 보관"
+
+msgid "Kept before a save state was loaded"
+msgstr "상태를 불러오기 전에 보관"
+
+msgid "Kept before a save was copied here"
+msgstr "세이브를 여기로 복사하기 전에 보관"
+
+msgid "Kept before a save was deleted or moved"
+msgstr "세이브를 삭제하거나 옮기기 전에 보관"
+
+msgid "Kept before a sync"
+msgstr "동기화하기 전에 보관"
+
+msgid "Kept before the card changed"
+msgstr "카드가 바뀌기 전에 보관"
+
+msgid "Largest"
+msgstr "가장 크게"
+
+msgid "Later: Settings > Integrations."
+msgstr "나중에: 설정 > 연동."
+
+msgid "Left out of this sync"
+msgstr "이번 동기화에서 제외"
+
+msgid "Looking for the VMU Pro on this Wi-Fi network..."
+msgstr "이 Wi-Fi 네트워크에서 VMU Pro를 찾는 중..."
+
+msgid "Looking for the VMU Pro..."
+msgstr "VMU Pro를 찾는 중..."
+
+msgid "Move to the Duo"
+msgstr "Duo로 이동"
+
+msgid "Move to the VMU Pro"
+msgstr "VMU Pro로 이동"
+
+msgid "Moved %s."
+msgstr "%s을(를) 옮겼습니다."
+
+msgid "Newer than the Duo's"
+msgstr "Duo의 세이브보다 최신"
+
+msgid "Newer than the VMU Pro's"
+msgstr "VMU Pro의 세이브보다 최신"
+
+msgid "No backups yet"
+msgstr "아직 백업이 없습니다"
+
+msgid "No card"
+msgstr "카드 없음"
+
+msgid "No card yet"
+msgstr "아직 카드가 없습니다"
+
+msgid "No date"
+msgstr "날짜 없음"
+
+msgid "No Dreamcast games in the list."
+msgstr "목록에 Dreamcast 게임이 없습니다."
+
+msgid "No saves"
+msgstr "세이브 없음"
+
+msgid "No saves on either side"
+msgstr "양쪽 모두 세이브 없음"
+
+msgid "No VMU Pro found. Open RetroDS Sync on it, on the same Wi-Fi, or type its address in Settings > Integrations."
+msgstr "VMU Pro를 찾지 못했습니다. 같은 Wi-Fi에서 VMU Pro의 RetroDS Sync를 열거나 설정 > 연동에 주소를 입력하세요."
+
+msgid "Not a VMU card"
+msgstr "VMU 카드가 아님"
+
+msgid "Not a VMU card: left as it is"
+msgstr "VMU 카드가 아님: 그대로 둡니다"
+
+msgid "Not all written to the VMU Pro: %s"
+msgstr "VMU Pro에 모두 쓰지는 못했습니다: %s"
+
+msgid "Not connected"
+msgstr "연결 안 됨"
+
+msgid "Not connected to the VMU Pro."
+msgstr "VMU Pro에 연결되지 않았습니다."
+
+msgid "Not enough free blocks on that card."
+msgstr "그 카드에 빈 블록이 부족합니다."
+
+msgid "not used"
+msgstr "사용 안 함"
+
+msgid "Nothing to copy."
+msgstr "복사할 것이 없습니다."
+
+msgid "On the Duo"
+msgstr "Duo"
+
+msgid "On the VMU Pro"
+msgstr "VMU Pro"
+
+msgid "On the VMU Pro, card %d"
+msgstr "VMU Pro, 카드 %d"
+
+msgid "On the VMU Pro: open RetroDS Sync, on the same Wi-Fi as this device. RetroDS finds it, or uses the address typed here."
+msgstr "VMU Pro에서: 이 기기와 같은 Wi-Fi에서 RetroDS Sync를 여세요. RetroDS가 찾거나, 여기에 입력한 주소를 씁니다."
+
+msgid "Only Disc %d here"
+msgstr "디스크 %d만 있음"
+
+msgid "Only for Basic scanlines"
+msgstr "기본 주사선에만 적용"
+
+msgid "Only the Duo has saves"
+msgstr "Duo에만 세이브가 있음"
+
+msgid "Only the VMU Pro has saves"
+msgstr "VMU Pro에만 세이브가 있음"
+
+msgid "Only when the game asks: at any other time it restarts"
+msgstr "게임이 요구할 때만: 다른 때에는 게임이 다시 시작됩니다"
+
+msgid "Options"
+msgstr "옵션"
+
+msgid "Picture resolution"
+msgstr "그림 해상도"
+
+msgid "Put back"
+msgstr "복원"
+
+msgid "Put back the whole card, or A on one of its saves to copy only that."
+msgstr "카드 전체를 복원하거나, 세이브에서 A를 눌러 그것만 복사하세요."
+
+msgid "Put back. The card it replaced is in the backups."
+msgstr "복원했습니다. 바뀐 카드는 백업에 있습니다."
+
+msgid "Put in Disc %d?"
+msgstr "디스크 %d을(를) 넣을까요?"
+
+msgid "Put the card of %s back, with its %d save? The whole card is replaced."
+msgid_plural "Put the card of %s back, with its %d saves? The whole card is replaced."
+msgstr[0] "%s의 카드(세이브 %d개)를 복원할까요? 카드 전체가 바뀝니다."
+
+msgid "Puts the whole card back. The card it replaces is kept in the backups."
+msgstr "카드 전체를 복원합니다. 바뀌는 카드는 백업에 보관됩니다."
+
+msgid "Random"
+msgstr "무작위"
+
+msgid "Reading the VMU Pro's cards: %s"
+msgstr "VMU Pro의 카드를 읽는 중: %s"
+
+msgid "Reading..."
+msgstr "읽는 중..."
+
+msgid "Region"
+msgstr "지역"
+
+msgid "Replace"
+msgstr "바꾸기"
+
+msgid "Saved with Disc %d, which isn't in the Dreamcast games folder"
+msgstr "디스크 %d에서 저장했는데, 그 디스크가 Dreamcast 게임 폴더에 없습니다"
+
+msgid "Send it back"
+msgstr "VMU Pro로 되돌려 보내기"
+
+msgid "Shader on/off"
+msgstr "셰이더 켬/끔"
+
+msgid "Shader: Basic scanlines"
+msgstr "셰이더: 기본 주사선"
+
+msgid "Shader: CRT gdv-mini"
+msgstr "셰이더: CRT gdv-mini"
+
+msgid "Shader: CRT pi"
+msgstr "셰이더: CRT pi"
+
+msgid "Shader: CRT zfast"
+msgstr "셰이더: CRT zfast"
+
+msgid "Sharper ground and walls seen at a slant. From the game's next start."
+msgstr "비스듬히 보이는 바닥과 벽이 더 선명해집니다. 게임의 다음 시작부터."
+
+msgid "Some games need your choice: Sync asks."
+msgstr "선택이 필요한 게임이 있습니다: 동기화를 누르면 묻습니다."
+
+msgid "SteamGridDB gives each game a picture, a logo and art for the game list. It needs your own key, free: sign in at steamgriddb.com, then your profile > Preferences > API. LaunchBox has the printed disc or cartridge label of each game, for its start animation: no key needed."
+msgstr "SteamGridDB는 게임마다 이미지, 로고, 게임 목록의 아트를 줍니다. 무료인 본인 키가 필요합니다: steamgriddb.com에 로그인한 다음 프로필 > Preferences > API. LaunchBox에는 시작 애니메이션에 쓰는 게임마다의 디스크나 카트리지 인쇄 라벨이 있습니다: 키가 필요 없습니다."
+
+msgid "Sync"
+msgstr "동기화"
+
+msgid "Sync copies each game's card the way shown between its grids."
+msgstr "동기화는 게임마다 카드를 두 칸 사이에 표시된 방향으로 복사합니다."
+
+msgid "That card can't be changed."
+msgstr "그 카드는 바꿀 수 없습니다."
+
+msgid "That card has a save of the same name already."
+msgstr "그 카드에 같은 이름의 세이브가 이미 있습니다."
+
+msgid "That card has a VMU game already."
+msgstr "그 카드에 VMU 게임이 이미 있습니다."
+
+msgid "That card has no room for another file."
+msgstr "그 카드에 파일을 더 넣을 자리가 없습니다."
+
+msgid "That card is the same as this backup."
+msgstr "그 카드는 이 백업과 같습니다."
+
+msgid "That isn't an address: four numbers with dots between, as 192.168.0.53."
+msgstr "주소가 아닙니다: 192.168.0.53처럼 숫자 네 개를 점으로 구분하세요."
+
+msgid "That save can't be deleted here."
+msgstr "그 세이브는 여기서 삭제할 수 없습니다."
+
+msgid "The address couldn't be saved."
+msgstr "주소를 저장하지 못했습니다."
+
+msgid "The card as it is now is kept in the backups."
+msgstr "지금의 카드는 백업에 보관됩니다."
+
+msgid "The card couldn't be backed up, so it wasn't replaced."
+msgstr "카드를 백업하지 못해 바꾸지 않았습니다."
+
+msgid "The card replaced is kept in the backups."
+msgstr "바뀐 카드는 백업에 보관됩니다."
+
+msgid "The console's region, for a disc from another one. From the game's next start."
+msgstr "게임기의 지역입니다. 다른 지역의 디스크에 씁니다. 게임의 다음 시작부터."
+
+msgid "The Duo's card couldn't be written."
+msgstr "Duo의 카드에 쓰지 못했습니다."
+
+msgid "The Duo's card has %s already. Replace it with the backup's?"
+msgstr "Duo의 카드에 %s이(가) 이미 있습니다. 백업의 것으로 바꿀까요?"
+
+msgid "The Duo's cards can be sorted without the VMU Pro."
+msgstr "VMU Pro가 없어도 Duo의 카드를 정리할 수 있습니다."
+
+msgid "The game drawn 16:9. Not every game takes it well. From the game's next start."
+msgstr "게임을 16:9로 그립니다. 잘 맞지 않는 게임도 있습니다. 게임의 다음 시작부터."
+
+msgid "The game makes its card the first time it saves."
+msgstr "카드는 게임이 처음 저장할 때 만들어집니다."
+
+msgid "The game uses Disc %d's card now. The other one is unchanged."
+msgstr "이제 게임이 디스크 %d의 카드를 씁니다. 다른 카드는 그대로입니다."
+
+msgid "The menus' color for what's selected. Automatic: each console's own."
+msgstr "선택한 것을 나타내는 메뉴 색. 자동: 게임기마다의 색."
+
+msgid "The other card stays where it is, unchanged. VMU Manager shows both, to copy saves across or to use the other one."
+msgstr "다른 카드는 있던 자리에 그대로 남습니다. VMU Manager에서 둘 다 보고, 세이브를 서로 복사하거나 다른 카드를 쓸 수 있습니다."
+
+msgid "The printed disc or cartridge label of each of your games, for its start animation, from the LaunchBox Games Database, and the consoles' logos, from Wikimedia Commons. Each is downloaded once and kept."
+msgstr "시작 애니메이션에 쓰는 게임마다의 디스크나 카트리지 인쇄 라벨(LaunchBox Games Database)과 게임기의 로고(Wikimedia Commons). 각각 한 번만 내려받아 보관합니다."
+
+msgid "The two sides differ: choose"
+msgstr "양쪽이 다름: 선택하세요"
+
+msgid "The VMU card from before is kept in VMU Manager, Backups."
+msgstr "이전 VMU 카드는 VMU Manager의 백업에 있습니다."
+
+msgid "The VMU in its window in the controller. Off: the VMU's screen alone, on black."
+msgstr "컨트롤러의 창 안에 있는 VMU. 끔: 검은 바탕에 VMU 화면만."
+
+msgid "The VMU Pro is still taking the last cards copied to it..."
+msgstr "VMU Pro가 마지막으로 복사한 카드를 아직 받는 중..."
+
+msgid "The VMU Pro stopped answering."
+msgstr "VMU Pro가 응답하지 않습니다."
+
+msgid "The VMU Pro will be found on the Wi-Fi."
+msgstr "VMU Pro를 Wi-Fi에서 찾습니다."
+
+msgid "The VMU Pro's card has %s already. Replace it with the backup's?"
+msgstr "VMU Pro의 카드에 %s이(가) 이미 있습니다. 백업의 것으로 바꿀까요?"
+
+msgid "The VMU Pro's card, kept before it changed"
+msgstr "바뀌기 전에 보관한 VMU Pro의 카드"
+
+msgid "This save is copy-protected: the Dreamcast doesn't copy it either."
+msgstr "이 세이브는 복사 방지되어 있습니다: Dreamcast에서도 복사할 수 없습니다."
+
+msgid "Two cards: choose which one it uses"
+msgstr "카드 두 장: 사용할 카드를 선택하세요"
+
+msgid "Two of its discs have a card: A on a save, then Use this card, for the one the game should use."
+msgstr "디스크 두 장에 카드가 있습니다: 게임이 쓸 카드의 세이브에서 A를 누르고 이 카드 사용을 고르세요."
+
+msgid "Two of its discs have a VMU card with saves. A game uses one card for all its discs, as on the console. Which one should it use?"
+msgstr "디스크 두 장에 세이브가 든 VMU 카드가 있습니다. 게임은 게임기에서처럼 모든 디스크에 카드 한 장을 씁니다. 어느 카드를 쓸까요?"
+
+msgid "Type its address, then Enter (Esc: cancel):"
+msgstr "주소를 입력하고 Enter (Esc: 취소):"
+
+msgid "Undo disc change"
+msgstr "디스크 바꾸기 취소"
+
+msgid "USA"
+msgstr "미국"
+
+msgid "Use this card"
+msgstr "이 카드 사용"
+
+msgid "VGA"
+msgstr "VGA"
+
+msgid "VMU card"
+msgstr "VMU 카드"
+
+msgid "VMU Manager"
+msgstr "VMU Manager"
+
+msgid "VMU Pro"
+msgstr "VMU Pro"
+
+msgid "VMU Pro address"
+msgstr "VMU Pro 주소"
+
+msgid "VMU Pro files are newer"
+msgstr "VMU Pro의 파일이 더 최신"
+
+msgid "VMU size"
+msgstr "VMU 크기"
+
+msgid "What the game is told is plugged in. VGA is sharper in most games; a few refuse it. From the game's next start."
+msgstr "게임에 연결되어 있다고 알리는 것. 대부분의 게임은 VGA가 더 선명하지만 거부하는 게임도 있습니다. 게임의 다음 시작부터."
+
+msgid "What you see when a game starts and closes. Console: its disc or cartridge goes into its console. Wipe: a band of color. Random: Console, or Disc or cartridge."
+msgstr "게임이 시작하고 닫힐 때 보이는 것. 게임기: 디스크나 카트리지가 게임기에 들어갑니다. 와이프: 색 띠. 무작위: 게임기, 또는 디스크 또는 카트리지."
+
+msgid "Which screen the game is on. Dreamcast games have their own choice: the top screen until you change it."
+msgstr "게임이 나오는 화면. Dreamcast 게임은 따로 정합니다: 바꾸기 전에는 위 화면입니다."
+
+msgid "Widescreen"
+msgstr "와이드스크린"
+
+msgid "Wipe"
+msgstr "와이프"
+
+msgid "Working..."
+msgstr "처리 중..."
+
+msgid "Writing to the VMU Pro: %s"
+msgstr "VMU Pro에 쓰는 중: %s"
+
+msgid "Written to the VMU Pro: %d cards."
+msgstr "VMU Pro에 씀: 카드 %d장."
+
+msgid "Written to the VMU Pro: 1 card."
+msgstr "VMU Pro에 씀: 카드 1장."
+
+msgid "Your Dreamcast games' VMU cards on this device and on an 8BitMods VMU Pro, side by side: copy saves between them, sync each game's card, and put a backup back."
+msgstr "이 기기와 8BitMods VMU Pro에 있는 Dreamcast 게임의 VMU 카드를 나란히 보여 줍니다: 세이브를 서로 복사하고, 게임마다 카드를 동기화하고, 백업을 복원하세요."

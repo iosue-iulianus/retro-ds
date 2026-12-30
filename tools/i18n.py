@@ -713,6 +713,13 @@ def do_pot(write=True):
     return msgs, text
 
 
+def missing_line(missing):
+    """How many of the app's texts each language lacks ({code: how many}): they read in English.
+    pr-check.sh repeats this line in its report; it isn't a failure (#251)."""
+    lacks = ["%s %d" % (code, n) for code, n in sorted(missing.items()) if n]
+    return "translations missing: " + (", ".join(lacks) if lacks else "none")
+
+
 def do_check(strict_pot=True):
     problems, warnings = [], []
     msgs, text = do_pot(write=False)
@@ -728,6 +735,7 @@ def do_check(strict_pot=True):
         print("warning:", w)
     for p in problems:
         print("error:", p)
+    print(missing_line({L.code: L.stats["untranslated"] + L.stats["fuzzy"] for L in langs}))
     print("%d strings in the code, %d languages, %d errors" % (len(msgs), len(langs), len(problems)))
     return msgs, langs, problems
 
@@ -763,6 +771,8 @@ def self_test():
     extract_source("t.c", 'ui_osd(ok ? "Saved." : "Failed"); ui_font_text(0, 1, 2, 3, 4, !strcmp(x, "@map") ? "Map buttons" : "Hotkeys", c, 0); ui_osd(ok ? "A %s" : (b ? "B" : "C"), n);', m)
     assert closes_at_end("(a) ? (b) : (c)") is False and closes_at_end("(a ? b : c)") is True
     assert sorted(k[1] for k in m) == ["A %s", "B", "C", "Failed", "Hotkeys", "Map buttons", "Saved."], sorted(m)
+    assert missing_line({"de": 0, "ja": 0}) == "translations missing: none"
+    assert missing_line({"ja": 2, "de": 1, "fr": 0}) == "translations missing: de 1, ja 2"
     print("ok")
 
 

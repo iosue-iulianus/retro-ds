@@ -23,12 +23,6 @@ msgstr " ms"
 msgid " s"
 msgstr " s"
 
-msgid "\"Swipe up for quick menu\" at a game's start."
-msgstr "«Desliza hacia arriba para el menú rápido» al empezar un juego."
-
-msgid "%ca%d"
-msgstr "%ca%d"
-
 msgid "%d file checked"
 msgid_plural "%d files checked"
 msgstr[0] "%d archivo revisado"
@@ -67,9 +61,6 @@ msgstr "%s %s. Elige otra si RetroArch guarda sus estados en otro sitio."
 msgid "%s (beside the ROM)"
 msgstr "%s (junto a la ROM)"
 
-msgid "%s as the hotkey button, with Start, R1, L1, X, Y and B"
-msgstr "%s como botón de atajos, con Start, R1, L1, X, Y y B"
-
 msgid "%s has no button now"
 msgstr "%s ya no tiene botón"
 
@@ -87,9 +78,6 @@ msgstr "%s era de %s: ahora no tiene botón"
 
 msgid "%s, %s"
 msgstr "%s, %s"
-
-msgid "%s, Select, Start or L3. Tap to keep it as it is"
-msgstr "%s, Select, Start o L3. Toca para dejarlo como está"
 
 msgid "%u of %u achievements unlocked"
 msgstr "%u de %u logros desbloqueados"
@@ -157,41 +145,17 @@ msgstr "64 ms"
 msgid "96 ms"
 msgstr "96 ms"
 
-msgid "A (right) button"
-msgstr "Botón A (derecha)"
-
-msgid "A and B buttons"
-msgstr "Botones A y B"
-
-msgid "A dark line under each row of pixels"
-msgstr "Una línea oscura bajo cada fila de píxeles"
-
 msgid "A game's save already next to it, or in the other type, is copied over the first time you play it. .srm is the type RetroArch uses: choose its saves folder too to share each game's save with it."
 msgstr "Si ya hay una partida guardada junto al juego, o del otro tipo, se copia la primera vez que lo juegas. .srm es el tipo que usa RetroArch: elige también su carpeta de partidas guardadas para compartir cada una con él."
 
-msgid "A new version of RetroDS"
-msgstr "Una versión nueva de RetroDS"
-
 msgid "A pattern over every pixel, on both screens."
 msgstr "Un patrón sobre cada píxel, en ambas pantallas."
-
-msgid "A: the one lit above. Y: all games. X: undo this game's value"
-msgstr "A: la iluminada arriba. Y: todos los juegos. X: deshacer el valor de este juego"
-
-msgid "ACHIEVEMENT UNLOCKED"
-msgstr "LOGRO DESBLOQUEADO"
 
 msgid "Achievements"
 msgstr "Logros"
 
 msgid "Add a note (optional): what happened, and what you expected to happen."
 msgstr "Añade una nota (opcional): qué pasó y qué esperabas que pasara."
-
-msgid "Adds RetroDS to the emulators for Game Boy Advance games in EmulationStation. Pick it for one game (its Advanced Game Options > Emulator) or for all of them (the system's advanced settings). The other emulators keep working as before."
-msgstr "Añade RetroDS a los emuladores de juegos de Game Boy Advance en EmulationStation. Elígelo para un juego (en Opciones avanzadas del juego > Emulador) o para todos (en los ajustes avanzados del sistema). Los demás emuladores siguen funcionando igual."
-
-msgid "All"
-msgstr "Todos"
 
 msgid "All %u achievements unlocked"
 msgstr "Los %u logros desbloqueados"
@@ -204,12 +168,6 @@ msgstr "Ya es el valor de todos los juegos"
 
 msgid "Always"
 msgstr "Siempre"
-
-msgid "Always on here"
-msgstr "Siempre activado aquí"
-
-msgid "Always on in this game: it needs it for full speed"
-msgstr "Siempre activado en este juego: lo necesita para ir a toda velocidad"
 
 msgid "Always on, applied first (RetroArch's way: a patch named as the ROM). %s"
 msgstr "Siempre activado, se aplica primero (como en RetroArch: un parche con el nombre de la ROM). %s"
@@ -229,32 +187,17 @@ msgstr "De otro emulador"
 msgid "Apr"
 msgstr "Abr"
 
-msgid "Are You Sure?"
-msgstr "¿Seguro?"
-
 msgid "Are you sure? A: switch it %s now and carry on from here. Y: not yet (more changes first). B: call it off"
 msgstr "¿Seguro? A: ponlo %s ahora y sigue desde aquí. Y: todavía no (hay más cambios). B: cancelar"
 
 msgid "Are you sure? A: use them now and carry on from here. B: call it off"
 msgstr "¿Seguro? A: usarlos ahora y seguir desde aquí. B: cancelar"
 
-msgid "Are you sure? Delete them"
-msgstr "¿Seguro? Borrarlos"
-
-msgid "Are you sure? Reset settings"
-msgstr "¿Seguro? Restablecer ajustes"
-
 msgid "Are you sure? Save your game first. A: restart %s it now. Y: not yet (more changes first). B: call it off"
 msgstr "¿Seguro? Guarda antes tu partida. A: reiniciar %s ahora. Y: todavía no (hay más cambios). B: cancelar"
 
 msgid "Are you sure? Save your game first. A: restart now. B: call it off"
 msgstr "¿Seguro? Guarda antes tu partida. A: reiniciar ahora. B: cancelar"
-
-msgid "Are you sure? Touch it again to delete every game's own settings. Anything else cancels."
-msgstr "¿Seguro? Vuelve a tocarlo para borrar los ajustes propios de cada juego. Cualquier otra cosa cancela."
-
-msgid "Are you sure? Touch it again to put every setting back to its default. Anything else cancels."
-msgstr "¿Seguro? Vuelve a tocarlo para restablecer todos los ajustes a sus valores por defecto. Cualquier otra cosa cancela."
 
 msgid "As fast as it goes"
 msgstr "Lo más rápido posible"
@@ -265,32 +208,14 @@ msgstr "Como al iniciar el juego"
 msgid "Aug"
 msgstr "Ago"
 
-msgid "Auto"
-msgstr "Auto"
-
 msgid "Auto-load"
 msgstr "Carga automática"
-
-msgid "Auto-Load: Off"
-msgstr "Carga automática: No"
-
-msgid "Auto-Load: On"
-msgstr "Carga automática: Sí"
 
 msgid "Automatic"
 msgstr "Automático"
 
-msgid "Automatic checks: Off"
-msgstr "Comprobación automática: No"
-
-msgid "Automatic checks: On"
-msgstr "Comprobación automática: Sí"
-
 msgid "Automatic follows the system. Text that isn't translated yet stays in English."
 msgstr "Automático sigue el idioma del sistema. El texto que aún no está traducido se queda en inglés."
-
-msgid "B (bottom) button"
-msgstr "Botón B (abajo)"
 
 msgid "Back"
 msgstr "Atrás"
@@ -298,29 +223,17 @@ msgstr "Atrás"
 msgid "Back online"
 msgstr "De nuevo en línea"
 
-msgid "Back to %s and the buttons it started with"
-msgstr "Volver a %s y a los botones con los que empezó"
-
-msgid "BananaOS's systems list has no Game Boy Advance entry."
-msgstr "La lista de sistemas de BananaOS no tiene una entrada de Game Boy Advance."
-
 msgid "Bezel logo"
 msgstr "Logo del marco"
 
 msgid "Blue"
 msgstr "Azul"
 
-msgid "Blurry instead of sharp: usually leave off."
-msgstr "Borroso en lugar de nítido: normalmente déjalo desactivado."
-
 msgid "Both screens"
 msgstr "Ambas pantallas"
 
 msgid "Bottom screen"
 msgstr "Pantalla inferior"
-
-msgid "Bottom screen brightness"
-msgstr "Brillo de la pantalla inferior"
 
 msgid "Bug Report"
 msgstr "Informe de error"
@@ -343,9 +256,6 @@ msgstr "No se puede leer"
 msgid "Can't be read: not a patch, or damaged"
 msgstr "No se puede leer: no es un parche, o está dañado"
 
-msgid "Can't find the RetroDS folder."
-msgstr "No se encuentra la carpeta de RetroDS."
-
 msgid "Can't reach RetroDS's folder, using %s for now: %s"
 msgstr "No se puede acceder a la carpeta de RetroDS; se usa %s por ahora: %s"
 
@@ -361,9 +271,6 @@ msgstr "No se puede guardar en la carpeta elegida, archivos sin mover: %s"
 msgid "Cancel"
 msgstr "Cancelar"
 
-msgid "Centered"
-msgstr "Centrado"
-
 msgid "Changes some of the same bytes as %s, and goes over it there: they may not work together"
 msgstr "Cambia algunos de los mismos bytes que %s y lo pisa ahí: puede que no funcionen juntos"
 
@@ -376,26 +283,11 @@ msgstr "Comprobar ahora"
 msgid "Check ra_username and ra_password in retrods.cfg"
 msgstr "Revisa ra_username y ra_password en retrods.cfg"
 
-msgid "Check the account in EmulationStation's RetroAchievements settings"
-msgstr "Revisa la cuenta en los ajustes de RetroAchievements de EmulationStation"
-
 msgid "Choose a folder in Android's file picker..."
 msgstr "Elige una carpeta en el selector de archivos de Android..."
 
-msgid "Choose RetroDS folder"
-msgstr "Elegir carpeta de RetroDS"
-
-msgid "Choose it again to close %s: %s"
-msgstr "Elígelo otra vez para cerrar %s: %s"
-
 msgid "Choose it again to restart: unsaved progress is lost"
 msgstr "Elígelo otra vez para reiniciar: se pierde el progreso sin guardar"
-
-msgid "Choose ROM folder"
-msgstr "Elegir carpeta de ROMs"
-
-msgid "Choose save folder"
-msgstr "Elegir carpeta de partidas guardadas"
 
 msgid "Chosen folder is inside RetroDS's own, files not moved: %s"
 msgstr "La carpeta elegida está dentro de la propia de RetroDS, archivos sin mover: %s"
@@ -406,20 +298,11 @@ msgstr "No se encontró la carpeta elegida, archivos sin mover: %s"
 msgid "Chosen here:"
 msgstr "Elegida aquí:"
 
-msgid "Close Game"
-msgstr "Cerrar juego"
-
 msgid "Close RetroDS"
 msgstr "Cerrar RetroDS"
 
-msgid "Closest to gap"
-msgstr "Más cerca del hueco"
-
 msgid "Closing a game saves where you are."
 msgstr "Al cerrar un juego se guarda dónde estás."
-
-msgid "Cocoon FE, ES-DE"
-msgstr "Cocoon FE, ES-DE"
 
 msgid "Color"
 msgstr "Color"
@@ -478,18 +361,6 @@ msgstr "Luego, en Cocoon FE:"
 msgid "color"
 msgstr "color"
 
-msgid "Color correction"
-msgstr "Corrección de color"
-
-msgid "Color Correction: Off"
-msgstr "Corrección de color: No"
-
-msgid "Color Correction: On"
-msgstr "Corrección de color: Sí"
-
-msgid "Colors as a Game Boy Advance's screen showed them."
-msgstr "Colores como los mostraba la pantalla de una Game Boy Advance."
-
 msgid "Confirm the update to v%s in Android's installer. Android closes RetroDS while it installs; open it again afterwards. If Android asks first, allow RetroDS to install apps."
 msgstr "Confirma la actualización a v%s en el instalador de Android. Android cierra RetroDS mientras instala; ábrelo de nuevo después. Si Android te pide permiso antes, permite que RetroDS instale aplicaciones."
 
@@ -508,17 +379,11 @@ msgstr "Conecta un mando e inténtalo de nuevo."
 msgid "Controls"
 msgstr "Controles"
 
-msgid "Couldn't change %s."
-msgstr "No se pudo cambiar %s."
-
 msgid "Couldn't change the files in %s/custom_systems: allow RetroDS All files access in Android's settings."
 msgstr "No se pudieron cambiar los archivos de %s/custom_systems: permite a RetroDS el acceso a todos los archivos en los ajustes de Android."
 
 msgid "Couldn't connect"
 msgstr "No se pudo conectar"
-
-msgid "Couldn't find RetroDS's folder."
-msgstr "No se encontró la carpeta de RetroDS."
 
 msgid "Couldn't keep that choice."
 msgstr "No se pudo conservar esa elección."
@@ -535,9 +400,6 @@ msgstr "No se pudo abrir el selector de archivos."
 msgid "Couldn't open the sign-in box."
 msgstr "No se pudo abrir el cuadro de inicio de sesión."
 
-msgid "Couldn't remove the setting file."
-msgstr "No se pudo eliminar el archivo de ajustes."
-
 msgid "Couldn't save"
 msgstr "No se pudo guardar"
 
@@ -547,26 +409,8 @@ msgstr "No se pudo guardar el informe de error."
 msgid "Couldn't sign in as %s%s%s. Sign in to try again."
 msgstr "No se pudo iniciar sesión como %s%s%s. Inicia sesión para intentarlo de nuevo."
 
-msgid "Couldn't write %s."
-msgstr "No se pudo escribir %s."
-
-msgid "Couldn't write to %s."
-msgstr "No se pudo escribir en %s."
-
 msgid "Custom"
 msgstr "Personalizado"
-
-msgid "Custom logos"
-msgstr "Logos personalizados"
-
-msgid "Custom Logos: Do Not Use"
-msgstr "Logos personalizados: no usar"
-
-msgid "Custom Logos: Full Detail"
-msgstr "Logos personalizados: detalle completo"
-
-msgid "Custom Logos: Pixelated"
-msgstr "Logos personalizados: pixelados"
 
 msgid "D-pad"
 msgstr "Cruceta"
@@ -586,12 +430,6 @@ msgstr "Cruceta arriba"
 msgid "Dark"
 msgstr "Oscuro"
 
-msgid "Darkens the bottom screen, in this app only: the device's own brightness is left alone (and this can't go above it)."
-msgstr "Oscurece la pantalla inferior, solo en esta aplicación: el brillo propio del dispositivo no se toca (y esto no puede superarlo)."
-
-msgid "Darkens the top screen, in this app only: the device's own brightness is left alone (and this can't go above it)."
-msgstr "Oscurece la pantalla superior, solo en esta aplicación: el brillo propio del dispositivo no se toca (y esto no puede superarlo)."
-
 msgid "Dec"
 msgstr "Dic"
 
@@ -607,9 +445,6 @@ msgstr "Se borraron los ajustes de %d juegos."
 msgid "Deleted the settings of 1 game."
 msgstr "Se borraron los ajustes de 1 juego."
 
-msgid "Display"
-msgstr "Pantalla"
-
 msgid "Done"
 msgstr "Hecho"
 
@@ -621,12 +456,6 @@ msgstr "Abajo"
 
 msgid "Downloading"
 msgstr "Descargando"
-
-msgid "Each pixel a little darker toward its edges"
-msgstr "Cada píxel un poco más oscuro hacia los bordes"
-
-msgid "Earn achievements in casual mode with your retroachievements.org account. RetroDS keeps a sign-in token, not your password."
-msgstr "Consigue logros en modo casual con tu cuenta de retroachievements.org. RetroDS guarda un token de sesión, no tu contraseña."
 
 msgid "English"
 msgstr "English"
@@ -640,20 +469,8 @@ msgstr "Introduce tu cuenta en el cuadro de inicio de sesión..."
 msgid "ES-DE's folder wasn't found."
 msgstr "No se encontró la carpeta de ES-DE."
 
-msgid "Every 0.5 s"
-msgstr "Cada 0,5 s"
-
-msgid "Every 1.5 s"
-msgstr "Cada 1,5 s"
-
-msgid "Every 3 s"
-msgstr "Cada 3 s"
-
 msgid "Every button was skipped, so nothing changed."
 msgstr "Se omitieron todos los botones, así que no cambió nada."
-
-msgid "Every second"
-msgstr "Cada segundo"
 
 msgid "Fails"
 msgstr "Fallan"
@@ -663,15 +480,6 @@ msgstr "Rápido (20 por segundo)"
 
 msgid "Fast forward"
 msgstr "Avance rápido"
-
-msgid "Fast Forward: %dx"
-msgstr "Avance rápido: %dx"
-
-msgid "Fast Forward: Max"
-msgstr "Avance rápido: máx."
-
-msgid "Fast Forward: Off"
-msgstr "Avance rápido: No"
 
 msgid "Fast forwarding..."
 msgstr "Avance rápido..."
@@ -685,23 +493,11 @@ msgstr "Solo la primera vez. B: atrás"
 msgid "Folders"
 msgstr "Carpetas"
 
-msgid "Folders, accounts, updates"
-msgstr "Carpetas, cuentas, actualizaciones"
-
 msgid "Follows how you hold the phone, and Android's own rotation lock."
 msgstr "Sigue cómo sujetas el teléfono y el bloqueo de rotación de Android."
 
 msgid "Frame buffer"
 msgstr "Búfer de fotogramas"
-
-msgid "Frame Buffer: Always on here"
-msgstr "Búfer de fotogramas: siempre activado aquí"
-
-msgid "Frame Buffer: Off"
-msgstr "Búfer de fotogramas: No"
-
-msgid "Frame Buffer: On"
-msgstr "Búfer de fotogramas: Sí"
 
 msgid "Frames a second above the game, all the time."
 msgstr "Fotogramas por segundo sobre el juego, siempre."
@@ -709,23 +505,8 @@ msgstr "Fotogramas por segundo sobre el juego, siempre."
 msgid "From RetroArch's settings:"
 msgstr "De los ajustes de RetroArch:"
 
-msgid "Full detail"
-msgstr "Detalle completo"
-
-msgid "Full Width"
-msgstr "Ancho completo"
-
 msgid "Game"
 msgstr "Juego"
-
-msgid "Game below"
-msgstr "Juego abajo"
-
-msgid "Game names"
-msgstr "Nombres de juegos"
-
-msgid "Game on top"
-msgstr "Juego arriba"
 
 msgid "Game restarted"
 msgstr "Juego reiniciado"
@@ -736,56 +517,14 @@ msgstr "Escala de la pantalla del juego"
 msgid "Games"
 msgstr "Juegos"
 
-msgid "Games are read from %s (subfolders too). Saves (%s) are kept in %s."
-msgstr "Los juegos se leen de %s (y subcarpetas). Las partidas guardadas (%s) se guardan en %s."
-
-msgid "Games are read from %s (subfolders too). Saves (%s) are kept next to the games."
-msgstr "Los juegos se leen de %s (y subcarpetas). Las partidas guardadas (%s) se guardan junto a los juegos."
-
-msgid "Games picked in BananaOS's own Game Boy Advance list start in RetroDS when it has second-screen support for them. Restart BananaOS after switching this."
-msgstr "Los juegos elegidos en la lista propia de Game Boy Advance de BananaOS se inician en RetroDS cuando tiene soporte de segunda pantalla para ellos. Reinicia BananaOS tras cambiar esto."
-
 msgid "Games shown"
 msgstr "Juegos mostrados"
 
 msgid "Games without second-screen support play on one screen."
 msgstr "Los juegos sin soporte de segunda pantalla se juegan en una sola pantalla."
 
-msgid "GBA"
-msgstr "GBA"
-
-msgid "SNES A"
-msgstr "SNES A"
-
-msgid "SNES A on the right button, or on the bottom one."
-msgstr "SNES A en el botón derecho, o en el de abajo."
-
-msgid "SNES B"
-msgstr "SNES B"
-
-msgid "SNES Down"
-msgstr "SNES abajo"
-
 msgid "RetroDS can't save files there: allow it All files access in Android's settings, or choose another folder."
 msgstr "RetroDS no puede guardar archivos ahí: permítele el acceso a todos los archivos en los ajustes de Android, o elige otra carpeta."
-
-msgid "RetroDS in BananaOS's GBA list: Off"
-msgstr "RetroDS en la lista GBA de BananaOS: No"
-
-msgid "RetroDS in BananaOS's GBA list: On"
-msgstr "RetroDS en la lista GBA de BananaOS: Sí"
-
-msgid "RetroDS in EmulationStation: Off"
-msgstr "RetroDS en EmulationStation: No"
-
-msgid "RetroDS in EmulationStation: On"
-msgstr "RetroDS en EmulationStation: Sí"
-
-msgid "RetroDS Logo: Hide"
-msgstr "Logo de RetroDS: ocultar"
-
-msgid "RetroDS Logo: Show"
-msgstr "Logo de RetroDS: mostrar"
 
 msgid "RetroDS Settings"
 msgstr "Ajustes de RetroDS"
@@ -795,9 +534,6 @@ msgstr "RetroDS v%s ya está disponible (esta es v%s). Pulsa Actualizar ahora pa
 
 msgid "RetroDS v%s is out (this is v%s). Update now to download it (%.1f MB) and restart into it; your games, saves, states and settings are kept."
 msgstr "RetroDS v%s ya está disponible (esta es v%s). Pulsa Actualizar ahora para descargarla (%.1f MB) y reiniciar con ella; se conservan tus juegos, partidas, estados y ajustes."
-
-msgid "RetroDS's bezel, or your own PNGs, round the picture."
-msgstr "El marco de RetroDS, o tus propios PNG, alrededor de la imagen."
 
 msgid "RetroDS's files are kept there already."
 msgstr "Los archivos de RetroDS ya están ahí."
@@ -810,21 +546,6 @@ msgstr "Los archivos propios de RetroDS (estados, ajustes, trucos, superposicion
 
 msgid "RetroDS's own files (states, settings, cheats, overlays) are in %s."
 msgstr "Los archivos propios de RetroDS (estados, ajustes, trucos, superposiciones) están en %s."
-
-msgid "SNES L"
-msgstr "SNES L"
-
-msgid "SNES Left"
-msgstr "SNES izquierda"
-
-msgid "SNES R"
-msgstr "SNES R"
-
-msgid "SNES Right"
-msgstr "SNES derecha"
-
-msgid "SNES Up"
-msgstr "SNES arriba"
 
 msgid "Generated"
 msgstr "Generado"
@@ -841,15 +562,6 @@ msgstr "En vertical: las dos pantallas una sobre la otra. Hacia arriba o hacia a
 msgid "hex"
 msgstr "hex"
 
-msgid "Hex Color"
-msgstr "Color hexadecimal"
-
-msgid "Hold L2 to go back in time."
-msgstr "Mantén L2 para retroceder en el tiempo."
-
-msgid "Hold R2 to play faster."
-msgstr "Mantén R2 para jugar más rápido."
-
 msgid "Home"
 msgstr "Inicio"
 
@@ -859,17 +571,8 @@ msgstr "Botón de atajos"
 msgid "Hotkeys"
 msgstr "Atajos"
 
-msgid "How dark the grid, scanlines and soft cells are."
-msgstr "Cuán oscuros son la cuadrícula, las líneas de barrido y las celdas suaves."
-
 msgid "How far back it goes."
 msgstr "Hasta dónde se puede retroceder."
-
-msgid "How fast Turbo A and Turbo B press."
-msgstr "A qué velocidad pulsan Turbo A y Turbo B."
-
-msgid "How the game's picture fills its screen."
-msgstr "Cómo llena su pantalla la imagen del juego."
 
 msgid "How the map or logo fills its screen."
 msgstr "Cómo llena su pantalla el mapa o el logo."
@@ -877,14 +580,8 @@ msgstr "Cómo llena su pantalla el mapa o el logo."
 msgid "hue"
 msgstr "tono"
 
-msgid "In a game, hold the hotkey button and press another"
-msgstr "En un juego, mantén el botón de atajos y pulsa otro"
-
 msgid "In patches/%s"
 msgstr "En patches/%s"
-
-msgid "Inner Bezel Color"
-msgstr "Color del marco interior"
 
 msgid "Installed"
 msgstr "Instalada"
@@ -901,20 +598,8 @@ msgstr "Jul"
 msgid "Jun"
 msgstr "Jun"
 
-msgid "Keep device aspect ratios"
-msgstr "Mantener proporciones del dispositivo"
-
-msgid "Keep device shapes"
-msgstr "Mantener formas del dispositivo"
-
 msgid "Keep saves next to the games"
 msgstr "Guardar partidas junto a los juegos"
-
-msgid "Kept as it was in %d s if nothing is pressed"
-msgstr "Se conserva como estaba en %d s si no se pulsa nada"
-
-msgid "Kept for every game"
-msgstr "Conservado para todos los juegos"
 
 msgid "Known %s patch, tested: %s"
 msgstr "Parche %s conocido, probado: %s"
@@ -931,9 +616,6 @@ msgstr "Parche %s conocido: %s, hecho para %s: no se puede activar para esta ROM
 msgid "Known romhack: %s, untested"
 msgstr "Romhack conocido: %s, sin probar"
 
-msgid "L button"
-msgstr "Botón L"
-
 msgid "Language"
 msgstr "Idioma"
 
@@ -942,18 +624,6 @@ msgstr "Última comprobación: %s."
 
 msgid "Later"
 msgstr "Más tarde"
-
-msgid "LCD ghosting"
-msgstr "Efecto fantasma LCD"
-
-msgid "LCD Ghosting: Off"
-msgstr "Efecto fantasma LCD: No"
-
-msgid "LCD Ghosting: On"
-msgstr "Efecto fantasma LCD: Sí"
-
-msgid "LCD Grid"
-msgstr "Cuadrícula LCD"
 
 msgid "Left"
 msgstr "Izquierda"
@@ -970,21 +640,11 @@ msgstr "Stick izquierdo: izquierda"
 msgid "Left stick: up"
 msgstr "Stick izquierdo: arriba"
 
-msgid "Let the System Decide"
-msgstr "Que decida el sistema"
-
 msgid "Light"
 msgstr "Claro"
 
 msgid "Light/dark mode"
 msgstr "Modo claro/oscuro"
-
-msgid "Like an SNES"
-msgstr "Como una SNES"
-
-#, fuzzy
-msgid "Lines between the pixels, like a handheld's LCD"
-msgstr "Líneas entre los píxeles, como en la pantalla de una GBA"
 
 msgid "Load failed"
 msgstr "Error al cargar"
@@ -992,26 +652,14 @@ msgstr "Error al cargar"
 msgid "Load failed."
 msgstr "Error al cargar."
 
-msgid "Load State"
-msgstr "Cargar estado"
-
-msgid "Load State %d"
-msgstr "Cargar estado %d"
-
 msgid "Loading games..."
 msgstr "Cargando juegos..."
 
 msgid "Loading the achievements..."
 msgstr "Cargando los logros..."
 
-msgid "Loading thumbnail..."
-msgstr "Cargando miniatura..."
-
 msgid "Made for another version of the game: it can't be switched on for this ROM"
 msgstr "Hecho para otra versión del juego: no se puede activar para esta ROM"
-
-msgid "Map"
-msgstr "Mapa"
 
 msgid "Map Buttons"
 msgstr "Asignar botones"
@@ -1019,35 +667,11 @@ msgstr "Asignar botones"
 msgid "Map buttons"
 msgstr "Asignar botones"
 
-msgid "Map refresh"
-msgstr "Actualización del mapa"
-
 msgid "Mar"
 msgstr "Mar"
 
-msgid "Match aspect ratios"
-msgstr "Igualar proporciones"
-
 msgid "Match display rate"
 msgstr "Igualar frecuencia de pantalla"
-
-msgid "Match Display Rate: Off"
-msgstr "Igualar frecuencia de pantalla: No"
-
-msgid "Match Display Rate: Off for now"
-msgstr "Igualar frecuencia de pantalla: No por ahora"
-
-msgid "Match Display Rate: On"
-msgstr "Igualar frecuencia de pantalla: Sí"
-
-msgid "Match screen aspect ratios"
-msgstr "Igualar proporciones de pantalla"
-
-msgid "Match screen sizes and aspect ratios"
-msgstr "Igualar tamaños y proporciones de pantalla"
-
-msgid "Match sizes and shapes"
-msgstr "Igualar tamaños y formas"
 
 msgid "Max: full speed, a warmer device and a shorter battery."
 msgstr "Máx.: velocidad total, un dispositivo más caliente y menos batería."
@@ -1067,10 +691,6 @@ msgstr "Mover"
 msgid "Moving it: Up / Down or tap where it goes, then A (or tap it again). The one lower in the list is applied later"
 msgstr "Moviéndolo: Arriba / Abajo o toca donde va, y luego A (o tócalo de nuevo). El que está más abajo en la lista se aplica después"
 
-#, fuzzy
-msgid "Moving things leave a short trail, as on an old handheld's LCD."
-msgstr "Lo que se mueve deja un breve rastro, como en una GBA."
-
 msgid "New"
 msgstr "Nuevo"
 
@@ -1088,9 +708,6 @@ msgstr "No se encontraron trucos (consulta Trucos en la wiki)"
 
 msgid "No controller found"
 msgstr "No se encontró ningún mando"
-
-msgid "No es_systems.cfg found."
-msgstr "No se encontró es_systems.cfg."
 
 msgid "No folder chosen."
 msgstr "No se eligió ninguna carpeta."
@@ -1113,32 +730,11 @@ msgstr "Aún no hay un estado rápido guardado."
 msgid "No RetroArch states here"
 msgstr "No hay estados de RetroArch aquí"
 
-msgid "no save state yet!"
-msgstr "¡aún no hay estado guardado!"
-
-msgid "No supported games in"
-msgstr "No hay juegos compatibles en"
-
 msgid "None"
 msgstr "Ninguno"
 
-msgid "Not in the folder any more: it's left out"
-msgstr "Ya no está en la carpeta: se deja fuera"
-
-msgid "Not resumed: RetroArch's automatic state is from another of its SNES cores. To share states, set RetroArch's SNES core to bsnes."
-msgstr "No se reanudó: el estado automático de RetroArch es de otro de sus núcleos SNES. Para compartir estados, pon el núcleo SNES de RetroArch en bsnes."
-
-msgid "Not used"
-msgstr "Sin usar"
-
-msgid "NOTE: Unsupported games will play in RetroArch, but without BananaOS's own second screen (its game panel and companions)."
-msgstr "NOTA: Los juegos no compatibles se jugarán en RetroArch, pero sin la segunda pantalla propia de BananaOS (su panel de juego y los acompañantes)."
-
 msgid "Nothing"
 msgstr "Nada"
-
-msgid "Nothing mapped"
-msgstr "Nada asignado"
 
 msgid "Nothing saved in slot %d yet"
 msgstr "Aún no hay nada guardado en la ranura %d"
@@ -1161,23 +757,8 @@ msgstr "No"
 msgid "off"
 msgstr "desactivado"
 
-msgid "Off for slower devices: the table on one screen. Close and restart RetroDS to apply."
-msgstr "Desactivado para dispositivos lentos: la mesa en una pantalla. Cierra y reinicia RetroDS para aplicarlo."
-
 msgid "Off while a patch is on"
 msgstr "Desactivado mientras hay un parche activado"
-
-msgid "Off."
-msgstr "No."
-
-msgid "Off. Restart BananaOS (Settings > System) for its menu to use it."
-msgstr "No. Reinicia BananaOS (Ajustes > Sistema) para que su menú lo use."
-
-msgid "Off. Restart EmulationStation to apply."
-msgstr "No. Reinicia EmulationStation para aplicarlo."
-
-msgid "Off: every game plays like an ordinary SNES game."
-msgstr "No: todos los juegos se juegan como un juego de SNES normal."
 
 msgid "Off: the left stick does nothing in games."
 msgstr "No: el stick izquierdo no hace nada en los juegos."
@@ -1194,56 +775,17 @@ msgstr "Sí"
 msgid "on"
 msgstr "activado"
 
-msgid "On."
-msgstr "Sí."
-
-msgid "On. Restart BananaOS (Settings > System) for its menu to use it."
-msgstr "Sí. Reinicia BananaOS (Ajustes > Sistema) para que su menú lo use."
-
-msgid "On. Restart EmulationStation to see it."
-msgstr "Sí. Reinicia EmulationStation para verlo."
-
-msgid "Only games with a map screen are listed (show_all = 1 lists every one)"
-msgstr "Solo se listan los juegos con pantalla de mapa (show_all = 1 los lista todos)"
-
-msgid "Only one screen: nothing to move"
-msgstr "Solo una pantalla: nada que mover"
-
 msgid "Only patches that are on have an order, and this is the only one"
 msgstr "Solo los parches activados tienen orden, y este es el único"
 
-msgid "Only when your two screens differ in shape. Experimental."
-msgstr "Solo cuando tus dos pantallas difieren en forma. Experimental."
-
-msgid "Open quick menu"
-msgstr "Abrir menú rápido"
-
-msgid "Opens the bezel's own page, for whichever the game or all games have"
-msgstr "Abre la página propia del marco, para el que tenga el juego o todos los juegos"
-
 msgid "Orange"
 msgstr "Naranja"
-
-msgid "Outer Bezel Color"
-msgstr "Color del marco exterior"
 
 msgid "Overlay colors and logo"
 msgstr "Colores y logo de la superposición"
 
 msgid "Overlays"
 msgstr "Superposiciones"
-
-msgid "Overlays on"
-msgstr "Superposiciones activadas"
-
-msgid "Overlays: Custom"
-msgstr "Superposiciones: personalizadas"
-
-msgid "Overlays: Custom (in /overlays)"
-msgstr "Superposiciones: personalizadas (en /overlays)"
-
-msgid "Overlays: Generated"
-msgstr "Superposiciones: generadas"
 
 msgid "Overlays: Off"
 msgstr "Superposiciones: No"
@@ -1253,9 +795,6 @@ msgstr "Parche no aplicado: no se puede leer %s"
 
 msgid "Patch not applied: %s is for another ROM"
 msgstr "Parche no aplicado: %s es para otra ROM"
-
-msgid "Patched, but a patch was left out: see Patches in the game's menu"
-msgstr "Parcheado, pero se dejó fuera un parche: consulta Parches en el menú del juego"
 
 msgid "Patched: the second screen may not work"
 msgstr "Parcheado: puede que la segunda pantalla no funcione"
@@ -1281,18 +820,6 @@ msgstr "En pausa"
 msgid "Performance"
 msgstr "Rendimiento"
 
-msgid "Performance: Let the System Decide"
-msgstr "Rendimiento: que decida el sistema"
-
-msgid "Performance: Set to Max"
-msgstr "Rendimiento: máximo"
-
-msgid "Pictures in the middle of their screens, or close together."
-msgstr "Imágenes en el centro de sus pantallas, o juntas."
-
-msgid "Pinball two-screen view"
-msgstr "Vista de dos pantallas del pinball"
-
 msgid "Pink"
 msgstr "Rosa"
 
@@ -1301,12 +828,6 @@ msgstr "Fijada: la barra se queda arriba."
 
 msgid "Pixel Perfect"
 msgstr "Píxel perfecto"
-
-msgid "Pixelated"
-msgstr "Pixelado"
-
-msgid "Placement, overlays"
-msgstr "Colocación, superposiciones"
 
 msgid "Plain"
 msgstr "Liso"
@@ -1338,12 +859,6 @@ msgstr "Pulsa %s"
 msgid "Press a button"
 msgstr "Pulsa un botón"
 
-msgid "Press A or tap to close"
-msgstr "Pulsa A o toca para cerrar"
-
-msgid "Press A to close"
-msgstr "Pulsa A para cerrar"
-
 msgid "press the left stick in"
 msgstr "pulsa el stick izquierdo"
 
@@ -1362,9 +877,6 @@ msgstr "Mueve el stick: los botones no cuentan para este."
 msgid "Put .ips, .ups, .bps or .xdelta files in %s"
 msgstr "Pon archivos .ips, .ups, .bps o .xdelta en %s"
 
-msgid "Quick bar hint"
-msgstr "Aviso de la barra rápida"
-
 msgid "Quick load state"
 msgstr "Carga rápida de estado"
 
@@ -1374,30 +886,11 @@ msgstr "Guardado rápido de estado"
 msgid "Quit"
 msgstr "Salir"
 
-msgid "R button"
-msgstr "Botón R"
-
 msgid "Raise it if the sound crackles."
 msgstr "Súbelo si el sonido cruje."
 
 msgid "Red"
 msgstr "Rojo"
-
-msgid "Red, green and blue stripes, gentle: for dim screens"
-msgstr "Franjas rojas, verdes y azules, suaves: para pantallas tenues"
-
-#, fuzzy
-msgid "Red, green and blue stripes, like a handheld's LCD"
-msgstr "Franjas rojas, verdes y azules, como la pantalla de una GBA"
-
-msgid "Red, green and blue stripes, strong: for bright screens"
-msgstr "Franjas rojas, verdes y azules, fuertes: para pantallas brillantes"
-
-msgid "Reset"
-msgstr "Restablecer"
-
-msgid "Reset Bezels"
-msgstr "Restablecer marcos"
 
 msgid "Reset settings to defaults"
 msgstr "Restablecer ajustes a los valores por defecto"
@@ -1411,17 +904,8 @@ msgstr "Reinicia desde la fila superior para jugar con él (o se usa desde el pr
 msgid "Restart from the top row to play with this order"
 msgstr "Reinicia desde la fila superior para jugar con este orden"
 
-msgid "Restart Game"
-msgstr "Reiniciar juego"
-
-msgid "Restart required"
-msgstr "Reinicio necesario"
-
 msgid "Resume"
 msgstr "Continuar"
-
-msgid "Resumed. Tap or HOME for the menu"
-msgstr "Reanudado. Toca o pulsa HOME para el menú"
 
 msgid "RetroAchievements couldn't start"
 msgstr "RETROACHIEVEMENTS · CASUAL"
@@ -1432,29 +916,8 @@ msgstr "RetroAchievements no pudo iniciarse"
 msgid "RetroAchievements is off"
 msgstr "RetroAchievements no admite juegos parcheados"
 
-msgid "RETROACHIEVEMENTS · CASUAL"
-msgstr "RetroAchievements está desactivado"
-
-msgid "RetroAchievements: Off"
-msgstr "RetroAchievements: No"
-
-msgid "RetroAchievements: Sign In"
-msgstr "RetroAchievements: iniciar sesión"
-
-msgid "RetroAchievements: Sign Out"
-msgstr "RetroAchievements: cerrar sesión"
-
-msgid "RetroAchievements: Signing In..."
-msgstr "RetroAchievements: iniciando sesión..."
-
 msgid "RetroArch's settings weren't found here: choose the folder where it keeps its save states."
 msgstr "No se encontraron los ajustes de RetroArch aquí: elige la carpeta donde guarda sus estados."
-
-msgid "RetroArch's settings weren't found, so slots 0-9 and the automatic state are RetroDS's own again."
-msgstr "No se encontraron los ajustes de RetroArch, así que las ranuras 0-9 y el estado automático vuelven a ser propios de RetroDS."
-
-msgid "RetroArch's State Folder"
-msgstr "Carpeta de estados de RetroArch"
 
 msgid "RetroArch's state folder is found from its settings again: %s."
 msgstr "La carpeta de estados de RetroArch se vuelve a encontrar por sus ajustes: %s."
@@ -1464,15 +927,6 @@ msgstr "Rebobinar"
 
 msgid "Rewind length"
 msgstr "Duración del rebobinado"
-
-msgid "Rewind, fast forward"
-msgstr "Rebobinado, avance rápido"
-
-msgid "Rewind: Off"
-msgstr "Rebobinado: No"
-
-msgid "Rewind: On"
-msgstr "Rebobinado: Sí"
 
 msgid "Rewinding..."
 msgstr "Rebobinando..."
@@ -1485,9 +939,6 @@ msgstr "Romhack: %s%s"
 
 msgid "Romhack: %s%s, untested"
 msgstr "Romhack: %s%s, sin probar"
-
-msgid "Rotation: Auto"
-msgstr "Rotación: automática"
 
 msgid "Rotation: Landscape"
 msgstr "Rotación: horizontal"
@@ -1507,32 +958,8 @@ msgstr "Error al guardar"
 msgid "Save failed."
 msgstr "Error al guardar."
 
-msgid "Save files: .sav"
-msgstr "Archivos de partida: .sav"
-
-msgid "Save files: .srm (RetroArch's)"
-msgstr "Archivos de partida: .srm (de RetroArch)"
-
 msgid "Save on quit"
 msgstr "Guardar al salir"
-
-msgid "Save on Quit: Off"
-msgstr "Guardar al salir: No"
-
-msgid "Save on Quit: On"
-msgstr "Guardar al salir: Sí"
-
-msgid "Save State"
-msgstr "Guardar estado"
-
-msgid "Save State %d"
-msgstr "Guardar estado %d"
-
-msgid "Save States: RetroDS's Own"
-msgstr "Estados guardados: propios de RetroDS"
-
-msgid "Save States: Shared with RetroArch"
-msgstr "Estados guardados: compartidos con RetroArch"
 
 msgid "Saved by another emulator: can't load it"
 msgstr "Guardado por otro emulador: no se puede cargar"
@@ -1552,35 +979,8 @@ msgstr "Las partidas se guardarán junto a los juegos."
 msgid "Saves will be kept there."
 msgstr "Las partidas se guardarán ahí."
 
-msgid "Scale, shader, theme, color"
-msgstr "Escala, shader, tema, color"
-
-msgid "Scale: Full Width"
-msgstr "Escala: ancho completo"
-
-msgid "Scale: Pixel Perfect"
-msgstr "Escala: píxel perfecto"
-
-msgid "Scale: Stretch"
-msgstr "Escala: estirar"
-
-msgid "Scale: Zoom"
-msgstr "Escala: zoom"
-
 msgid "Scanlines"
 msgstr "Líneas de barrido"
-
-msgid "Screen placement"
-msgstr "Colocación de pantallas"
-
-msgid "Screen Placement: Centered"
-msgstr "Colocación de pantallas: centrada"
-
-msgid "Screen Placement: Closest to Gap"
-msgstr "Colocación de pantallas: cerca del hueco"
-
-msgid "Screen shapes"
-msgstr "Formas de las pantallas"
 
 msgid "Screens"
 msgstr "Pantallas"
@@ -1600,9 +1000,6 @@ msgstr "Escala de la segunda pantalla"
 msgid "Select"
 msgstr "Select"
 
-msgid "Select or Start still reach the game when tapped on their own, L3 still opens the quick menu"
-msgstr "Select o Start siguen llegando al juego cuando se tocan solos, y L3 sigue abriendo el menú rápido"
-
 msgid "Sep"
 msgstr "Sep"
 
@@ -1611,12 +1008,6 @@ msgstr "Partida guardada aparte"
 
 msgid "Separate save states"
 msgstr "Estados guardados aparte"
-
-msgid "Set for now, but %s couldn't be written."
-msgstr "Aplicado por ahora, pero no se pudo escribir %s."
-
-msgid "Set to Max"
-msgstr "Poner al máximo"
 
 msgid "Sets the shortcuts: the hotkey button held with another."
 msgstr "Define los atajos: el botón de atajos mantenido junto con otro."
@@ -1654,17 +1045,8 @@ msgstr "Shader: subpíxeles (suave)"
 msgid "Shader: Subpixels (Strong)"
 msgstr "Shader: subpíxeles (fuerte)"
 
-msgid "Shorter can make the sound crackle on a slow device."
-msgstr "Menos puede hacer que el sonido cruja en un dispositivo lento."
-
 msgid "Show FPS"
 msgstr "Mostrar FPS"
-
-msgid "Show FPS: Off"
-msgstr "Mostrar FPS: No"
-
-msgid "Show FPS: On"
-msgstr "Mostrar FPS: Sí"
 
 msgid "Sign in again in the game list's Settings"
 msgstr "Inicia sesión de nuevo en los Ajustes de la lista de juegos"
@@ -1702,56 +1084,14 @@ msgstr "Pequeñas sorpresas, de vez en cuando."
 msgid "Skip this version"
 msgstr "Omitir esta versión"
 
-msgid "Skipped in %d s if nothing is pressed"
-msgstr "Se omite en %d s si no se pulsa nada"
-
 msgid "Slot %d loaded"
 msgstr "Ranura %d cargada"
-
-msgid "Slot %d: %s"
-msgstr "Ranura %d: %s"
-
-msgid "Slot %d: %s %d, %d%s"
-msgstr "Ranura %d: %s %d, %d%s"
-
-msgid "Slot %d: %s %d, %d:%02d %s%s"
-msgstr "Ranura %d: %s %d, %d:%02d %s%s"
-
-msgid "Slot %d: Empty"
-msgstr "Ranura %d: vacía"
-
-msgid "Slots 0-9 and the automatic state are RetroDS's own again. The states saved in RetroArch's folder stay there."
-msgstr "Las ranuras 0-9 y el estado automático vuelven a ser propios de RetroDS. Los estados guardados en la carpeta de RetroArch se quedan ahí."
-
-msgid "Slots 0-9 and the automatic state are now RetroArch's. RetroDS's own states stay in its folder, for when this is switched back."
-msgstr "Las ranuras 0-9 y el estado automático son ahora de RetroArch. Los estados propios de RetroDS se quedan en su carpeta, por si se vuelve a cambiar."
-
-msgid "Slots 0-9 and the automatic state are now shared with RetroArch, in %s."
-msgstr "Las ranuras 0-9 y el estado automático se comparten ahora con RetroArch, en %s."
-
-msgid "Slots 0-9 and the resume point are RetroDS's own. Shared, they're RetroArch's: %s."
-msgstr "Las ranuras 0-9 y el punto de reanudación son propios de RetroDS. Compartidos, son de RetroArch: %s."
-
-msgid "Slots 0-9 and the resume point are RetroDS's own. To share them, choose RetroArch's state folder."
-msgstr "Las ranuras 0-9 y el punto de reanudación son propios de RetroDS. Para compartirlos, elige la carpeta de estados de RetroArch."
-
-msgid "Slots 0-9 and the resume point are RetroArch's (its SNES core set to bsnes): %s."
-msgstr "Las ranuras 0-9 y el punto de reanudación son de RetroArch (su núcleo SNES en bsnes): %s."
 
 msgid "Slow (10 a second)"
 msgstr "Lenta (10 por segundo)"
 
-msgid "Smooth scaling"
-msgstr "Escalado suave"
-
-msgid "Smoother, one frame more input delay."
-msgstr "Más suave, un fotograma más de retardo de entrada."
-
 msgid "SNES"
 msgstr "SNES"
-
-msgid "Soft Cells"
-msgstr "Celdas suaves"
 
 msgid "Some files couldn't be moved, they're still in %s"
 msgstr "No se pudieron mover algunos archivos, siguen en %s"
@@ -1762,17 +1102,8 @@ msgstr "Retardo de sonido"
 msgid "Space"
 msgstr "Espacio"
 
-msgid "Speed"
-msgstr "Velocidad"
-
-msgid "Speed and sound"
-msgstr "Velocidad y sonido"
-
 msgid "Start"
 msgstr "Start"
-
-msgid "Starting a game picks up where you closed it."
-msgstr "Al iniciar un juego se continúa donde lo cerraste."
 
 msgid "State loaded."
 msgstr "Estado cargado."
@@ -1786,41 +1117,14 @@ msgstr "Estado guardado."
 msgid "Stick, buttons, hotkeys"
 msgstr "Stick, botones, atajos"
 
-msgid "Stretch"
-msgstr "Estirar"
-
-msgid "Submit a Bug Report"
-msgstr "Enviar un informe de error"
-
-msgid "Subpixels"
-msgstr "Subpíxeles"
-
-msgid "Subpixels (Light)"
-msgstr "Subpíxeles (suave)"
-
-msgid "Subpixels (Strong)"
-msgstr "Subpíxeles (fuerte)"
-
-msgid "Supported"
-msgstr "Compatible"
-
 msgid "Supported games only"
 msgstr "Solo juegos compatibles"
 
 msgid "Sure?"
 msgstr "¿Seguro?"
 
-msgid "Swap Screens"
-msgstr "Intercambiar pantallas"
-
 msgid "Swap screens"
 msgstr "Intercambiar pantallas"
-
-msgid "Swapped"
-msgstr "Intercambiadas"
-
-msgid "Swipe up for quick menu"
-msgstr "Desliza hacia arriba para el menú rápido"
 
 msgid "Switched off in the settings file."
 msgstr "Desactivado en el archivo de ajustes."
@@ -1831,26 +1135,8 @@ msgstr "Sistema"
 msgid "Tags in a ROM's file name, like (USA) or (En,Fr,De)."
 msgstr "Etiquetas en el nombre del archivo de una ROM, como (USA) o (En,Fr,De)."
 
-msgid "Take Screenshot"
-msgstr "Hacer captura"
-
-msgid "Takes effect after you close and restart RetroDS"
-msgstr "Se aplica tras cerrar y reiniciar RetroDS"
-
 msgid "Tap again to close RetroDS."
 msgstr "Toca de nuevo para cerrar RetroDS."
-
-msgid "Tap the screen or press HOME for the menu"
-msgstr "Toca la pantalla o pulsa HOME para el menú"
-
-msgid "Tap the touchscreen to skip a button this device doesn't have"
-msgstr "Toca la pantalla táctil para omitir un botón que este dispositivo no tiene"
-
-msgid "Tap to set none"
-msgstr "Toca para no asignar ninguno"
-
-msgid "Tap to skip a button this device doesn't have"
-msgstr "Toca para omitir un botón que este dispositivo no tiene"
 
 msgid "Teal"
 msgstr "Turquesa"
@@ -1876,12 +1162,6 @@ msgstr "el botón inferior"
 msgid "the button that opens RetroDS's menu (Home, Menu or Function)"
 msgstr "el botón que abre el menú de RetroDS (Home, Menu o Function)"
 
-msgid "the game"
-msgstr "el juego"
-
-msgid "The game's pixels as they are"
-msgstr "Los píxeles del juego tal cual"
-
 msgid "The RetroDS logo in the generated bezel."
 msgstr "El logo de RetroDS en el marco generado."
 
@@ -1893,15 +1173,6 @@ msgstr "el botón izquierdo"
 
 msgid "the left shoulder button"
 msgstr "el botón de hombro izquierdo"
-
-msgid "The map and the logo"
-msgstr "El mapa y el logo"
-
-msgid "The menus' buttons: dark grey, or light grey like the web player's."
-msgstr "Los botones de los menús: gris oscuro, o gris claro como el reproductor web."
-
-msgid "The menus' color for what's selected, with a dark and a light version of each."
-msgstr "El color de los menús para lo seleccionado, con una versión oscura y otra clara de cada uno."
 
 msgid "the patch beside the ROM"
 msgstr "el parche junto a la ROM"
@@ -1924,9 +1195,6 @@ msgstr "el segundo botón de hombro izquierdo"
 msgid "the second right shoulder button"
 msgstr "el segundo botón de hombro derecho"
 
-msgid "The system sets the speed, as for its other emulators. If games stutter or the sound breaks up, try Set to Max."
-msgstr "El sistema fija la velocidad, como con sus otros emuladores. Si los juegos van a tirones o el sonido se corta, prueba Poner al máximo."
-
 msgid "the top face button"
 msgstr "el botón superior"
 
@@ -1935,9 +1203,6 @@ msgstr "No se puede abrir esta carpeta"
 
 msgid "This game"
 msgstr "Este juego"
-
-msgid "This game has its own value. X, or going on past the last choice: same as all games"
-msgstr "Este juego tiene su propio valor. X, o seguir más allá de la última opción: igual que todos los juegos"
 
 msgid "This game has no achievements yet"
 msgstr "Este juego aún no tiene logros"
@@ -1957,32 +1222,14 @@ msgstr "Este estado se guardó %s: puede que no funcione"
 msgid "Together: %s"
 msgstr "Juntos: %s"
 
-msgid "Toggle selected shader"
-msgstr "Activar/desactivar el shader seleccionado"
-
 msgid "Top screen"
 msgstr "Pantalla superior"
-
-msgid "Top screen brightness"
-msgstr "Brillo de la pantalla superior"
-
-msgid "Touch or use the D-Pad"
-msgstr "Toca o usa la cruceta"
-
-msgid "Turbo A"
-msgstr "Turbo A"
-
-msgid "Turbo B"
-msgstr "Turbo B"
 
 msgid "Turbo speed"
 msgstr "Velocidad del turbo"
 
 msgid "Turns this ROM into another official release: %s"
 msgstr "Convierte esta ROM en otra versión oficial: %s"
-
-msgid "Unexpected es_systems.cfg (see the log)."
-msgstr "es_systems.cfg inesperado (consulta el registro)."
 
 msgid "Unknown version of this game"
 msgstr "Versión desconocida de este juego"
@@ -1998,9 +1245,6 @@ msgstr "Los logros se enviarán cuando vuelva la conexión"
 
 msgid "Unpinned: the bar hides after 5 seconds."
 msgstr "Suelta: la barra se oculta tras 5 segundos."
-
-msgid "unsaved progress is lost"
-msgstr "se pierde el progreso sin guardar"
 
 msgid "Untested: the second screen may not work with it"
 msgstr "Sin probar: puede que la segunda pantalla no funcione con él"
@@ -2019,12 +1263,6 @@ msgstr "Actualizar ahora"
 
 msgid "Updates"
 msgstr "Actualizaciones"
-
-msgid "Updates, integrations"
-msgstr "Actualizaciones, integraciones"
-
-msgid "Use This Folder"
-msgstr "Usar esta carpeta"
 
 msgid "Used from the next time the game starts"
 msgstr "Se usa desde la próxima vez que se inicie el juego"
@@ -2047,14 +1285,8 @@ msgstr "Lo que da la cruceta arriba al juego."
 msgid "What the bottom face button gives the game."
 msgstr "Lo que da el botón inferior al juego."
 
-msgid "What the L shoulder button gives the game."
-msgstr "Lo que da el botón de hombro L al juego."
-
 msgid "What the left face button gives the game."
 msgstr "Lo que da el botón izquierdo al juego."
-
-msgid "What the R shoulder button gives the game."
-msgstr "Lo que da el botón de hombro R al juego."
 
 msgid "What the right face button gives the game."
 msgstr "Lo que da el botón derecho al juego."
@@ -2068,23 +1300,8 @@ msgstr "De dónde se leen los juegos y la carpeta donde se guardan sus partidas.
 msgid "Where games are read from. Their saves are kept next to them."
 msgstr "De dónde se leen los juegos. Sus partidas se guardan junto a ellos."
 
-msgid "Which games, names, saving"
-msgstr "Qué juegos, nombres, guardado"
-
 msgid "Which screen the game is on."
 msgstr "En qué pantalla está el juego."
-
-msgid "Which Screen: Both"
-msgstr "Qué pantalla: ambas"
-
-msgid "Which Screen: Bottom Only"
-msgstr "Qué pantalla: solo la inferior"
-
-msgid "Which Screen: Top Only"
-msgstr "Qué pantalla: solo la superior"
-
-msgid "Which screens have them."
-msgstr "Qué pantallas lo tienen."
 
 msgid "with"
 msgstr "con él"
@@ -2104,15 +1321,6 @@ msgstr "con otra copia del juego (%s)"
 msgid "with another version of the game (other patches, or another ROM)"
 msgstr "con otra versión del juego (otros parches u otra ROM)"
 
-msgid "With automatic checks on, RetroDS looks for a new version once a day when the game list opens, and asks before downloading anything. Updates come from the releases on github.com/iosue-iulianus/retro-ds."
-msgstr "Con la comprobación automática activada, RetroDS busca una versión nueva una vez al día al abrir la lista de juegos, y pregunta antes de descargar nada. Las actualizaciones vienen de las versiones publicadas en github.com/iosue-iulianus/retro-ds."
-
-msgid "With Four buttons picked under Controls in the quick bar, the four-button layout replaces these."
-msgstr "Con Cuatro botones elegido en Controles de la barra rápida, la disposición de cuatro botones sustituye a estos."
-
-msgid "With SNES picked under Controls in the quick bar, the SNES layout replaces these in levels."
-msgstr "Con SNES elegido en Controles de la barra rápida, la disposición de SNES sustituye a estos en los niveles."
-
 msgid "With tags, like (USA)"
 msgstr "Con etiquetas, como (USA)"
 
@@ -2124,27 +1332,6 @@ msgstr "sin él"
 
 msgid "without the patches on"
 msgstr "sin los parches activados"
-
-msgid "X (top) button"
-msgstr "Botón X (arriba)"
-
-msgid "Y (left) button"
-msgstr "Botón Y (izquierda)"
-
-msgid "Your own and scraped logos on the second screen."
-msgstr "Tus propios logos y los extraídos en la segunda pantalla."
-
-msgid "Your own PNGs in retrods/overlays/. A screen without one gets the generated bezel in its default colors."
-msgstr "Tus propios PNG en retrods/overlays/. Una pantalla sin uno recibe el marco generado en sus colores por defecto."
-
-msgid "your place is saved"
-msgstr "tu posición está guardada"
-
-msgid "Your screens are the same shape: nothing to match"
-msgstr "Tus pantallas tienen la misma forma: nada que igualar"
-
-msgid "Zoom"
-msgstr "Zoom"
 
 msgid "‹"
 msgstr "‹"
@@ -2159,12 +1346,6 @@ msgstr "traducción automática"
 msgid "Sound delay raised to %d ms: the sound kept breaking up"
 msgstr "Retardo del sonido subido a %d ms: el sonido se cortaba"
 
-msgid "SNES X"
-msgstr "SNES X"
-
-msgid "SNES Y"
-msgstr "SNES Y"
-
 #, c-format
 msgid "Continue: %s %d, %d:%02d %s"
 msgstr "Continuar: %s %d, %d:%02d %s"
@@ -2172,12 +1353,6 @@ msgstr "Continuar: %s %d, %d:%02d %s"
 #, c-format
 msgid "Continue: %s %d, %d"
 msgstr "Continuar: %s %d, %d"
-
-msgid "Undo Load"
-msgstr "Deshacer carga"
-
-msgid "Undo Save"
-msgstr "Deshacer guardado"
 
 msgid "Back to where you were before loading"
 msgstr "De vuelta a donde estabas antes de cargar"
@@ -2197,12 +1372,6 @@ msgstr "Juegos compatibles"
 msgid "The area map and the SAMUS page, drawn from the game: drag the map, tap an item to switch it."
 msgstr "El mapa de la zona y la página SAMUS, dibujados a partir del juego: arrastra el mapa, toca un objeto para cambiarlo."
 
-msgid "The items screen (tap to choose), the world map as far as you've explored it, and the dungeon maps."
-msgstr "La pantalla de objetos (toca para elegir), el mapa del mundo hasta donde lo has explorado y los mapas de las mazmorras."
-
-msgid "Other Super Nintendo games play on one screen, with their title logo on the other."
-msgstr "Los demás juegos de Super Nintendo se juegan en una pantalla, con su logotipo en la otra."
-
 msgid "Tap the screen to open the menu"
 msgstr "Toca la pantalla para abrir el menú"
 
@@ -2214,15 +1383,6 @@ msgstr "«Toca la pantalla para abrir el menú» al empezar un juego."
 
 msgid "Open the menu"
 msgstr "Abrir el menú"
-
-msgid "Select or Start still reach the game when tapped on their own, L3 still opens the menu"
-msgstr "Select o Start siguen llegando al juego si se pulsan solos; L3 sigue abriendo el menú"
-
-msgid "A frame round the picture, and on which screens."
-msgstr "Un marco alrededor de la imagen, y en qué pantallas."
-
-msgid "For what crosses from one screen to the other. Automatic: the device's, if known."
-msgstr "Para lo que pasa de una pantalla a la otra. Automático: el del dispositivo, si se conoce."
 
 msgid "Game screen"
 msgstr "Pantalla del juego"
@@ -2236,35 +1396,14 @@ msgstr "Generado: el marco de RetroDS en tus colores. Personalizado: tus propios
 msgid "Look"
 msgstr "Aspecto"
 
-msgid "Names, saving, logos"
-msgstr "Nombres, guardado, logotipos"
-
 msgid "Overlay style"
 msgstr "Estilo de superposición"
-
-msgid "Overlay Style: Custom (in /overlays)"
-msgstr "Estilo de superposición: Personalizado (en /overlays)"
-
-msgid "Overlay Style: Generated"
-msgstr "Estilo de superposición: Generado"
 
 msgid "Overlays are off"
 msgstr "Las superposiciones están desactivadas"
 
-msgid "Overlays: Both Screens"
-msgstr "Superposiciones: Ambas pantallas"
-
-msgid "Overlays: Bottom Screen"
-msgstr "Superposiciones: Pantalla inferior"
-
-msgid "Overlays: Top Screen"
-msgstr "Superposiciones: Pantalla superior"
-
 msgid "RetroDS draws this game's second screen to fit"
 msgstr "RetroDS dibuja la segunda pantalla de este juego a medida"
-
-msgid "Shader, overlays, theme, color"
-msgstr "Shader, superposiciones, tema, color"
 
 msgid "Which screen, scale, gap"
 msgstr "Qué pantalla, escala, separación"
@@ -2302,35 +1441,11 @@ msgstr "4:3: como en un televisor. Píxeles perfectos: píxeles cuadrados a tama
 msgid "Fit"
 msgstr "Ajustar"
 
-msgid "Scale: 4:3"
-msgstr "Escala: 4:3"
-
-msgid "Show all games"
-msgstr "Mostrar todos los juegos"
-
-msgid "Show supported games only"
-msgstr "Mostrar solo juegos compatibles"
-
-msgid "Supported Games > Show all games lists every game."
-msgstr "Juegos compatibles > Mostrar todos los juegos muestra cada juego."
-
 msgid "No supported games found"
 msgstr "No se encontraron juegos compatibles"
 
 msgid "%s games need the BIOS %s: put it in %s"
 msgstr "Los juegos de %s necesitan la BIOS %s: ponla en %s"
-
-msgid "%s Saves (%s) are kept in %s."
-msgstr "%s Las partidas (%s) se guardan en %s."
-
-msgid "%s Saves (%s) are kept next to the games."
-msgstr "%s Las partidas (%s) se guardan junto a los juegos."
-
-msgid "a psx folder beside it"
-msgstr "una carpeta psx a su lado"
-
-msgid "Behind the second screen's panels: the overworld border's pattern, the overworld's sea, or black."
-msgstr "Detrás de los paneles de la segunda pantalla: el patrón del borde del mapa, el mar del mapa o negro."
 
 msgid "Black"
 msgstr "Negro"
@@ -2346,12 +1461,6 @@ msgstr "Barra de estado en la pantalla del juego"
 
 msgid "Hide"
 msgstr "Ocultar"
-
-msgid "Hide: the score, time and lives only on the second screen, the level seen to the game screen's top."
-msgstr "Ocultar: la puntuación, el tiempo y las vidas solo en la segunda pantalla, el nivel visible hasta arriba de la pantalla del juego."
-
-msgid "How close Mario is to full speed, and when he can take off, as Super Mario Bros. 3 showed it."
-msgstr "Cuánto le falta a Mario para ir a toda velocidad y cuándo puede despegar, como lo mostraba Super Mario Bros. 3."
 
 msgid "How dark the scanlines are."
 msgstr "Cuán oscuras son las líneas de barrido."
@@ -2370,9 +1479,6 @@ msgstr "Botón izquierdo"
 
 msgid "Pattern"
 msgstr "Patrón"
-
-msgid "PlayStation folder"
-msgstr "Carpeta de PlayStation"
 
 msgid "PSX L2"
 msgstr "PSX L2"
@@ -2422,12 +1528,6 @@ msgstr "SNES X / PSX △"
 msgid "SNES Y / PSX □"
 msgstr "SNES Y / PSX □"
 
-msgid "Super Nintendo folder"
-msgstr "Carpeta de Super Nintendo"
-
-msgid "Super Nintendo games are read from %s, PlayStation games from %s (subfolders too)."
-msgstr "Los juegos de Super Nintendo se leen de %s y los de PlayStation de %s (también subcarpetas)."
-
 msgid "The castle map as far as you've explored it, where Alucard is, and the rooms and percentage explored. Start moves the game's own menu to the second screen."
 msgstr "El mapa del castillo hasta donde lo has explorado, dónde está Alucard, y las salas y el porcentaje explorados. Start lleva el menú del propio juego a la segunda pantalla."
 
@@ -2455,9 +1555,6 @@ msgstr "Lo que el gatillo L1 envía al juego."
 msgid "What the R1 shoulder button gives the game."
 msgstr "Lo que el gatillo R1 envía al juego."
 
-msgid "Save Clip"
-msgstr "Guardar clip"
-
 msgid "Saving the clip..."
 msgstr "Guardando el clip..."
 
@@ -2473,9 +1570,6 @@ msgstr "Aún no hay clip para guardar"
 msgid "Video clips"
 msgstr "Clips de vídeo"
 
-msgid "Save Clip keeps this much of what you just played, both screens and the sound, in Pictures/RetroDS."
-msgstr "«Guardar clip» guarda esta cantidad de lo que acabas de jugar, las dos pantallas y el sonido, en Pictures/RetroDS."
-
 msgid "30 fps"
 msgstr "30 fps"
 
@@ -2484,18 +1578,6 @@ msgstr "60 fps"
 
 msgid "Clip frame rate"
 msgstr "Fotogramas por segundo del clip"
-
-msgid "60 fps: smoother clips, bigger files and more work for the device while you play."
-msgstr "60 fps: clips más fluidos, archivos más grandes y más trabajo para el dispositivo mientras juegas."
-
-msgid "Delete (X)"
-msgstr "Borrar (X)"
-
-msgid "Save (B)"
-msgstr "Guardar (B)"
-
-msgid "Share (A)"
-msgstr "Compartir (A)"
 
 msgid "Clip deleted"
 msgstr "Clip borrado"
@@ -2508,20 +1590,11 @@ msgstr "No se pudo borrar"
 
 # Added Dec 7, 2026 (the text review), machine translation
 
-msgid "%u of %u unlocked · %u of %u points · casual"
-msgstr "%u de %u desbloqueados · %u de %u puntos · casual"
-
 msgid "60 fps: smoother clips, bigger files, more work for the device."
 msgstr "60 fps: clips más fluidos, archivos más grandes, más trabajo para el dispositivo."
 
 msgid "A frame around the picture, and on which screens."
 msgstr "Un marco alrededor de la imagen, y en qué pantallas."
-
-msgid "A starts the game you've selected. Closing a game saves where you are, and starting it again picks up there (Settings > In-Game)."
-msgstr "A inicia el juego seleccionado. Al cerrar un juego se guarda dónde estás, y al volver a iniciarlo sigue desde ahí (Ajustes > En el juego)."
-
-msgid "A: this game or all games. On a setting, Y changes all games, X removes this game's value"
-msgstr "A: este juego o todos los juegos. En un ajuste, Y cambia todos los juegos, X quita el valor de este juego"
 
 msgid "A: try again."
 msgstr "A: reintentar."
@@ -2540,9 +1613,6 @@ msgstr "Android no instala la v%s sobre esta copia de RetroDS: esta copia es una
 
 msgid "API key"
 msgstr "Clave de API"
-
-msgid "App Appearance"
-msgstr "Apariencia de la app"
 
 msgid "Are you sure?"
 msgstr "¿Seguro?"
@@ -2688,14 +1758,8 @@ msgstr "Llenar"
 msgid "Fill: the art covers the top screen, sides cut off. Banner: all of it across the top. Only on games with a SteamGridDB hero."
 msgstr "Llenar: el arte cubre la pantalla de arriba, con los lados cortados. Banner: entero, arriba. Solo en juegos con un hero de SteamGridDB."
 
-msgid "For this game only. Default follows Settings > App Appearance."
-msgstr "Solo para este juego. Predeterminado sigue Ajustes > Apariencia de la app."
-
 msgid "Gallery"
 msgstr "Galería"
-
-msgid "GAME COMPLETED"
-msgstr "JUEGO COMPLETADO"
 
 msgid "Game list art tiles"
 msgstr "Arte en las casillas de la lista"
@@ -2710,7 +1774,7 @@ msgid "Game logo size"
 msgstr "Tamaño del logo del juego"
 
 msgid "Game names (list view)"
-msgstr "Nombres de juegos (vista de lista)"
+msgstr "Nombres (lista)"
 
 msgid "General"
 msgstr "General"
@@ -2842,7 +1906,7 @@ msgid "No logos for this game on SteamGridDB."
 msgstr "No hay logos para este juego en SteamGridDB."
 
 msgid "No save state yet"
-msgstr "¡aún no hay estado guardado"
+msgstr "Aún no hay ningún estado guardado"
 
 msgid "Not in the folder anymore: it's left out"
 msgstr "Ya no está en la carpeta: se deja fuera"
@@ -2904,9 +1968,6 @@ msgstr "Rendimiento: máximo"
 msgid "Playing"
 msgstr "Jugar"
 
-msgid "Put steamgriddb_key = YOUR KEY in retrods.cfg (from steamgriddb.com: Preferences > API)."
-msgstr "Pon steamgriddb_key = TU CLAVE en retrods.cfg (de steamgriddb.com: Preferences > API)."
-
 msgid "Reset all settings?"
 msgstr "¿Restablecer todos los ajustes?"
 
@@ -2927,15 +1988,6 @@ msgstr "Reanudado"
 
 msgid "Resumed from slot %d"
 msgstr "Reanudado desde la ranura %d"
-
-msgid "RetroAchievements: Sign in"
-msgstr "RetroAchievements: iniciar sesión"
-
-msgid "RetroAchievements: Sign out"
-msgstr "RetroAchievements: cerrar sesión"
-
-msgid "RetroAchievements: Signing in..."
-msgstr "RetroAchievements: iniciando sesión..."
 
 msgid "RetroArch's settings weren't found, so slots 0-9 and the state saved on quit are RetroDS's own again."
 msgstr "No se encontraron los ajustes de RetroArch, así que las ranuras 0-9 y el estado guardado al salir vuelven a ser de RetroDS."
@@ -3042,9 +2094,6 @@ msgstr "Compartir (Y)"
 msgid "Sign in"
 msgstr "Iniciar sesión"
 
-msgid "Sign in with your retroachievements.org account. RetroDS keeps a sign-in token, not your password."
-msgstr "Inicia sesión con tu cuenta de retroachievements.org. RetroDS guarda un token de sesión, no tu contraseña."
-
 msgid "Slot %d"
 msgstr "Ranura %d"
 
@@ -3090,14 +2139,8 @@ msgstr "Clave de API de SteamGridDB"
 msgid "SteamGridDB art"
 msgstr "Arte de SteamGridDB"
 
-msgid "SteamGridDB art is off"
-msgstr "El arte de SteamGridDB está desactivado"
-
 msgid "SteamGridDB asks RetroDS to slow down: try again in a while."
 msgstr "SteamGridDB pide a RetroDS que vaya más despacio: inténtalo dentro de un rato."
-
-msgid "SteamGridDB didn't accept the API key: check it in Settings > App Appearance."
-msgstr "SteamGridDB no aceptó la clave de API: revísala en Ajustes > Apariencia de la app."
 
 msgid "SteamGridDB didn't answer."
 msgstr "SteamGridDB no respondió."
@@ -3180,9 +2223,6 @@ msgstr "El shader está desactivado"
 msgid "The system sets the speed, as for its other emulators. If games stutter or the sound breaks up, try Set to max."
 msgstr "El sistema fija la velocidad, como con sus otros emuladores. Si los juegos van a tirones o el sonido se corta, prueba Poner al máximo."
 
-msgid "Theme, color, menus, art"
-msgstr "Tema, color, menús, arte"
-
 msgid "There isn't enough storage free to install the update."
 msgstr "No hay espacio libre suficiente para instalar la actualización."
 
@@ -3225,26 +2265,14 @@ msgstr "Usuario"
 msgid "Video clips are off"
 msgstr "Los clips de vídeo están desactivados"
 
-msgid "Where RetroDS's own logo goes. With both logos at the top right, the game's goes under it."
-msgstr "Dónde va el logo de RetroDS. Con ambos logos arriba a la derecha, el del juego va debajo."
-
 msgid "Where the game's logo goes. It moves aside for RetroDS's logo and the save-state picture."
 msgstr "Dónde va el logo del juego. Se aparta del logo de RetroDS y de la imagen del estado."
-
-msgid "X: list or grid. Y: a game's art (with SteamGridDB on). R2: the buttons at the bottom, L2 back. START: Settings. SELECT: this help."
-msgstr "X: lista o cuadrícula. Y: el arte de un juego (con SteamGridDB activado). R2: los botones de abajo, L2 atrás. START: Ajustes. SELECT: esta ayuda."
 
 msgid "Y"
 msgstr "Y"
 
 msgid "Your games and saves"
 msgstr "Tus juegos y partidas"
-
-msgid "Your own key, from steamgriddb.com: Preferences > API. It's kept on this device, not shared."
-msgstr "Tu propia clave, de steamgriddb.com: Preferences > API. Se queda en este dispositivo, sin compartirse."
-
-msgid "Your own key, from steamgriddb.com: Preferences > API. RetroDS keeps it on this device. Leave it empty to forget it."
-msgstr "Tu propia clave, de steamgriddb.com: Preferences > API. RetroDS la guarda en este dispositivo. Déjala vacía para olvidarla."
 
 msgid "Your own PNGs in the overlays folder. A screen without one gets the generated bezel in its default colors."
 msgstr "Tus propios PNG en la carpeta overlays. Una pantalla sin uno recibe el marco generado en sus colores predeterminados."
@@ -3274,9 +2302,6 @@ msgstr "En el mapa del mundo, el panel de niveles para tocar (el cursor del jueg
 
 msgid "With automatic checks on, RetroDS looks for a new version each time the game list opens, and asks before downloading anything. Updates come from the releases on github.com/iosue-iulianus/retro-ds."
 msgstr "Con la comprobación automática activada, RetroDS busca una versión nueva cada vez que se abre la lista de juegos, y pregunta antes de descargar nada. Las actualizaciones vienen de las versiones publicadas en github.com/iosue-iulianus/retro-ds."
-
-msgid "Found a problem? Please report it on GitHub: github.com/iosue-iulianus/retro-ds/issues"
-msgstr "¿Has encontrado un problema? Infórmalo en GitHub: github.com/iosue-iulianus/retro-ds/issues"
 
 msgid "Theme"
 msgstr "Tema"
@@ -3524,12 +2549,6 @@ msgstr "Logro de ejemplo"
 msgid "Your notices look like this, here."
 msgstr "Así se ven tus avisos, aquí."
 
-msgid "Unlock sound"
-msgstr "Sonido de logro"
-
-msgid "A sound with each unlock, a bigger one when it's rare (fewer than 1 in 10 players have it). Green and Blue are two sets of sounds."
-msgstr "Un sonido con cada logro, uno mayor si es raro (lo tiene menos de 1 de cada 10 jugadores). Verde y Azul son dos juegos de sonidos."
-
 msgid "Unlock sound (common)"
 msgstr "Sonido de logro (común)"
 
@@ -3645,7 +2664,7 @@ msgid "Game art"
 msgstr "Arte de los juegos"
 
 msgid "Game start animation"
-msgstr "Animación al iniciar un juego"
+msgstr "Animación de inicio"
 
 msgid "Help is SELECT on the game list: how RetroDS works, and the supported games. Settings is START."
 msgstr "La Ayuda es SELECT en la lista de juegos: cómo funciona RetroDS y los juegos compatibles. Los Ajustes son START."
@@ -3724,9 +2743,6 @@ msgstr "Al ritmo de la carga"
 
 msgid "Party list on the game screen"
 msgstr "Lista del grupo en la pantalla del juego"
-
-msgid "Played in RetroDX, from your Xbox games folder: the game on the top screen, its play-call page on the bottom screen to tap."
-msgstr "Se juega en RetroDX, desde tu carpeta de juegos de Xbox: el juego en la pantalla superior y su página de jugadas para tocar en la inferior."
 
 msgid "PlayStation BIOS"
 msgstr "BIOS de PlayStation"
@@ -3860,9 +2876,6 @@ msgstr "Bienvenido a RetroDS"
 msgid "What went wrong? A few words help; you can leave it empty."
 msgstr "¿Qué falló? Unas palabras ayudan; puedes dejarlo vacío."
 
-msgid "Where RetroDS reads your games from and keeps their saves and its own files. A row opens Android's folder picker."
-msgstr "Dónde lee RetroDS tus juegos y guarda sus partidas y sus propios archivos. Una fila abre el selector de carpetas de Android."
-
 msgid "Without it, RetroDS keeps them in its own folder, and Android deletes that folder, save states included, when RetroDS is uninstalled."
 msgstr "Sin él, RetroDS los guarda en su propia carpeta, y Android borra esa carpeta, estados incluidos, al desinstalar RetroDS."
 
@@ -3934,9 +2947,6 @@ msgstr "Descargando el controlador gráfico..."
 
 msgid "Graphics driver"
 msgstr "Controlador gráfico"
-
-msgid "How sharp RetroDX draws the game: 1x is the Xbox's own resolution. Higher is sharper and works the device harder. You can change it later in RetroDX's settings."
-msgstr "Con qué nitidez dibuja RetroDX el juego: 1x es la resolución propia de Xbox. Más alto es más nítido y exige más al dispositivo. Puedes cambiarlo luego en los ajustes de RetroDX."
 
 msgid "Install"
 msgstr "Instalar"
@@ -4063,9 +3073,6 @@ msgstr "No instalado."
 
 msgid "Not set up yet"
 msgstr "Aún no configurado"
-
-msgid "Resolution and Graphics driver: Left and Right to choose; it's sent to RetroDX a moment later."
-msgstr "Resolución y Controlador gráfico: Izquierda y Derecha para elegir; se envía a RetroDX un momento después."
 
 msgid "RetroDX"
 msgstr "RetroDX"
@@ -4433,3 +3440,642 @@ msgid "%d game, plays in RetroDX"
 msgid_plural "%d games, play in RetroDX"
 msgstr[0] "%d juego, se juega en RetroDX"
 msgstr[1] "%d juegos, se juegan en RetroDX"
+
+msgid "%d game"
+msgid_plural "%d games"
+msgstr[0] "%d juego"
+msgstr[1] "%d juegos"
+
+msgid "%d games' cards to copy. What a sync replaces is kept: the newest 5 of each card."
+msgstr "Tarjetas de %d juegos por copiar. Lo que una sincronización reemplaza se conserva: las 5 más nuevas de cada tarjeta."
+
+msgid "%d saves"
+msgstr "%d partidas"
+
+msgid "%d saves, the newest %s"
+msgstr "%d partidas, última: %s"
+
+msgid "%s   %d blocks"
+msgstr "%s   %d bloques"
+
+msgid "%s   1 block"
+msgstr "%s   1 bloque"
+
+msgid "%s (%d of %d)"
+msgstr "%s (%d de %d)"
+
+msgid "%s couldn't be copied to the Duo, so it's still on the VMU Pro."
+msgstr "No se pudo copiar %s al Duo, así que sigue en el VMU Pro."
+
+msgid "%s couldn't be copied to the VMU Pro, so it's still on the Duo."
+msgstr "No se pudo copiar %s al VMU Pro, así que sigue en el Duo."
+
+msgid "%s's card"
+msgstr "Tarjeta del %s"
+
+msgid "1 game needs your choice: Sync asks."
+msgstr "1 juego necesita que elijas: Sincronizar pregunta."
+
+msgid "1 game's card to copy. What a sync replaces is kept: the newest 5 of each card."
+msgstr "Tarjeta de 1 juego por copiar. Lo que una sincronización reemplaza se conserva: las 5 más nuevas de cada tarjeta."
+
+msgid "1 save, %s"
+msgstr "1 partida, %s"
+
+msgid "1280 x 960"
+msgstr "1280 x 960"
+
+msgid "1440 x 1080"
+msgstr "1440 x 1080"
+
+msgid "16x"
+msgstr "16x"
+
+msgid "1920 x 1440"
+msgstr "1920 x 1440"
+
+msgid "1x, the real VMU's size"
+msgstr "1x, el tamaño de la VMU real"
+
+msgid "640 x 480, the console's"
+msgstr "640 x 480, la de la consola"
+
+msgid "8x"
+msgstr "8x"
+
+msgid "960 x 720"
+msgstr "960 x 720"
+
+msgid "="
+msgstr "="
+
+msgid "?"
+msgstr "?"
+
+msgid "A card couldn't be written."
+msgstr "No se pudo escribir una tarjeta."
+
+msgid "A copy is kept here before a card is replaced, and before a save state brings an older one back."
+msgstr "Aquí se guarda una copia antes de reemplazar una tarjeta, y antes de que un estado guardado traiga de vuelta una más antigua."
+
+msgid "Address"
+msgstr "Dirección"
+
+msgid "Address saved."
+msgstr "Dirección guardada."
+
+msgid "All ten slots are taken: %d state of a later disc stays under its own name"
+msgid_plural "All ten slots are taken: %d states of a later disc stay under their own name"
+msgstr[0] "Las diez ranuras están ocupadas: %d estado de un disco posterior conserva su propio nombre"
+msgstr[1] "Las diez ranuras están ocupadas: %d estados de un disco posterior conservan su propio nombre"
+
+msgid "Anisotropic filtering"
+msgstr "Filtro anisotrópico"
+
+msgid "Back to where you were before the disc change"
+msgstr "De vuelta a donde estabas antes del cambio de disco"
+
+msgid "Backups"
+msgstr "Copias"
+
+msgid "Basic scanlines"
+msgstr "Líneas de barrido básicas"
+
+msgid "Basic scanlines: a pattern over both screens. CRT: both screens drawn as an old television's."
+msgstr "Líneas de barrido básicas: un patrón sobre las dos pantallas. CRT: las dos pantallas como las de un televisor antiguo."
+
+msgid "Both changed since the last sync. Which card should both have?"
+msgstr "Las dos cambiaron desde la última sincronización. ¿Qué tarjeta deben tener ambos?"
+
+msgid "Both have saves, and they haven't been synced before. Which card should both have?"
+msgstr "Los dos tienen partidas y nunca se han sincronizado. ¿Qué tarjeta deben tener ambos?"
+
+msgid "Both sides are the same"
+msgstr "Los dos lados son iguales"
+
+msgid "Both sides changed: choose"
+msgstr "Cambiaron los dos lados: elige"
+
+msgid "Bring it back"
+msgstr "Traerlas de vuelta"
+
+msgid "Cable"
+msgstr "Cable"
+
+msgid "Change disc"
+msgstr "Cambiar disco"
+
+msgid "Choose VMU card"
+msgstr "Elegir tarjeta VMU"
+
+msgid "Connected to the VMU Pro at %s"
+msgstr "Conectado al VMU Pro en %s"
+
+msgid "Connecting to the VMU Pro at %s..."
+msgstr "Conectando al VMU Pro en %s..."
+
+msgid "Console"
+msgstr "Consola"
+
+msgid "Controller window"
+msgstr "Ventana del mando"
+
+msgid "Copied %s to the Duo, but it couldn't be deleted from the VMU Pro: it's on both."
+msgstr "%s se copió al Duo, pero no se pudo borrar del VMU Pro: está en los dos."
+
+msgid "Copied %s to the VMU Pro, but it couldn't be deleted from the Duo: it's on both."
+msgstr "%s se copió al VMU Pro, pero no se pudo borrar del Duo: está en los dos."
+
+msgid "Copied %s."
+msgstr "%s: copiado."
+
+msgid "Copied to the Duo: %d cards."
+msgstr "Copiadas al Duo: %d tarjetas."
+
+msgid "Copied to the Duo: 1 card."
+msgstr "Copiada al Duo: 1 tarjeta."
+
+msgid "Copy to Disc %d's card"
+msgstr "Copiar a la tarjeta del Disco %d"
+
+msgid "Copy to the Duo"
+msgstr "Copiar al Duo"
+
+msgid "Copy to the Duo (your choice)"
+msgstr "Copiar al Duo (tu elección)"
+
+msgid "Copy to the VMU Pro"
+msgstr "Copiar al VMU Pro"
+
+msgid "Copy to the VMU Pro (your choice)"
+msgstr "Copiar al VMU Pro (tu elección)"
+
+msgid "Couldn't open the box for the address."
+msgstr "No se pudo abrir el cuadro para la dirección."
+
+msgid "Couldn't start talking to the VMU Pro."
+msgstr "No se pudo iniciar la comunicación con el VMU Pro."
+
+msgid "CRT gdv-mini"
+msgstr "CRT gdv-mini"
+
+msgid "CRT pi"
+msgstr "CRT pi"
+
+msgid "CRT shaders work best in medium performance mode or higher. Not tested on the Duo Lite or Pocket DS: use Basic scanlines there."
+msgstr "Los shaders CRT van mejor con el modo de rendimiento medio o superior. Sin probar en Duo Lite ni Pocket DS: usa ahí Líneas de barrido básicas."
+
+msgid "CRT zfast"
+msgstr "CRT zfast"
+
+msgid "Delete %s from the Duo's card?"
+msgstr "¿Borrar %s de la tarjeta del Duo?"
+
+msgid "Delete %s from the VMU Pro's card?"
+msgstr "¿Borrar %s de la tarjeta del VMU Pro?"
+
+msgid "Delete on the Duo"
+msgstr "Borrar en el Duo"
+
+msgid "Delete on the VMU Pro"
+msgstr "Borrar en el VMU Pro"
+
+msgid "Deleted %s. It's kept in the backups."
+msgstr "%s: borrado. Se conserva en las copias."
+
+msgid "Deleted on the Duo: choose"
+msgstr "Borradas en el Duo: elige"
+
+msgid "Deleted on the VMU Pro: choose"
+msgstr "Borradas en el VMU Pro: elige"
+
+msgid "Disc %d"
+msgstr "Disco %d"
+
+msgid "Disc %d couldn't be read"
+msgstr "No se pudo leer el Disco %d"
+
+msgid "Disc %d is in"
+msgstr "El Disco %d está puesto"
+
+msgid "Disc and cartridge art"
+msgstr "Arte de discos y cartuchos"
+
+msgid "Disc or cartridge"
+msgstr "Disco o cartucho"
+
+msgid "Duo files are newer"
+msgstr "Los archivos del Duo son más nuevos"
+
+msgid "Europe"
+msgstr "Europa"
+
+msgid "Every Dreamcast game, with its VMU's screen on the second screen as the game draws it, in a Dreamcast controller's window. Each game's settings have the picture's resolution, widescreen and the VMU's size. A game on more than one disc is one game: when it asks for the next disc, Change disc is in the pause menu."
+msgstr "Todos los juegos de Dreamcast, con la pantalla de su VMU en la segunda pantalla tal como la dibuja el juego, en la ventana de un mando de Dreamcast. En los ajustes de cada juego están la resolución de imagen, la pantalla panorámica y el tamaño de la VMU. Un juego en más de un disco es un solo juego: cuando pide el disco siguiente, Cambiar disco está en el menú de pausa."
+
+msgid "Find"
+msgstr "Buscar"
+
+msgid "Find VMU Pro"
+msgstr "Buscar VMU Pro"
+
+msgid "Found on Wi-Fi"
+msgstr "Por Wi-Fi"
+
+msgid "How finely the game's 3D is drawn. Higher is sharper and more work for the device."
+msgstr "Con qué detalle se dibuja el 3D del juego. Más alto es más nítido y más trabajo para el dispositivo."
+
+msgid "How large the VMU's screen is on the second screen."
+msgstr "El tamaño de la pantalla de la VMU en la segunda pantalla."
+
+msgid "In the backup"
+msgstr "En la copia"
+
+msgid "in use"
+msgstr "en uso"
+
+msgid "It's kept in the backups."
+msgstr "Se conserva en las copias."
+
+msgid "Its address on your Wi-Fi, as the VMU Pro's Wi-Fi settings show it. Empty: found on the Wi-Fi each time."
+msgstr "Su dirección en tu Wi-Fi, como la muestran los ajustes de Wi-Fi del VMU Pro. Vacía: se busca en la Wi-Fi cada vez."
+
+msgid "Its address on your Wi-Fi, as the VMU Pro's Wi-Fi settings show it. Leave it empty to find it each time."
+msgstr "Su dirección en tu Wi-Fi, como la muestran los ajustes de Wi-Fi del VMU Pro. Déjala vacía para buscarlo cada vez."
+
+msgid "Its saves were deleted on the Duo since the last sync. Delete them on the VMU Pro too, or bring the VMU Pro's back to the Duo?"
+msgstr "Sus partidas se borraron en el Duo desde la última sincronización. ¿Borrarlas también en el VMU Pro, o traer las del VMU Pro de vuelta al Duo?"
+
+msgid "Its saves were deleted on the VMU Pro since the last sync. Delete them on the Duo too, or send the Duo's back to the VMU Pro?"
+msgstr "Sus partidas se borraron en el VMU Pro desde la última sincronización. ¿Borrarlas también en el Duo, o devolver las del Duo al VMU Pro?"
+
+msgid "Japan"
+msgstr "Japón"
+
+msgid "Keep the Duo's"
+msgstr "Conservar la del Duo"
+
+msgid "Keep the VMU Pro's"
+msgstr "Conservar la del VMU Pro"
+
+msgid "Kept before a backup was put back"
+msgstr "Guardada antes de restaurar una copia"
+
+msgid "Kept before a save state was loaded"
+msgstr "Guardada antes de cargar un estado"
+
+msgid "Kept before a save was copied here"
+msgstr "Guardada antes de copiar aquí una partida"
+
+msgid "Kept before a save was deleted or moved"
+msgstr "Guardada antes de borrar o mover una partida"
+
+msgid "Kept before a sync"
+msgstr "Guardada antes de una sincronización"
+
+msgid "Kept before the card changed"
+msgstr "Guardada antes de que cambiara la tarjeta"
+
+msgid "Largest"
+msgstr "El mayor"
+
+msgid "Later: Settings > Integrations."
+msgstr "Más tarde: Ajustes > Integraciones."
+
+msgid "Left out of this sync"
+msgstr "Fuera de esta sincronización"
+
+msgid "Looking for the VMU Pro on this Wi-Fi network..."
+msgstr "Buscando el VMU Pro en esta red Wi-Fi..."
+
+msgid "Looking for the VMU Pro..."
+msgstr "Buscando el VMU Pro..."
+
+msgid "Move to the Duo"
+msgstr "Mover al Duo"
+
+msgid "Move to the VMU Pro"
+msgstr "Mover al VMU Pro"
+
+msgid "Moved %s."
+msgstr "%s: movido."
+
+msgid "Newer than the Duo's"
+msgstr "Más nueva que la del Duo"
+
+msgid "Newer than the VMU Pro's"
+msgstr "Más nueva que la del VMU Pro"
+
+msgid "No backups yet"
+msgstr "Aún no hay copias"
+
+msgid "No card"
+msgstr "Sin tarjeta"
+
+msgid "No card yet"
+msgstr "Aún no hay tarjeta"
+
+msgid "No date"
+msgstr "Sin fecha"
+
+msgid "No Dreamcast games in the list."
+msgstr "No hay juegos de Dreamcast en la lista."
+
+msgid "No saves"
+msgstr "Sin partidas"
+
+msgid "No saves on either side"
+msgstr "Sin partidas en ningún lado"
+
+msgid "No VMU Pro found. Open RetroDS Sync on it, on the same Wi-Fi, or type its address in Settings > Integrations."
+msgstr "No se encontró ningún VMU Pro. Abre RetroDS Sync en él, en la misma Wi-Fi, o escribe su dirección en Ajustes > Integraciones."
+
+msgid "Not a VMU card"
+msgstr "No es una tarjeta VMU"
+
+msgid "Not a VMU card: left as it is"
+msgstr "No es una tarjeta VMU: se deja como está"
+
+msgid "Not all written to the VMU Pro: %s"
+msgstr "No se escribió todo en el VMU Pro: %s"
+
+msgid "Not connected"
+msgstr "Sin conexión"
+
+msgid "Not connected to the VMU Pro."
+msgstr "Sin conexión con el VMU Pro."
+
+msgid "Not enough free blocks on that card."
+msgstr "No hay suficientes bloques libres en esa tarjeta."
+
+msgid "not used"
+msgstr "sin usar"
+
+msgid "Nothing to copy."
+msgstr "Nada que copiar."
+
+msgid "On the Duo"
+msgstr "En el Duo"
+
+msgid "On the VMU Pro"
+msgstr "En el VMU Pro"
+
+msgid "On the VMU Pro, card %d"
+msgstr "En el VMU Pro, tarjeta %d"
+
+msgid "On the VMU Pro: open RetroDS Sync, on the same Wi-Fi as this device. RetroDS finds it, or uses the address typed here."
+msgstr "En el VMU Pro: abre RetroDS Sync, en la misma Wi-Fi que este dispositivo. RetroDS lo encuentra, o usa la dirección escrita aquí."
+
+msgid "Only Disc %d here"
+msgstr "Aquí solo está el Disco %d"
+
+msgid "Only for Basic scanlines"
+msgstr "Solo para Líneas de barrido básicas"
+
+msgid "Only the Duo has saves"
+msgstr "Solo el Duo tiene partidas"
+
+msgid "Only the VMU Pro has saves"
+msgstr "Solo el VMU Pro tiene partidas"
+
+msgid "Only when the game asks: at any other time it restarts"
+msgstr "Solo cuando el juego lo pida: en otro momento se reinicia"
+
+msgid "Options"
+msgstr "Opciones"
+
+msgid "Picture resolution"
+msgstr "Resolución de imagen"
+
+msgid "Put back"
+msgstr "Restaurar"
+
+msgid "Put back the whole card, or A on one of its saves to copy only that."
+msgstr "Restaura la tarjeta entera, o pulsa A en una de sus partidas para copiar solo esa."
+
+msgid "Put back. The card it replaced is in the backups."
+msgstr "Restaurada. La tarjeta reemplazada está en las copias."
+
+msgid "Put in Disc %d?"
+msgstr "¿Poner el Disco %d?"
+
+msgid "Put the card of %s back, with its %d save? The whole card is replaced."
+msgid_plural "Put the card of %s back, with its %d saves? The whole card is replaced."
+msgstr[0] "¿Restaurar la tarjeta (%s), con su %d partida? Se reemplaza la tarjeta entera."
+msgstr[1] "¿Restaurar la tarjeta (%s), con sus %d partidas? Se reemplaza la tarjeta entera."
+
+msgid "Puts the whole card back. The card it replaces is kept in the backups."
+msgstr "Restaura la tarjeta entera. La que reemplaza se conserva en las copias."
+
+msgid "Random"
+msgstr "Al azar"
+
+msgid "Reading the VMU Pro's cards: %s"
+msgstr "Leyendo las tarjetas del VMU Pro: %s"
+
+msgid "Reading..."
+msgstr "Leyendo..."
+
+msgid "Region"
+msgstr "Región"
+
+msgid "Replace"
+msgstr "Reemplazar"
+
+msgid "Saved with Disc %d, which isn't in the Dreamcast games folder"
+msgstr "Guardado con el Disco %d, que no está en la carpeta de juegos de Dreamcast"
+
+msgid "Send it back"
+msgstr "Devolverlas"
+
+msgid "Shader on/off"
+msgstr "Activar/desactivar shader"
+
+msgid "Shader: Basic scanlines"
+msgstr "Shader: líneas de barrido básicas"
+
+msgid "Shader: CRT gdv-mini"
+msgstr "Shader: CRT gdv-mini"
+
+msgid "Shader: CRT pi"
+msgstr "Shader: CRT pi"
+
+msgid "Shader: CRT zfast"
+msgstr "Shader: CRT zfast"
+
+msgid "Sharper ground and walls seen at a slant. From the game's next start."
+msgstr "Suelos y paredes más nítidos vistos en ángulo. Desde el próximo inicio del juego."
+
+msgid "Some games need your choice: Sync asks."
+msgstr "Algunos juegos necesitan que elijas: Sincronizar pregunta."
+
+msgid "SteamGridDB gives each game a picture, a logo and art for the game list. It needs your own key, free: sign in at steamgriddb.com, then your profile > Preferences > API. LaunchBox has the printed disc or cartridge label of each game, for its start animation: no key needed."
+msgstr "SteamGridDB da a cada juego una imagen, un logotipo y arte para la lista de juegos. Necesita tu propia clave, gratuita: inicia sesión en steamgriddb.com y luego tu perfil > Preferences > API. LaunchBox tiene la etiqueta impresa del disco o cartucho de cada juego, para su animación de inicio: no hace falta clave."
+
+msgid "Sync"
+msgstr "Sincronizar"
+
+msgid "Sync copies each game's card the way shown between its grids."
+msgstr "Sincronizar copia la tarjeta de cada juego en el sentido que se muestra entre sus cuadrículas."
+
+msgid "That card can't be changed."
+msgstr "Esa tarjeta no se puede cambiar."
+
+msgid "That card has a save of the same name already."
+msgstr "Esa tarjeta ya tiene una partida con el mismo nombre."
+
+msgid "That card has a VMU game already."
+msgstr "Esa tarjeta ya tiene un juego de VMU."
+
+msgid "That card has no room for another file."
+msgstr "Esa tarjeta no tiene sitio para otro archivo."
+
+msgid "That card is the same as this backup."
+msgstr "Esa tarjeta es igual que esta copia."
+
+msgid "That isn't an address: four numbers with dots between, as 192.168.0.53."
+msgstr "Eso no es una dirección: cuatro números separados por puntos, como 192.168.0.53."
+
+msgid "That save can't be deleted here."
+msgstr "Esa partida no se puede borrar aquí."
+
+msgid "The address couldn't be saved."
+msgstr "No se pudo guardar la dirección."
+
+msgid "The card as it is now is kept in the backups."
+msgstr "La tarjeta como está ahora se conserva en las copias."
+
+msgid "The card couldn't be backed up, so it wasn't replaced."
+msgstr "No se pudo hacer una copia de la tarjeta, así que no se reemplazó."
+
+msgid "The card replaced is kept in the backups."
+msgstr "La tarjeta reemplazada se conserva en las copias."
+
+msgid "The console's region, for a disc from another one. From the game's next start."
+msgstr "La región de la consola, para un disco de otra. Desde el próximo inicio del juego."
+
+msgid "The Duo's card couldn't be written."
+msgstr "No se pudo escribir la tarjeta del Duo."
+
+msgid "The Duo's card has %s already. Replace it with the backup's?"
+msgstr "La tarjeta del Duo ya tiene %s. ¿Reemplazarlo por el de la copia?"
+
+msgid "The Duo's cards can be sorted without the VMU Pro."
+msgstr "Las tarjetas del Duo se pueden ordenar sin el VMU Pro."
+
+msgid "The game drawn 16:9. Not every game takes it well. From the game's next start."
+msgstr "El juego dibujado en 16:9. No a todos los juegos les sienta bien. Desde el próximo inicio del juego."
+
+msgid "The game makes its card the first time it saves."
+msgstr "El juego crea su tarjeta la primera vez que guarda."
+
+msgid "The game uses Disc %d's card now. The other one is unchanged."
+msgstr "El juego usa ahora la tarjeta del Disco %d. La otra no cambia."
+
+msgid "The menus' color for what's selected. Automatic: each console's own."
+msgstr "El color de los menús para lo seleccionado. Automático: el propio de cada consola."
+
+msgid "The other card stays where it is, unchanged. VMU Manager shows both, to copy saves across or to use the other one."
+msgstr "La otra tarjeta se queda donde está, sin cambios. VMU Manager muestra las dos, para copiar partidas de una a otra o usar la otra."
+
+msgid "The printed disc or cartridge label of each of your games, for its start animation, from the LaunchBox Games Database, and the consoles' logos, from Wikimedia Commons. Each is downloaded once and kept."
+msgstr "La etiqueta impresa del disco o cartucho de cada uno de tus juegos, para su animación de inicio, de LaunchBox Games Database, y los logotipos de las consolas, de Wikimedia Commons. Cada uno se descarga una vez y se conserva."
+
+msgid "The two sides differ: choose"
+msgstr "Los dos lados son distintos: elige"
+
+msgid "The VMU card from before is kept in VMU Manager, Backups."
+msgstr "La tarjeta VMU de antes está en VMU Manager, Copias."
+
+msgid "The VMU in its window in the controller. Off: the VMU's screen alone, on black."
+msgstr "La VMU en su ventana en el mando. No: solo la pantalla de la VMU, sobre negro."
+
+msgid "The VMU Pro is still taking the last cards copied to it..."
+msgstr "El VMU Pro aún está recibiendo las últimas tarjetas copiadas..."
+
+msgid "The VMU Pro stopped answering."
+msgstr "El VMU Pro dejó de responder."
+
+msgid "The VMU Pro will be found on the Wi-Fi."
+msgstr "El VMU Pro se buscará en la Wi-Fi."
+
+msgid "The VMU Pro's card has %s already. Replace it with the backup's?"
+msgstr "La tarjeta del VMU Pro ya tiene %s. ¿Reemplazarlo por el de la copia?"
+
+msgid "The VMU Pro's card, kept before it changed"
+msgstr "La tarjeta del VMU Pro, guardada antes de que cambiara"
+
+msgid "This save is copy-protected: the Dreamcast doesn't copy it either."
+msgstr "Esta partida está protegida contra copia: la Dreamcast tampoco la copia."
+
+msgid "Two cards: choose which one it uses"
+msgstr "Dos tarjetas: elige cuál usa"
+
+msgid "Two of its discs have a card: A on a save, then Use this card, for the one the game should use."
+msgstr "Dos de sus discos tienen tarjeta: A en una partida y luego Usar esta tarjeta, para la que deba usar el juego."
+
+msgid "Two of its discs have a VMU card with saves. A game uses one card for all its discs, as on the console. Which one should it use?"
+msgstr "Dos de sus discos tienen una tarjeta VMU con partidas. Un juego usa una sola tarjeta para todos sus discos, como en la consola. ¿Cuál debe usar?"
+
+msgid "Type its address, then Enter (Esc: cancel):"
+msgstr "Escribe su dirección y luego Enter (Esc: cancelar):"
+
+msgid "Undo disc change"
+msgstr "Deshacer cambio de disco"
+
+msgid "USA"
+msgstr "EE. UU."
+
+msgid "Use this card"
+msgstr "Usar esta tarjeta"
+
+msgid "VGA"
+msgstr "VGA"
+
+msgid "VMU card"
+msgstr "Tarjeta VMU"
+
+msgid "VMU Manager"
+msgstr "VMU Manager"
+
+msgid "VMU Pro"
+msgstr "VMU Pro"
+
+msgid "VMU Pro address"
+msgstr "Dirección"
+
+msgid "VMU Pro files are newer"
+msgstr "Los archivos del VMU Pro son más nuevos"
+
+msgid "VMU size"
+msgstr "Tamaño de la VMU"
+
+msgid "What the game is told is plugged in. VGA is sharper in most games; a few refuse it. From the game's next start."
+msgstr "Lo que se le dice al juego que está conectado. VGA es más nítido en la mayoría de los juegos; unos pocos lo rechazan. Desde el próximo inicio del juego."
+
+msgid "What you see when a game starts and closes. Console: its disc or cartridge goes into its console. Wipe: a band of color. Random: Console, or Disc or cartridge."
+msgstr "Lo que ves cuando un juego se inicia y se cierra. Consola: su disco o cartucho entra en su consola. Barrido: una banda de color. Al azar: Consola, o Disco o cartucho."
+
+msgid "Which screen the game is on. Dreamcast games have their own choice: the top screen until you change it."
+msgstr "En qué pantalla está el juego. Los juegos de Dreamcast tienen su propia opción: la pantalla superior hasta que la cambies."
+
+msgid "Widescreen"
+msgstr "Pantalla panorámica"
+
+msgid "Wipe"
+msgstr "Barrido"
+
+msgid "Working..."
+msgstr "Un momento..."
+
+msgid "Writing to the VMU Pro: %s"
+msgstr "Escribiendo en el VMU Pro: %s"
+
+msgid "Written to the VMU Pro: %d cards."
+msgstr "Escritas en el VMU Pro: %d tarjetas."
+
+msgid "Written to the VMU Pro: 1 card."
+msgstr "Escrita en el VMU Pro: 1 tarjeta."
+
+msgid "Your Dreamcast games' VMU cards on this device and on an 8BitMods VMU Pro, side by side: copy saves between them, sync each game's card, and put a backup back."
+msgstr "Las tarjetas VMU de tus juegos de Dreamcast en este dispositivo y en un VMU Pro de 8BitMods, lado a lado: copia partidas entre ellas, sincroniza la tarjeta de cada juego y restaura una copia."

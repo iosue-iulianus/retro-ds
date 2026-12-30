@@ -322,7 +322,9 @@ step "translations (as CI's i18n check)"
 if python3 tools/i18n.py test > "$log/i18n.log" 2>&1 && python3 tools/i18n.py all >> "$log/i18n.log" 2>&1 &&
    git diff --exit-code --quiet -- assets/i18n/retrods.pot src/i18n_data.c src/i18n_data.h &&
    make -j"$jobs" test-i18n >> "$log/i18n.log" 2>&1; then
-  parts+=("i18n passed"); echo "passed"
+  # (a text with no translation reads in English: said, not a failure, #251)
+  tm=$(sed -n 's/^translations missing: //p' "$log/i18n.log" | tail -n 1)
+  parts+=("i18n passed (translations missing: ${tm:-?})"); echo "passed (translations missing: ${tm:-?})"
 else
   failed+=("i18n ($log/i18n.log; tools/i18n.py all and commit what it changes)"); parts+=("i18n FAILED")
   tail -n 10 "$log/i18n.log"; git diff --stat -- assets/i18n/retrods.pot src/i18n_data.c src/i18n_data.h

@@ -33,9 +33,11 @@ docs/media/yi-level.webp
 docs/media/yi-map.webp
 docs/media/zelda-title-sword.webp
 
-# big files of the project's own: the fonts and their embedded copy
+# big files of the project's own: the fonts and their embedded copy, and the
+# nine languages' tables (tools/i18n.py makes them from assets/i18n: over 2 MB since #251)
 assets/fonts/*.ttf
 src/fonts_data.c
+src/i18n_data.c
 
 # RetroDS Sync's icon on the VMU Pro (#175): RetroDS's own logo with SYNC, made by tools/vmupro-link/make_icon.py
 tools/vmupro-link/icon-sync.bmp

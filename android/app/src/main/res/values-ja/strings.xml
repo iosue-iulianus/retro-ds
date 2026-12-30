@@ -3,6 +3,8 @@
 <resources>
     <string name="files_title">すべてのファイルへのアクセスを許可</string>
     <string name="files_why">RetroDS はROMフォルダからゲームを読み込み、セーブステート、BIOS、チート、ゲームのロゴを、ストレージ内の「RetroDS」フォルダに保存します (スクリーンショットとクリップは Pictures/RetroDS に)。Androidではこの権限を「すべてのファイルへのアクセス」と呼びます。\n\n次の画面でRetroDSに対してオンにして、戻ってきてください。</string>
+    <string name="files_lost">許可しない場合、これらは RetroDS 専用のフォルダに残り、RetroDS をアンインストールすると、Android がセーブステートも含めてそのフォルダを削除します。</string>
+    <string name="files_lost_short">セーブステートは RetroDS 専用のフォルダにあり、RetroDS をアンインストールすると削除されます。残しておくには、Android の設定で RetroDS にすべてのファイルへのアクセスを許可してください。</string>
     <string name="files_open">続ける</string>
     <string name="files_not_now">今はしない</string>
     <string name="need_files">RetroDS がROMフォルダを読み込むには「すべてのファイルへのアクセス」が必要です。オンにして、戻ってきてください。</string>
