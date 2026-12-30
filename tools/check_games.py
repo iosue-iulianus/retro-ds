@@ -59,7 +59,7 @@ def run_one(name, a, out):
         return
     game, fn = CHECKS[name]
     if game == "ra":
-        roms = [(t, os.path.abspath(r)) for t, r in (("alttp", a.alttp), ("sm", a.sm), ("smw", a.smw), ("sotn", a.sotn)) if r]
+        roms = [(t, os.path.abspath(r)) for t, r in (("alttp", a.alttp), ("sm", a.sm), ("smw", a.smw), ("sotn", a.sotn), ("dc", a.dc)) if r]
         try:
             fn(roms, a.data, os.path.join(out, name))
         except Exception as ex:

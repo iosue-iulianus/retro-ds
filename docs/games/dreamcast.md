@@ -6,7 +6,7 @@
 | Game code | The product number in the disc's IP.BIN (the first sector of its data track, from the `.gdi`'s track file or the `.chd`: `src/disc.c`), `-2` and on for a disc after the first |
 | Core | Flycast, at `scripts/build-cores.sh`'s pinned commit, with `scripts/cores/flycast-vmu.patch` (`retrods_vmu_screen`: the VMU's screen as the game writes it, read only) and `flycast-close.patch` (#209: it frees the memory it kept after a game closed). It draws with the graphics chip, in a context of its own (`src/emu_gl.c`) |
 | Module | `dcModule`, the row at the end of `src/game_dc.c`, in `src/modules.c`'s table: the Dreamcast's default, every Dreamcast game's (a game with a second screen of its own would be a row beside it, inheriting the rest) |
-| Code | `src/game_dc.c` (the second screen), `src/discset.c` (games on more than one disc), `src/emu.c` and `src/emu_gl.c` (the core and its context) |
+| Code | `src/game_dc.c` (the second screen), `src/discset.c` (games on more than one disc), `src/emu.c` and `src/emu_gl.c` (the core and its context), `src/ra_game.c` (its hash and memory for RetroAchievements) |
 | Tests | `scripts/check-games.sh dc` (`tests/regress/dc.json`, each case naming the rules it checks; the state in `test-data/dreamcast/`), among them a fresh boot |
 | Status | Merged (#171), for RetroDS 2.1, not a beta (#265); not released yet |
 
@@ -63,6 +63,12 @@ Every Dreamcast game gets the same second screen: the console really had one, th
 **DC-22. Resident Evil 2 says its name as it starts** (#263), in its own voice, read from the player's disc: "Resident Evil 2", 4.2 seconds, on the US release (`COMMON/SOUND/CORE/CORE17.SAP`, the same on both discs; `CORE16.SAP` beside it says "Biohazard 2"). It begins as the disc is chosen and the start waits for it, about a third of a second with the console, so its last words fall in the wipe and it's over as the game appears. Disc or cartridge waits for it too, the disc spinning about a second and a half longer; Wipe, which is 1 second, has no voice (#273). A button pressed while the start waits stops it. With Game start animation Off there's no voice, and a disc without one starts as any game. At the game's own volume. Nothing of the disc is kept.
 
 **An exception, the owner's wish, for this game only** (Dec 28, 2026; `wiki/Philosophy.md`, 9): the game has no such screen, as the console's player chose by picking up a disc. The discs are the real ones and the voice is the game's; both are gone before it begins.
+
+## RetroAchievements (#298)
+
+**DC-26. Achievements, as on the other systems.** Signed in, a Dreamcast game has its RetroAchievements: casual only, the same banners, the same page, and what was under way kept with a save state. A `.gdi` and the `.chd` made from it are the same game there. RetroAchievements knows a disc by its header and the program it starts (`ra_game_hash`; rcheevos' `rc_hash_dreamcast`), so a changed disc (a fan translation) has achievements only where RetroAchievements lists it. A game it doesn't know says so ("Unknown version of this game"), and so does one whose file can't be read. The achievements read the console's 16 MB of memory (`ra_game_read`); nothing is written.
+
+**DC-27. Achievements over a disc change.** A game on more than one disc is known by its first disc that's there, whichever is in the drive, so its achievements go on over Change disc, over a state that puts another disc in, and at a start on a later disc. RetroAchievements is told which disc is in at each. Resident Evil 2's two discs, each a game of its own (DC-19), are each known by their own.
 
 ## VMU cards and the VMU Pro (#175)
 

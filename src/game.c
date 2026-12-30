@@ -1507,6 +1507,7 @@ static bool disc_put(int disc, int frames) {
 	discIn = disc;
 	emu.romCrc = emu.fileCrc = discset_crc(discSet, disc); /* (what a state saved now says it was saved with) */
 	discset_set_in(cfg, discSet, disc);
+	ra_disc_in(discSet->path[disc - 1]);
 	return true;
 }
 
@@ -4203,6 +4204,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 		ra_game_patched(); /* (RetroAchievements doesn't allow patched games) */
 	} else {
 		ra_game_start(&emu, rom);
+		if (discSet && strcmp(rom, discStart)) ra_disc_in(discStart);
 	}
 	wipe_pump();
 	cheats_load(&cheats, cfg, rom, emu.gameCode, gp.cheats);

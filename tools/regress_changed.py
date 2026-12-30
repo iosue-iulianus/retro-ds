@@ -102,7 +102,8 @@ SHORT_CASES = ["ff6-touch-outside-battle",    # touches reach a game's second sc
 # matches no case.
 TOOLS = {
     "tools/update_mock.py": ["app-update-*"],                    # checks_app.py's updver
-    "tools/dc_disc.py": ["app-list-discs-*", "app-sgdb-no-answer", "dc-set-*", "dc-re2*"],   # look.py's fill_discs
+    "tools/dc_disc.py": ["app-list-discs-*", "app-sgdb-no-answer", "dc-set-*", "dc-re2*", "ra-disc*", "ra-hash"],   # look.py's fill_discs, checks_ra.py
+    "tools/ra_hash_ref.c": ["ra-hash"],                          # checks_ra.py's rahash
     "tools/list_games.py": ["app-tabs-*", "app-consoles-*"],   # look.py's list_games
     "tools/gamepic_check.c": ["app-disc-pictures"], "tools/con3d_check.c": ["app-console-start", "app-console-xbox-start"],
     "tools/make_launchbox.py": ["app-disc-pictures"], "tools/make_consoles.py": ["app-console-*", "app-blow*"], "assets/launchbox.table": ["app-disc-pictures"], 
@@ -111,7 +112,7 @@ TOOLS = {
     "tools/vmupro_mock.py": ["dc-vmu-network"],                 # checks_app.py's vmupronet
     "tools/xbox_disc.py": ["app-setup-xbox", "app-retrodx-*"],   # look.py's {xbox} folder
     "tools/test_rom.py": ["app-unknown-snes-*", "alttp-patched-no-logo"],   # look.py's made-up ROM, logo and patch
-    "tools/ra_mock.py": ["ff6-ra-version"],                      # checks_ff6.py's raversion (the theme check too: UI)
+    "tools/ra_mock.py": ["ff6-ra-version", "ra-disc*"],          # checks_ff6.py's raversion, checks_ra.py's radisc (the theme check too: UI)
     "tools/theme_check.py": ["app-update-*"],                    # its stand-in update server (regress.py's "mock"; the theme check itself: UI)
     "tools/replay.py": ["app-bug-report-pause-menu"],            # regress.py's "replay": the report made a case
 }

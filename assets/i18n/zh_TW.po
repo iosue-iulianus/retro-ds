@@ -337,6 +337,9 @@ msgstr "未安裝"
 msgid "Puts RetroDS first among ES-DE's emulators for Super Nintendo and PlayStation games. ES-DE's other emulators stay."
 msgstr "讓 RetroDS 成為 ES-DE 中超級任天堂和 PlayStation 遊戲的第一個模擬器。ES-DE 的其他模擬器仍會保留。"
 
+msgid "RetroDS couldn't read the game's file"
+msgstr "RetroDS 無法讀取遊戲檔案"
+
 msgid "RetroDS doesn't play %s: it plays Super Nintendo and PlayStation games."
 msgstr "RetroDS 無法執行 %s：它執行超級任天堂和 PlayStation 遊戲。"
 

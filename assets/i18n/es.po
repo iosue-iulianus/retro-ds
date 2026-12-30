@@ -340,6 +340,9 @@ msgstr "No instalado"
 msgid "Puts RetroDS first among ES-DE's emulators for Super Nintendo and PlayStation games. ES-DE's other emulators stay."
 msgstr "Pone a RetroDS primero entre los emuladores de ES-DE para juegos de Super Nintendo y PlayStation. Los demás emuladores de ES-DE se quedan."
 
+msgid "RetroDS couldn't read the game's file"
+msgstr "RetroDS no pudo leer el archivo del juego"
+
 msgid "RetroDS doesn't play %s: it plays Super Nintendo and PlayStation games."
 msgstr "RetroDS no juega %s: juega juegos de Super Nintendo y PlayStation."
 

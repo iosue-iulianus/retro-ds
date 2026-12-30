@@ -454,8 +454,10 @@ its RAM, its stick): they are about the core, not about a second screen.
 - `ra.c`: RetroAchievements (rcheevos' `rc_client`, casual only: sign-in,
   server calls on a worker thread, popups, the list); `ra_game.c` what it
   needs from the game, testable without it: the hash (SNES: the ROM's MD5;
-  PlayStation: the boot program's, `disc_boot_program`) and the memory
-  map (rcheevos' `consoleinfo.c`).
+  PlayStation: the boot program's, `disc_boot_program`; Dreamcast: the
+  disc's header's and its boot program's, `disc_dc_boot_program`) and the
+  memory map (rcheevos' `consoleinfo.c`). Both name each system: one they
+  don't has no hash and no memory.
 - `clip.c`: video clips (issue #28, Android, off by default): each
   screen's picture copied to a texture as `ui.c` draws it, both drawn 30
   or 60 times a second onto the H.264 encoder's surface (a recordable EGL
