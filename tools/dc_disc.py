@@ -210,9 +210,9 @@ def voice(seconds=4.2, rate=22050):
     return file, sides
 
 
-def data_track(i, disc, of, far=None):
+def data_track(i, disc, of, far=None, boot=None):
     """a disc's third track: its header and the program, and the one file the console looks for before it starts it
-    (far: (sector, size) of the voice's file, on a later track, in folders as the real one's)"""
+    (far: (sector, size) of the voice's file, on a later track, in folders as the real one's; boot: that file's, on a later track too)"""
     def rec(name, lba, size, flags):
         r = bytearray(33 + len(name) + (len(name) % 2 == 0))
         r[0], r[25], r[28], r[32] = len(r), flags, 1, len(name)
@@ -227,7 +227,7 @@ def data_track(i, disc, of, far=None):
     table = bytearray(2048)
     table[0:7] = b"\x01CD001\x01"
     table[156:190] = rec(b"\0", first + 18, 2048, 2)
-    files = rec(b"\0", first + 18, 2048, 2) + rec(b"\1", first + 18, 2048, 2) + rec(b"1ST_READ.BIN;1", first + 19, 2048, 0)
+    files = rec(b"\0", first + 18, 2048, 2) + rec(b"\1", first + 18, 2048, 2) + rec(b"1ST_READ.BIN;1", *(boot or (first + 19, 2048)), 0)
     folders = b"\0" * 2048 * 4
     if far:
         parts = VOICE.split("/")
@@ -238,19 +238,22 @@ def data_track(i, disc, of, far=None):
     return b"".join(sector(all_[k:k + 2048]) for k in range(0, len(all_), 2048))
 
 
-def set_disc(folder, name, i, disc, of, form="gdi", says=None):
+def set_disc(folder, name, i, disc, of, form="gdi", says=None, boot_last=False):
     """disc `disc` of `of` of made-up game i (a number, or a product number of its own, "T1205N"), as folder/name.gdi (its tracks named after it, so a set's can share a folder) or .chd;
-    says: a voice's file, on a fifth track after one of sound, as the real disc has it on a later one"""
+    says: a voice's file, on a fifth track after one of sound, as the real disc has it on a later one;
+    boot_last: the file the console starts there instead, as many real discs have it (for its hash, #298: it isn't a program)"""
+    if boot_last:
+        says = bytes(k * 7 & 255 for k in range(5000))   # (not a whole number of sectors)
     os.makedirs(folder, exist_ok=True)
     if form == "chd":
         with tempfile.TemporaryDirectory() as tmp:
-            sheet = set_disc(tmp, name, i, disc, of, says=says)
+            sheet = set_disc(tmp, name, i, disc, of, says=None if boot_last else says, boot_last=boot_last)
             out = os.path.join(folder, name + ".chd")
             subprocess.run(["chdman", "createcd", "-np", "1", "-i", sheet, "-o", out], check=True, capture_output=True)
             return out
     third = len(data_track(i, disc, of)) // 2352
     fourth, fifth = 45000 + third, 45000 + third + 301   # (a length that isn't a multiple of 4, as real ones)
-    tracks = [("track01.bin", sector(b"") * 300), ("track02.raw", b"\0" * 2352 * 300), ("track03.bin", data_track(i, disc, of, (fifth + 7, len(says)) if says else None))]
+    tracks = [("track01.bin", sector(b"") * 300), ("track02.raw", b"\0" * 2352 * 300), ("track03.bin", data_track(i, disc, of, **{"boot" if boot_last else "far": (fifth + 7, len(says)) if says else None}))]
     if says:
         tracks += [("track04.raw", b"\0" * 2352 * 301), ("track05.bin", b"".join(sector(d) for d in [b""] * 7 + [says[k:k + 2048] for k in range(0, len(says), 2048)]))]
     for f, data in tracks:

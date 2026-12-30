@@ -822,6 +822,7 @@ def start_server(cmd):
         said = log.read()
         m = re.search(r" on http://127\.0\.0\.1:(\d+)\n", said)
         if m:
+            srv.said = log   # (what it prints, for a check that asks what it was sent)
             return srv, int(m.group(1))
         if srv.poll() is not None:
             break

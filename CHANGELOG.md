@@ -34,6 +34,12 @@ on [GBA DS's GitHub](https://github.com/kyannon/gba-ds)).
   is, and a save that's newer on one side has a dot. And your **backups** are
   there: a card RetroDS replaced, or one from before a save state brought an older
   one back, can be put back whole, or one save of it.
+- **RetroAchievements for Dreamcast games** (#298): the same banners and page
+  as your other games, from a `.gdi` or a `.chd`, and they go on when you
+  change discs.
+- **Fixed: a Dreamcast game's states shared with RetroArch** went to its
+  `bsnes` folder. They're in `Flycast` now, where RetroArch looks for them
+  (#298).
 - **A save's icon is whole** in VMU Manager (#207): its bottom quarter was black,
   or another save's.
 - **Your games' real discs and cartridge labels** (#267), from the LaunchBox

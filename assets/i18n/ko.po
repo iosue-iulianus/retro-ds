@@ -337,6 +337,9 @@ msgstr "설치되지 않음"
 msgid "Puts RetroDS first among ES-DE's emulators for Super Nintendo and PlayStation games. ES-DE's other emulators stay."
 msgstr "슈퍼 패미컴과 플레이스테이션 게임에서 RetroDS를 ES-DE 에뮬레이터의 맨 앞에 둡니다. ES-DE의 다른 에뮬레이터는 그대로 남습니다."
 
+msgid "RetroDS couldn't read the game's file"
+msgstr "RetroDS가 게임 파일을 읽을 수 없었습니다"
+
 msgid "RetroDS doesn't play %s: it plays Super Nintendo and PlayStation games."
 msgstr "RetroDS는 %s을(를) 플레이할 수 없습니다: 슈퍼 패미컴과 플레이스테이션 게임을 플레이합니다."
 
