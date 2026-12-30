@@ -359,7 +359,8 @@ The Android APK is built by `scripts/build-android.sh` on GitHub Actions ([`.git
 - **[RetroAchievements](https://retroachievements.org)** and its rcheevos library.
 - **[SteamGridDB](https://www.steamgriddb.com)** and the artists who share their work there, for the optional launcher art.
 - **The [LaunchBox Games Database](https://gamesdb.launchbox-app.com)** and the people who scan their discs and cartridges for it, for the pictures of them.
-- **The 3D consoles' makers,** under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), changed for RetroDS (how, and links to each: [`assets/consoles/CREDITS.md`](assets/consoles/CREDITS.md)): the Dreamcast by Zerescas, the PlayStation by Lars Maes with its disc reader from Juan Galindo's, the Super Nintendo by Manny Ruiz, the prototype Xbox by epickermit.
+- **The 3D consoles' makers,** under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), changed for RetroDS (how, and links to each: [`assets/consoles/CREDITS.md`](assets/consoles/CREDITS.md)): the Dreamcast by Zerescas, the PlayStation by Lars Maes with its disc reader from Juan Galindo's, the Super Nintendo by Manny Ruiz, the prototype Xbox by epickermit, and VMU Manager's VMU by rkd.zone.
+- **8BitMods,** for the [VMU Pro SDK](https://github.com/AppCakeLtd/vmupro-sdk) RetroDS Sync is built with, and **openMenu,** in Derek Pascarella's [Virtual Folder Bundle](https://github.com/DerekPascarella/openMenu-Virtual-Folder-Bundle), whose names for each game's card the sync follows.
 
 ## Not affiliated
 
@@ -378,6 +379,7 @@ GPLv3 only ([LICENSE](LICENSE)), as GBA DS. Third-party parts keep their own lic
 - libchdr (`third_party/libchdr`): BSD 3-clause, with the LZMA SDK (public domain) and zstd (BSD)
 - the CRT shaders (`third_party/crt-shaders`): crt-gdv-mini by guest(r) and metallic77, crt-pi by davej, zfast-crt by Greg Hogan, each GPLv2 or later
 - the 3D consoles (`assets/consoles`): Creative Commons Attribution 4.0; the room they're lit by, from three.js: MIT
+- the VMU Pro SDK, in RetroDS Sync only: MIT
 - Barlow and Noto Sans JP / KR / SC / TC subsets (`assets/fonts/`): SIL Open Font License 1.1
 - stb headers (`src/stb_*.h`): public domain or MIT
 - the libretro API header (`src/libretro.h`): MIT
