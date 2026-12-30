@@ -107,6 +107,8 @@ TOOLS = {
     "tools/gamepic_check.c": ["app-disc-pictures"], "tools/con3d_check.c": ["app-console-start", "app-console-xbox-start"],
     "tools/make_launchbox.py": ["app-disc-pictures"], "tools/make_consoles.py": ["app-console-*", "app-blow*"], "assets/launchbox.table": ["app-disc-pictures"], 
     **{"assets/consoles/" + f: ["app-console-*"] for f in ("CREDITS.md", "dreamcast.con", "light.con", "loft.con", "playstation.con", "super-nintendo-us.con", "xbox-prototype.con")},
+    "assets/consoles/vmu.con": ["dc-vmu-manager*", "app-console-*"],   # (VMU Manager's; built in with the consoles)
+    "tools/vmupro_mock.py": ["dc-vmu-network"],                 # checks_app.py's vmupronet
     "tools/xbox_disc.py": ["app-setup-xbox", "app-retrodx-*"],   # look.py's {xbox} folder
     "tools/test_rom.py": ["app-unknown-snes-*", "alttp-patched-no-logo"],   # look.py's made-up ROM, logo and patch
     "tools/ra_mock.py": ["ff6-ra-version"],                      # checks_ff6.py's raversion (the theme check too: UI)
@@ -287,6 +289,12 @@ def changed_files(base):
     files = set(git("diff", "--name-only", base).split())
     files |= set(git("ls-files", "--others", "--exclude-standard").split())
     return sorted(files)
+
+
+def on_no_list(files):
+    """of these, the files on none of the lists: outside CHECKED a change to one runs every game (place)"""
+    lists = list(OWN.values()) + [pats for _, pats in GROUPS.values()] + [NO_EFFECT, MENU, list(TOOLS), EVERY, SHARED]
+    return [f for f in files if not any(match(f, pats) for pats in lists)]
 
 
 def match(path, pats):

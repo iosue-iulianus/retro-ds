@@ -343,6 +343,10 @@ are any.
   save that's newer. How full a card is, is a pill with "2/200" in its middle.
   The VMU's screen has *"that bit of a glossy plastic look that the real device
   has"*. The chosen save's glow lies over the saves beside it.
+- **VMU Manager looks for a VMU Pro only when there may be one** (Dec 29,
+  2026, #290): as it opens only where one was connected before or its address
+  is typed, otherwise when the player goes to the VMU Pro's half. It searched
+  the Wi-Fi network each time the page opened, whoever opened it.
 - **VMU Pro and Backups by L2 and R2** (Dec 29, 2026, #207): *"there's no way to
   dpad select between the new VMU Pro / Backups. We should put those below the
   counter pill on hte right side and center it, make it L2 and R2"*. What L2 and

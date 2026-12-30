@@ -14,7 +14,8 @@
  * folder standing for its SD card ("duo=DIR;pro=DIR;records=FILE;
  * address=TEXT": the mockups' staged link, no network; pro=none: no VMU
  * Pro answers; data=DIR: where vmu-sync/ is; slow=MS: the VMU Pro's side
- * takes that long, on its thread as the network's does; fail=pro or duo: a
+ * takes that long, on its thread as the network's does; network=1: no
+ * folder, the network as a player has it (tools/vmupro_mock.py); fail=pro or duo: a
  * card written there breaks off halfway; wait=1: not opened
  * at start);
  * RETRODS_VMUSYNC_SWITCH=pick gives each side its own game picker (else
@@ -66,7 +67,7 @@ bool vmusync_page_input(int ls);
 void vmusync_page_draw(int ls);
 
 /* The VMU Pro's address, typed in Settings > Integrations ("": found on
- * the network each time), kept in <state_dir>/vmu-sync/vmupro.txt */
+ * the network each time it's looked for), kept in <state_dir>/vmu-sync/vmupro.txt */
 void vmusync_address(const Config* cfg, char* out, size_t n);
 bool vmusync_set_address(const Config* cfg, const char* address);
 

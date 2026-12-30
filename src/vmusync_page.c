@@ -72,7 +72,8 @@ static char status[240];
 /* the right half (#207): the VMU Pro's card, or a backup of the game's. Until the player says, the VMU
  * Pro's when it's connected (while it's looked for: when there was one before) */
 static enum { HALF_AUTO, HALF_PRO, HALF_BACKUPS } half;
-static bool proKnown;
+static bool proKnown; /* its address is typed, or one was connected before (#290) */
+static bool looked;   /* it was looked for since the page opened */
 #define MAX_BACKUPS 90 /* (ten a card, nine channels) */
 static VmuBackup backups[MAX_BACKUPS];
 static Card backupCard[MAX_BACKUPS];
@@ -112,9 +113,10 @@ const char* vmusync_page_test_duo(void) {
 /* ---------------------------------------------------------------- where things are kept */
 
 /* <state_dir>/vmu-sync: records.txt (the last syncs), vmupro.txt (the VMU
- * Pro's address), backups/ (the newest 5 of each card a sync or the
+ * Pro's address), connected.txt (there once a VMU Pro was connected, #290),
+ * backups/ (the newest 5 of each card a sync or the
  * organizer replaced). The test's: its own records file and folders. */
-static char dataDir[1100], recPath[1200], backupDir[1200], addrPath[1200];
+static char dataDir[1100], recPath[1200], backupDir[1200], addrPath[1200], knownPath[1200];
 static char proRoot[1024]; /* the test's folder standing for the VMU Pro's SD card ("": the network) */
 static VmuSyncRecords* recs;
 
@@ -137,6 +139,7 @@ static void paths_set(const Config* cfg) {
 	if (test_value("records", v, sizeof(v))) snprintf(recPath, sizeof(recPath), "%s", v);
 	snprintf(backupDir, sizeof(backupDir), "%s/backups", dataDir);
 	snprintf(addrPath, sizeof(addrPath), "%s/vmupro.txt", dataDir);
+	snprintf(knownPath, sizeof(knownPath), "%s/connected.txt", dataDir);
 	if (!test_value("pro", proRoot, sizeof(proRoot))) proRoot[0] = 0;
 }
 
@@ -290,7 +293,8 @@ typedef struct {
 } Job;
 
 static Job* job; /* the one asked for last, NULL before the first */
-static pthread_mutex_t jobLock = PTHREAD_MUTEX_INITIALIZER; /* (finished, dropped, linkLine) */
+static int left[3]; /* the jobs of each kind a closed page left, still going */
+static pthread_mutex_t jobLock = PTHREAD_MUTEX_INITIALIZER; /* (finished, dropped, left, linkLine) */
 static bool jobRunning;
 static char cfgAddress[64];
 static char linkLine[200]; /* the page's line under its heading */
@@ -318,8 +322,32 @@ static void job_say(const Job* j, const char* fmt, const char* a) {
 	pthread_mutex_unlock(&jobLock);
 }
 
+/* its page was closed: a reading stops where it is (nobody wants its cards, and the VMU Pro answers one
+ * connection at a time) */
+static bool job_dropped(const Job* j) {
+	pthread_mutex_lock(&jobLock);
+	bool d = j->dropped;
+	pthread_mutex_unlock(&jobLock);
+	return d;
+}
+
+/* What a closed page left goes on first (#290): the cards read before a sync is through would be the old
+ * ones, and the VMU Pro wouldn't answer meanwhile. False: this page was closed too */
+static bool wait_for_left(const Job* j) {
+	for (bool said = false;; SDL_Delay(20)) {
+		pthread_mutex_lock(&jobLock);
+		bool writing = left[JOB_WRITE] > 0, any = writing || left[JOB_READ] > 0;
+		pthread_mutex_unlock(&jobLock);
+		if (job_dropped(j)) return false;
+		if (!any) return true;
+		if (writing) job_say(j, "%s", tr("The VMU Pro is still taking the last cards copied to it..."));
+		if (!said) said = true, fprintf(stderr, "vmusync: waiting for the page's earlier work\n");
+	}
+}
+
 /* the job itself: on the test's folder, or over the network */
 static void job_run(Job* j) {
+	if (j->kind == JOB_READ && !wait_for_left(j)) return;
 	j->ok = true;
 	if (!strcmp(proRoot, "none")) { /* (a test's: no VMU Pro answers) */
 		j->ok = false;
@@ -367,7 +395,7 @@ static void job_run(Job* j) {
 	}
 	for (int i = 0; j->kind == JOB_READ && i < j->n && j->ok; ++i) {
 		job_say(j, tr("Reading the VMU Pro's cards: %s"), j->id[i]);
-		for (int c = 0; c < MAX_CH && j->ok; ++c) {
+		for (int c = 0; c < MAX_CH && j->ok && !job_dropped(j); ++c) {
 			long size = vmupro_card_size(&v, j->id[i], c + 1);
 			if (size < 0) j->ok = false;
 			if (size != VMUPRO_CARD_BYTES) continue;
@@ -397,11 +425,15 @@ static void* job_thread(void* arg) {
 	pthread_mutex_lock(&jobLock);
 	j->finished = true;
 	bool alone = j->dropped;
-	pthread_mutex_unlock(&jobLock);
 	if (alone) {
 		int wrote = 0;
 		for (int w = 0; w < j->nw; ++w) wrote += j->wOk[w];
-		fprintf(stderr, "vmusync: the page was closed; its work is done, %d of %d card(s) written\n", wrote, j->nw);
+		if (j->kind == JOB_WRITE) fprintf(stderr, "vmusync: the page was closed; its work is done, %d of %d card(s) written\n", wrote, j->nw);
+		else fprintf(stderr, "vmusync: the page was closed; its reading stopped\n");
+		--left[j->kind];
+	}
+	pthread_mutex_unlock(&jobLock);
+	if (alone) {
 		job_free(j);
 	}
 	return NULL;
@@ -443,11 +475,23 @@ static void job_start(void) {
 static void read_all(void) {
 	if (job_busy() || !nGames) return;
 	if (!job_new(JOB_READ)) return;
+	looked = true;
+	fprintf(stderr, "vmusync: looking for the VMU Pro\n");
 	job->n = nGames;
 	for (int i = 0; i < nGames; ++i) snprintf(job->id[i], sizeof(job->id[i]), "%s", games[i].id);
 	linkOk = false;
 	snprintf(linkLine, sizeof(linkLine), "%s", tr("Looking for the VMU Pro..."));
 	job_start();
+}
+
+/* one is connected: from now on it's looked for as the page opens */
+static void pro_known_now(void) {
+	proKnown = true;
+	if (access(knownPath, F_OK) == 0) return;
+	make_dirs(dataDir);
+	FILE* f = fopen(knownPath, "w");
+	if (f) fclose(f);
+	fprintf(stderr, "vmusync: a VMU Pro connected for the first time: %s\n", f ? "remembered" : "NOT remembered");
 }
 
 /* a finished job's results onto the page (the frame's thread: textures) */
@@ -479,6 +523,7 @@ static void job_poll(void) {
 		linkOk = job->ok;
 		/* (found: the right half is the VMU Pro's, unless a backup is being looked at) */
 		if (job->ok && half == HALF_AUTO) half = selSide == PRO && !proKnown ? HALF_BACKUPS : HALF_PRO;
+		if (job->ok) pro_known_now();
 		if (job->ok) snprintf(linkLine, sizeof(linkLine), tr("Connected to the VMU Pro at %s"), job->address);
 		else snprintf(linkLine, sizeof(linkLine), "%s", job->error);
 		fprintf(stderr, "vmusync: the VMU Pro's cards %s (%s)\n", job->ok ? "read" : "not read", job->ok ? job->address : job->error);
@@ -597,11 +642,14 @@ void vmusync_page_open(const Config* config, const VmuSyncGame* list, int n, con
 	for (int i = 0; start && i < nGames; ++i)
 		if (!strcmp(games[i].id, start) || !strcmp(games[i].g.product, start)) cur[DUO] = cur[PRO] = i;
 	onSync = onHead = asking = menu = false, confirming = CONFIRM_NONE;
-	half = HALF_AUTO, proKnown = cfgAddress[0] || (recs && recs->count);
-	status[0] = 0;
+	half = HALF_AUTO, proKnown = cfgAddress[0] || (recs && recs->count) || access(knownPath, F_OK) == 0;
+	status[0] = linkLine[0] = 0;
+	linkOk = looked = false;
 	shown = true;
 	vmushow_rest();
-	read_all();
+	/* (looking for it asks every address of the Wi-Fi network: only where there may be one, else once the
+	 * player goes to its half, show_half: the owner, Dec 29, 2026, #290. A test's folder is one that's there) */
+	if (proKnown || (proRoot[0] && strcmp(proRoot, "none"))) read_all();
 	job_poll(); /* (the test's folder: read already) */
 	if (getenv("RETRODS_VMUSYNC_ASK") && atoi(getenv("RETRODS_VMUSYNC_ASK")) && nGames && games[cur[DUO]].act == VMUSYNC_ASK) asking = true;
 	if (getenv("RETRODS_VMUSYNC_MENU") && atoi(getenv("RETRODS_VMUSYNC_MENU"))) menu = true, menuSel = 0;
@@ -618,7 +666,7 @@ void vmusync_page_close(void) {
 	if (jobRunning) {
 		pthread_mutex_lock(&jobLock);
 		bool done = job->finished;
-		job->dropped = true;
+		if (!done) job->dropped = true, ++left[job->kind];
 		pthread_mutex_unlock(&jobLock);
 		if (done) job_free(job);
 	} else {
@@ -1616,6 +1664,7 @@ static void show_half(int h) {
 	half = h, gridTop[PRO] = 0, status[0] = 0, onHead = false;
 	if (selSide == PRO) selSave = 0;
 	fprintf(stderr, "vmusync: the right half: %s\n", on_backups() ? "backups" : "the VMU Pro");
+	if (h == HALF_PRO && !looked) read_all(), job_poll();
 }
 static void step_backup(int by) {
 	int to = backupAt + by;

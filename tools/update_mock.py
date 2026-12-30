@@ -31,7 +31,7 @@ what = ap.add_mutually_exclusive_group(required=True)
 what.add_argument("--zip")
 what.add_argument("--apk")
 ap.add_argument("--version", default="9.9.9")
-ap.add_argument("--port", type=int, default=8098)
+ap.add_argument("--port", type=int, default=8098, help="0: a free one, which the first line printed says")
 ap.add_argument("--update-asset", action="store_true")
 ap.add_argument("--bad-digest", action="store_true")
 ap.add_argument("--slow", action="store_true")
@@ -51,7 +51,6 @@ other = apkName if args.zip else zipName
 updateName = f"retrods-v{args.version}-updater-android-update.apk"
 served = [name] + ([updateName] if args.update_asset else [])
 digest = "sha256:" + ("0" * 64 if args.bad_digest else hashlib.sha256(data).hexdigest())
-host = f"http://127.0.0.1:{args.port}"
 NOTES = f"""## What's new
 
 - **Updates from the game list:** a test release, v{args.version}.
@@ -122,5 +121,7 @@ class H(BaseHTTPRequestHandler):
         self.reply(404, "{}")
 
 
+server = ThreadingHTTPServer(("127.0.0.1", args.port), H)
+host = f"http://127.0.0.1:{server.server_port}"
 print(f"serving {' and '.join(served)} ({len(data)} bytes) on {host}", flush=True)
-ThreadingHTTPServer(("127.0.0.1", args.port), H).serve_forever()
+server.serve_forever()

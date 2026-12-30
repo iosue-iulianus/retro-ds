@@ -114,7 +114,8 @@
     }
    ],
    "never_log": [],
-   "golden": []
+   "golden": [],
+   "sanitize": true
   },
   {
    "id": "app-game-page-state",

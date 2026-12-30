@@ -126,6 +126,7 @@ def collect():
         "groups": copy.deepcopy(regress_changed.GROUPS), "no_effect": list(regress_changed.NO_EFFECT),
         "menu": list(regress_changed.MENU), "tools": copy.deepcopy(regress_changed.TOOLS),
         "ui": list(regress_changed.UI), "android": list(regress_changed.ANDROID), "checked": regress_changed.CHECKED,
+        "changed_unlisted": regress_changed.on_no_list(regress_changed.changed_files(regress_changed.default_base())),
         "files": git_files(*regress_changed.CHECKED), "all_files": git_files(),
         "systems": re.findall(r'\.key\s*=\s*"(\w+)"', system_c),
         # (Help's Supported Games: the game modules' lines, each row's helpTitle,
@@ -341,6 +342,11 @@ def check_files(d, fail, warn):
             warn("files: %s is on none of tools/regress_changed.py's lists: a game's OWN (its own file), SHARED (the app's own code: the short set), "
                  "EVERY (every game's cases stand on it), GROUPS (the app's cases' and the like), NO_EFFECT (nothing the suite runs), MENU (the pause menu) or TOOLS (a test tool: the cases that use it). Until then a "
                  "change to it runs %s" % (f, "the short set" if f.startswith("src/") else "nothing"))
+    for f in d["changed_unlisted"]:
+        if not f.startswith(tuple(d["checked"])):   # (those are said above)
+            warn("files: this branch changes %s, on none of tools/regress_changed.py's lists: the check will run every game for it. Put it on TOOLS (the cases that use it), "
+                 "NO_EFFECT (nothing the suite runs) or a game's OWN first, unless every game is meant" % f)
+    for f in d["files"]:
         if match(f, d["menu"]) and not match(f, d["ui"]):
             fail("files: %s is on MENU but not on UI: a change to the pause menu has to run the theme check" % f)
     ids = [c.get("id", "") for c in all_cases(d)]
@@ -501,6 +507,7 @@ def self_test():
     expect("a new src/ file on no list", lambda d: d["files"].append("src/newgame.c"), "src/newgame.c is on none", "warn")
     expect("a new game screen shared", lambda d: (d["files"].append("src/game_ct.c"), d["shared"].append("src/game_ct.c")), "src/game_ct.c (a game's second screen)")
     expect("the pause menu off UI", lambda d: d.__setitem__("ui", [p for p in d["ui"] if p != "src/pause_menu.[ch]"]), "src/pause_menu.c is on MENU but not on UI")
+    expect("a changed file outside src/ and tools/ on no list", lambda d: d["changed_unlisted"].append("assets/consoles/new.con"), "this branch changes assets/consoles/new.con", "warn")
     expect("a new tool on no list", lambda d: d["files"].append("tools/ct_map.py"), "tools/ct_map.py is on none", "warn")
     expect("a test tool whose cases are gone", lambda d: d["tools"].__setitem__("tools/update_mock.py", ["app-nothing-*"]), "app-nothing-* for tools/update_mock.py")
     expect("a theme page left out (Settings > System)", lambda d: d.__setitem__("theme_pages", [p for p in d["theme_pages"] if p[0] != "settings-system"]), "page 'System'")

@@ -14,6 +14,8 @@ The app itself, whichever game it has (filed under Super Mario World):
   startsaved the Game start animation saved by an older version, or since (#273)
   artmoved   states/ as versions before 2.1 left it, moved to art/ and cache/ (#271)
   gamecfg    Delete per-game settings deletes those, and nothing else (#271)
+  vmupronet  VMU Manager with a VMU Pro on the network, slow or switched off
+             halfway (tools/vmupro_mock.py), under the sanitizers (#290)
 """
 import os
 import re
@@ -34,10 +36,10 @@ def update_version(rom, data, out):
     offered on the Duo each time the list opened); one with higher numbers
     is. For a release build the first is true anyway. A beta (2.0.0-beta.1,
     or -rc.1) is offered both: its own release too (#159)."""
-    import socket
     import zipfile
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import look
+    import theme_check
     own = open(os.path.join(REPO, "VERSION")).read().strip()
     base = own.split("-")[0]
     nums = [int(x) for x in base.split(".")]
@@ -48,18 +50,8 @@ def update_version(rom, data, out):
         f.writestr("readme.txt", "a stand-in release")
     beta = re.match(r"(beta|rc)\.?(\d|$)", own.split("-", 1)[1]) is not None if "-" in own else False
     for ver, want in ((base, beta), (higher, True)):
-        with socket.socket() as sk:
-            sk.bind(("127.0.0.1", 0))
-            port = sk.getsockname()[1]
-        srv = subprocess.Popen([sys.executable, os.path.join(REPO, "tools", "update_mock.py"), "--zip", z, "--version", ver, "--port", str(port)],
-                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        srv, port = theme_check.start_server([os.path.join(REPO, "tools", "update_mock.py"), "--zip", z, "--version", ver])
         try:
-            for _ in range(50):
-                try:
-                    socket.create_connection(("127.0.0.1", port), timeout=0.2).close()
-                    break
-                except OSError:
-                    time.sleep(0.1)
             r = look.run("smw", "list", "400 SHOT:list", out=os.path.join(out, "v" + ver), paced=True,
                          settings={"update_check": 1, "update_url": "http://127.0.0.1:%d/repos/iosue-iulianus/retro-ds/releases/latest" % port})
         finally:
@@ -483,6 +475,80 @@ def game_settings_deleted(rom, data, out):
            "%s games' own settings deleted%s%s" % (said.group(1) if said else "no", ", left: " + ", ".join(left) if left else "", ", lost or changed: " + ", ".join(lost) if lost else ", RetroDX's files, the load times and the rest as they were"))
 
 
+def vmu_pro_network(rom, data, out):
+    """VMU Manager with a VMU Pro on the network (tools/vmupro_mock.py: its
+    messages, as slow as the real one, one connection at a time), so
+    src/vmupro.c and the job's thread run with something answering (#290);
+    the other cases use a folder. At once, under the sanitizers (make app-asan):
+      left     Sync, B with six of the eight cards still to go, the page
+               opened again: it waits, saying so, and then reads the cards
+               as the sync left them
+      reading  B while the cards are being read, and the page opened again:
+               the first reading stops, the second gets all of them
+      gone     the VMU Pro is switched off halfway through its second card:
+               the page says so, and no card on the Duo changes"""
+    from concurrent.futures import ThreadPoolExecutor
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import dc_disc
+    import look
+    import regress
+    import vmupro_mock
+    asan = os.path.exists(regress.APP_ASAN)
+    sync, again = ["+4 DOWN", "+4 -", "+8 A", "+4 -"], ["+4 B", "+4 -", "+20 SHOT:list", "+2 TAP:bottom:0.192,0.938"]
+    runs = {
+        "left": (8, {"write_s": 0.8}, ["60 -"] + sync + ["+10 -"] + again + ["+30 SHOT:waiting", "+400 SHOT:read"]),
+        "reading": (5, {"answer_s": 0.15}, ["60 -"] + again + ["+500 SHOT:read"]),
+        "gone": (4, {"write_s": 0.3, "gone_at_write": 2}, ["60 -"] + sync + ["+120 SHOT:gone"]),
+    }
+
+    def one(name):
+        n, pro_is, script = runs[name]
+        work = os.path.join(out, name)
+        home = os.path.join(work, "home")
+        sync_dir = os.path.join(home, "states", "vmu-sync")
+        os.makedirs(sync_dir, exist_ok=True)
+        sets = [{"name": "Card Test %d" % (k + 1), "i": 31 + k, "of": 1, "discs": [1], "cards": {"1": k % 3 + 1}} for k in range(n)]
+        env = {"RETRODS_NOW": "1798603200", "TZ": "UTC", "RETRODS_VMUSYNC_GAME": "T0031N", "RETRODS_VMUSYNC": "network=1", "SDL_RENDER_DRIVER": "opengles2"}
+        if asan:
+            env.update(games.sanitizer_env(), RETRODS_CORE=regress.CORE, RETRODS_PSX_CORE=regress.PSX_CORE, RETRODS_DC_CORE=regress.DC_CORE)
+        with vmupro_mock.VmuPro(os.path.join(home, "vmupro"), **pro_is) as pro:
+            with open(os.path.join(sync_dir, "vmupro.txt"), "w") as f:
+                f.write(pro.address + "\n")
+            r = look.run("dc", "list", "\n".join(script), out=work, paced=True, home=home, fill_discs={"sets": sets}, env_extra=env,
+                         settings={"save_dir": "", "game_start_animation": "off"}, app=regress.APP_ASAN if asan else None)
+        there = 0
+        for s in sets:
+            card = os.path.join(pro.folder, "Dreamcast", "T%04dN" % s["i"], "T%04dN-1.vmu" % s["i"])
+            if os.path.exists(card):
+                there += open(card, "rb").read() == dc_disc.card(s["cards"]["1"])
+        r["log"] += "\n".join(pro.log) + "\n"
+        with open(os.path.join(work, "retrods.log"), "w") as f:
+            f.write(r["log"])
+        return r, there
+    with ThreadPoolExecutor(len(runs)) as pool:
+        got = dict(zip(runs, pool.map(one, runs)))
+
+    def say(name, what, ok):
+        report("vmupronet", bool(ok), "%s: %s" % (name, what))
+    for name, (r, there) in got.items():
+        log, n = r["log"], runs[name][0]
+        san = regress.SAN_ERR.search(log)
+        say(name, "ran to its end%s%s" % (", with the sanitizers" if asan else ", NO sanitizers (make app-asan)", "; " + san.group(1) if san else ""), r["code"] == 0 and not san and not r["missing"])
+        say(name, "every card on the Duo as it was", len(re.findall(r"^made card: .*: as it was$", log, re.M)) == n)
+    log, there = got["left"][0]["log"], got["left"][1]
+    closed, done = log.find("vmusync: the page closed"), log.find("vmusync: the page was closed; its work is done, 8 of 8 card(s) written")
+    opened, read = log.find("vmusync: the page,", closed), log.find("vmusync: the VMU Pro's cards", closed)
+    say("left", "opened again before the sync was done, which wrote all 8 cards (%d right on the VMU Pro)" % there, 0 < closed < opened < done and there == 8)
+    say("left", "it waited, saying so, then read the cards", 0 < log.find("vmusync: waiting for the page's earlier work", closed) < done < read and log.startswith("vmusync: the VMU Pro's cards read", read))
+    say("left", "each as the sync wrote it: nothing left to copy", len(re.findall(r"^vmusync: T00\d\dN: the VMU Pro's 1 channel\(s\), at the sync: nothing$", log[read - 2000 if read > 2000 else 0:], re.M)) >= 8)
+    log = got["reading"][0]["log"]
+    stopped, read = log.find("vmusync: the page was closed; its reading stopped"), log.find("vmusync: the VMU Pro's cards read")
+    say("reading", "the first reading stopped, then the second read the cards", 0 < stopped < read and len(re.findall(r"^vmusync: the VMU Pro's cards read", log, re.M)) == 1 and "cards not read" not in log)
+    log, there = got["gone"][0]["log"], got["gone"][1]
+    say("gone", "the page says so: 1 written, then no answer", re.search(r"^vmusync: 1 card\(s\) written to the VMU Pro: the VMU Pro stopped answering", log, re.M))
+    say("gone", "the one it took is whole, and there's no other (%d)" % there, there == 1)
+
+
 CHECKS = {
     "artmoved": ("smw", art_moved),
     "gamecfg": ("smw", game_settings_deleted),
@@ -492,4 +558,5 @@ CHECKS = {
     "updver": ("smw", update_version),
     "updmarks": ("smw", update_marks),
     "statesnap": ("smw", state_snap),
+    "vmupronet": ("smw", vmu_pro_network),
 }

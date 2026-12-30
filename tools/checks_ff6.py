@@ -1041,26 +1041,16 @@ def ra_version(rom, data, out):
     Game Version (...)"), the same with only the warning achievement saying
     so, and Rev 1 with a set: the first two say the version isn't
     supported (not "no achievements yet"), the third loads its set."""
-    import socket
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import look
+    import theme_check
     rev1 = os.path.join(os.path.dirname(rom), REV1_NAME)
     for mode, game in (("unsupported", rom), ("warning-only", rom), ("supported", rev1)):
         if not os.path.exists(game):
             report("raversion", False, "%s: no %s" % (mode, game))
             continue
-        with socket.socket() as sk:
-            sk.bind(("127.0.0.1", 0))
-            port = sk.getsockname()[1]
-        srv = subprocess.Popen([sys.executable, os.path.join(REPO, "tools", "ra_mock.py"), "--mode", mode, "--port", str(port)],
-                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        srv, port = theme_check.start_server([os.path.join(REPO, "tools", "ra_mock.py"), "--mode", mode])
         try:
-            for _ in range(50):
-                try:
-                    socket.create_connection(("127.0.0.1", port), timeout=0.2).close()
-                    break
-                except OSError:
-                    time.sleep(0.1)
             r = look.run(game, "fresh", "240 SHOT:notice", out=os.path.join(out, mode), paced=True,
                          settings={"ra_host": "http://127.0.0.1:%d" % port, "ra_username": "Test", "ra_password": "x"})
         finally:

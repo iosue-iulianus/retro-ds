@@ -4892,6 +4892,10 @@ msgid "The VMU in its window in the controller. Off: the VMU's screen alone, on 
 msgstr ""
 
 #: src/vmusync_page.c
+msgid "The VMU Pro is still taking the last cards copied to it..."
+msgstr ""
+
+#: src/vmusync_page.c
 msgid "The VMU Pro stopped answering."
 msgstr ""
 
