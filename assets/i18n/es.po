@@ -1906,7 +1906,7 @@ msgid "No logos for this game on SteamGridDB."
 msgstr "No hay logos para este juego en SteamGridDB."
 
 msgid "No save state yet"
-msgstr "¡aún no hay estado guardado"
+msgstr "Aún no hay ningún estado guardado"
 
 msgid "Not in the folder anymore: it's left out"
 msgstr "Ya no está en la carpeta: se deja fuera"
