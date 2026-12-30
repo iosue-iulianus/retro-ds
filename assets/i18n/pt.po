@@ -3967,8 +3967,8 @@ msgstr "O cartão do Duo já tem %s. Substituir pelo do backup?"
 msgid "The Duo's cards can be sorted without the VMU Pro."
 msgstr "Os cartões do Duo podem ser organizados sem o VMU Pro."
 
-msgid "The game drawn 16:9. Not every game takes it well. From the game's next start."
-msgstr "O jogo desenhado em 16:9. Nem todo jogo lida bem com isso. A partir do próximo início do jogo."
+msgid "The game drawn 16:9. Not every game takes it well."
+msgstr "O jogo desenhado em 16:9. Nem todo jogo lida bem com isso."
 
 msgid "The game makes its card the first time it saves."
 msgstr "O jogo cria o cartão dele na primeira vez que salva."

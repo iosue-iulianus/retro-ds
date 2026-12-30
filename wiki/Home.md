@@ -1,8 +1,8 @@
 **RetroDS**: maps, menus & items on a live second screen. Not a Nintendo DS emulator.
 
-RetroDS plays your own Super Nintendo and PlayStation games on dual-screen Android handhelds. The original game runs on one screen, in bsnes or SwanStation. The second shows live maps, menus, and items drawn straight from the game's own art. It's the real game, not a port, so your saves go back to the real console.
+RetroDS plays your own Super Nintendo, PlayStation and Dreamcast games on dual-screen Android handhelds. The original game runs on one screen, in bsnes, SwanStation or Flycast. The second shows live maps, menus, and items drawn straight from the game's own art, and for a Dreamcast game, its VMU. It's the real game, not a port, so your saves go back to the real console.
 
-**New in 1.2:** Super Mario World 2: Yoshi's Island joins A Link to the Past, Super Metroid, Super Mario World and Symphony of the Night with a second screen of its own.
+**New in 2.1:** Donkey Kong Country 1, 2 and 3 and Mega Man X join A Link to the Past, Super Metroid, Symphony of the Night, Super Mario World, Yoshi's Island and Final Fantasy VI with second screens of their own, and Dreamcast games play with their VMU on the second screen.
 
 Built on the Retroid Pocket Duo; works on the AYN Thor or any other dual-screen Android device. RetroDS was called SNES DS until November 2026, and is a fork of [GBA DS](https://github.com/kyannon/gba-ds), which does the same for the Game Boy Advance.
 

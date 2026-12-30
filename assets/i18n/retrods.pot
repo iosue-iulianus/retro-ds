@@ -4690,7 +4690,7 @@ msgid "The game"
 msgstr ""
 
 #: src/config.c
-msgid "The game drawn 16:9. Not every game takes it well. From the game's next start."
+msgid "The game drawn 16:9. Not every game takes it well."
 msgstr ""
 
 #: src/library.c

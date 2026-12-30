@@ -6,10 +6,8 @@ release, or changes the updater or the release notes.
 There is no release workflow: a release is made by hand. Nothing is
 tagged, published or announced without the owner's word for that release.
 
-**The next release is v2.0** (the owner, Dec 12, 2026): Final Fantasy VI
-and the redesign (Look and Feel, Integrations, the achievement banners and
-page, the game start animation) together, as one release (#54). The owner
-plays Final Fantasy VI for some hours before it ships.
+**What the next release is, and what's in it,** is on the board (its Release
+field).
 
 ## The steps
 
@@ -32,7 +30,18 @@ plays Final Fantasy VI for some hours before it ships.
    ```
 
    (or `gh release upload vX.Y.Z` with both files, for a release already
-   made). Players download the plain APK from the Releases page; the in-app
+   made). **RetroDS Sync goes with it** (from 2.1, #175): the app for the VMU
+   Pro, built from the release's commit and uploaded as
+   `retrods-sync.vmupack`, the name the README and the notes give. The updater
+   passes it over:
+
+   ```sh
+   APP=sync tools/vmupro-link/build.sh     # tools/vmupro-link/out/retrods-sync.vmupack
+   sha256sum tools/vmupro-link/out/retrods-sync.vmupack     # for the notes
+   gh release upload vX.Y.Z tools/vmupro-link/out/retrods-sync.vmupack -R iosue-iulianus/retro-ds
+   ```
+
+   Players download the plain APK from the Releases page; the in-app
    updater takes the `-update.apk` (from the version after 1.1.1), so
    GitHub's download counts tell new installs from updates (issue #35).
    Versions up to 1.1.1 take the plain one. The update file is named
@@ -46,12 +55,13 @@ plays Final Fantasy VI for some hours before it ships.
    counts mix again.
 4. **The release notes** are kept outside the repository, one file a
    release: `../notes/release-notes/release-notes-vX.Y.Z.md`. The app's
-   update dialog shows them as What's new, up to the first `## Install`,
-   `## Checksums` or `## Known` heading, and doesn't scroll, so keep that
-   part to about 8 short lines, in a player's words. Preview it in the
-   app's update dialog before the release (`tools/update_mock.py --notes
-   FILE`). The
-   template:
+   update screen shows them as What's new, up to the first `## Install`,
+   `## Checksums` or `## Known` heading. It scrolls, but few will scroll far:
+   keep that part short, in a player's words. **Nothing goes above the notes'
+   first line, not even a comment:** the update screen shows it. **Each line
+   stays under 600 bytes,** its links' addresses included: the updater cuts a
+   longer one off there. Preview the notes on that screen before the release
+   (`tools/update_mock.py --notes FILE`). The template:
 
    ```md
    - **...:** what's new, in a player's words.
@@ -65,6 +75,8 @@ plays Final Fantasy VI for some hours before it ships.
    ## Checksums
 
    SHA-256 of the APK (both files): `...`
+
+   SHA-256 of `retrods-sync.vmupack`: `...`
    ```
 
 ## Things to know

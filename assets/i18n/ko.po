@@ -3953,8 +3953,8 @@ msgstr "Duo의 카드에 %s이(가) 이미 있습니다. 백업의 것으로 바
 msgid "The Duo's cards can be sorted without the VMU Pro."
 msgstr "VMU Pro가 없어도 Duo의 카드를 정리할 수 있습니다."
 
-msgid "The game drawn 16:9. Not every game takes it well. From the game's next start."
-msgstr "게임을 16:9로 그립니다. 잘 맞지 않는 게임도 있습니다. 게임의 다음 시작부터."
+msgid "The game drawn 16:9. Not every game takes it well."
+msgstr "게임을 16:9로 그립니다. 잘 맞지 않는 게임도 있습니다."
 
 msgid "The game makes its card the first time it saves."
 msgstr "카드는 게임이 처음 저장할 때 만들어집니다."

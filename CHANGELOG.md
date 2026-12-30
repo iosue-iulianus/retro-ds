@@ -4,8 +4,45 @@ RetroDS's history. It started as a fork of GBA DS v1.5.6, then SNES DS;
 GBA DS's own changelog up to then is `git show 3b452dc:CHANGELOG.md` (and
 on [GBA DS's GitHub](https://github.com/kyannon/gba-ds)).
 
-## Unreleased
+## v2.1.0 (December 30, 2026)
 
+**Four new games** get their second screens: Donkey Kong Country 1, 2 and 3
+and Mega Man X. **Dreamcast games** play with their VMU on the second screen,
+with achievements, games on more than one disc, and VMU Manager, which syncs
+saves with an 8BitMods VMU Pro. **Your consoles, in 3D:** RetroDS opens on
+them, and each game starts in its own, with its real disc or cartridge. The
+game list has tabs, and there are three CRT shaders.
+
+- **Dreamcast games, with the VMU on the second screen** (#171,
+  [rules](docs/games/dreamcast.md)): the game plays on the top screen, in
+  Flycast, and below it is the game's VMU, as the game draws it, at a real
+  VMU's size or larger, in the controller's window (which can be turned off).
+  Discs are `.gdi` (with its tracks) or `.chd` (#195), and no BIOS is needed.
+  They go in a `dreamcast` folder beside the Super Nintendo games' one, or in
+  a folder you choose in Settings > System > Folders (#196). Picture
+  resolution, widescreen, cable, region and the VMU's size are on the This game
+  page. Each game has its own VMU card, the same bytes as a real one. There are
+  save states, but no cheats, rewind, fast forward or Run-ahead
+  for these games.
+- **Dreamcast games on more than one disc** (#259) are one game in the list,
+  whatever the discs' files are called, with one VMU card and one set of save
+  states. When the game asks for its next disc, **Change disc** in the pause
+  menu puts it in, and Undo goes back to the moment before. Loading a state, or
+  Continue, puts the right disc in by itself.
+- **Resident Evil 2 on the Dreamcast asks Leon or Claire** (#263), by their
+  two printed discs, the one played last already chosen. Each keeps their own
+  save states, and the game says its name as it starts.
+- **RetroAchievements for Dreamcast games** (#298): the same banners and page
+  as your other games, from a `.gdi` or a `.chd`, and they go on when you
+  change discs.
+- **Dreamcast saves to a real Dreamcast and back** (#175), through an 8BitMods
+  VMU Pro on your Wi-Fi: put `retrods-sync.vmupack`, from the release, in the
+  `apps` folder on its SD card and open RetroDS Sync on it, then VMU Manager
+  here. The first time, L2 there looks for it. A sync copies each game's card
+  whole, asks when both sides changed, and backs up what it replaces.
+- **Fixed: a Dreamcast game's states shared with RetroArch** went to its
+  `bsnes` folder. They're in `Flycast` now, where RetroArch looks for them
+  (#298).
 - **A game starts in its own console** (#267): its logo glides to the middle
   of the top screen and becomes the console, in 3D: a Super Nintendo, a
   PlayStation or a Dreamcast. The game's own cartridge or disc goes in, the
@@ -17,29 +54,37 @@ on [GBA DS's GitHub](https://github.com/kyannon/gba-ds)).
 - **Your consoles, in 3D** (#269): RetroDS opens on the consoles you have games
   for, the one you used last turning on the top screen. Spin it with a finger,
   zoom in with two. A goes into its games, B comes back up. Rather start in the
-  games? Settings > Look and Feel > RetroDS opens on.
+  games? Settings > Look and Feel > Menus > RetroDS opens on.
+- **Game start animation has new choices** (#273): Console, Disc or cartridge
+  (that alone, large), Wipe (the color band), Random between the first two
+  (the default), or Off. **It's on again once for everyone:** a length chosen
+  before, or Off, becomes Random. Choose Off again and it stays off. Where a
+  device can't draw in 3D, Wipe plays.
+- **The game list has tabs** (#194): SNES / PSX, Dreamcast and Xbox, each there
+  only when it has games; PlayStation games get their own from four on. L1 and
+  R1 or a tap switch them, and each keeps its place. A long list has its
+  letters down the right side: tap one, or hold up or down to go by letters.
+  **Color** has **Automatic**, the default now: red, blue, orange or green, as
+  the chosen game's console. A color you chose stays.
+- **A big library opens much faster** (#192): with 1,000 games on the Retroid
+  Pocket Duo, every start after the first took half a second to a second and a
+  half, where it took 4 to 9 seconds. Coming back from a game doesn't read them
+  all again.
 - **NFL 2K5 starts in an Xbox** (#277), the chrome X shown in 2000: its disc
   goes down into the top right arm, the core lights green, and the green band
   hands over to RetroDX. Close the game and the disc comes back out. It takes
   the place of RetroDX's painted logo, and follows Game start animation as
   every other game does.
-- **Easter Eggs** (#268): once in a while, a Super Nintendo game may need a
-  little help to start. Any button skips it, and Settings > Look and Feel >
-  Easter Eggs turns it off. It's why Android now lists the **microphone**
-  among RetroDS's permissions: RetroDS asks only when it comes up, and works
-  without. Nothing is recorded, kept or sent.
+- **A small Easter egg** (#268), optional. It asks for the microphone first,
+  which is why Android now lists the **microphone** among RetroDS's
+  permissions; nothing is saved or sent, and RetroDS works without it.
+  Settings > Look and Feel > Menus > Easter Eggs turns it off.
 - **VMU Manager** (#207), for your Dreamcast games' memory cards: a button in the
   game list's Dreamcast tab opens it. The top screen has a VMU in 3D you can turn
   with a finger, the chosen save's icon on its screen. Each card says how full it
   is, and a save that's newer on one side has a dot. And your **backups** are
   there: a card RetroDS replaced, or one from before a save state brought an older
   one back, can be put back whole, or one save of it.
-- **RetroAchievements for Dreamcast games** (#298): the same banners and page
-  as your other games, from a `.gdi` or a `.chd`, and they go on when you
-  change discs.
-- **Fixed: a Dreamcast game's states shared with RetroArch** went to its
-  `bsnes` folder. They're in `Flycast` now, where RetroArch looks for them
-  (#298).
 - **A save's icon is whole** in VMU Manager (#207): its bottom quarter was black,
   or another save's.
 - **Your games' real discs and cartridge labels** (#267), from the LaunchBox
@@ -60,7 +105,7 @@ on [GBA DS's GitHub](https://github.com/kyannon/gba-ds)).
 - **Fixed: the top screen was choppy after a game had been closed** (#267),
   with the game on the bottom screen: the game list, the animations and the
   pause menu were drawn on only one frame in four.
-- **Donkey Kong Country (USA 1.0, 1.1 and 1.2)** gets its second screen
+- **Donkey Kong Country (USA 1.0, Rev 1 and Rev 2)** gets its second screen
   ([rules](docs/games/donkey-kong-country.md)) (#224): in a level, the KONG
   letters, bananas, lives and animal tokens the game only shows for a moment,
   and a barrel for each bonus room, lit once you've found it. On the map, the
@@ -68,7 +113,7 @@ on [GBA DS's GitHub](https://github.com/kyannon/gba-ds)).
   done; swipe for the other worlds you've reached. The icons move as the
   game's own do. The game's own counters are off its screen; **Game screen
   counters** on the This game page brings them back.
-- **Donkey Kong Country 2 (USA 1.0 and 1.1)** gets its second screen too
+- **Donkey Kong Country 2 (USA 1.0 and Rev 1)** gets its second screen too
   ([rules](docs/games/donkey-kong-country-2.md)) (#232): in a level, the KONG
   letters, the level's DK Coin, a Kremkoin for each bonus room, lit once
   you've won it, and your bananas, Banana Coins and lives. On the map, the
@@ -87,7 +132,7 @@ on [GBA DS's GitHub](https://github.com/kyannon/gba-ds)).
   puts snowy mountains, the file select or the world's map behind them
   instead. In French when the game is. The game's own
   counters are off its screen, with the same setting to bring them back.
-- **Mega Man X (USA 1.0 and 1.1)** gets its second screen
+- **Mega Man X (USA 1.0 and Rev 1)** gets its second screen
   ([rules](docs/games/mega-man-x.md)) (#243): the game's own weapons screen,
   always in view, with each weapon's energy, your Sub Tanks, health and
   lives. Tap a weapon and X has it, without going through the ones between.
@@ -135,6 +180,10 @@ on [GBA DS's GitHub](https://github.com/kyannon/gba-ds)).
   finger, so a drag that starts on one changes nothing.
 - **The folder picker counts the games in subfolders too** (#260): it could
   say "No Dreamcast games here" when each disc had a folder of its own.
+- **Closed games give their memory back** (#209): each one opened and closed
+  kept a little until RetroDS was closed.
+- **Fixed: the update check could miss an update** once in a while, or offer a
+  beta (#281).
 - **Run-ahead is off by default on the AYN Thor Lite** (#257), whose chip is
   older than the other Thors'. It's still on where RetroDS sees the Snapdragon
   8 Gen 2. You can turn it on yourself, and a setting you made is kept.

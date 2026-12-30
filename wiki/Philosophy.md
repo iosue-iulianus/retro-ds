@@ -2,7 +2,7 @@ What RetroDS is meant to be, and the principles behind what it does and doesn't 
 
 ## 1. Your favourite classics, with the second screen they never had.
 
-Imagine your favourite Super Nintendo and PlayStation games had been made for a handheld with a second screen under the first, the way the DS games were. The map you used to pause for is always in view, your items are a tap away, and the game screen is left for playing. That's RetroDS.
+Imagine your favourite Super Nintendo, PlayStation and Dreamcast games had been made for a handheld with a second screen under the first, the way the DS games were. The map you used to pause for is always in view, your items are a tap away, and the game screen is left for playing. That's RetroDS.
 
 What this means in practice:
 
