@@ -1775,7 +1775,7 @@ msgid "Game logo size"
 msgstr "Tamanho do logo do jogo"
 
 msgid "Game names (list view)"
-msgstr "Nomes dos jogos (vista em lista)"
+msgstr "Nomes (lista)"
 
 msgid "General"
 msgstr "Geral"
@@ -2665,7 +2665,7 @@ msgid "Game art"
 msgstr "Arte dos jogos"
 
 msgid "Game start animation"
-msgstr "Animação ao iniciar um jogo"
+msgstr "Animação de início"
 
 msgid "Help is SELECT on the game list: how RetroDS works, and the supported games. Settings is START."
 msgstr "A Ajuda é SELECT na lista de jogos: como o RetroDS funciona e os jogos compatíveis. As Configurações são START."
@@ -3454,7 +3454,7 @@ msgid "%d saves"
 msgstr "%d saves"
 
 msgid "%d saves, the newest %s"
-msgstr "%d saves, o mais novo %s"
+msgstr "%d saves, último: %s"
 
 msgid "%s   %d blocks"
 msgstr "%s   %d blocos"
@@ -3681,7 +3681,7 @@ msgid "Find VMU Pro"
 msgstr "Procurar VMU Pro"
 
 msgid "Found on Wi-Fi"
-msgstr "Procurado no Wi-Fi"
+msgstr "Via Wi-Fi"
 
 msgid "How finely the game's 3D is drawn. Higher is sharper and more work for the device."
 msgstr "O quanto o 3D do jogo é desenhado em detalhe. Mais alto é mais nítido e mais trabalho para o aparelho."
@@ -3862,8 +3862,8 @@ msgstr "Inserir o Disco %d?"
 
 msgid "Put the card of %s back, with its %d save? The whole card is replaced."
 msgid_plural "Put the card of %s back, with its %d saves? The whole card is replaced."
-msgstr[0] "Restaurar o cartão de %s, com seu %d save? O cartão inteiro é substituído."
-msgstr[1] "Restaurar o cartão de %s, com seus %d saves? O cartão inteiro é substituído."
+msgstr[0] "Restaurar o cartão (%s), com seu %d save? O cartão inteiro é substituído."
+msgstr[1] "Restaurar o cartão (%s), com seus %d saves? O cartão inteiro é substituído."
 
 msgid "Puts the whole card back. The card it replaces is kept in the backups."
 msgstr "Restaura o cartão inteiro. O que ele substitui é mantido nos backups."
@@ -4043,7 +4043,7 @@ msgid "VMU Pro"
 msgstr "VMU Pro"
 
 msgid "VMU Pro address"
-msgstr "Endereço do VMU Pro"
+msgstr "Endereço"
 
 msgid "VMU Pro files are newer"
 msgstr "Os arquivos do VMU Pro são mais novos"

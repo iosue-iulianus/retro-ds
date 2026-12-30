@@ -2661,7 +2661,7 @@ msgid "Game art"
 msgstr "ゲームのアート"
 
 msgid "Game start animation"
-msgstr "ゲーム開始のアニメーション"
+msgstr "開始アニメーション"
 
 msgid "Help is SELECT on the game list: how RetroDS works, and the supported games. Settings is START."
 msgstr "ヘルプはゲーム一覧で SELECT：RetroDS の使い方と対応ゲーム。設定は START です。"
@@ -3668,7 +3668,7 @@ msgid "Find VMU Pro"
 msgstr "VMU Pro を探す"
 
 msgid "Found on Wi-Fi"
-msgstr "Wi-Fi で検索"
+msgstr "自動"
 
 msgid "How finely the game's 3D is drawn. Higher is sharper and more work for the device."
 msgstr "ゲームの 3D をどれだけ細かく描くか。高いほどくっきりしますが、本体の負荷が増えます。"
@@ -4029,7 +4029,7 @@ msgid "VMU Pro"
 msgstr "VMU Pro"
 
 msgid "VMU Pro address"
-msgstr "VMU Pro のアドレス"
+msgstr "アドレス"
 
 msgid "VMU Pro files are newer"
 msgstr "VMU Pro のファイルのほうが新しい"

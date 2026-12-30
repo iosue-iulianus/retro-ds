@@ -1775,7 +1775,7 @@ msgid "Game logo size"
 msgstr "Dimensione del logo del gioco"
 
 msgid "Game names (list view)"
-msgstr "Nomi dei giochi (vista elenco)"
+msgstr "Nomi (elenco)"
 
 msgid "General"
 msgstr "Generale"
@@ -2665,7 +2665,7 @@ msgid "Game art"
 msgstr "Immagini dei giochi"
 
 msgid "Game start animation"
-msgstr "Animazione all'avvio di un gioco"
+msgstr "Animazione di avvio"
 
 msgid "Help is SELECT on the game list: how RetroDS works, and the supported games. Settings is START."
 msgstr "L'Aiuto è SELECT nell'elenco dei giochi: come funziona RetroDS, e i giochi supportati. Le Impostazioni sono START."
@@ -3454,7 +3454,7 @@ msgid "%d saves"
 msgstr "%d salvataggi"
 
 msgid "%d saves, the newest %s"
-msgstr "%d salvataggi, il più recente %s"
+msgstr "%d salvataggi, ultimo: %s"
 
 msgid "%s   %d blocks"
 msgstr "%s   %d blocchi"
@@ -3681,7 +3681,7 @@ msgid "Find VMU Pro"
 msgstr "Cerca VMU Pro"
 
 msgid "Found on Wi-Fi"
-msgstr "Cercato sul Wi-Fi"
+msgstr "Via Wi-Fi"
 
 msgid "How finely the game's 3D is drawn. Higher is sharper and more work for the device."
 msgstr "Quanto finemente viene disegnato il 3D del gioco. Più alto è più nitido e più lavoro per il dispositivo."
@@ -3862,8 +3862,8 @@ msgstr "Inserire il Disco %d?"
 
 msgid "Put the card of %s back, with its %d save? The whole card is replaced."
 msgid_plural "Put the card of %s back, with its %d saves? The whole card is replaced."
-msgstr[0] "Ripristinare la scheda di %s, con il suo %d salvataggio? L'intera scheda viene sostituita."
-msgstr[1] "Ripristinare la scheda di %s, con i suoi %d salvataggi? L'intera scheda viene sostituita."
+msgstr[0] "Ripristinare la scheda (%s), con il suo %d salvataggio? L'intera scheda viene sostituita."
+msgstr[1] "Ripristinare la scheda (%s), con i suoi %d salvataggi? L'intera scheda viene sostituita."
 
 msgid "Puts the whole card back. The card it replaces is kept in the backups."
 msgstr "Ripristina l'intera scheda. Quella che sostituisce viene conservata nei backup."
@@ -4043,7 +4043,7 @@ msgid "VMU Pro"
 msgstr "VMU Pro"
 
 msgid "VMU Pro address"
-msgstr "Indirizzo del VMU Pro"
+msgstr "Indirizzo"
 
 msgid "VMU Pro files are newer"
 msgstr "I file del VMU Pro sono più recenti"

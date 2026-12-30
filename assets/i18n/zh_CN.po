@@ -3460,7 +3460,7 @@ msgid "%s couldn't be copied to the VMU Pro, so it's still on the Duo."
 msgstr "无法将 %s 复制到 VMU Pro，所以它仍在 Duo 上。"
 
 msgid "%s's card"
-msgstr "%s的卡"
+msgstr "%s 的卡"
 
 msgid "1 game needs your choice: Sync asks."
 msgstr "有 1 个游戏需要你选择：选择同步时会询问。"
@@ -3668,7 +3668,7 @@ msgid "Find VMU Pro"
 msgstr "查找 VMU Pro"
 
 msgid "Found on Wi-Fi"
-msgstr "在 Wi-Fi 上查找"
+msgstr "自动"
 
 msgid "How finely the game's 3D is drawn. Higher is sharper and more work for the device."
 msgstr "游戏 3D 画面的精细程度。越高越清晰，设备的负担也越大。"

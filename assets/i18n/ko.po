@@ -3668,7 +3668,7 @@ msgid "Find VMU Pro"
 msgstr "VMU Pro 찾기"
 
 msgid "Found on Wi-Fi"
-msgstr "Wi-Fi에서 찾기"
+msgstr "자동"
 
 msgid "How finely the game's 3D is drawn. Higher is sharper and more work for the device."
 msgstr "게임의 3D를 얼마나 세밀하게 그릴지 정합니다. 높을수록 선명하지만 기기의 부담이 커집니다."
