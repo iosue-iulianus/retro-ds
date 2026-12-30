@@ -15,7 +15,7 @@ on [GBA DS's GitHub](https://github.com/kyannon/gba-ds)).
   a folder you choose in Settings > System > Folders (#196). Picture
   resolution, widescreen, cable, region and the VMU's size are on the This game
   page. Each game has its own VMU card, the same bytes as a real one. There are
-  save states, but no cheats, achievements, rewind, fast forward or Run-ahead
+  save states, but no cheats, rewind, fast forward or Run-ahead
   for these games.
 - **Dreamcast games on more than one disc** (#259) are one game in the list,
   whatever the discs' files are called, with one VMU card and one set of save

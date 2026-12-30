@@ -31,7 +31,7 @@ Free, GPLv3. Built on the **Retroid Pocket Duo**; works on the AYN Thor or any o
 
 RetroDS doesn't rebuild, rewrite or recompile your games for Android. It runs the original cartridge or disc in bsnes, SwanStation and Flycast, three long-established, well-tested emulators, and draws the second screen alongside it.
 
-- **The original game, unmodified.** Your own SNES cartridge runs in bsnes, your PS1 disc in SwanStation and your Dreamcast disc in Flycast, the same as they would anywhere else. No source port, no recompilation, no patched ROM. Save states work as they always have, and so do cheats and RetroAchievements (casual mode) on the Super Nintendo and PlayStation.
+- **The original game, unmodified.** Your own SNES cartridge runs in bsnes, your PS1 disc in SwanStation and your Dreamcast disc in Flycast, the same as they would anywhere else. No source port, no recompilation, no patched ROM. Save states and RetroAchievements (casual mode) work as they always have, and so do cheats on the Super Nintendo and PlayStation.
 - **Drawn live every frame.** RetroDS reads the running game and draws the second screen after every frame, so maps and menus keep up with you at your screen's refresh rate.
 - **Uses the game's own art.** Every second screen is built from the game's own tiles, sprites, and menus, only laid out for touch. Nothing gets redrawn from scratch or tacked on.
 - **One app for your library.** All your SNES, PS1 and Dreamcast games sit in one app. Supported games get their custom second screen, and every Dreamcast game its VMU; everything else plays with its logo, or its name, on the other screen.
@@ -209,7 +209,7 @@ The Dreamcast really had a second screen: the VMU in the controller. Games drew 
 - Picture resolution up to 1920 x 1440, widescreen, and a television or VGA cable, for each game.
 - **VMU Manager** shows each game's memory card: its saves with their own icons, how full it is, and backups you can put back. It's the VMU button on the Dreamcast tab. With an 8BitMods VMU Pro it [syncs your saves with a real Dreamcast](#dreamcast-saves-with-a-vmu-pro).
 
-Cheats, RetroAchievements, rewind, fast forward and Run-ahead aren't available for Dreamcast games.
+RetroAchievements work here too, in casual mode. Cheats, rewind, fast forward and Run-ahead aren't available for Dreamcast games.
 
 [Rules](docs/games/dreamcast.md) · Dreamcast
 
@@ -250,7 +250,7 @@ Any other SNES or PlayStation game plays on one screen with its logo, or its nam
 
 **The microphone (optional):** Android lists it among RetroDS's permissions for one small Easter egg on the Super Nintendo. RetroDS asks for it only when that comes up, and listens only then, for 15 seconds at most. The sound is never saved and never leaves the device: it's looked at a twentieth of a second at a time in memory, then wiped, and RetroDS uses no network meanwhile. Say no and everything still works; Easter Eggs in Settings > Look and Feel turns it off altogether.
 
-Tap the game screen or press Back for the menu: save states with undo, screen layout and scaling (4:3 or Pixel Perfect), and global or per-game controls. Also there: video clips (Save clip keeps the last 15 seconds, 30 seconds or minute of both screens and the sound, in Pictures/RetroDS), ten languages, cheats and RetroAchievements (casual mode) on the Super Nintendo and PlayStation, and on the Super Nintendo rewind (L2) and fast forward (R2).
+Tap the game screen or press Back for the menu: save states with undo, screen layout and scaling (4:3 or Pixel Perfect), and global or per-game controls. Also there: video clips (Save clip keeps the last 15 seconds, 30 seconds or minute of both screens and the sound, in Pictures/RetroDS), RetroAchievements (casual mode), ten languages, cheats on the Super Nintendo and PlayStation, and on the Super Nintendo rewind (L2) and fast forward (R2).
 
 **CRT shaders:** Shader, in the menu's Look page or Settings > In-Game, draws both screens as an old television did, three ways: gdv-mini, pi and zfast. Basic scanlines is there too, and all of them are off until you choose one. The CRT ones work best in your handheld's medium performance mode or higher, and haven't been tested on the Retroid Pocket Duo Lite or the AYANEO Pocket DS: use Basic scanlines there. A Dreamcast game's VMU stays as it is.
 
