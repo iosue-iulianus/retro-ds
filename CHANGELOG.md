@@ -132,6 +132,9 @@ on [GBA DS's GitHub](https://github.com/kyannon/gba-ds)).
 - **Run-ahead is off by default on the AYN Thor Lite** (#257), whose chip is
   older than the other Thors'. It's still on where RetroDS sees the Snapdragon
   8 Gen 2. You can turn it on yourself, and a setting you made is kept.
+- **Translations** (#251): every text of this version in the nine languages,
+  the Dreamcast's settings, VMU Manager and the CRT shaders among them, and
+  Android's words on where save states are kept.
 
 ## v2.0.2 (December 23, 2026)
 
