@@ -6599,7 +6599,8 @@ static void list_shot_note(int scr, int sel, int scroll) {
 	SDL_Rect last = tile_rect(&g, tabAt + nTab - 1, scroll);
 	SDL_Rect s = tile_rect(&g, sel >= 0 && sel < nGames ? sel : tabAt, scroll);
 	int max = clamp_scroll(scr, 1 << 30);
-	SDL_Rect pl = dock_pill(scr).pill;
+	SDL_Rect pl = dock_pill(scr).pill, rb = last_round_button(scr);
+	fprintf(stderr, "list: the dock's round buttons end at %d, its pill starts at %d (%s)\n", rb.x + rb.w, pl.x, rb.x + rb.w < pl.x ? "apart" : "TOUCHING");
 	fprintf(stderr, "list: %s, game %d of %d selected (y %d to %d, %s the dock), the last row's end %d (%s the dock), the dock's top %d (its pill %d,%d %dx%d), scrolled %d of %d%s%s%s\n",
 	        listMode ? "names" : "grid", sel - tabAt + 1, nTab, s.y, s.y + s.h, s.y + s.h <= g.dockTop ? "above" : "under", last.y + last.h,
 	        last.y + last.h <= g.dockTop ? "above" : "under", g.dockTop, pl.x, pl.y, pl.w, pl.h, scroll, max, dockSel >= 0 ? ", the dock chosen" : "",
