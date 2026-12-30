@@ -206,7 +206,8 @@ The Dreamcast really had a second screen: the VMU in the controller. Games drew 
 - Discs in `.gdi` and `.chd`. No BIOS needed.
 - **A game on more than one disc** is one game in the list, with one VMU card and one set of save states. When it asks for the next disc, choose **Change disc** in the menu. Loading a state puts the right disc in by itself.
 - **Resident Evil 2** asks as it starts: Leon or Claire? Each keeps their own save states.
-- Picture resolution up to 1920 x 1440, widescreen, and a television or VGA cable, for each game.
+- **Optional 16:9 widescreen,** for games that take it well, like Rez: the scene is drawn wider, to fill the screen. Turn it on for each game with **Widescreen** under *This game*, from the game's next start. Some games show glitches at the edges, and flat pictures such as title screens stay 4:3.
+- Picture resolution up to 1920 x 1440, and a television or VGA cable, for each game.
 - **VMU Manager** shows each game's memory card: its saves with their own icons, how full it is, and backups you can put back. It's the VMU button on the Dreamcast tab. With an 8BitMods VMU Pro it [syncs your saves with a real Dreamcast](#dreamcast-saves-with-a-vmu-pro).
 
 RetroAchievements work here too, in casual mode. Cheats, rewind, fast forward and Run-ahead aren't available for Dreamcast games.
