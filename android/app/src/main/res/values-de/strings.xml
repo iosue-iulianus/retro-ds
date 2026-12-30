@@ -3,6 +3,8 @@
 <resources>
     <string name="files_title">Zugriff auf alle Dateien erlauben</string>
     <string name="files_why">RetroDS liest deine Spiele aus deinen ROM-Ordnern und speichert Spielstände, BIOS, Cheats und Spiellogos in einem Ordner \"RetroDS\" auf deinem Speicher (Screenshots und Clips kommen in Pictures/RetroDS). Android nennt diese Berechtigung \"Zugriff auf alle Dateien\".\n\nAktiviere sie auf dem nächsten Bildschirm für RetroDS und komm dann zurück.</string>
+    <string name="files_lost">Ohne ihn bleiben sie im eigenen Ordner von RetroDS, und Android löscht diesen Ordner samt Spielständen, wenn RetroDS deinstalliert wird.</string>
+    <string name="files_lost_short">Die Spielstände liegen im eigenen Ordner von RetroDS: Wird RetroDS deinstalliert, sind sie gelöscht. Erlaube RetroDS in den Android-Einstellungen den Zugriff auf alle Dateien, um sie zu behalten.</string>
     <string name="files_open">Weiter</string>
     <string name="files_not_now">Nicht jetzt</string>
     <string name="need_files">RetroDS benötigt \"Zugriff auf alle Dateien\", um deine ROM-Ordner zu lesen. Aktiviere ihn und komm dann zurück.</string>

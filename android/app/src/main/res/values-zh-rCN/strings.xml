@@ -3,6 +3,8 @@
 <resources>
     <string name="files_title">允许访问所有文件</string>
     <string name="files_why">RetroDS 会从你的 ROM 文件夹读取游戏，并把存档状态、BIOS、金手指和游戏标志保存在存储空间中的“RetroDS”文件夹里（截图和片段保存在 Pictures/RetroDS）。Android 把这项权限称为“所有文件的访问权限”。\n\n在下一个界面中，为 RetroDS 打开它，然后返回。</string>
+    <string name="files_lost">没有这项权限，它们会留在 RetroDS 自己的文件夹里；卸载 RetroDS 时，Android 会删除那个文件夹，包括存档状态。</string>
+    <string name="files_lost_short">存档状态在 RetroDS 自己的文件夹里：卸载 RetroDS 会删除它们。要保留它们，请在 Android 设置中允许 RetroDS 访问所有文件。</string>
     <string name="files_open">继续</string>
     <string name="files_not_now">以后再说</string>
     <string name="need_files">RetroDS 需要“所有文件的访问权限”才能读取你的 ROM 文件夹。请打开它，然后返回。</string>
