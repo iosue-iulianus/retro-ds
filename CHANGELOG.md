@@ -6,6 +6,30 @@ on [GBA DS's GitHub](https://github.com/kyannon/gba-ds)).
 
 ## Unreleased
 
+- **Dreamcast games, with the VMU on the second screen** (#171,
+  [rules](docs/games/dreamcast.md)): the game plays on the top screen, in
+  Flycast, and below it is the game's VMU, as the game draws it, at a real
+  VMU's size or larger, in the controller's window (which can be turned off).
+  Discs are `.gdi` (with its tracks) or `.chd` (#195), and no BIOS is needed.
+  They go in a `dreamcast` folder beside the Super Nintendo games' one, or in
+  a folder you choose in Settings > System > Folders (#196). Picture
+  resolution, widescreen, cable, region and the VMU's size are on the This game
+  page. Each game has its own VMU card, the same bytes as a real one. There are
+  save states, but no cheats, achievements, rewind, fast forward or Run-ahead
+  for these games.
+- **Dreamcast games on more than one disc** (#259) are one game in the list,
+  whatever the discs' files are called, with one VMU card and one set of save
+  states. When the game asks for its next disc, **Change disc** in the pause
+  menu puts it in, and Undo goes back to the moment before. Loading a state, or
+  Continue, puts the right disc in by itself.
+- **Resident Evil 2 on the Dreamcast asks Leon or Claire** (#263), by their
+  two printed discs, the one played last already chosen. Each keeps their own
+  save states, and the game says its name as it starts.
+- **Dreamcast saves to a real Dreamcast and back** (#175), through an 8BitMods
+  VMU Pro on your Wi-Fi: put `retrods-sync.vmupack`, from the release, in the
+  `apps` folder on its SD card and open RetroDS Sync on it, then VMU Manager
+  here. A sync copies each game's card whole, asks when both sides changed, and
+  backs up what it replaces.
 - **A game starts in its own console** (#267): its logo glides to the middle
   of the top screen and becomes the console, in 3D: a Super Nintendo, a
   PlayStation or a Dreamcast. The game's own cartridge or disc goes in, the
@@ -18,16 +42,30 @@ on [GBA DS's GitHub](https://github.com/kyannon/gba-ds)).
   for, the one you used last turning on the top screen. Spin it with a finger,
   zoom in with two. A goes into its games, B comes back up. Rather start in the
   games? Settings > Look and Feel > RetroDS opens on.
+- **Game start animation has new choices** (#273): Console, Disc or cartridge
+  (that alone, large), Wipe (the color band), Random between the first two
+  (the default), or Off. **It's on again once for everyone:** a length chosen
+  before, or Off, becomes Random. Choose Off again and it stays off. Where a
+  device can't draw in 3D, Wipe plays.
+- **The game list has tabs** (#194): SNES / PSX, Dreamcast and Xbox, each there
+  only when it has games; PlayStation games get their own from four on. L1 and
+  R1 or a tap switch them, and each keeps its place. A long list has its
+  letters down the right side: tap one, or hold up or down to go by letters.
+  **Color** has **Automatic**, the default now: red, blue, orange or green, as
+  the chosen game's console. A color you chose stays.
+- **A big library opens much faster** (#192): with 1,000 games on the Retroid
+  Pocket Duo, every start after the first took half a second to a second and a
+  half, where it took 4 to 9 seconds. Coming back from a game doesn't read them
+  all again.
 - **NFL 2K5 starts in an Xbox** (#277), the chrome X shown in 2000: its disc
   goes down into the top right arm, the core lights green, and the green band
   hands over to RetroDX. Close the game and the disc comes back out. It takes
   the place of RetroDX's painted logo, and follows Game start animation as
   every other game does.
-- **Easter Eggs** (#268): once in a while, a Super Nintendo game may need a
-  little help to start. Any button skips it, and Settings > Look and Feel >
-  Easter Eggs turns it off. It's why Android now lists the **microphone**
-  among RetroDS's permissions: RetroDS asks only when it comes up, and works
-  without. Nothing is recorded, kept or sent.
+- **A small Easter egg** (#268), optional. It asks for the microphone first,
+  which is why Android now lists the **microphone** among RetroDS's
+  permissions; nothing is saved or sent, and RetroDS works without it.
+  Settings > Look and Feel > Easter Eggs turns it off.
 - **VMU Manager** (#207), for your Dreamcast games' memory cards: a button in the
   game list's Dreamcast tab opens it. The top screen has a VMU in 3D you can turn
   with a finger, the chosen save's icon on its screen. Each card says how full it
@@ -129,6 +167,10 @@ on [GBA DS's GitHub](https://github.com/kyannon/gba-ds)).
   finger, so a drag that starts on one changes nothing.
 - **The folder picker counts the games in subfolders too** (#260): it could
   say "No Dreamcast games here" when each disc had a folder of its own.
+- **Closed games give their memory back** (#209): each one opened and closed
+  kept a little until RetroDS was closed.
+- **Fixed: the update check could miss an update** once in a while, or offer a
+  beta (#281).
 - **Run-ahead is off by default on the AYN Thor Lite** (#257), whose chip is
   older than the other Thors'. It's still on where RetroDS sees the Snapdragon
   8 Gen 2. You can turn it on yourself, and a setting you made is kept.
