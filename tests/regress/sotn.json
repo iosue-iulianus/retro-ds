@@ -447,10 +447,10 @@
    },
    "env": {
     "RETRODS_RUN_AHEAD_SLOW": "1",
-    "RETRODS_SCREENS": "1920x1080,1080x1240",
-    "RETRODS_WINDOW": "1920x2320"
+    "RETRODS_SCREENS": "1920x1080,1240x1080",
+    "RETRODS_WINDOW": "1920x2160"
    },
-   "expect": "#183: the same in English at the AYN Thor's sizes (its bottom screen 1080 wide: the English notice ran off both ends there): on two lines, inside the screen. Checked by the log (the pictures are laid out as the Duo's).",
+   "expect": "#183: the same in English at the AYN Thor's sizes (its bottom screen 1240 x 1080: the English notice doesn't fit there on one line): on two lines, inside the screen. Checked by the log (the pictures are laid out as the Duo's).",
    "state": "duo-auto-2026-11-25-first-save",
    "script": [
     "330 SHOT:lowered",

@@ -1982,6 +1982,53 @@
    ]
   },
   {
+   "id": "app-dock-apart-thor",
+   "rules": [],
+   "expect": "#293: the game list's Dreamcast tab at the AYN Thor's sizes (top 1920x1080, bottom 1240x1080) in Portuguese, the longest words the dock's pill has: all four round buttons (theme, grid, consoles, VMU Manager) at the bottom left, and the SELECT Ajuda / START Configurações pill right of them, not touching. A tap on the fourth button is VMU Manager's. (The pictures are laid out as the Duo's: checked by the log.)",
+   "state": "list",
+   "settings": {
+    "show_all": "1",
+    "library_view": "list",
+    "language": "pt"
+   },
+   "env": {
+    "RETRODS_SCREENS": "1920x1080,1240x1080",
+    "RETRODS_WINDOW": "1920x2160"
+   },
+   "list_games": {
+    "snes": 2,
+    "psx": [
+     "Alpha",
+     "Beta"
+    ],
+    "dc": 8
+   },
+   "golden": [],
+   "script": [
+    "120 TAP:bottom:0.62,0.055",
+    "+60 SHOT:dreamcast",
+    "+4 TAP:bottom:0.302,0.94",
+    "+40 SHOT:vmu"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "on the Dreamcast tab, the round buttons and the pill apart",
+     "match": "^library: the tab Dreamcast.*\\n(.*\\n)*^list: the dock's round buttons end at 417, its pill starts at \\d+ \\(apart\\)"
+    },
+    {
+     "type": "no_log",
+     "what": "never touching",
+     "match": "\\(TOUCHING\\)"
+    },
+    {
+     "type": "log",
+     "what": "a tap on the fourth is its own",
+     "match": "^library: the dock's VMU Manager \\(a tap\\)"
+    }
+   ]
+  },
+  {
    "id": "app-list-dock-taps",
    "rules": [],
    "expect": "#140: the game list of 17 as names, rows under the dock. A tap on the pill's edge (not Help or Settings, a row under it) is the dock's: no game chosen. A tap on the theme button turns the light theme on (the dock over the rows in it), a second back. A drag started on the pill scrolls the list; one beside the dock scrolls it back. A tap beside the dock, between the list / grid button and the pill, on the row showing there, chooses that game: its page opens (#170).",
@@ -6055,12 +6102,12 @@
   {
    "id": "app-unknown-snes-name-thor",
    "rules": [],
-   "expect": "#208: the same game at the AYN Thor's sizes (top 1920x1080, bottom 1080x1240), the game on the top screen as it starts there: its name, Starlight Courier, on the bottom screen, whole, inside the screen, in the middle of where a game's picture goes. (The pictures are laid out as the Duo's: checked on the window as the app drew it.)",
+   "expect": "#208: the same game at the AYN Thor's sizes (top 1920x1080, bottom 1240x1080), the game on the top screen as it starts there: its name, Starlight Courier, on the bottom screen, whole, inside the screen, in the middle of where a game's picture goes. (The pictures are laid out as the Duo's: checked on the window as the app drew it.)",
    "state": "fresh",
    "test_rom": "Starlight Courier (USA).sfc",
    "env": {
-    "RETRODS_SCREENS": "1920x1080,1080x1240",
-    "RETRODS_WINDOW": "1920x2320"
+    "RETRODS_SCREENS": "1920x1080,1240x1080",
+    "RETRODS_WINDOW": "1920x2160"
    },
    "golden": [],
    "script": [
@@ -6078,9 +6125,9 @@
      "shot": "name",
      "rect": [
       560,
-      1600,
+      1520,
       1360,
-      1800
+      1720
      ],
      "color": "000000",
      "tol": 8,
@@ -6088,13 +6135,13 @@
     },
     {
      "type": "uniform",
-     "what": "nothing of it outside the 4:3 picture's place on the bottom screen: its left and right edges black",
+     "what": "nothing of it outside the 4:3 picture's place on the bottom screen: above and below it black",
      "shot": "name",
      "rect": [
-      420,
-      1500,
-      440,
-      1900
+      560,
+      1090,
+      1360,
+      1145
      ],
      "color": "000000",
      "tol": 8
