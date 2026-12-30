@@ -9,7 +9,8 @@ Each whole font is 12-17 MB, so this cuts them down to the characters its
 interface can show: the translations in assets/i18n/zh_CN.po (Simplified) and
 zh_TW.po (Traditional), the ASCII the menus already have (names, numbers,
 version numbers) and Chinese punctuation. A character that isn't in the font
-would draw as nothing, so this stops if one is missing.
+would draw as nothing, so this stops if one is missing; the
+PlayStation's button symbols are left out, since the app draws those itself.
 
 Run it again after adding a translation with a character that wasn't used
 before, then tools/embed_fonts.py.
@@ -39,6 +40,10 @@ FONTS = os.path.join(ROOT, "assets", "fonts")
 BASE = "".join(chr(c) for c in range(0x20, 0x7F))
 BASE += "…–—‘’“”•·‹›«»°±×÷≤≥→←↑↓"
 BASE += "，。、；：？！“”‘’（）【】《》「」『』〈〉～￥·—…％＋－×÷＝＃＠"
+
+# The PlayStation's button symbols: the app draws them itself (src/textfont.c),
+# so a font without one is no gap.
+APP_DRAWS = "✕○△□"
 
 FAMILIES = [
     {"name": "Simplified", "source": "NotoSansSC[wght].ttf", "po": "zh_CN.po", "names": "gb2312_all",
@@ -147,11 +152,15 @@ def main():
             keep = wanted + sorted(c for c in names if weight == 700 and ord(c) in cmap and c not in wanted)
             # (an autonym's character the font lacks, like 简 in Traditional, comes from the other face in the chain)
             wanted = [c for c in wanted if c not in autonyms or c in chars or c in BASE or ord(c) in cmap]
-            missing = [c for c in wanted if ord(c) not in cmap]
+            elsewhere = [c for c in wanted if ord(c) not in cmap and c in APP_DRAWS]
+            if elsewhere:
+                print(f"  {weight}: drawn by the app, not in the font: {''.join(elsewhere)}")
+            missing = [c for c in wanted if ord(c) not in cmap and c not in elsewhere]
             if missing:
                 print(f"  {weight}: not in the font: {''.join(missing)}")
                 failed = True
                 continue
+            keep = [c for c in keep if c not in elsewhere]
             opts = subset.Options()
             opts.hinting = False
             opts.desubroutinize = True
