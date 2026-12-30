@@ -9,9 +9,10 @@
     "smw",
     "sm",
     "alttp",
-    "sotn"
+    "sotn",
+    "dc"
    ],
-   "expect": "Each game's RetroAchievements hash as worked out independently (the ROM's MD5; the disc's boot program's)."
+   "expect": "Each game's RetroAchievements hash as worked out independently (the ROM's MD5; the disc's boot program's), and every Dreamcast disc's, .gdi and .chd, as rcheevos' own code gives it."
   },
   {
    "id": "ra-map",
@@ -44,6 +45,29 @@
     "sotn"
    ],
    "expect": "The real sets, offline: every official achievement loaded, none disabled, the expected unlocks between the test states."
+  },
+  {
+   "id": "ra-discs",
+   "rules": [
+    "DC-26",
+    "DC-27"
+   ],
+   "check": "radisc",
+   "needs": [
+    "dc"
+   ],
+   "expect": "#298: made-up Dreamcast discs and a stand-in server that knows them by their hashes. An achievement unlocks from the game's memory on disc 1, another once disc 2 is in, each sent with its disc's hash; a state that puts disc 1 back is told too; the achievements page has the set. A game started on its second disc, one the server doesn't know, has its achievements. A game it doesn't know says so, and so does a disc whose program can't be read (the server isn't asked)."
+  },
+  {
+   "id": "ra-state-folders",
+   "rules": [],
+   "check": "radirs",
+   "needs": [
+    "smw",
+    "sotn",
+    "dc"
+   ],
+   "expect": "#298: states shared with RetroArch, sorted by core: each system's game has its quit state in the folder of its own core's library name (bsnes, SwanStation, Flycast)."
   },
   {
    "id": "ra-notice-card",

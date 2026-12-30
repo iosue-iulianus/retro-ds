@@ -57,4 +57,10 @@ uint8_t* disc_read_file(const char* discPath, const char* path, size_t* n);
  * (the file's size without one). NULL if there's none. */
 uint8_t* disc_boot_program(const char* discPath, char* name, size_t nameN, size_t* n);
 
+/* The same for a Dreamcast disc (rcheevos' rc_hash_dreamcast): its header
+ * (IP.BIN's first 256 bytes) in head, and the program it names, malloc'd,
+ * from whichever track it's on (often the last). NULL if the disc isn't a
+ * Dreamcast's or has none. */
+uint8_t* disc_dc_boot_program(const char* discPath, uint8_t head[256], size_t* n);
+
 #endif

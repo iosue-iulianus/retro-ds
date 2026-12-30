@@ -719,6 +719,44 @@ static bool boot_path_from_cnf(const char* cnf, char* out, size_t n) {
 	return false;
 }
 
+/* size bytes from the sector at lba, malloc'd: up to 64 MB, as rcheevos
+ * hashes; cut short (*n) where the track ends, as it does too. NULL if the
+ * first can't be read. */
+static uint8_t* read_program(Disc* d, uint32_t lba, uint32_t size, size_t* n) {
+	if (size > 64u * 1024 * 1024) size = 64u * 1024 * 1024;
+	uint8_t sec[2048], *out = size ? malloc(size) : NULL;
+	uint32_t done = 0;
+	while (out && done < size && read_sector(d, lba + done / 2048, sec)) {
+		uint32_t k = size - done < 2048 ? size - done : 2048;
+		memcpy(out + done, sec, k);
+		done += k;
+	}
+	if (!done) {
+		free(out);
+		return NULL;
+	}
+	*n = done;
+	return out;
+}
+
+uint8_t* disc_dc_boot_program(const char* discPath, uint8_t head[256], size_t* n) {
+	*n = 0;
+	Disc* d = gd_open(discPath);
+	if (!d) return NULL;
+	uint8_t sec[2048], pvd[2048], *out = NULL;
+	uint32_t area = d->gd[2].lba, lba, size;
+	if (read_sector(d, area, sec) && !memcmp(sec, "SEGA SEGAKATANA ", 16) && read_sector(d, area + 16, pvd)) {
+		memcpy(head, sec, 256);
+		/* (its name: up to 16 letters at 0x60, spaces after them) */
+		char name[17];
+		snprintf(name, sizeof name, "%.16s", (const char*) head + 0x60);
+		name[strcspn(name, " \t\r\n\v\f")] = 0;
+		if (name[0] && find_path(d, pvd, name, '\\', &lba, &size)) out = read_program(d, lba, size, n);
+	}
+	disc_close(d);
+	return out;
+}
+
 uint8_t* disc_boot_program(const char* discPath, char* name, size_t nameN, size_t* n) {
 	*n = 0;
 	name[0] = 0;
@@ -744,17 +782,7 @@ uint8_t* disc_boot_program(const char* discPath, char* name, size_t nameN, size_
 	if (found && read_sector(d, lba, sec)) {
 		/* a PS-X EXE header gives the program's size without its 2048 bytes */
 		if (!memcmp(sec, "PS-X EXE", 7)) size = le32(sec + 28) + 2048;
-		if (size > 64u * 1024 * 1024) size = 64u * 1024 * 1024;
-		if (size && (out = malloc(size))) {
-			uint32_t done = size < 2048 ? size : 2048;
-			memcpy(out, sec, done);
-			while (done < size && read_sector(d, lba + done / 2048, sec)) {
-				uint32_t k = size - done < 2048 ? size - done : 2048;
-				memcpy(out + done, sec, k);
-				done += k;
-			}
-			*n = done; /* (cut short where the track ends, as rcheevos) */
-		}
+		out = read_program(d, lba, size, n);
 	}
 	if (!out) name[0] = 0;
 	disc_close(d);

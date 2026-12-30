@@ -2,10 +2,11 @@
  * commands for it, in a file of its own so that a change here runs its own
  * cases, not every game's (tools/regress_changed.py, #215).
  *
- *   ra hash                RetroAchievements: the game's hash (src/ra_game.c)
+ *   ra hash [FILE]         RetroAchievements: the game's hash (src/ra_game.c),
+ *                          or another file's of the same system
  *   ra peek ADDR [LEN]     LEN bytes of memory as the achievements address
  *                          it (hex: SNES 0 work RAM, 20000 save RAM; PSX 0
- *                          RAM, 200000 scratchpad)
+ *                          RAM, 200000 scratchpad; Dreamcast 0 RAM)
  *   ra load PATCH          rcheevos' client with an offline server: signs in
  *                          as a made-up user and loads the game from PATCH
  *                          (an achievementsets response: the set as JSON);
@@ -78,8 +79,10 @@ static void ra_done(int result, const char* error, rc_client_t* c, void* ud) {
  * the script's other commands are parsed into) */
 static void ra_cmd(Emu* e, const char* romPath, const char* line, const char* sub, const char* a, const char* b) {
 	if (!strcmp(sub, "hash")) {
+		const char* path = strstr(line, "hash") + 4;
+		path += strspn(path, " \t");
 		char h[33];
-		printf("ra hash %s\n", ra_game_hash(e, romPath, h) ? h : "(none)");
+		printf("ra hash %s\n", ra_game_hash(e, *path ? path : romPath, h) ? h : "(none)");
 	} else if (!strcmp(sub, "peek")) {
 		uint32_t addr = (uint32_t) strtoul(a, NULL, 16);
 		int len = *b ? atoi(b) : 1;

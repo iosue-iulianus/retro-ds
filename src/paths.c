@@ -275,6 +275,9 @@ static bool ra_cfg_find(const Config* cfg, char* out, size_t n, bool* rocknix) {
 }
 
 bool retroarch_state_dir(const Config* cfg, const char* rom, char* out, size_t n, bool* compress) {
+	/* (no game: Settings with none in the list, a Super Nintendo one's shown) */
+	const System* sys = rom ? system_for_path(rom) : system_get(SYS_SNES);
+	if (!sys) return false;
 	char cfgPath[1024], v[1024], dir[1100];
 	bool rocknix;
 	const char* text = ra_cfg_find(cfg, cfgPath, sizeof(cfgPath), &rocknix) ? ra_cfg_text(cfgPath) : NULL;
@@ -301,13 +304,14 @@ bool retroarch_state_dir(const Config* cfg, const char* rom, char* out, size_t n
 		snprintf(dir, sizeof(dir), "%s", romDir);
 	} else if (rocknix) {
 		/* (the system: the folder under <roms> the game is in) */
-		char sys[256] = "snes";
+		char folder[256];
+		snprintf(folder, sizeof(folder), "%s", sys->key);
 		size_t rn = strlen(ROCKNIX_ROMS "/");
 		if (rom && !strncmp(rom, ROCKNIX_ROMS "/", rn) && strchr(rom + rn, '/')) {
-			snprintf(sys, sizeof(sys), "%.*s", (int) (strchr(rom + rn, '/') - (rom + rn)), rom + rn);
-			for (char* c = sys; *c; ++c) *c = (char) tolower((unsigned char) *c);
+			snprintf(folder, sizeof(folder), "%.*s", (int) (strchr(rom + rn, '/') - (rom + rn)), rom + rn);
+			for (char* c = folder; *c; ++c) *c = (char) tolower((unsigned char) *c);
 		}
-		snprintf(dir, sizeof(dir), ROCKNIX_ROMS "/savestates/%s", sys);
+		snprintf(dir, sizeof(dir), ROCKNIX_ROMS "/savestates/%s", folder);
 	} else if (ra_cfg_value(text, "savestate_directory", v, sizeof(v)) && v[0] && strcmp(v, "default")) {
 		const char* home = getenv("HOME");
 		if (v[0] == '~' && home) snprintf(dir, sizeof(dir), "%s%s", home, v + 1);
@@ -322,10 +326,9 @@ bool retroarch_state_dir(const Config* cfg, const char* rom, char* out, size_t n
 	while (l > 1 && dir[l - 1] == '/') dir[--l] = 0;
 	if (ra_cfg_bool(text, "sort_savestates_by_content_enable", false) && romFolder[0])
 		l += snprintf(dir + l, sizeof(dir) - l, "/%s", romFolder);
-	/* (RetroArch's folder for the core: its library name, bsnes or SwanStation) */
-	const System* sys = rom ? system_for_path(rom) : NULL;
+	/* (RetroArch's folder for the core: its library name, as System's core is) */
 	if (ra_cfg_bool(text, "sort_savestates_enable", true) && l < sizeof(dir))
-		snprintf(dir + l, sizeof(dir) - l, "/%s", sys && sys->id == SYS_PSX ? "SwanStation" : "bsnes");
+		snprintf(dir + l, sizeof(dir) - l, "/%s", sys->core);
 	snprintf(out, n, "%s", dir);
 	return true;
 }

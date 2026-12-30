@@ -1026,6 +1026,7 @@ static void page_reset(void); /* (the achievements page's, below) */
 
 static Emu* emu;
 static char gameHash[33];
+static char discHash[33]; /* the disc in the drive's, of a game on more than one ("": the game's own file) */
 static bool gameWanted; /* a game is running and should be loaded once signed in */
 static bool gameLoaded;
 static char pendingProgress[1100]; /* a state loaded before the game was */
@@ -1170,6 +1171,19 @@ static bool unsupported_version(const rc_client_game_t* g) {
 	return found;
 }
 
+static void disc_done(int result, const char* error, rc_client_t* c, void* ud) {
+	(void) c, (void) ud;
+	if (result == RC_OK) fprintf(stderr, "ra: the disc in the drive is %s\n", discHash);
+	else fprintf(stderr, "ra: the disc's change not taken (%s)\n", error && *error ? error : rc_error_str(result));
+}
+
+/* the client told which disc is in: only with the game loaded (one that's
+ * still loading is told as it's done: rcheevos 12.5 reads a game it hasn't
+ * got yet when the hash is one it knows) */
+static void tell_disc(void) {
+	if (gameLoaded && discHash[0]) rc_client_begin_change_media(client, discHash, disc_done, NULL);
+}
+
 static void load_done(int result, const char* error, rc_client_t* c, void* ud) {
 	(void) c, (void) ud;
 	if (!gameWanted) return; /* ended meanwhile */
@@ -1192,6 +1206,7 @@ static void load_done(int result, const char* error, rc_client_t* c, void* ud) {
 		return;
 	}
 	gameLoaded = true;
+	tell_disc();
 	if (pendingProgress[0]) {
 		apply_progress(pendingProgress);
 		pendingProgress[0] = 0;
@@ -1354,7 +1369,10 @@ static void unlock_popup(const rc_client_achievement_t* a) {
 }
 
 static void begin_load(void) {
-	if (!gameHash[0]) return;
+	if (!gameHash[0]) {
+		note("Couldn't load the achievements", "RetroDS couldn't read the game's file");
+		return;
+	}
 	rc_client_begin_load_game(client, gameHash, load_done, NULL);
 }
 
@@ -1541,7 +1559,7 @@ void ra_game_start(Emu* e, const char* romPath) {
 	emu = e;
 	gameLoaded = false;
 	gameWanted = true;
-	pendingProgress[0] = 0;
+	pendingProgress[0] = discHash[0] = 0;
 	nPopups = 0;
 	page_reset();
 	snprintf(listStatus, sizeof(listStatus), tr("Loading the achievements..."));
@@ -1549,6 +1567,12 @@ void ra_game_start(Emu* e, const char* romPath) {
 	else fprintf(stderr, "ra: can't read the game for its hash\n");
 	if (loginState == LOGIN_OK) begin_load();
 	else if (loginState == LOGIN_FAILED && !loginRejected) start_login();
+}
+
+void ra_disc_in(const char* path) {
+	if (!client || !emu) return;
+	if (!ra_game_hash(emu, path, discHash)) fprintf(stderr, "ra: can't read the disc for its hash\n");
+	tell_disc();
 }
 
 void ra_game_patched(void) {
