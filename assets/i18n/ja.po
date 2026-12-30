@@ -24,12 +24,6 @@ msgstr " ms"
 msgid " s"
 msgstr " s"
 
-msgid "\"Swipe up for quick menu\" at a game's start."
-msgstr "ゲーム開始時の「上にスワイプでクイックメニュー」。"
-
-msgid "%ca%d"
-msgstr "%ca%d"
-
 msgid "%d file checked"
 msgid_plural "%d files checked"
 msgstr[0] "%d 個のファイルを確認"
@@ -64,9 +58,6 @@ msgstr "%s %s。RetroArch がステートを別の場所に保存している場
 msgid "%s (beside the ROM)"
 msgstr "%s (ROM の隣)"
 
-msgid "%s as the hotkey button, with Start, R1, L1, X, Y and B"
-msgstr "%s をホットキーボタンにする (Start、R1、L1、X、Y、B と組み合わせ)"
-
 msgid "%s has no button now"
 msgstr "%s にボタンが割り当てられていません"
 
@@ -84,9 +75,6 @@ msgstr "%s は %s のものでした。ボタンが割り当てられていま�
 
 msgid "%s, %s"
 msgstr "%s、%s"
-
-msgid "%s, Select, Start or L3. Tap to keep it as it is"
-msgstr "%s、Select、Start、L3。タップするとそのままにします"
 
 msgid "%u of %u achievements unlocked"
 msgstr "実績 %u / %u 解除済み"
@@ -154,41 +142,17 @@ msgstr "64 ms"
 msgid "96 ms"
 msgstr "96 ms"
 
-msgid "A (right) button"
-msgstr "A ボタン (右)"
-
-msgid "A and B buttons"
-msgstr "A ボタンと B ボタン"
-
-msgid "A dark line under each row of pixels"
-msgstr "ピクセルの各行の下に暗い線"
-
 msgid "A game's save already next to it, or in the other type, is copied over the first time you play it. .srm is the type RetroArch uses: choose its saves folder too to share each game's save with it."
 msgstr "ゲームのセーブがすでに隣にある場合や別の形式の場合は、初回プレイ時にコピーされます。.srm は RetroArch の形式です。RetroArch のセーブフォルダも選ぶと、各ゲームのセーブを共有できます。"
 
-msgid "A new version of RetroDS"
-msgstr "RetroDS の新バージョン"
-
 msgid "A pattern over every pixel, on both screens."
 msgstr "すべてのピクセルに模様を重ねます (両方の画面)。"
-
-msgid "A: the one lit above. Y: all games. X: undo this game's value"
-msgstr "A: 上で選択中の値。Y: すべてのゲーム。X: このゲームの値を元に戻す"
-
-msgid "ACHIEVEMENT UNLOCKED"
-msgstr "実績を解除しました"
 
 msgid "Achievements"
 msgstr "実績"
 
 msgid "Add a note (optional): what happened, and what you expected to happen."
 msgstr "メモを追加 (任意): 何が起きたか、どうなるはずだったか。"
-
-msgid "Adds RetroDS to the emulators for Game Boy Advance games in EmulationStation. Pick it for one game (its Advanced Game Options > Emulator) or for all of them (the system's advanced settings). The other emulators keep working as before."
-msgstr "EmulationStation のゲームボーイアドバンス用エミュレータに RetroDS を追加します。1 本のゲーム (詳細ゲームオプション > エミュレータ) またはすべてのゲーム (システムの詳細設定) で選べます。ほかのエミュレータはこれまでどおり使えます。"
-
-msgid "All"
-msgstr "すべて"
 
 msgid "All %u achievements unlocked"
 msgstr "%u 個の実績をすべて解除"
@@ -201,12 +165,6 @@ msgstr "すべてのゲームの値と同じです"
 
 msgid "Always"
 msgstr "常にオン"
-
-msgid "Always on here"
-msgstr "ここでは常にオン"
-
-msgid "Always on in this game: it needs it for full speed"
-msgstr "このゲームでは常にオン: フルスピードに必要です"
 
 msgid "Always on, applied first (RetroArch's way: a patch named as the ROM). %s"
 msgstr "常にオンで、最初に適用されます (RetroArch 方式: ROM と同名のパッチ)。%s"
@@ -226,32 +184,17 @@ msgstr "別のエミュレータの"
 msgid "Apr"
 msgstr "4月"
 
-msgid "Are You Sure?"
-msgstr "よろしいですか？"
-
 msgid "Are you sure? A: switch it %s now and carry on from here. Y: not yet (more changes first). B: call it off"
 msgstr "よろしいですか？ A: 今すぐ %s にしてここから続ける。Y: まだしない (ほかにも変更する)。B: 取り消す"
 
 msgid "Are you sure? A: use them now and carry on from here. B: call it off"
 msgstr "よろしいですか？ A: 今すぐ使ってここから続ける。B: 取り消す"
 
-msgid "Are you sure? Delete them"
-msgstr "よろしいですか？ 削除する"
-
-msgid "Are you sure? Reset settings"
-msgstr "よろしいですか？ 設定をリセット"
-
 msgid "Are you sure? Save your game first. A: restart %s it now. Y: not yet (more changes first). B: call it off"
 msgstr "よろしいですか？ 先にゲームをセーブしてください。A: 今すぐ%sで再起動。Y: まだしない (ほかにも変更する)。B: 取り消す"
 
 msgid "Are you sure? Save your game first. A: restart now. B: call it off"
 msgstr "よろしいですか？ 先にゲームをセーブしてください。A: 今すぐ再起動。B: 取り消す"
-
-msgid "Are you sure? Touch it again to delete every game's own settings. Anything else cancels."
-msgstr "よろしいですか？ もう一度タッチすると、ゲームごとの設定をすべて削除します。それ以外は取り消します。"
-
-msgid "Are you sure? Touch it again to put every setting back to its default. Anything else cancels."
-msgstr "よろしいですか？ もう一度タッチすると、すべての設定を初期値に戻します。それ以外は取り消します。"
 
 msgid "As fast as it goes"
 msgstr "可能な限り速く"
@@ -262,32 +205,14 @@ msgstr "ゲーム開始時のまま"
 msgid "Aug"
 msgstr "8月"
 
-msgid "Auto"
-msgstr "自動"
-
 msgid "Auto-load"
 msgstr "自動ロード"
-
-msgid "Auto-Load: Off"
-msgstr "自動ロード: オフ"
-
-msgid "Auto-Load: On"
-msgstr "自動ロード: オン"
 
 msgid "Automatic"
 msgstr "自動"
 
-msgid "Automatic checks: Off"
-msgstr "自動チェック: オフ"
-
-msgid "Automatic checks: On"
-msgstr "自動チェック: オン"
-
 msgid "Automatic follows the system. Text that isn't translated yet stays in English."
 msgstr "「自動」はシステムの言語に従います。まだ翻訳されていない文章は英語のままです。"
-
-msgid "B (bottom) button"
-msgstr "B ボタン (下)"
 
 msgid "Back"
 msgstr "戻る"
@@ -295,29 +220,17 @@ msgstr "戻る"
 msgid "Back online"
 msgstr "オンラインに復帰"
 
-msgid "Back to %s and the buttons it started with"
-msgstr "%s と、開始時のボタンに戻す"
-
-msgid "BananaOS's systems list has no Game Boy Advance entry."
-msgstr "BananaOS のシステム一覧にゲームボーイアドバンスの項目がありません。"
-
 msgid "Bezel logo"
 msgstr "ベゼルのロゴ"
 
 msgid "Blue"
 msgstr "青"
 
-msgid "Blurry instead of sharp: usually leave off."
-msgstr "シャープではなくぼやけます。通常はオフのままで。"
-
 msgid "Both screens"
 msgstr "両方の画面"
 
 msgid "Bottom screen"
 msgstr "下画面"
-
-msgid "Bottom screen brightness"
-msgstr "下画面の明るさ"
 
 msgid "Bug Report"
 msgstr "バグ報告"
@@ -340,9 +253,6 @@ msgstr "読み込めません"
 msgid "Can't be read: not a patch, or damaged"
 msgstr "読み込めません: パッチではないか、破損しています"
 
-msgid "Can't find the RetroDS folder."
-msgstr "RetroDS のフォルダが見つかりません。"
-
 msgid "Can't reach RetroDS's folder, using %s for now: %s"
 msgstr "RetroDS のフォルダにアクセスできないため、当面 %s を使います: %s"
 
@@ -358,9 +268,6 @@ msgstr "選択したフォルダに保存できないため、ファイルは移
 msgid "Cancel"
 msgstr "キャンセル"
 
-msgid "Centered"
-msgstr "中央"
-
 msgid "Changes some of the same bytes as %s, and goes over it there: they may not work together"
 msgstr "%s と同じバイトを一部変更し、その部分を上書きします。一緒に使えない可能性があります"
 
@@ -373,26 +280,11 @@ msgstr "今すぐ確認"
 msgid "Check ra_username and ra_password in retrods.cfg"
 msgstr "retrods.cfg の ra_username と ra_password を確認してください"
 
-msgid "Check the account in EmulationStation's RetroAchievements settings"
-msgstr "EmulationStation の RetroAchievements 設定でアカウントを確認してください"
-
 msgid "Choose a folder in Android's file picker..."
 msgstr "Android のファイルピッカーでフォルダを選択..."
 
-msgid "Choose RetroDS folder"
-msgstr "RetroDS のフォルダを選択"
-
-msgid "Choose it again to close %s: %s"
-msgstr "もう一度選ぶと %s を閉じます: %s"
-
 msgid "Choose it again to restart: unsaved progress is lost"
 msgstr "もう一度選ぶと再起動します。未セーブの進行は失われます"
-
-msgid "Choose ROM folder"
-msgstr "ROM フォルダを選択"
-
-msgid "Choose save folder"
-msgstr "セーブフォルダを選択"
 
 msgid "Chosen folder is inside RetroDS's own, files not moved: %s"
 msgstr "選択したフォルダは RetroDS 自身のフォルダ内にあるため、ファイルは移動していません: %s"
@@ -403,20 +295,11 @@ msgstr "選択したフォルダが見つからないため、ファイルは移
 msgid "Chosen here:"
 msgstr "ここで選択:"
 
-msgid "Close Game"
-msgstr "ゲームを終了"
-
 msgid "Close RetroDS"
 msgstr "RetroDS を終了"
 
-msgid "Closest to gap"
-msgstr "隙間に寄せる"
-
 msgid "Closing a game saves where you are."
 msgstr "ゲームを閉じると現在位置がセーブされます。"
-
-msgid "Cocoon FE, ES-DE"
-msgstr "Cocoon FE、ES-DE"
 
 msgid "Color"
 msgstr "色"
@@ -475,18 +358,6 @@ msgstr "次に、Cocoon FE で："
 msgid "color"
 msgstr "色"
 
-msgid "Color correction"
-msgstr "色補正"
-
-msgid "Color Correction: Off"
-msgstr "色補正: オフ"
-
-msgid "Color Correction: On"
-msgstr "色補正: オン"
-
-msgid "Colors as a Game Boy Advance's screen showed them."
-msgstr "ゲームボーイアドバンスの画面に近い色合い。"
-
 msgid "Confirm the update to v%s in Android's installer. Android closes RetroDS while it installs; open it again afterwards. If Android asks first, allow RetroDS to install apps."
 msgstr "Android のインストーラーで v%s への更新を確認してください。インストール中は Android が RetroDS を終了します。完了後にもう一度開いてください。Android が先に確認してきた場合は、RetroDS にアプリのインストールを許可してください。"
 
@@ -505,17 +376,11 @@ msgstr "コントローラーを接続してもう一度お試しください。
 msgid "Controls"
 msgstr "操作"
 
-msgid "Couldn't change %s."
-msgstr "%s を変更できませんでした。"
-
 msgid "Couldn't change the files in %s/custom_systems: allow RetroDS All files access in Android's settings."
 msgstr "%s/custom_systems のファイルを変更できませんでした。Android の設定で RetroDS にすべてのファイルへのアクセスを許可してください。"
 
 msgid "Couldn't connect"
 msgstr "接続できませんでした"
-
-msgid "Couldn't find RetroDS's folder."
-msgstr "RetroDS のフォルダが見つかりませんでした。"
 
 msgid "Couldn't keep that choice."
 msgstr "その選択を保持できませんでした。"
@@ -532,9 +397,6 @@ msgstr "ファイルピッカーを開けませんでした。"
 msgid "Couldn't open the sign-in box."
 msgstr "サインインのボックスを開けませんでした。"
 
-msgid "Couldn't remove the setting file."
-msgstr "設定ファイルを削除できませんでした。"
-
 msgid "Couldn't save"
 msgstr "セーブできませんでした"
 
@@ -544,26 +406,8 @@ msgstr "バグ報告を保存できませんでした。"
 msgid "Couldn't sign in as %s%s%s. Sign in to try again."
 msgstr "%s%s%s としてサインインできませんでした。もう一度サインインしてください。"
 
-msgid "Couldn't write %s."
-msgstr "%s に書き込めませんでした。"
-
-msgid "Couldn't write to %s."
-msgstr "%s に書き込めませんでした。"
-
 msgid "Custom"
 msgstr "カスタム"
-
-msgid "Custom logos"
-msgstr "カスタムロゴ"
-
-msgid "Custom Logos: Do Not Use"
-msgstr "カスタムロゴ: 使わない"
-
-msgid "Custom Logos: Full Detail"
-msgstr "カスタムロゴ: 高精細"
-
-msgid "Custom Logos: Pixelated"
-msgstr "カスタムロゴ: ドット"
 
 msgid "D-pad"
 msgstr "十字キー"
@@ -583,12 +427,6 @@ msgstr "十字キー 上"
 msgid "Dark"
 msgstr "ダーク"
 
-msgid "Darkens the bottom screen, in this app only: the device's own brightness is left alone (and this can't go above it)."
-msgstr "下画面を暗くします (このアプリ内のみ)。端末本体の明るさはそのままで、それを超えることはできません。"
-
-msgid "Darkens the top screen, in this app only: the device's own brightness is left alone (and this can't go above it)."
-msgstr "上画面を暗くします (このアプリ内のみ)。端末本体の明るさはそのままで、それを超えることはできません。"
-
 msgid "Dec"
 msgstr "12月"
 
@@ -604,9 +442,6 @@ msgstr "%d 本のゲームの設定を削除しました。"
 msgid "Deleted the settings of 1 game."
 msgstr "1 本のゲームの設定を削除しました。"
 
-msgid "Display"
-msgstr "表示"
-
 msgid "Done"
 msgstr "完了"
 
@@ -618,12 +453,6 @@ msgstr "下"
 
 msgid "Downloading"
 msgstr "ダウンロード中"
-
-msgid "Each pixel a little darker toward its edges"
-msgstr "縁に向かって各ピクセルを少し暗く"
-
-msgid "Earn achievements in casual mode with your retroachievements.org account. RetroDS keeps a sign-in token, not your password."
-msgstr "retroachievements.org のアカウントでカジュアルモードの実績を獲得できます。RetroDS が保持するのはサインイン用トークンで、パスワードではありません。"
 
 msgid "English"
 msgstr "English"
@@ -637,20 +466,8 @@ msgstr "サインインのボックスでアカウントを入力..."
 msgid "ES-DE's folder wasn't found."
 msgstr "ES-DE のフォルダが見つかりませんでした。"
 
-msgid "Every 0.5 s"
-msgstr "0.5 秒ごと"
-
-msgid "Every 1.5 s"
-msgstr "1.5 秒ごと"
-
-msgid "Every 3 s"
-msgstr "3 秒ごと"
-
 msgid "Every button was skipped, so nothing changed."
 msgstr "すべてのボタンをスキップしたため、何も変わりませんでした。"
-
-msgid "Every second"
-msgstr "1 秒ごと"
 
 msgid "Fails"
 msgstr "失敗"
@@ -660,15 +477,6 @@ msgstr "速い (毎秒 20 回)"
 
 msgid "Fast forward"
 msgstr "早送り"
-
-msgid "Fast Forward: %dx"
-msgstr "早送り: %dx"
-
-msgid "Fast Forward: Max"
-msgstr "早送り: 最大"
-
-msgid "Fast Forward: Off"
-msgstr "早送り: オフ"
 
 msgid "Fast forwarding..."
 msgstr "早送り中..."
@@ -682,23 +490,11 @@ msgstr "初回のみ。B: 戻る"
 msgid "Folders"
 msgstr "フォルダ"
 
-msgid "Folders, accounts, updates"
-msgstr "フォルダ、アカウント、更新"
-
 msgid "Follows how you hold the phone, and Android's own rotation lock."
 msgstr "端末の持ち方と Android の回転ロックに従います。"
 
 msgid "Frame buffer"
 msgstr "フレームバッファ"
-
-msgid "Frame Buffer: Always on here"
-msgstr "フレームバッファ: ここでは常にオン"
-
-msgid "Frame Buffer: Off"
-msgstr "フレームバッファ: オフ"
-
-msgid "Frame Buffer: On"
-msgstr "フレームバッファ: オン"
 
 msgid "Frames a second above the game, all the time."
 msgstr "ゲームの上に常にフレームレートを表示します。"
@@ -706,23 +502,8 @@ msgstr "ゲームの上に常にフレームレートを表示します。"
 msgid "From RetroArch's settings:"
 msgstr "RetroArch の設定から:"
 
-msgid "Full detail"
-msgstr "高精細"
-
-msgid "Full Width"
-msgstr "幅いっぱい"
-
 msgid "Game"
 msgstr "ゲーム"
-
-msgid "Game below"
-msgstr "ゲームを下に"
-
-msgid "Game names"
-msgstr "ゲーム名"
-
-msgid "Game on top"
-msgstr "ゲームを上に"
 
 msgid "Game restarted"
 msgstr "ゲームを再起動しました"
@@ -733,56 +514,14 @@ msgstr "ゲーム画面の拡大率"
 msgid "Games"
 msgstr "ゲーム"
 
-msgid "Games are read from %s (subfolders too). Saves (%s) are kept in %s."
-msgstr "ゲームは %s から読み込みます (サブフォルダも対象)。セーブ (%s) は %s に保存されます。"
-
-msgid "Games are read from %s (subfolders too). Saves (%s) are kept next to the games."
-msgstr "ゲームは %s から読み込みます (サブフォルダも対象)。セーブ (%s) はゲームの隣に保存されます。"
-
-msgid "Games picked in BananaOS's own Game Boy Advance list start in RetroDS when it has second-screen support for them. Restart BananaOS after switching this."
-msgstr "BananaOS のゲームボーイアドバンス一覧で選んだゲームは、RetroDS が 2 画面に対応していれば RetroDS で起動します。切り替えたら BananaOS を再起動してください。"
-
 msgid "Games shown"
 msgstr "表示するゲーム"
 
 msgid "Games without second-screen support play on one screen."
 msgstr "2 画面に対応していないゲームは 1 画面で動作します。"
 
-msgid "GBA"
-msgstr "GBA"
-
-msgid "SNES A"
-msgstr "SNES A"
-
-msgid "SNES A on the right button, or on the bottom one."
-msgstr "SNES の A を右ボタンに、または下ボタンに。"
-
-msgid "SNES B"
-msgstr "SNES B"
-
-msgid "SNES Down"
-msgstr "SNES 下"
-
 msgid "RetroDS can't save files there: allow it All files access in Android's settings, or choose another folder."
 msgstr "RetroDS はそこにファイルを保存できません。Android の設定ですべてのファイルへのアクセスを許可するか、別のフォルダを選んでください。"
-
-msgid "RetroDS in BananaOS's GBA list: Off"
-msgstr "BananaOS の GBA 一覧で RetroDS: オフ"
-
-msgid "RetroDS in BananaOS's GBA list: On"
-msgstr "BananaOS の GBA 一覧で RetroDS: オン"
-
-msgid "RetroDS in EmulationStation: Off"
-msgstr "EmulationStation で RetroDS: オフ"
-
-msgid "RetroDS in EmulationStation: On"
-msgstr "EmulationStation で RetroDS: オン"
-
-msgid "RetroDS Logo: Hide"
-msgstr "RetroDS ロゴ: 非表示"
-
-msgid "RetroDS Logo: Show"
-msgstr "RetroDS ロゴ: 表示"
 
 msgid "RetroDS Settings"
 msgstr "RetroDS 設定"
@@ -792,9 +531,6 @@ msgstr "RetroDS v%s が公開されています (現在は v%s)。「今すぐ�
 
 msgid "RetroDS v%s is out (this is v%s). Update now to download it (%.1f MB) and restart into it; your games, saves, states and settings are kept."
 msgstr "RetroDS v%s が公開されています (現在は v%s)。「今すぐ更新」でダウンロード (%.1f MB) して再起動します。ゲーム、セーブ、ステート、設定は保持されます。"
-
-msgid "RetroDS's bezel, or your own PNGs, round the picture."
-msgstr "RetroDS のベゼル、または独自の PNG を画面の周りに表示します。"
 
 msgid "RetroDS's files are kept there already."
 msgstr "RetroDS のファイルはすでにそこにあります。"
@@ -807,21 +543,6 @@ msgstr "RetroDS 自身のファイル (ステート、設定、チート、オ�
 
 msgid "RetroDS's own files (states, settings, cheats, overlays) are in %s."
 msgstr "RetroDS 自身のファイル (ステート、設定、チート、オーバーレイ) は %s にあります。"
-
-msgid "SNES L"
-msgstr "SNES L"
-
-msgid "SNES Left"
-msgstr "SNES 左"
-
-msgid "SNES R"
-msgstr "SNES R"
-
-msgid "SNES Right"
-msgstr "SNES 右"
-
-msgid "SNES Up"
-msgstr "SNES 上"
 
 msgid "Generated"
 msgstr "自動生成"
@@ -838,15 +559,6 @@ msgstr "縦向きに持つ: 2 つの画面が上下に並びます。上下ど�
 msgid "hex"
 msgstr "hex"
 
-msgid "Hex Color"
-msgstr "16 進カラー"
-
-msgid "Hold L2 to go back in time."
-msgstr "L2 を押し続けると時間を巻き戻します。"
-
-msgid "Hold R2 to play faster."
-msgstr "R2 を押し続けるとゲームが速くなります。"
-
 msgid "Home"
 msgstr "ホーム"
 
@@ -856,17 +568,8 @@ msgstr "ホットキーボタン"
 msgid "Hotkeys"
 msgstr "ホットキー"
 
-msgid "How dark the grid, scanlines and soft cells are."
-msgstr "グリッド、走査線、ソフトセルの濃さ。"
-
 msgid "How far back it goes."
 msgstr "どこまで戻れるか。"
-
-msgid "How fast Turbo A and Turbo B press."
-msgstr "ターボ A とターボ B の連打の速さ。"
-
-msgid "How the game's picture fills its screen."
-msgstr "ゲーム画面を画面いっぱいに表示する方法。"
 
 msgid "How the map or logo fills its screen."
 msgstr "マップまたはロゴを画面いっぱいに表示する方法。"
@@ -874,14 +577,8 @@ msgstr "マップまたはロゴを画面いっぱいに表示する方法。"
 msgid "hue"
 msgstr "色相"
 
-msgid "In a game, hold the hotkey button and press another"
-msgstr "ゲーム中にホットキーボタンを押したまま別のボタンを押す"
-
 msgid "In patches/%s"
 msgstr "patches/%s 内"
-
-msgid "Inner Bezel Color"
-msgstr "ベゼル内側の色"
 
 msgid "Installed"
 msgstr "インストール済み"
@@ -898,20 +595,8 @@ msgstr "7月"
 msgid "Jun"
 msgstr "6月"
 
-msgid "Keep device aspect ratios"
-msgstr "端末の縦横比を維持"
-
-msgid "Keep device shapes"
-msgstr "端末の形を維持"
-
 msgid "Keep saves next to the games"
 msgstr "セーブをゲームの隣に保存"
-
-msgid "Kept as it was in %d s if nothing is pressed"
-msgstr "何も押さなければ %d 秒後に元に戻ります"
-
-msgid "Kept for every game"
-msgstr "すべてのゲームで保持"
 
 msgid "Known %s patch, tested: %s"
 msgstr "既知の %s パッチ、動作確認済み: %s"
@@ -928,9 +613,6 @@ msgstr "既知の %s パッチ: %s (%s 用)。この ROM では有効にでき�
 msgid "Known romhack: %s, untested"
 msgstr "既知の ROM ハック: %s、未確認"
 
-msgid "L button"
-msgstr "L ボタン"
-
 msgid "Language"
 msgstr "言語"
 
@@ -939,18 +621,6 @@ msgstr "最終確認: %s。"
 
 msgid "Later"
 msgstr "あとで"
-
-msgid "LCD ghosting"
-msgstr "LCD ゴースト"
-
-msgid "LCD Ghosting: Off"
-msgstr "LCD ゴースト: オフ"
-
-msgid "LCD Ghosting: On"
-msgstr "LCD ゴースト: オン"
-
-msgid "LCD Grid"
-msgstr "LCD グリッド"
 
 msgid "Left"
 msgstr "左"
@@ -967,21 +637,11 @@ msgstr "左スティック: 左"
 msgid "Left stick: up"
 msgstr "左スティック: 上"
 
-msgid "Let the System Decide"
-msgstr "システムに任せる"
-
 msgid "Light"
 msgstr "ライト"
 
 msgid "Light/dark mode"
 msgstr "ライト / ダークモード"
-
-msgid "Like an SNES"
-msgstr "SNES 風"
-
-#, fuzzy
-msgid "Lines between the pixels, like a handheld's LCD"
-msgstr "ピクセルの間に線を入れ、GBA の画面のように"
 
 msgid "Load failed"
 msgstr "ロード失敗"
@@ -989,20 +649,11 @@ msgstr "ロード失敗"
 msgid "Load failed."
 msgstr "ロードに失敗しました。"
 
-msgid "Load State"
-msgstr "ステートをロード"
-
-msgid "Load State %d"
-msgstr "ステート %d をロード"
-
 msgid "Loading games..."
 msgstr "ゲームを読み込み中..."
 
 msgid "Loading the achievements..."
 msgstr "実績を読み込み中..."
-
-msgid "Loading thumbnail..."
-msgstr "サムネイルを読み込み中..."
 
 msgid "machine translated"
 msgstr "機械翻訳"
@@ -1010,44 +661,17 @@ msgstr "機械翻訳"
 msgid "Made for another version of the game: it can't be switched on for this ROM"
 msgstr "ゲームの別バージョン用に作られており、この ROM では有効にできません"
 
-msgid "Map"
-msgstr "マップ"
-
 msgid "Map Buttons"
 msgstr "ボタン割り当て"
 
 msgid "Map buttons"
 msgstr "ボタン割り当て"
 
-msgid "Map refresh"
-msgstr "マップの更新"
-
 msgid "Mar"
 msgstr "3月"
 
-msgid "Match aspect ratios"
-msgstr "縦横比を合わせる"
-
 msgid "Match display rate"
 msgstr "表示レートに合わせる"
-
-msgid "Match Display Rate: Off"
-msgstr "表示レートに合わせる: オフ"
-
-msgid "Match Display Rate: Off for now"
-msgstr "表示レートに合わせる: 今はオフ"
-
-msgid "Match Display Rate: On"
-msgstr "表示レートに合わせる: オン"
-
-msgid "Match screen aspect ratios"
-msgstr "画面の縦横比を合わせる"
-
-msgid "Match screen sizes and aspect ratios"
-msgstr "画面のサイズと縦横比を合わせる"
-
-msgid "Match sizes and shapes"
-msgstr "サイズと形を合わせる"
 
 msgid "Max: full speed, a warmer device and a shorter battery."
 msgstr "最大: フルスピード。端末は熱くなり、バッテリーの持ちは短くなります。"
@@ -1067,10 +691,6 @@ msgstr "移動"
 msgid "Moving it: Up / Down or tap where it goes, then A (or tap it again). The one lower in the list is applied later"
 msgstr "移動中: 上 / 下 または移動先をタップし、A (もう一度タップでも可)。リストで下にあるものが後から適用されます"
 
-#, fuzzy
-msgid "Moving things leave a short trail, as on an old handheld's LCD."
-msgstr "動くものが GBA のように短い残像を残します。"
-
 msgid "New"
 msgstr "新規"
 
@@ -1088,9 +708,6 @@ msgstr "チートが見つかりません (Wiki の「チート」を参照)"
 
 msgid "No controller found"
 msgstr "コントローラーが見つかりません"
-
-msgid "No es_systems.cfg found."
-msgstr "es_systems.cfg が見つかりません。"
 
 msgid "No folder chosen."
 msgstr "フォルダが選択されていません。"
@@ -1113,32 +730,11 @@ msgstr "クイックステートはまだセーブされていません。"
 msgid "No RetroArch states here"
 msgstr "ここに RetroArch のステートはありません"
 
-msgid "no save state yet!"
-msgstr "セーブしたステートがありません！"
-
-msgid "No supported games in"
-msgstr "対応ゲームがありません:"
-
 msgid "None"
 msgstr "なし"
 
-msgid "Not in the folder any more: it's left out"
-msgstr "フォルダ内にもうありません。外しています"
-
-msgid "Not resumed: RetroArch's automatic state is from another of its SNES cores. To share states, set RetroArch's SNES core to bsnes."
-msgstr "再開しませんでした。RetroArch のオートステートは別の SNES コアのものです。ステートを共有するには、RetroArch の SNES コアを bsnes にしてください。"
-
-msgid "Not used"
-msgstr "未使用"
-
-msgid "NOTE: Unsupported games will play in RetroArch, but without BananaOS's own second screen (its game panel and companions)."
-msgstr "注意: 非対応ゲームは RetroArch で動作しますが、BananaOS 独自の 2 画面目 (ゲームパネルとコンパニオン) は使えません。"
-
 msgid "Nothing"
 msgstr "なし"
-
-msgid "Nothing mapped"
-msgstr "未割り当て"
 
 msgid "Nothing saved in slot %d yet"
 msgstr "スロット %d にはまだ何もセーブされていません"
@@ -1161,23 +757,8 @@ msgstr "オフ"
 msgid "off"
 msgstr "オフ"
 
-msgid "Off for slower devices: the table on one screen. Close and restart RetroDS to apply."
-msgstr "低速な端末向けにオフ: テーブルを 1 画面に表示します。反映するには RetroDS を終了して再起動してください。"
-
 msgid "Off while a patch is on"
 msgstr "パッチがオンの間はオフ"
-
-msgid "Off."
-msgstr "オフ。"
-
-msgid "Off. Restart BananaOS (Settings > System) for its menu to use it."
-msgstr "オフ。BananaOS のメニューに反映するには再起動してください (設定 > システム)。"
-
-msgid "Off. Restart EmulationStation to apply."
-msgstr "オフ。反映するには EmulationStation を再起動してください。"
-
-msgid "Off: every game plays like an ordinary SNES game."
-msgstr "オフ: すべてのゲームが通常の SNES ゲームとして動作します。"
 
 msgid "Off: the left stick does nothing in games."
 msgstr "オフ: ゲーム中、左スティックは何もしません。"
@@ -1194,56 +775,17 @@ msgstr "オン"
 msgid "on"
 msgstr "オン"
 
-msgid "On."
-msgstr "オン。"
-
-msgid "On. Restart BananaOS (Settings > System) for its menu to use it."
-msgstr "オン。BananaOS のメニューに反映するには再起動してください (設定 > システム)。"
-
-msgid "On. Restart EmulationStation to see it."
-msgstr "オン。表示するには EmulationStation を再起動してください。"
-
-msgid "Only games with a map screen are listed (show_all = 1 lists every one)"
-msgstr "マップ画面のあるゲームのみ表示します (show_all = 1 ですべて表示)"
-
-msgid "Only one screen: nothing to move"
-msgstr "画面が 1 つだけなので移動するものはありません"
-
 msgid "Only patches that are on have an order, and this is the only one"
 msgstr "オンのパッチだけが順序を持ちます。これが唯一のパッチです"
 
-msgid "Only when your two screens differ in shape. Experimental."
-msgstr "2 つの画面の形が異なる場合のみ。実験的機能。"
-
-msgid "Open quick menu"
-msgstr "クイックメニューを開く"
-
-msgid "Opens the bezel's own page, for whichever the game or all games have"
-msgstr "ゲームまたはすべてのゲームが使うベゼル自身のページを開きます"
-
 msgid "Orange"
 msgstr "オレンジ"
-
-msgid "Outer Bezel Color"
-msgstr "ベゼル外側の色"
 
 msgid "Overlay colors and logo"
 msgstr "オーバーレイの色とロゴ"
 
 msgid "Overlays"
 msgstr "オーバーレイ"
-
-msgid "Overlays on"
-msgstr "オーバーレイ: オン"
-
-msgid "Overlays: Custom"
-msgstr "オーバーレイ: カスタム"
-
-msgid "Overlays: Custom (in /overlays)"
-msgstr "オーバーレイ: カスタム (/overlays 内)"
-
-msgid "Overlays: Generated"
-msgstr "オーバーレイ: 自動生成"
 
 msgid "Overlays: Off"
 msgstr "オーバーレイ: オフ"
@@ -1253,9 +795,6 @@ msgstr "パッチを適用しませんでした: %s を読み込めません"
 
 msgid "Patch not applied: %s is for another ROM"
 msgstr "パッチを適用しませんでした: %s は別の ROM 用です"
-
-msgid "Patched, but a patch was left out: see Patches in the game's menu"
-msgstr "パッチを適用しましたが、一部のパッチは外されています。ゲームメニューの「パッチ」を参照"
 
 msgid "Patched: the second screen may not work"
 msgstr "パッチ適用済み: 2 画面目が動かない場合があります"
@@ -1281,18 +820,6 @@ msgstr "一時停止中"
 msgid "Performance"
 msgstr "パフォーマンス"
 
-msgid "Performance: Let the System Decide"
-msgstr "パフォーマンス: システムに任せる"
-
-msgid "Performance: Set to Max"
-msgstr "パフォーマンス: 最大"
-
-msgid "Pictures in the middle of their screens, or close together."
-msgstr "画面の中央に、または寄せて表示します。"
-
-msgid "Pinball two-screen view"
-msgstr "ピンボール 2 画面表示"
-
 msgid "Pink"
 msgstr "ピンク"
 
@@ -1301,12 +828,6 @@ msgstr "固定: バーを表示したままにします。"
 
 msgid "Pixel Perfect"
 msgstr "ピクセル等倍"
-
-msgid "Pixelated"
-msgstr "ドット"
-
-msgid "Placement, overlays"
-msgstr "配置、オーバーレイ"
 
 msgid "Plain"
 msgstr "シンプル"
@@ -1338,12 +859,6 @@ msgstr "%s を押してください"
 msgid "Press a button"
 msgstr "ボタンを押してください"
 
-msgid "Press A or tap to close"
-msgstr "A を押すかタップして閉じる"
-
-msgid "Press A to close"
-msgstr "A で閉じる"
-
 msgid "press the left stick in"
 msgstr "左スティックを押し込む"
 
@@ -1362,9 +877,6 @@ msgstr "スティックを倒してください: この項目ではボタンは�
 msgid "Put .ips, .ups, .bps or .xdelta files in %s"
 msgstr ".ips、.ups、.bps、.xdelta ファイルを %s に置いてください"
 
-msgid "Quick bar hint"
-msgstr "クイックバーのヒント"
-
 msgid "Quick load state"
 msgstr "クイックロード"
 
@@ -1374,30 +886,11 @@ msgstr "クイックセーブ"
 msgid "Quit"
 msgstr "終了"
 
-msgid "R button"
-msgstr "R ボタン"
-
 msgid "Raise it if the sound crackles."
 msgstr "音が途切れる場合は上げてください。"
 
 msgid "Red"
 msgstr "赤"
-
-msgid "Red, green and blue stripes, gentle: for dim screens"
-msgstr "赤・緑・青のストライプ (弱め): 暗い画面向け"
-
-#, fuzzy
-msgid "Red, green and blue stripes, like a handheld's LCD"
-msgstr "赤・緑・青のストライプ: GBA の画面のように"
-
-msgid "Red, green and blue stripes, strong: for bright screens"
-msgstr "赤・緑・青のストライプ (強め): 明るい画面向け"
-
-msgid "Reset"
-msgstr "リセット"
-
-msgid "Reset Bezels"
-msgstr "ベゼルをリセット"
 
 msgid "Reset settings to defaults"
 msgstr "設定を初期値に戻す"
@@ -1411,17 +904,8 @@ msgstr "一番上の行から再起動して使います (または次回起動�
 msgid "Restart from the top row to play with this order"
 msgstr "この順序で遊ぶには一番上の行から再起動してください"
 
-msgid "Restart Game"
-msgstr "ゲームを再起動"
-
-msgid "Restart required"
-msgstr "再起動が必要です"
-
 msgid "Resume"
 msgstr "再開"
-
-msgid "Resumed. Tap or HOME for the menu"
-msgstr "再開しました。メニューはタップまたは HOME"
 
 msgid "RetroAchievements couldn't start"
 msgstr "RetroAchievements couldn't start"
@@ -1432,29 +916,8 @@ msgstr "RetroAchievements を開始できませんでした"
 msgid "RetroAchievements is off"
 msgstr "RetroAchievements はパッチ適用済みのゲームを許可していません"
 
-msgid "RETROACHIEVEMENTS · CASUAL"
-msgstr "RetroAchievements はオフです"
-
-msgid "RetroAchievements: Off"
-msgstr "RetroAchievements: オフ"
-
-msgid "RetroAchievements: Sign In"
-msgstr "RetroAchievements: サインイン"
-
-msgid "RetroAchievements: Sign Out"
-msgstr "RetroAchievements: サインアウト"
-
-msgid "RetroAchievements: Signing In..."
-msgstr "RetroAchievements: サインイン中..."
-
 msgid "RetroArch's settings weren't found here: choose the folder where it keeps its save states."
 msgstr "RetroArch の設定がここにありません。ステートの保存先フォルダを選んでください。"
-
-msgid "RetroArch's settings weren't found, so slots 0-9 and the automatic state are RetroDS's own again."
-msgstr "RetroArch の設定が見つからないため、スロット 0〜9 とオートステートは RetroDS 独自のものに戻ります。"
-
-msgid "RetroArch's State Folder"
-msgstr "RetroArch のステートフォルダ"
 
 msgid "RetroArch's state folder is found from its settings again: %s."
 msgstr "RetroArch のステートフォルダを設定から再び検出しました: %s。"
@@ -1464,15 +927,6 @@ msgstr "巻き戻し"
 
 msgid "Rewind length"
 msgstr "巻き戻しの長さ"
-
-msgid "Rewind, fast forward"
-msgstr "巻き戻し、早送り"
-
-msgid "Rewind: Off"
-msgstr "巻き戻し: オフ"
-
-msgid "Rewind: On"
-msgstr "巻き戻し: オン"
 
 msgid "Rewinding..."
 msgstr "巻き戻し中..."
@@ -1485,9 +939,6 @@ msgstr "ROM ハック: %s%s"
 
 msgid "Romhack: %s%s, untested"
 msgstr "ROM ハック: %s%s、未確認"
-
-msgid "Rotation: Auto"
-msgstr "画面の向き: 自動"
 
 msgid "Rotation: Landscape"
 msgstr "画面の向き: 横"
@@ -1507,32 +958,8 @@ msgstr "セーブ失敗"
 msgid "Save failed."
 msgstr "セーブに失敗しました。"
 
-msgid "Save files: .sav"
-msgstr "セーブファイル: .sav"
-
-msgid "Save files: .srm (RetroArch's)"
-msgstr "セーブファイル: .srm (RetroArch 形式)"
-
 msgid "Save on quit"
 msgstr "終了時にセーブ"
-
-msgid "Save on Quit: Off"
-msgstr "終了時にセーブ: オフ"
-
-msgid "Save on Quit: On"
-msgstr "終了時にセーブ: オン"
-
-msgid "Save State"
-msgstr "ステートをセーブ"
-
-msgid "Save State %d"
-msgstr "ステート %d をセーブ"
-
-msgid "Save States: RetroDS's Own"
-msgstr "ステート: RetroDS 独自"
-
-msgid "Save States: Shared with RetroArch"
-msgstr "ステート: RetroArch と共有"
 
 msgid "Saved by another emulator: can't load it"
 msgstr "別のエミュレータでセーブされたためロードできません"
@@ -1552,35 +979,8 @@ msgstr "セーブはゲームの隣に保存されます。"
 msgid "Saves will be kept there."
 msgstr "セーブはそこに保存されます。"
 
-msgid "Scale, shader, theme, color"
-msgstr "拡大率、シェーダー、テーマ、色"
-
-msgid "Scale: Full Width"
-msgstr "拡大: 幅いっぱい"
-
-msgid "Scale: Pixel Perfect"
-msgstr "拡大: ピクセル等倍"
-
-msgid "Scale: Stretch"
-msgstr "拡大: 引き伸ばし"
-
-msgid "Scale: Zoom"
-msgstr "拡大: ズーム"
-
 msgid "Scanlines"
 msgstr "走査線"
-
-msgid "Screen placement"
-msgstr "画面の配置"
-
-msgid "Screen Placement: Centered"
-msgstr "画面の配置: 中央"
-
-msgid "Screen Placement: Closest to Gap"
-msgstr "画面の配置: 隙間に寄せる"
-
-msgid "Screen shapes"
-msgstr "画面の形"
 
 msgid "Screens"
 msgstr "画面"
@@ -1600,9 +1000,6 @@ msgstr "2 画面目の拡大率"
 msgid "Select"
 msgstr "Select"
 
-msgid "Select or Start still reach the game when tapped on their own, L3 still opens the quick menu"
-msgstr "Select や Start は単独でタップするとゲームに届き、L3 はクイックメニューを開きます"
-
 msgid "Sep"
 msgstr "9月"
 
@@ -1611,12 +1008,6 @@ msgstr "セーブデータを別にする"
 
 msgid "Separate save states"
 msgstr "ステートを別にする"
-
-msgid "Set for now, but %s couldn't be written."
-msgstr "一時的に設定しましたが、%s に書き込めませんでした。"
-
-msgid "Set to Max"
-msgstr "最大にする"
 
 msgid "Sets the shortcuts: the hotkey button held with another."
 msgstr "ショートカットを設定します: ホットキーボタンを押しながら別のボタン。"
@@ -1654,17 +1045,8 @@ msgstr "シェーダー: サブピクセル (弱)"
 msgid "Shader: Subpixels (Strong)"
 msgstr "シェーダー: サブピクセル (強)"
 
-msgid "Shorter can make the sound crackle on a slow device."
-msgstr "短くすると、低速な端末で音が途切れることがあります。"
-
 msgid "Show FPS"
 msgstr "FPS を表示"
-
-msgid "Show FPS: Off"
-msgstr "FPS を表示: オフ"
-
-msgid "Show FPS: On"
-msgstr "FPS を表示: オン"
 
 msgid "Sign in again in the game list's Settings"
 msgstr "ゲームリストの設定でもう一度サインインしてください"
@@ -1702,56 +1084,14 @@ msgstr "ときどき、ちょっとしたサプライズがあります。"
 msgid "Skip this version"
 msgstr "このバージョンをスキップ"
 
-msgid "Skipped in %d s if nothing is pressed"
-msgstr "何も押さなければ %d 秒後にスキップします"
-
 msgid "Slot %d loaded"
 msgstr "スロット %d をロードしました"
-
-msgid "Slot %d: %s"
-msgstr "スロット %d: %s"
-
-msgid "Slot %d: %s %d, %d%s"
-msgstr "スロット %1$d: %4$d年%2$s%3$d日%5$s"
-
-msgid "Slot %d: %s %d, %d:%02d %s%s"
-msgstr "スロット %1$d: %2$s%3$d日 %6$s%4$d:%5$02d%7$s"
-
-msgid "Slot %d: Empty"
-msgstr "スロット %d: 空"
-
-msgid "Slots 0-9 and the automatic state are RetroDS's own again. The states saved in RetroArch's folder stay there."
-msgstr "スロット 0〜9 とオートステートは RetroDS 独自のものに戻りました。RetroArch のフォルダにセーブしたステートはそのまま残ります。"
-
-msgid "Slots 0-9 and the automatic state are now RetroArch's. RetroDS's own states stay in its folder, for when this is switched back."
-msgstr "スロット 0〜9 とオートステートは RetroArch のものになりました。RetroDS 独自のステートはフォルダに残り、元に戻したときに使われます。"
-
-msgid "Slots 0-9 and the automatic state are now shared with RetroArch, in %s."
-msgstr "スロット 0〜9 とオートステートを %s で RetroArch と共有しました。"
-
-msgid "Slots 0-9 and the resume point are RetroDS's own. Shared, they're RetroArch's: %s."
-msgstr "スロット 0〜9 と再開ポイントは RetroDS 独自のものです。共有すると RetroArch のものになります: %s。"
-
-msgid "Slots 0-9 and the resume point are RetroDS's own. To share them, choose RetroArch's state folder."
-msgstr "スロット 0〜9 と再開ポイントは RetroDS 独自のものです。共有するには RetroArch のステートフォルダを選んでください。"
-
-msgid "Slots 0-9 and the resume point are RetroArch's (its SNES core set to bsnes): %s."
-msgstr "スロット 0〜9 と再開ポイントは RetroArch のもの (SNES コアは bsnes) です: %s。"
 
 msgid "Slow (10 a second)"
 msgstr "遅い (毎秒 10 回)"
 
-msgid "Smooth scaling"
-msgstr "スムーズな拡大"
-
-msgid "Smoother, one frame more input delay."
-msgstr "よりなめらかになりますが、入力遅延が 1 フレーム増えます。"
-
 msgid "SNES"
 msgstr "SNES"
-
-msgid "Soft Cells"
-msgstr "ソフトセル"
 
 msgid "Some files couldn't be moved, they're still in %s"
 msgstr "一部のファイルを移動できませんでした。%s に残っています"
@@ -1762,17 +1102,8 @@ msgstr "サウンド遅延"
 msgid "Space"
 msgstr "スペース"
 
-msgid "Speed"
-msgstr "速度"
-
-msgid "Speed and sound"
-msgstr "速度とサウンド"
-
 msgid "Start"
 msgstr "Start"
-
-msgid "Starting a game picks up where you closed it."
-msgstr "ゲームを起動すると、前回閉じた場所から再開します。"
 
 msgid "State loaded."
 msgstr "ステートをロードしました。"
@@ -1786,41 +1117,14 @@ msgstr "ステートをセーブしました。"
 msgid "Stick, buttons, hotkeys"
 msgstr "スティック、ボタン、ホットキー"
 
-msgid "Stretch"
-msgstr "引き伸ばし"
-
-msgid "Submit a Bug Report"
-msgstr "バグ報告を送信"
-
-msgid "Subpixels"
-msgstr "サブピクセル"
-
-msgid "Subpixels (Light)"
-msgstr "サブピクセル (弱)"
-
-msgid "Subpixels (Strong)"
-msgstr "サブピクセル (強)"
-
-msgid "Supported"
-msgstr "対応"
-
 msgid "Supported games only"
 msgstr "対応ゲームのみ"
 
 msgid "Sure?"
 msgstr "よろしいですか？"
 
-msgid "Swap Screens"
-msgstr "画面を入れ替え"
-
 msgid "Swap screens"
 msgstr "画面を入れ替え"
-
-msgid "Swapped"
-msgstr "入れ替えました"
-
-msgid "Swipe up for quick menu"
-msgstr "上にスワイプでクイックメニュー"
 
 msgid "Switched off in the settings file."
 msgstr "設定ファイルでオフになっています。"
@@ -1831,26 +1135,8 @@ msgstr "システム"
 msgid "Tags in a ROM's file name, like (USA) or (En,Fr,De)."
 msgstr "ROM のファイル名にあるタグ。(USA) や (En,Fr,De) など。"
 
-msgid "Take Screenshot"
-msgstr "スクリーンショットを撮る"
-
-msgid "Takes effect after you close and restart RetroDS"
-msgstr "RetroDS を終了して再起動すると反映されます"
-
 msgid "Tap again to close RetroDS."
 msgstr "もう一度タップすると RetroDS を終了します。"
-
-msgid "Tap the screen or press HOME for the menu"
-msgstr "画面をタップするか HOME でメニュー"
-
-msgid "Tap the touchscreen to skip a button this device doesn't have"
-msgstr "タッチスクリーンをタップすると、この端末にないボタンをスキップします"
-
-msgid "Tap to set none"
-msgstr "タップして割り当てなし"
-
-msgid "Tap to skip a button this device doesn't have"
-msgstr "タップして、この端末にないボタンをスキップ"
 
 msgid "Teal"
 msgstr "ティール"
@@ -1876,12 +1162,6 @@ msgstr "下のフェイスボタン"
 msgid "the button that opens RetroDS's menu (Home, Menu or Function)"
 msgstr "RetroDS のメニューを開くボタン (Home、Menu、Function)"
 
-msgid "the game"
-msgstr "ゲーム"
-
-msgid "The game's pixels as they are"
-msgstr "ゲームのピクセルをそのまま"
-
 msgid "The RetroDS logo in the generated bezel."
 msgstr "生成されたベゼルに RetroDS ロゴを入れます。"
 
@@ -1893,15 +1173,6 @@ msgstr "左のフェイスボタン"
 
 msgid "the left shoulder button"
 msgstr "左のショルダーボタン"
-
-msgid "The map and the logo"
-msgstr "マップとロゴ"
-
-msgid "The menus' buttons: dark grey, or light grey like the web player's."
-msgstr "メニューのボタン: ダークグレー、またはウェブプレイヤーのようなライトグレー。"
-
-msgid "The menus' color for what's selected, with a dark and a light version of each."
-msgstr "選択中の項目のメニュー色。それぞれ濃い版と薄い版があります。"
 
 msgid "the patch beside the ROM"
 msgstr "ROM の隣にあるパッチ"
@@ -1924,9 +1195,6 @@ msgstr "2 つ目の左ショルダーボタン"
 msgid "the second right shoulder button"
 msgstr "2 つ目の右ショルダーボタン"
 
-msgid "The system sets the speed, as for its other emulators. If games stutter or the sound breaks up, try Set to Max."
-msgstr "ほかのエミュレータと同様に、システムが速度を決めます。ゲームがカクつく、または音が途切れる場合は「最大にする」を試してください。"
-
 msgid "the top face button"
 msgstr "上のフェイスボタン"
 
@@ -1935,9 +1203,6 @@ msgstr "このフォルダは開けません"
 
 msgid "This game"
 msgstr "このゲーム"
-
-msgid "This game has its own value. X, or going on past the last choice: same as all games"
-msgstr "このゲームには独自の値があります。X、または最後の選択肢の先へ進むと、すべてのゲームと同じになります"
 
 msgid "This game has no achievements yet"
 msgstr "このゲームにはまだ実績がありません"
@@ -1957,32 +1222,14 @@ msgstr "このステートは %s にセーブされました。動作しない�
 msgid "Together: %s"
 msgstr "同時: %s"
 
-msgid "Toggle selected shader"
-msgstr "選択中のシェーダーを切り替え"
-
 msgid "Top screen"
 msgstr "上画面"
-
-msgid "Top screen brightness"
-msgstr "上画面の明るさ"
-
-msgid "Touch or use the D-Pad"
-msgstr "タッチまたは十字キーを使用"
-
-msgid "Turbo A"
-msgstr "Turbo A"
-
-msgid "Turbo B"
-msgstr "Turbo B"
 
 msgid "Turbo speed"
 msgstr "ターボ速度"
 
 msgid "Turns this ROM into another official release: %s"
 msgstr "この ROM を別の公式リリースにします: %s"
-
-msgid "Unexpected es_systems.cfg (see the log)."
-msgstr "想定外の es_systems.cfg (ログを参照)。"
 
 msgid "Unknown version of this game"
 msgstr "このゲームの不明なバージョン"
@@ -1998,9 +1245,6 @@ msgstr "接続が戻ったら解除を送信します"
 
 msgid "Unpinned: the bar hides after 5 seconds."
 msgstr "固定解除: バーは 5 秒後に隠れます。"
-
-msgid "unsaved progress is lost"
-msgstr "未セーブの進行は失われます"
 
 msgid "Untested: the second screen may not work with it"
 msgstr "未確認: 2 画面目が動かない場合があります"
@@ -2019,12 +1263,6 @@ msgstr "今すぐ更新"
 
 msgid "Updates"
 msgstr "更新"
-
-msgid "Updates, integrations"
-msgstr "更新、連携"
-
-msgid "Use This Folder"
-msgstr "このフォルダを使う"
 
 msgid "Used from the next time the game starts"
 msgstr "次にゲームを起動したときから使われます"
@@ -2047,14 +1285,8 @@ msgstr "十字キー上がゲームに渡す内容。"
 msgid "What the bottom face button gives the game."
 msgstr "下のフェイスボタンがゲームに渡す内容。"
 
-msgid "What the L shoulder button gives the game."
-msgstr "L ショルダーボタンがゲームに渡す内容。"
-
 msgid "What the left face button gives the game."
 msgstr "左のフェイスボタンがゲームに渡す内容。"
-
-msgid "What the R shoulder button gives the game."
-msgstr "R ショルダーボタンがゲームに渡す内容。"
 
 msgid "What the right face button gives the game."
 msgstr "右のフェイスボタンがゲームに渡す内容。"
@@ -2068,23 +1300,8 @@ msgstr "ゲームの読み込み元と、セーブの保存先フォルダ。"
 msgid "Where games are read from. Their saves are kept next to them."
 msgstr "ゲームの読み込み元。セーブはゲームの隣に保存されます。"
 
-msgid "Which games, names, saving"
-msgstr "表示するゲーム、名前、セーブ"
-
 msgid "Which screen the game is on."
 msgstr "ゲームを表示する画面。"
-
-msgid "Which Screen: Both"
-msgstr "表示画面: 両方"
-
-msgid "Which Screen: Bottom Only"
-msgstr "表示画面: 下のみ"
-
-msgid "Which Screen: Top Only"
-msgstr "表示画面: 上のみ"
-
-msgid "Which screens have them."
-msgstr "それらを持つ画面。"
 
 msgid "with"
 msgstr "パッチあり"
@@ -2104,15 +1321,6 @@ msgstr "ゲームの別のダンプ (%s) あり"
 msgid "with another version of the game (other patches, or another ROM)"
 msgstr "ゲームの別のバージョン (別のパッチや別の ROM) あり"
 
-msgid "With automatic checks on, RetroDS looks for a new version once a day when the game list opens, and asks before downloading anything. Updates come from the releases on github.com/iosue-iulianus/retro-ds."
-msgstr "自動チェックがオンの場合、RetroDS はゲームリストを開くときに 1 日 1 回新しいバージョンを確認し、ダウンロードする前に確認を求めます。更新は github.com/iosue-iulianus/retro-ds のリリースから取得します。"
-
-msgid "With Four buttons picked under Controls in the quick bar, the four-button layout replaces these."
-msgstr "クイックバーの「操作」で 4 ボタンを選ぶと、4 ボタン配置がこれらに置き換わります。"
-
-msgid "With SNES picked under Controls in the quick bar, the SNES layout replaces these in levels."
-msgstr "クイックバーの「操作」で SNES を選ぶと、ステージ中は SNES 配置がこれらに置き換わります。"
-
 msgid "With tags, like (USA)"
 msgstr "タグあり (例: (USA))"
 
@@ -2125,27 +1333,6 @@ msgstr "パッチなし"
 msgid "without the patches on"
 msgstr "オンのパッチなし"
 
-msgid "X (top) button"
-msgstr "X ボタン (上)"
-
-msgid "Y (left) button"
-msgstr "Y ボタン (左)"
-
-msgid "Your own and scraped logos on the second screen."
-msgstr "独自のロゴと取得したロゴを 2 画面目に表示します。"
-
-msgid "Your own PNGs in retrods/overlays/. A screen without one gets the generated bezel in its default colors."
-msgstr "retrods/overlays/ 内の独自の PNG。PNG のない画面には、既定の色で生成したベゼルを使います。"
-
-msgid "your place is saved"
-msgstr "現在位置はセーブされています"
-
-msgid "Your screens are the same shape: nothing to match"
-msgstr "2 つの画面は同じ形です。合わせるものはありません"
-
-msgid "Zoom"
-msgstr "ズーム"
-
 msgid "‹"
 msgstr "‹"
 
@@ -2156,12 +1343,6 @@ msgstr "›"
 msgid "Sound delay raised to %d ms: the sound kept breaking up"
 msgstr "音の遅延を %d ms に上げました：音が途切れ続けたためです"
 
-msgid "SNES X"
-msgstr "SNES X"
-
-msgid "SNES Y"
-msgstr "SNES Y"
-
 #, c-format
 msgid "Continue: %s %d, %d:%02d %s"
 msgstr "続きから: %1$s%2$d日 %5$s%3$d:%4$02d"
@@ -2169,12 +1350,6 @@ msgstr "続きから: %1$s%2$d日 %5$s%3$d:%4$02d"
 #, c-format
 msgid "Continue: %s %d, %d"
 msgstr "続きから: %3$d年%1$s%2$d日"
-
-msgid "Undo Load"
-msgstr "ロードを取り消す"
-
-msgid "Undo Save"
-msgstr "セーブを取り消す"
 
 msgid "Back to where you were before loading"
 msgstr "ロード前の状態に戻りました"
@@ -2194,12 +1369,6 @@ msgstr "対応ゲーム"
 msgid "The area map and the SAMUS page, drawn from the game: drag the map, tap an item to switch it."
 msgstr "ゲームから描いたエリアマップと SAMUS ページ: マップをドラッグ、アイテムをタップで切り替え。"
 
-msgid "The items screen (tap to choose), the world map as far as you've explored it, and the dungeon maps."
-msgstr "アイテム画面 (タップで選択)、探索した範囲のワールドマップ、ダンジョンマップ。"
-
-msgid "Other Super Nintendo games play on one screen, with their title logo on the other."
-msgstr "その他のスーパーファミコンのゲームは片方の画面で遊べ、もう片方にはタイトルロゴが表示されます。"
-
 msgid "Tap the screen to open the menu"
 msgstr "画面をタップしてメニューを開く"
 
@@ -2211,15 +1380,6 @@ msgstr "ゲーム開始時に「画面をタップしてメニューを開く」
 
 msgid "Open the menu"
 msgstr "メニューを開く"
-
-msgid "Select or Start still reach the game when tapped on their own, L3 still opens the menu"
-msgstr "Select や Start は単独で押せばゲームに届きます。L3 は引き続きメニューを開きます"
-
-msgid "A frame round the picture, and on which screens."
-msgstr "画像のまわりのフレームと、表示する画面。"
-
-msgid "For what crosses from one screen to the other. Automatic: the device's, if known."
-msgstr "画面から画面へまたがるもののため。自動: わかればデバイスの値。"
 
 msgid "Game screen"
 msgstr "ゲーム画面"
@@ -2233,35 +1393,14 @@ msgstr "生成: RetroDS のベゼルをあなたの色で。カスタム: overla
 msgid "Look"
 msgstr "見た目"
 
-msgid "Names, saving, logos"
-msgstr "名前、セーブ、ロゴ"
-
 msgid "Overlay style"
 msgstr "オーバーレイのスタイル"
-
-msgid "Overlay Style: Custom (in /overlays)"
-msgstr "オーバーレイのスタイル: カスタム (/overlays 内)"
-
-msgid "Overlay Style: Generated"
-msgstr "オーバーレイのスタイル: 生成"
 
 msgid "Overlays are off"
 msgstr "オーバーレイはオフです"
 
-msgid "Overlays: Both Screens"
-msgstr "オーバーレイ: 両方の画面"
-
-msgid "Overlays: Bottom Screen"
-msgstr "オーバーレイ: 下の画面"
-
-msgid "Overlays: Top Screen"
-msgstr "オーバーレイ: 上の画面"
-
 msgid "RetroDS draws this game's second screen to fit"
 msgstr "このゲームの2画面目は RetroDS が合わせて描きます"
-
-msgid "Shader, overlays, theme, color"
-msgstr "シェーダー、オーバーレイ、テーマ、色"
 
 msgid "Which screen, scale, gap"
 msgstr "表示する画面、スケール、間隔"
@@ -2299,35 +1438,11 @@ msgstr "4:3: テレビと同じ見た目。ピクセルパーフェクト: 正�
 msgid "Fit"
 msgstr "フィット"
 
-msgid "Scale: 4:3"
-msgstr "スケール: 4:3"
-
-msgid "Show all games"
-msgstr "すべてのゲームを表示"
-
-msgid "Show supported games only"
-msgstr "対応ゲームのみ表示"
-
-msgid "Supported Games > Show all games lists every game."
-msgstr "対応ゲーム > すべてのゲームを表示 で全ゲームを一覧表示します。"
-
 msgid "No supported games found"
 msgstr "対応ゲームが見つかりません"
 
 msgid "%s games need the BIOS %s: put it in %s"
 msgstr "%s のゲームには BIOS %s が必要です: %s に置いてください"
-
-msgid "%s Saves (%s) are kept in %s."
-msgstr "%s セーブ (%s) は %s に保存されます。"
-
-msgid "%s Saves (%s) are kept next to the games."
-msgstr "%s セーブ (%s) はゲームと同じ場所に保存されます。"
-
-msgid "a psx folder beside it"
-msgstr "その隣の psx フォルダー"
-
-msgid "Behind the second screen's panels: the overworld border's pattern, the overworld's sea, or black."
-msgstr "2 画面目のパネルの背景: マップの枠の模様、マップの海、または黒。"
 
 msgid "Black"
 msgstr "黒"
@@ -2343,12 +1458,6 @@ msgstr "ゲーム画面のステータスバー"
 
 msgid "Hide"
 msgstr "隠す"
-
-msgid "Hide: the score, time and lives only on the second screen, the level seen to the game screen's top."
-msgstr "隠す: スコア、タイム、残り人数は 2 画面目だけに表示し、ゲーム画面は上端までステージを表示します。"
-
-msgid "How close Mario is to full speed, and when he can take off, as Super Mario Bros. 3 showed it."
-msgstr "マリオが最高速度にどれだけ近いか、いつ飛び立てるかを、スーパーマリオブラザーズ3 のように表示します。"
 
 msgid "How dark the scanlines are."
 msgstr "走査線の濃さ。"
@@ -2367,9 +1476,6 @@ msgstr "左ボタン"
 
 msgid "Pattern"
 msgstr "模様"
-
-msgid "PlayStation folder"
-msgstr "PlayStation フォルダー"
 
 msgid "PSX L2"
 msgstr "PSX L2"
@@ -2419,12 +1525,6 @@ msgstr "SNES X / PSX △"
 msgid "SNES Y / PSX □"
 msgstr "SNES Y / PSX □"
 
-msgid "Super Nintendo folder"
-msgstr "スーパーファミコン フォルダー"
-
-msgid "Super Nintendo games are read from %s, PlayStation games from %s (subfolders too)."
-msgstr "スーパーファミコンのゲームは %s から、PlayStation のゲームは %s から読み込みます (サブフォルダーも)。"
-
 msgid "The castle map as far as you've explored it, where Alucard is, and the rooms and percentage explored. Start moves the game's own menu to the second screen."
 msgstr "探索した範囲の城の地図、アルカードの位置、探索した部屋とパーセンテージ。Start でゲーム本来のメニューを 2 画面目に移します。"
 
@@ -2452,9 +1552,6 @@ msgstr "L1 ショルダーボタンがゲームに送るボタン。"
 msgid "What the R1 shoulder button gives the game."
 msgstr "R1 ショルダーボタンがゲームに送るボタン。"
 
-msgid "Save Clip"
-msgstr "クリップを保存"
-
 msgid "Saving the clip..."
 msgstr "クリップを保存しています..."
 
@@ -2470,9 +1567,6 @@ msgstr "保存できるクリップはまだありません"
 msgid "Video clips"
 msgstr "ビデオクリップ"
 
-msgid "Save Clip keeps this much of what you just played, both screens and the sound, in Pictures/RetroDS."
-msgstr "「クリップを保存」は、直前のプレイをこの長さだけ、両方の画面と音声ごと Pictures/RetroDS に保存します。"
-
 msgid "30 fps"
 msgstr "30 fps"
 
@@ -2481,18 +1575,6 @@ msgstr "60 fps"
 
 msgid "Clip frame rate"
 msgstr "クリップのフレームレート"
-
-msgid "60 fps: smoother clips, bigger files and more work for the device while you play."
-msgstr "60 fps：クリップがなめらかになりますが、ファイルが大きくなり、プレイ中の本体の負荷も増えます。"
-
-msgid "Delete (X)"
-msgstr "削除 (X)"
-
-msgid "Save (B)"
-msgstr "保存 (B)"
-
-msgid "Share (A)"
-msgstr "共有 (A)"
 
 msgid "Clip deleted"
 msgstr "クリップを削除しました"
@@ -2505,20 +1587,11 @@ msgstr "削除できませんでした"
 
 # Added Dec 7, 2026 (the text review), machine translation
 
-msgid "%u of %u unlocked · %u of %u points · casual"
-msgstr "%u / %u 解除 · %u / %u ポイント · カジュアル"
-
 msgid "60 fps: smoother clips, bigger files, more work for the device."
 msgstr "60 fps: クリップがなめらかになり、ファイルが大きく、本体の負荷も増えます。"
 
 msgid "A frame around the picture, and on which screens."
 msgstr "画像のまわりのフレームと、表示する画面。"
-
-msgid "A starts the game you've selected. Closing a game saves where you are, and starting it again picks up there (Settings > In-Game)."
-msgstr "A で選んだゲームを開始。ゲームを閉じると今の場所をセーブし、次に開始するとそこから続きます (設定 > ゲーム中)。"
-
-msgid "A: this game or all games. On a setting, Y changes all games, X removes this game's value"
-msgstr "A: このゲームかすべてのゲーム。設定の上で Y はすべてのゲームを変更、X はこのゲームの値を削除"
 
 msgid "A: try again."
 msgstr "A: もう一度。"
@@ -2537,9 +1610,6 @@ msgstr "Android はこの RetroDS に v%s をインストールしません: こ
 
 msgid "API key"
 msgstr "API キー"
-
-msgid "App Appearance"
-msgstr "アプリの外観"
 
 msgid "Are you sure?"
 msgstr "よろしいですか？"
@@ -2685,14 +1755,8 @@ msgstr "フィル"
 msgid "Fill: the art covers the top screen, sides cut off. Banner: all of it across the top. Only on games with a SteamGridDB hero."
 msgstr "フィル: アートが上画面を覆い、左右が切れます。バナー: 全体を上に横長で。 SteamGridDBのヒーロー画像があるゲームのみ。"
 
-msgid "For this game only. Default follows Settings > App Appearance."
-msgstr "このゲームだけ。デフォルトは 設定 > アプリの外観 に従います。"
-
 msgid "Gallery"
 msgstr "ギャラリー"
-
-msgid "GAME COMPLETED"
-msgstr "ゲームクリア"
 
 msgid "Game list art tiles"
 msgstr "ゲーム一覧のアートタイル"
@@ -2901,9 +1965,6 @@ msgstr "パフォーマンス: 最大"
 msgid "Playing"
 msgstr "プレイ"
 
-msgid "Put steamgriddb_key = YOUR KEY in retrods.cfg (from steamgriddb.com: Preferences > API)."
-msgstr "retrods.cfg に steamgriddb_key = あなたのキー を書いてください (steamgriddb.com: Preferences > API から)。"
-
 msgid "Reset all settings?"
 msgstr "すべての設定をリセット?"
 
@@ -2924,15 +1985,6 @@ msgstr "再開しました"
 
 msgid "Resumed from slot %d"
 msgstr "スロット %d から再開しました"
-
-msgid "RetroAchievements: Sign in"
-msgstr "RetroAchievements: サインイン"
-
-msgid "RetroAchievements: Sign out"
-msgstr "RetroAchievements: サインアウト"
-
-msgid "RetroAchievements: Signing in..."
-msgstr "RetroAchievements: サインイン中..."
 
 msgid "RetroArch's settings weren't found, so slots 0-9 and the state saved on quit are RetroDS's own again."
 msgstr "RetroArch の設定が見つからないため、スロット 0-9 と終了時のステートは RetroDS のものに戻りました。"
@@ -3039,9 +2091,6 @@ msgstr "共有 (Y)"
 msgid "Sign in"
 msgstr "サインイン"
 
-msgid "Sign in with your retroachievements.org account. RetroDS keeps a sign-in token, not your password."
-msgstr "retroachievements.org のアカウントでサインインしてください。RetroDS はパスワードではなくサインイン用のトークンだけを保存します。"
-
 msgid "Slot %d"
 msgstr "スロット %d"
 
@@ -3087,14 +2136,8 @@ msgstr "SteamGridDB の API キー"
 msgid "SteamGridDB art"
 msgstr "SteamGridDB のアート"
 
-msgid "SteamGridDB art is off"
-msgstr "SteamGridDB のアートはオフです"
-
 msgid "SteamGridDB asks RetroDS to slow down: try again in a while."
 msgstr "SteamGridDB が RetroDS に間隔を空けるよう求めています: しばらくしてから試してください。"
-
-msgid "SteamGridDB didn't accept the API key: check it in Settings > App Appearance."
-msgstr "SteamGridDB が API キーを受け付けませんでした: 設定 > アプリの外観 で確認してください。"
 
 msgid "SteamGridDB didn't answer."
 msgstr "SteamGridDB から応答がありません。"
@@ -3177,9 +2220,6 @@ msgstr "シェーダーはオフです"
 msgid "The system sets the speed, as for its other emulators. If games stutter or the sound breaks up, try Set to max."
 msgstr "ほかのエミュレータと同様に、システムが速度を決めます。ゲームがカクつく、または音が途切れる場合は「最大にする」を試してください。"
 
-msgid "Theme, color, menus, art"
-msgstr "テーマ、色、メニュー、アート"
-
 msgid "There isn't enough storage free to install the update."
 msgstr "アップデートをインストールする空き容量が足りません。"
 
@@ -3222,26 +2262,14 @@ msgstr "ユーザー名"
 msgid "Video clips are off"
 msgstr "ビデオクリップはオフです"
 
-msgid "Where RetroDS's own logo goes. With both logos at the top right, the game's goes under it."
-msgstr "RetroDS のロゴの位置。両方のロゴが右上なら、ゲームのロゴはその下に。"
-
 msgid "Where the game's logo goes. It moves aside for RetroDS's logo and the save-state picture."
 msgstr "ゲームロゴの位置。RetroDS のロゴとセーブステートの画像を避けます。"
-
-msgid "X: list or grid. Y: a game's art (with SteamGridDB on). R2: the buttons at the bottom, L2 back. START: Settings. SELECT: this help."
-msgstr "X: リストかグリッド。Y: ゲームのアート (SteamGridDB オン時)。R2: 下のボタン、L2 で戻る。START: 設定。SELECT: このヘルプ。"
 
 msgid "Y"
 msgstr "Y"
 
 msgid "Your games and saves"
 msgstr "ゲームとセーブデータ"
-
-msgid "Your own key, from steamgriddb.com: Preferences > API. It's kept on this device, not shared."
-msgstr "あなた自身のキー、steamgriddb.com: Preferences > API から。この本体に保存され、共有されません。"
-
-msgid "Your own key, from steamgriddb.com: Preferences > API. RetroDS keeps it on this device. Leave it empty to forget it."
-msgstr "あなた自身のキー、steamgriddb.com: Preferences > API から。RetroDS はこの本体に保存します。空にすると削除します。"
 
 msgid "Your own PNGs in the overlays folder. A screen without one gets the generated bezel in its default colors."
 msgstr "overlays フォルダにあなたの PNG を。PNG のない画面には、初期色の生成されたベゼルが付きます。"
@@ -3271,9 +2299,6 @@ msgstr "ワールドマップではタップできるコース一覧（ゲーム
 
 msgid "With automatic checks on, RetroDS looks for a new version each time the game list opens, and asks before downloading anything. Updates come from the releases on github.com/iosue-iulianus/retro-ds."
 msgstr "自動チェックがオンの場合、RetroDS はゲームリストを開くたびに新しいバージョンを確認し、ダウンロードする前に確認を求めます。更新は github.com/iosue-iulianus/retro-ds のリリースから取得します。"
-
-msgid "Found a problem? Please report it on GitHub: github.com/iosue-iulianus/retro-ds/issues"
-msgstr "問題が見つかったら、GitHubで報告してください：github.com/iosue-iulianus/retro-ds/issues"
 
 msgid "Theme"
 msgstr "テーマ"
@@ -3521,12 +2546,6 @@ msgstr "サンプルの実績"
 msgid "Your notices look like this, here."
 msgstr "通知はこの見た目で、ここに出ます。"
 
-msgid "Unlock sound"
-msgstr "解除の音"
-
-msgid "A sound with each unlock, a bigger one when it's rare (fewer than 1 in 10 players have it). Green and Blue are two sets of sounds."
-msgstr "実績の解除ごとに音が鳴り、レア(持っているプレイヤーが10人に1人未満)ならより大きな音になります。グリーンとブルーは2種類の音のセットです。"
-
 msgid "Unlock sound (common)"
 msgstr "解除の音(通常)"
 
@@ -3722,9 +2741,6 @@ msgstr "ロードに合わせる"
 msgid "Party list on the game screen"
 msgstr "パーティー一覧をゲーム画面に"
 
-msgid "Played in RetroDX, from your Xbox games folder: the game on the top screen, its play-call page on the bottom screen to tap."
-msgstr "RetroDX で遊びます。Xbox ゲームのフォルダから：ゲームは上画面、タップするプレイコールのページは下画面。"
-
 msgid "PlayStation BIOS"
 msgstr "PlayStation の BIOS"
 
@@ -3857,9 +2873,6 @@ msgstr "RetroDS へようこそ"
 msgid "What went wrong? A few words help; you can leave it empty."
 msgstr "何が起きましたか？ 少しでも書いてもらえると助かります。空でもかまいません。"
 
-msgid "Where RetroDS reads your games from and keeps their saves and its own files. A row opens Android's folder picker."
-msgstr "RetroDS がゲームを読み込み、そのセーブと自身のファイルを保存する場所。行を選ぶと Android のフォルダ選択が開きます。"
-
 msgid "Without it, RetroDS keeps them in its own folder, and Android deletes that folder, save states included, when RetroDS is uninstalled."
 msgstr "許可しないと、RetroDS は自分のフォルダに保存し、RetroDS をアンインストールすると Android がステートごとそのフォルダを削除します。"
 
@@ -3931,9 +2944,6 @@ msgstr "グラフィックドライバーをダウンロード中..."
 
 msgid "Graphics driver"
 msgstr "グラフィックドライバー"
-
-msgid "How sharp RetroDX draws the game: 1x is the Xbox's own resolution. Higher is sharper and works the device harder. You can change it later in RetroDX's settings."
-msgstr "RetroDX がゲームを描く鮮明さ: 1x は Xbox 本来の解像度です。高いほど鮮明になり、本体の負荷も上がります。あとで RetroDX の設定で変更できます。"
 
 msgid "Install"
 msgstr "インストール"
@@ -4060,9 +3070,6 @@ msgstr "インストールされていません。"
 
 msgid "Not set up yet"
 msgstr "未設定"
-
-msgid "Resolution and Graphics driver: Left and Right to choose; it's sent to RetroDX a moment later."
-msgstr "解像度とグラフィックドライバー: 左右で選びます。少し後に RetroDX に送られます。"
 
 msgid "RetroDX"
 msgstr "RetroDX"
@@ -4423,3 +3430,639 @@ msgstr "ゲーム機：最後に使ったもの。A でそのゲームへ。ゲ�
 msgid "%d game, plays in RetroDX"
 msgid_plural "%d games, play in RetroDX"
 msgstr[0] "%d 本、RetroDX で遊びます"
+
+msgid "%d game"
+msgid_plural "%d games"
+msgstr[0] "%d 本"
+
+msgid "%d games' cards to copy. What a sync replaces is kept: the newest 5 of each card."
+msgstr "コピーするカードは %d ゲーム分です。同期で置き換えたものは保管されます: カードごとに新しい5つまで。"
+
+msgid "%d saves"
+msgstr "セーブ %d 件"
+
+msgid "%d saves, the newest %s"
+msgstr "セーブ %d 件、最新は %s"
+
+msgid "%s   %d blocks"
+msgstr "%s   %d ブロック"
+
+msgid "%s   1 block"
+msgstr "%s   1 ブロック"
+
+msgid "%s (%d of %d)"
+msgstr "%s (%d / %d)"
+
+msgid "%s couldn't be copied to the Duo, so it's still on the VMU Pro."
+msgstr "%s を Duo にコピーできなかったため、VMU Pro に残っています。"
+
+msgid "%s couldn't be copied to the VMU Pro, so it's still on the Duo."
+msgstr "%s を VMU Pro にコピーできなかったため、Duo に残っています。"
+
+msgid "%s's card"
+msgstr "%s のカード"
+
+msgid "1 game needs your choice: Sync asks."
+msgstr "1 ゲームで選択が必要です: 同期を選ぶと確認します。"
+
+msgid "1 game's card to copy. What a sync replaces is kept: the newest 5 of each card."
+msgstr "コピーするカードは 1 ゲーム分です。同期で置き換えたものは保管されます: カードごとに新しい5つまで。"
+
+msgid "1 save, %s"
+msgstr "セーブ 1 件、%s"
+
+msgid "1280 x 960"
+msgstr "1280 x 960"
+
+msgid "1440 x 1080"
+msgstr "1440 x 1080"
+
+msgid "16x"
+msgstr "16x"
+
+msgid "1920 x 1440"
+msgstr "1920 x 1440"
+
+msgid "1x, the real VMU's size"
+msgstr "1x、本物の VMU の大きさ"
+
+msgid "640 x 480, the console's"
+msgstr "640 x 480、本体と同じ"
+
+msgid "8x"
+msgstr "8x"
+
+msgid "960 x 720"
+msgstr "960 x 720"
+
+msgid "="
+msgstr "="
+
+msgid "?"
+msgstr "?"
+
+msgid "A card couldn't be written."
+msgstr "カードに書き込めませんでした。"
+
+msgid "A copy is kept here before a card is replaced, and before a save state brings an older one back."
+msgstr "カードを置き換える前と、ステートのロードで古いカードに戻る前に、ここにコピーを保管します。"
+
+msgid "Address"
+msgstr "アドレス"
+
+msgid "Address saved."
+msgstr "アドレスを保存しました。"
+
+msgid "All ten slots are taken: %d state of a later disc stays under its own name"
+msgid_plural "All ten slots are taken: %d states of a later disc stay under their own name"
+msgstr[0] "10個のスロットがすべて埋まっています: 後のディスクのステート %d 個は元の名前のまま残ります"
+
+msgid "Anisotropic filtering"
+msgstr "異方性フィルタリング"
+
+msgid "Back to where you were before the disc change"
+msgstr "ディスク交換前の状態に戻りました"
+
+msgid "Backups"
+msgstr "バックアップ"
+
+msgid "Basic scanlines"
+msgstr "基本の走査線"
+
+msgid "Basic scanlines: a pattern over both screens. CRT: both screens drawn as an old television's."
+msgstr "基本の走査線: 両方の画面に模様を重ねます。CRT: 両方の画面を昔のテレビのように表示します。"
+
+msgid "Both changed since the last sync. Which card should both have?"
+msgstr "前回の同期のあと、両方が変わりました。両方をどちらのカードにしますか?"
+
+msgid "Both have saves, and they haven't been synced before. Which card should both have?"
+msgstr "両方にセーブがあり、まだ同期したことがありません。両方をどちらのカードにしますか?"
+
+msgid "Both sides are the same"
+msgstr "両側は同じです"
+
+msgid "Both sides changed: choose"
+msgstr "両側が変わりました: 選んでください"
+
+msgid "Bring it back"
+msgstr "Duo に戻す"
+
+msgid "Cable"
+msgstr "ケーブル"
+
+msgid "Change disc"
+msgstr "ディスクを交換"
+
+msgid "Choose VMU card"
+msgstr "VMU カードを選択"
+
+msgid "Connected to the VMU Pro at %s"
+msgstr "VMU Pro (%s) に接続しました"
+
+msgid "Connecting to the VMU Pro at %s..."
+msgstr "VMU Pro (%s) に接続中..."
+
+msgid "Console"
+msgstr "ゲーム機"
+
+msgid "Controller window"
+msgstr "コントローラーの窓"
+
+msgid "Copied %s to the Duo, but it couldn't be deleted from the VMU Pro: it's on both."
+msgstr "%s を Duo にコピーしましたが、VMU Pro から削除できませんでした: 両方にあります。"
+
+msgid "Copied %s to the VMU Pro, but it couldn't be deleted from the Duo: it's on both."
+msgstr "%s を VMU Pro にコピーしましたが、Duo から削除できませんでした: 両方にあります。"
+
+msgid "Copied %s."
+msgstr "%s をコピーしました。"
+
+msgid "Copied to the Duo: %d cards."
+msgstr "Duo にコピーしました: カード %d 枚。"
+
+msgid "Copied to the Duo: 1 card."
+msgstr "Duo にコピーしました: カード 1 枚。"
+
+msgid "Copy to Disc %d's card"
+msgstr "ディスク %d のカードにコピー"
+
+msgid "Copy to the Duo"
+msgstr "Duo にコピー"
+
+msgid "Copy to the Duo (your choice)"
+msgstr "Duo にコピー (選択済み)"
+
+msgid "Copy to the VMU Pro"
+msgstr "VMU Pro にコピー"
+
+msgid "Copy to the VMU Pro (your choice)"
+msgstr "VMU Pro にコピー (選択済み)"
+
+msgid "Couldn't open the box for the address."
+msgstr "アドレスの入力欄を開けませんでした。"
+
+msgid "Couldn't start talking to the VMU Pro."
+msgstr "VMU Pro との通信を開始できませんでした。"
+
+msgid "CRT gdv-mini"
+msgstr "CRT gdv-mini"
+
+msgid "CRT pi"
+msgstr "CRT pi"
+
+msgid "CRT shaders work best in medium performance mode or higher. Not tested on the Duo Lite or Pocket DS: use Basic scanlines there."
+msgstr "CRT シェーダーはパフォーマンスモード「中」以上がおすすめです。Duo Lite と Pocket DS では未確認です: 基本の走査線を使ってください。"
+
+msgid "CRT zfast"
+msgstr "CRT zfast"
+
+msgid "Delete %s from the Duo's card?"
+msgstr "%s を Duo のカードから削除しますか?"
+
+msgid "Delete %s from the VMU Pro's card?"
+msgstr "%s を VMU Pro のカードから削除しますか?"
+
+msgid "Delete on the Duo"
+msgstr "Duo から削除"
+
+msgid "Delete on the VMU Pro"
+msgstr "VMU Pro から削除"
+
+msgid "Deleted %s. It's kept in the backups."
+msgstr "%s を削除しました。バックアップに保管されています。"
+
+msgid "Deleted on the Duo: choose"
+msgstr "Duo で削除されました: 選んでください"
+
+msgid "Deleted on the VMU Pro: choose"
+msgstr "VMU Pro で削除されました: 選んでください"
+
+msgid "Disc %d"
+msgstr "ディスク %d"
+
+msgid "Disc %d couldn't be read"
+msgstr "ディスク %d を読み込めませんでした"
+
+msgid "Disc %d is in"
+msgstr "ディスク %d を入れました"
+
+msgid "Disc and cartridge art"
+msgstr "ディスクとカートリッジの画像"
+
+msgid "Disc or cartridge"
+msgstr "ディスクまたはカートリッジ"
+
+msgid "Duo files are newer"
+msgstr "Duo のファイルのほうが新しい"
+
+msgid "Europe"
+msgstr "ヨーロッパ"
+
+msgid "Every Dreamcast game, with its VMU's screen on the second screen as the game draws it, in a Dreamcast controller's window. Each game's settings have the picture's resolution, widescreen and the VMU's size. A game on more than one disc is one game: when it asks for the next disc, Change disc is in the pause menu."
+msgstr "すべての Dreamcast のゲーム。VMU の画面を、ゲームが描くとおりに、Dreamcast のコントローラーの窓の中で2画面目に表示します。ゲームごとの設定に、画像の解像度、ワイドスクリーン、VMU の大きさがあります。複数枚のディスクのゲームは1本として扱います: 次のディスクを求められたら、ポーズメニューの「ディスクを交換」を使ってください。"
+
+msgid "Find"
+msgstr "探す"
+
+msgid "Find VMU Pro"
+msgstr "VMU Pro を探す"
+
+msgid "Found on Wi-Fi"
+msgstr "Wi-Fi で検索"
+
+msgid "How finely the game's 3D is drawn. Higher is sharper and more work for the device."
+msgstr "ゲームの 3D をどれだけ細かく描くか。高いほどくっきりしますが、本体の負荷が増えます。"
+
+msgid "How large the VMU's screen is on the second screen."
+msgstr "2画面目に表示する VMU の画面の大きさ。"
+
+msgid "In the backup"
+msgstr "バックアップ内"
+
+msgid "in use"
+msgstr "使用中"
+
+msgid "It's kept in the backups."
+msgstr "バックアップに保管されます。"
+
+msgid "Its address on your Wi-Fi, as the VMU Pro's Wi-Fi settings show it. Empty: found on the Wi-Fi each time."
+msgstr "VMU Pro の Wi-Fi 設定に表示される、Wi-Fi 上のアドレス。空欄: 毎回 Wi-Fi で探します。"
+
+msgid "Its address on your Wi-Fi, as the VMU Pro's Wi-Fi settings show it. Leave it empty to find it each time."
+msgstr "VMU Pro の Wi-Fi 設定に表示される、Wi-Fi 上のアドレス。空欄にすると毎回探します。"
+
+msgid "Its saves were deleted on the Duo since the last sync. Delete them on the VMU Pro too, or bring the VMU Pro's back to the Duo?"
+msgstr "前回の同期のあと、Duo でセーブが削除されました。VMU Pro でも削除しますか? それとも VMU Pro のセーブを Duo に戻しますか?"
+
+msgid "Its saves were deleted on the VMU Pro since the last sync. Delete them on the Duo too, or send the Duo's back to the VMU Pro?"
+msgstr "前回の同期のあと、VMU Pro でセーブが削除されました。Duo でも削除しますか? それとも Duo のセーブを VMU Pro に戻しますか?"
+
+msgid "Japan"
+msgstr "日本"
+
+msgid "Keep the Duo's"
+msgstr "Duo のカードを残す"
+
+msgid "Keep the VMU Pro's"
+msgstr "VMU Pro のカードを残す"
+
+msgid "Kept before a backup was put back"
+msgstr "バックアップを復元する前に保管"
+
+msgid "Kept before a save state was loaded"
+msgstr "ステートをロードする前に保管"
+
+msgid "Kept before a save was copied here"
+msgstr "セーブをここにコピーする前に保管"
+
+msgid "Kept before a save was deleted or moved"
+msgstr "セーブを削除または移動する前に保管"
+
+msgid "Kept before a sync"
+msgstr "同期の前に保管"
+
+msgid "Kept before the card changed"
+msgstr "カードが変わる前に保管"
+
+msgid "Largest"
+msgstr "最大"
+
+msgid "Later: Settings > Integrations."
+msgstr "あとで: 設定 > 連携。"
+
+msgid "Left out of this sync"
+msgstr "今回の同期から除外"
+
+msgid "Looking for the VMU Pro on this Wi-Fi network..."
+msgstr "この Wi-Fi ネットワークで VMU Pro を探しています..."
+
+msgid "Looking for the VMU Pro..."
+msgstr "VMU Pro を探しています..."
+
+msgid "Move to the Duo"
+msgstr "Duo に移動"
+
+msgid "Move to the VMU Pro"
+msgstr "VMU Pro に移動"
+
+msgid "Moved %s."
+msgstr "%s を移動しました。"
+
+msgid "Newer than the Duo's"
+msgstr "Duo のセーブより新しい"
+
+msgid "Newer than the VMU Pro's"
+msgstr "VMU Pro のセーブより新しい"
+
+msgid "No backups yet"
+msgstr "バックアップはまだありません"
+
+msgid "No card"
+msgstr "カードなし"
+
+msgid "No card yet"
+msgstr "カードはまだありません"
+
+msgid "No date"
+msgstr "日付なし"
+
+msgid "No Dreamcast games in the list."
+msgstr "リストに Dreamcast のゲームがありません。"
+
+msgid "No saves"
+msgstr "セーブなし"
+
+msgid "No saves on either side"
+msgstr "どちらにもセーブがありません"
+
+msgid "No VMU Pro found. Open RetroDS Sync on it, on the same Wi-Fi, or type its address in Settings > Integrations."
+msgstr "VMU Pro が見つかりません。同じ Wi-Fi で VMU Pro の RetroDS Sync を開くか、設定 > 連携 でアドレスを入力してください。"
+
+msgid "Not a VMU card"
+msgstr "VMU カードではありません"
+
+msgid "Not a VMU card: left as it is"
+msgstr "VMU カードではありません: そのまま残します"
+
+msgid "Not all written to the VMU Pro: %s"
+msgstr "VMU Pro にすべては書き込めませんでした: %s"
+
+msgid "Not connected"
+msgstr "未接続"
+
+msgid "Not connected to the VMU Pro."
+msgstr "VMU Pro に接続していません。"
+
+msgid "Not enough free blocks on that card."
+msgstr "そのカードには空きブロックが足りません。"
+
+msgid "not used"
+msgstr "未使用"
+
+msgid "Nothing to copy."
+msgstr "コピーするものはありません。"
+
+msgid "On the Duo"
+msgstr "Duo"
+
+msgid "On the VMU Pro"
+msgstr "VMU Pro"
+
+msgid "On the VMU Pro, card %d"
+msgstr "VMU Pro、カード %d"
+
+msgid "On the VMU Pro: open RetroDS Sync, on the same Wi-Fi as this device. RetroDS finds it, or uses the address typed here."
+msgstr "VMU Pro で: この端末と同じ Wi-Fi で RetroDS Sync を開いてください。RetroDS が見つけるか、ここに入力したアドレスを使います。"
+
+msgid "Only Disc %d here"
+msgstr "ディスク %d のみ"
+
+msgid "Only for Basic scanlines"
+msgstr "基本の走査線のみ"
+
+msgid "Only the Duo has saves"
+msgstr "Duo だけにセーブがあります"
+
+msgid "Only the VMU Pro has saves"
+msgstr "VMU Pro だけにセーブがあります"
+
+msgid "Only when the game asks: at any other time it restarts"
+msgstr "ゲームに求められたときだけ: それ以外ではゲームが再起動します"
+
+msgid "Options"
+msgstr "オプション"
+
+msgid "Picture resolution"
+msgstr "画像の解像度"
+
+msgid "Put back"
+msgstr "復元"
+
+msgid "Put back the whole card, or A on one of its saves to copy only that."
+msgstr "カード全体を復元します。セーブの上で A を押すと、それだけをコピーします。"
+
+msgid "Put back. The card it replaced is in the backups."
+msgstr "復元しました。置き換えたカードはバックアップにあります。"
+
+msgid "Put in Disc %d?"
+msgstr "ディスク %d を入れますか?"
+
+msgid "Put the card of %s back, with its %d save? The whole card is replaced."
+msgid_plural "Put the card of %s back, with its %d saves? The whole card is replaced."
+msgstr[0] "%s のカード (セーブ %d 件) を復元しますか? カード全体が置き換わります。"
+
+msgid "Puts the whole card back. The card it replaces is kept in the backups."
+msgstr "カード全体を復元します。置き換えられるカードはバックアップに保管されます。"
+
+msgid "Random"
+msgstr "ランダム"
+
+msgid "Reading the VMU Pro's cards: %s"
+msgstr "VMU Pro のカードを読み込み中: %s"
+
+msgid "Reading..."
+msgstr "読み込み中..."
+
+msgid "Region"
+msgstr "リージョン"
+
+msgid "Replace"
+msgstr "置き換える"
+
+msgid "Saved with Disc %d, which isn't in the Dreamcast games folder"
+msgstr "ディスク %d のセーブですが、そのディスクが Dreamcast のゲームのフォルダにありません"
+
+msgid "Send it back"
+msgstr "VMU Pro に戻す"
+
+msgid "Shader on/off"
+msgstr "シェーダーのオン/オフ"
+
+msgid "Shader: Basic scanlines"
+msgstr "シェーダー: 基本の走査線"
+
+msgid "Shader: CRT gdv-mini"
+msgstr "シェーダー: CRT gdv-mini"
+
+msgid "Shader: CRT pi"
+msgstr "シェーダー: CRT pi"
+
+msgid "Shader: CRT zfast"
+msgstr "シェーダー: CRT zfast"
+
+msgid "Sharper ground and walls seen at a slant. From the game's next start."
+msgstr "斜めに見える地面や壁がくっきりします。次回のゲーム起動時から。"
+
+msgid "Some games need your choice: Sync asks."
+msgstr "選択が必要なゲームがあります: 同期を選ぶと確認します。"
+
+msgid "SteamGridDB gives each game a picture, a logo and art for the game list. It needs your own key, free: sign in at steamgriddb.com, then your profile > Preferences > API. LaunchBox has the printed disc or cartridge label of each game, for its start animation: no key needed."
+msgstr "SteamGridDB はゲームごとに画像、ロゴ、ゲーム一覧のアートを用意します。無料の自分のキーが必要です：steamgriddb.com にサインインして、プロフィール > Preferences > API。LaunchBox には、開始アニメーションに使う各ゲームのディスクやカートリッジの印刷ラベルがあります: キーは不要です。"
+
+msgid "Sync"
+msgstr "同期"
+
+msgid "Sync copies each game's card the way shown between its grids."
+msgstr "同期すると、各ゲームのカードを左右の枠の間に示した向きにコピーします。"
+
+msgid "That card can't be changed."
+msgstr "そのカードは変更できません。"
+
+msgid "That card has a save of the same name already."
+msgstr "そのカードには同じ名前のセーブがすでにあります。"
+
+msgid "That card has a VMU game already."
+msgstr "そのカードには VMU ゲームがすでにあります。"
+
+msgid "That card has no room for another file."
+msgstr "そのカードにはこれ以上ファイルを入れられません。"
+
+msgid "That card is the same as this backup."
+msgstr "そのカードはこのバックアップと同じです。"
+
+msgid "That isn't an address: four numbers with dots between, as 192.168.0.53."
+msgstr "アドレスではありません: 192.168.0.53 のように、4つの数字を点で区切ってください。"
+
+msgid "That save can't be deleted here."
+msgstr "そのセーブはここでは削除できません。"
+
+msgid "The address couldn't be saved."
+msgstr "アドレスを保存できませんでした。"
+
+msgid "The card as it is now is kept in the backups."
+msgstr "現在のカードはバックアップに保管されます。"
+
+msgid "The card couldn't be backed up, so it wasn't replaced."
+msgstr "カードをバックアップできなかったため、置き換えませんでした。"
+
+msgid "The card replaced is kept in the backups."
+msgstr "置き換えたカードはバックアップに保管されます。"
+
+msgid "The console's region, for a disc from another one. From the game's next start."
+msgstr "本体のリージョン。別のリージョンのディスク用です。次回のゲーム起動時から。"
+
+msgid "The Duo's card couldn't be written."
+msgstr "Duo のカードに書き込めませんでした。"
+
+msgid "The Duo's card has %s already. Replace it with the backup's?"
+msgstr "Duo のカードには %s がすでにあります。バックアップのものに置き換えますか?"
+
+msgid "The Duo's cards can be sorted without the VMU Pro."
+msgstr "VMU Pro がなくても Duo のカードは整理できます。"
+
+msgid "The game drawn 16:9. Not every game takes it well. From the game's next start."
+msgstr "ゲームを 16:9 で描きます。合わないゲームもあります。次回のゲーム起動時から。"
+
+msgid "The game makes its card the first time it saves."
+msgstr "カードは、ゲームが最初にセーブしたときに作られます。"
+
+msgid "The game uses Disc %d's card now. The other one is unchanged."
+msgstr "ゲームはディスク %d のカードを使うようになりました。もう一方は変わりません。"
+
+msgid "The menus' color for what's selected. Automatic: each console's own."
+msgstr "選択中のものを示すメニューの色。自動: ゲーム機ごとの色。"
+
+msgid "The other card stays where it is, unchanged. VMU Manager shows both, to copy saves across or to use the other one."
+msgstr "もう一方のカードはそのまま残ります。VMU Manager では両方を表示し、セーブをコピーしたり、もう一方に切り替えたりできます。"
+
+msgid "The printed disc or cartridge label of each of your games, for its start animation, from the LaunchBox Games Database, and the consoles' logos, from Wikimedia Commons. Each is downloaded once and kept."
+msgstr "開始アニメーションに使う、各ゲームのディスクやカートリッジの印刷ラベル (LaunchBox Games Database) と、ゲーム機のロゴ (Wikimedia Commons)。それぞれ一度だけダウンロードして保存します。"
+
+msgid "The two sides differ: choose"
+msgstr "両側が異なります: 選んでください"
+
+msgid "The VMU card from before is kept in VMU Manager, Backups."
+msgstr "以前の VMU カードは VMU Manager のバックアップにあります。"
+
+msgid "The VMU in its window in the controller. Off: the VMU's screen alone, on black."
+msgstr "コントローラーの窓の中の VMU。オフ: 黒い背景に VMU の画面だけ。"
+
+msgid "The VMU Pro is still taking the last cards copied to it..."
+msgstr "VMU Pro は最後にコピーしたカードをまだ受け取っています..."
+
+msgid "The VMU Pro stopped answering."
+msgstr "VMU Pro が応答しなくなりました。"
+
+msgid "The VMU Pro will be found on the Wi-Fi."
+msgstr "VMU Pro を Wi-Fi で探します。"
+
+msgid "The VMU Pro's card has %s already. Replace it with the backup's?"
+msgstr "VMU Pro のカードには %s がすでにあります。バックアップのものに置き換えますか?"
+
+msgid "The VMU Pro's card, kept before it changed"
+msgstr "変わる前に保管した VMU Pro のカード"
+
+msgid "This save is copy-protected: the Dreamcast doesn't copy it either."
+msgstr "このセーブはコピー禁止です: Dreamcast 本体でもコピーできません。"
+
+msgid "Two cards: choose which one it uses"
+msgstr "カードが2枚あります: 使うほうを選んでください"
+
+msgid "Two of its discs have a card: A on a save, then Use this card, for the one the game should use."
+msgstr "2枚のディスクにカードがあります: ゲームで使うほうのセーブで A を押し、「このカードを使う」を選んでください。"
+
+msgid "Two of its discs have a VMU card with saves. A game uses one card for all its discs, as on the console. Which one should it use?"
+msgstr "2枚のディスクに、セーブの入った VMU カードがあります。本体と同じく、ゲームはすべてのディスクで1枚のカードを使います。どちらを使いますか?"
+
+msgid "Type its address, then Enter (Esc: cancel):"
+msgstr "アドレスを入力して Enter (Esc: キャンセル):"
+
+msgid "Undo disc change"
+msgstr "ディスク交換を取り消す"
+
+msgid "USA"
+msgstr "アメリカ"
+
+msgid "Use this card"
+msgstr "このカードを使う"
+
+msgid "VGA"
+msgstr "VGA"
+
+msgid "VMU card"
+msgstr "VMU カード"
+
+msgid "VMU Manager"
+msgstr "VMU Manager"
+
+msgid "VMU Pro"
+msgstr "VMU Pro"
+
+msgid "VMU Pro address"
+msgstr "VMU Pro のアドレス"
+
+msgid "VMU Pro files are newer"
+msgstr "VMU Pro のファイルのほうが新しい"
+
+msgid "VMU size"
+msgstr "VMU の大きさ"
+
+msgid "What the game is told is plugged in. VGA is sharper in most games; a few refuse it. From the game's next start."
+msgstr "ゲームに伝える接続先。多くのゲームは VGA のほうがくっきりしますが、対応しないゲームもあります。次回のゲーム起動時から。"
+
+msgid "What you see when a game starts and closes. Console: its disc or cartridge goes into its console. Wipe: a band of color. Random: Console, or Disc or cartridge."
+msgstr "ゲームの開始時と終了時の表示。ゲーム機: ディスクやカートリッジがゲーム機に入ります。ワイプ: 色の帯。ランダム: ゲーム機、またはディスクかカートリッジ。"
+
+msgid "Which screen the game is on. Dreamcast games have their own choice: the top screen until you change it."
+msgstr "ゲームを表示する画面。Dreamcast のゲームには専用の設定があり、変更するまでは上画面です。"
+
+msgid "Widescreen"
+msgstr "ワイドスクリーン"
+
+msgid "Wipe"
+msgstr "ワイプ"
+
+msgid "Working..."
+msgstr "処理中..."
+
+msgid "Writing to the VMU Pro: %s"
+msgstr "VMU Pro に書き込み中: %s"
+
+msgid "Written to the VMU Pro: %d cards."
+msgstr "VMU Pro に書き込みました: カード %d 枚。"
+
+msgid "Written to the VMU Pro: 1 card."
+msgstr "VMU Pro に書き込みました: カード 1 枚。"
+
+msgid "Your Dreamcast games' VMU cards on this device and on an 8BitMods VMU Pro, side by side: copy saves between them, sync each game's card, and put a backup back."
+msgstr "Dreamcast のゲームの VMU カードを、この端末と 8BitMods の VMU Pro で左右に並べて表示します: セーブをコピーし、ゲームごとのカードを同期し、バックアップを復元できます。"
