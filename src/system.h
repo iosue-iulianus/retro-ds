@@ -21,7 +21,7 @@ typedef struct System {
 	SysId id;
 	const char* key;  /* "snes", "psx", "dreamcast": the ROM folder's name, logs */
 	const char* name; /* "Super Nintendo", "PlayStation", "Dreamcast" */
-	const char* core; /* the core its games run in: "bsnes", "SwanStation", "Flycast" */
+	const char* core; /* the core its games run in: "bsnes", "SwanStation", "Flycast" (its library name: RetroArch's states folder is named by it) */
 	/* the game list's files (lowercase, no dot); a .zip holds a game too
 	 * when `zip` */
 	const char* const* exts;
