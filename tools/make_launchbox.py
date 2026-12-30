@@ -79,15 +79,16 @@ def read(path):
     return games, names, pictures
 
 
-def best(system, pics):
+def best(system, pics, kept=()):
     """a picture for each release. A disc: a scan. A cartridge: the American one only (the label's slot is
-    that console's), a photo before one put together by a fan; .png first (its outline is clear)"""
+    that console's), a photo before one put together by a fan; .png first (its outline is clear); of equals the
+    one the table has (`kept`): LaunchBox's list has them in another order every day"""
     out = {}
     for region in (0, 1, 2):
         if system == "snes" and region:
             continue
         kinds = ("Cart - Front", "Fanart - Cart - Front") if system == "snes" else ("Disc",)
-        those = [(f.endswith(".jpg"), kinds.index(t), r not in FIRST, k, f) for k, (t, r, f) in enumerate(pics)
+        those = [(f.endswith(".jpg"), kinds.index(t), r not in FIRST, f not in kept, k, f) for k, (t, r, f) in enumerate(pics)
                  if t in kinds and REGION.get(r, 0 if system != "snes" else -1) == region and re.fullmatch(r"(r2_)?[0-9a-f-]{36}\.(png|jpg)", f)]
         if those:
             out[region] = min(those)[-1]
@@ -100,12 +101,13 @@ def row(k, region, f):
 
 def make(path):
     games, names, pictures = read(path)
+    kept = set(table().values()) - {f for (_, _, disc), f in DISCS.items() if disc > 1}   # (a later disc's is that disc's alone)
     rows, taken = {}, {}
     for (system, n, disc), f in DISCS.items():
         rows[(key(system, name(n), disc), 0)] = f
     for rank in (0, 1):   # (every game's own name before anyone's other names)
         for i, system in games.items():
-            found = best(system, pictures.get(i, []))
+            found = best(system, pictures.get(i, []), kept)
             for n in names[i][:1] if rank == 0 else names[i][1:]:
                 for v in {name(n), name("".join(c for c in unicodedata.normalize("NFD", n) if not unicodedata.combining(c)))}:
                     if len(v) < 2 or taken.setdefault((system, v), i) != i:
