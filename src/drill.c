@@ -15,6 +15,7 @@
 #define FIRST 0x8C19B358u
 #define MODE 0x8C19B36Cu
 #define LENGTH 0x8C19CBC8u
+#define COURSE 0x8C19CC0Cu
 #define FRAMES 0x8C196420u
 
 static uint32_t u32(const uint8_t* p) { return p[0] | (uint32_t) p[1] << 8 | (uint32_t) p[2] << 16 | (uint32_t) p[3] << 24; }
@@ -41,8 +42,9 @@ bool drill_read(Emu* e, DrillState* st) {
 		if (s[(row * DRILL_COLS) * DRILL_PLACE + 0x2A] != 1 || s[(row * DRILL_COLS + 10) * DRILL_PLACE + 0x2A] != 1) return false;
 	}
 	st->behind = u32(p + 0x558);
-	if (st->behind < BEHIND || st->behind >= BEHIND + LEVELS * 20 || (st->behind - BEHIND) % 20) return false;
-	st->mode = (int) u32(AT(MODE)), st->length = (int) u32(AT(LENGTH));
+	st->mode = (int) u32(AT(MODE)), st->length = (int) u32(AT(LENGTH)), st->course = (int) (u32(AT(COURSE)) % 10);
+	if (st->mode < 5 || st->mode > 7) return false;
+	if (st->behind ? st->behind < BEHIND || st->behind >= BEHIND + LEVELS * 20 || (st->behind - BEHIND) % 20 : st->mode != 7) return false;
 	st->player = (int) u32(p), st->look = (int) u32(p + 0xD80);
 	st->row = (int) u32(p + 0x328), st->depth = st->row * 5;
 	st->slide = (int) u32(p + 0x344), st->shake = (int) u32(p + 0xDB4), st->way = (int) u32(p + 0xC68);
@@ -91,7 +93,7 @@ struct DrillArt {
 	/* what's behind the blocks, as last drawn */
 	uint32_t* back;
 	int backTop, backH;
-	struct { uint32_t behind, shade; int row, slide, shake, way, opening, mode; float height0; } of;
+	struct { uint32_t behind, shade; int row, slide, shake, way, opening, mode, course; float height0; } of;
 };
 
 static uint32_t rgba(int r, int g, int b, int al) { return (uint32_t) r | (uint32_t) g << 8 | (uint32_t) b << 16 | (uint32_t) al << 24; }
@@ -317,16 +319,15 @@ static void part(const Canvas* c, const Sheet* s, float u, float v, float w, flo
 #define TOWN_AT 0x8C07B6CCu
 #define TOWN_PIECES 6
 
-static bool level_sheets(DrillArt* a, int level) {
-	if (a->level == level) return true;
+static bool level_sheets(DrillArt* a, int level, int scene) { /* the things of one, the picture of the other */
+	if (a->level == level * 100 + scene) return true;
 	a->level = -1;
-	const uint8_t *s = prog(a, SCENES + (uint32_t) level * 4, 4), *t = prog(a, THINGS + (uint32_t) level * 4, 4);
-	const int scene = s ? (int32_t) u32(s) : -1, things = t ? (int32_t) u32(t) : -1;
+	const uint8_t *s = prog(a, SCENES + (uint32_t) scene * 4, 4), *t = prog(a, THINGS + (uint32_t) level * 4, 4);
+	const int first = s ? (int32_t) u32(s) : -1, things = t ? (int32_t) u32(t) : -1;
 	for (int i = 0; i < 2; ++i) {
-		if (scene < 0 || !sheet(a, 1, scene + i, 0, NULL, &a->scene[i])) return false;
-		if (things >= 0 && !sheet(a, 1, things + i, 0, NULL, &a->things[i])) return false;
+		if (first < 0 || things < 0 || !sheet(a, 1, first + i, 0, NULL, &a->scene[i]) || !sheet(a, 1, things + i, 0, NULL, &a->things[i])) return false;
 	}
-	a->level = level;
+	a->level = level * 100 + scene;
 	return true;
 }
 
@@ -334,18 +335,18 @@ static bool level_sheets(DrillArt* a, int level) {
 static float across(float x) { return x * 1.25f - 40; }
 
 static void behind(DrillArt* a, const DrillState* st, int top, const Canvas* c) {
-	const int level = (int) (st->behind - BEHIND) / 20;
-	const int here = st->row / 100 < 10 ? st->row / 100 : 9;
-	const uint8_t* g = prog(a, GROUND + (uint32_t) here * 4, 4);
+	if (!st->behind) return; /* (space: black) */
+	const int list = (int) (st->behind - BEHIND) / 20, level = st->mode == 5 ? (st->row < 1000 ? st->row / 100 : 9) : list;
+	const uint8_t* g = prog(a, GROUND + (uint32_t) level * 4, 4);
 	const uint32_t v = g ? u32(g) : 0, ground = rgba(v >> 16 & 255, v >> 8 & 255, v & 255, 255);
 	for (int y = 0; y < c->h; ++y) {
 		for (int x = c->x0; x < c->x1; ++x) c->px[y * c->w + x] = ground;
 	}
-	if (!level_sheets(a, level)) return;
-	/* the town over the first level; the picture each other level opens with */
-	if (level == 0) {
+	if (!level_sheets(a, list, st->mode == 6 ? st->course + 1 : level)) return;
+	const int since = st->row % 100, from = ((st->row + 50) % 100 - 36) * 40 - st->slide;
+	if (level == 0 && st->mode != 6) {
+		/* the town over the first level, and over the town its own sky: the color of its first line */
 		const float at = (float) (st->opening - st->way - 160 + st->shake - top);
-		/* (over the town its own sky: the color of its first line) */
 		const uint32_t sky = a->scene[0].px[SIDE - 60];
 		for (int y = 0; y < c->h && (float) y < at; ++y) {
 			for (int x = c->x0; x < c->x1; ++x) c->px[y * c->w + x] = sky;
@@ -355,20 +356,19 @@ static void behind(DrillArt* a, const DrillState* st, int top, const Canvas* c) 
 			const uint32_t of = p ? u32(p) : 9;
 			int tu, tv;
 			corner(a, TOWN_AT + i * 12, &tu, &tv);
-			if (of > 2 || (of == 2 && !a->things[0].px)) continue;
+			if (of > 2) continue;
 			const float w = prog_f(a, TOWN + i * 20 + 12), h = prog_f(a, TOWN + i * 20 + 16);
 			part(c, of == 2 ? &a->things[0] : &a->scene[of], (float) tu, (float) tv, w, h, across(prog_f(a, TOWN + i * 20 + 4)), at + prog_f(a, TOWN + i * 20 + 8), w * 1.25f, h, 0xFFFFFFFFu, OVER);
 		}
-	} else if (st->row / 100 == level || st->mode != 5) {
-		const float at = (float) (st->opening - (((st->row + 50) % 100 - 36) * 40 - st->slide) + 10 + st->shake - top);
-		if (st->row % 100 < 50) {
-			part(c, &a->scene[0], 0, 0, 256, 256, across(40), at, 320, 256, 0xFFFFFFFFu, OVER);
-			part(c, &a->scene[1], 0, 0, 104, 256, across(296), at, 130, 256, 0xFFFFFFFFu, OVER);
-		}
+	} else if (since < 50) {
+		/* the picture each other level opens with, and each course */
+		const float at = (float) ((st->mode == 6 ? 552 : st->opening + 10) - from + st->shake - top);
+		part(c, &a->scene[0], 0, 0, 256, 256, across(40), at, 320, 256, 0xFFFFFFFFu, OVER);
+		part(c, &a->scene[1], 0, 0, 104, 256, across(296), at, 130, 256, 0xFFFFFFFFu, OVER);
 	}
 	/* the pipes and the lost things: their light is added */
 	const uint8_t* l = prog(a, st->behind, 20);
-	if (!l || !a->things[0].px) return;
+	if (!l) return;
 	const uint32_t n = u32(l), item = u32(l + 8), size = u32(l + 12), uv = u32(l + 16);
 	const uint32_t tint = rgba(st->shade >> 16 & 255, st->shade >> 8 & 255, st->shade & 255, 255);
 	for (uint32_t i = 0; i < n && i < DRILL_BEHIND; ++i) {
@@ -419,48 +419,129 @@ static int number(const DrillArt* a, uint32_t table, int i) {
 	return p ? s16(p) : 0;
 }
 
-static void blocks(DrillArt* a, const DrillState* st, int top, const Canvas* c) {
-	if (a->look != st->look) {
-		a->look = -1;
-		for (int i = 32; i < 5 * 32; ++i) free(a->tile[i]), a->tile[i] = NULL;
-		for (int i = 0; i < 4; ++i) if (!sheet(a, 1, 59 + st->look, i, NULL, &a->block[i])) return;
-		a->look = st->look;
+/* The sides a place is joined on: 1 right, 2 down, 4 left, 8 up. The game
+ * works them out for the rows in its picture alone, and not while it stands
+ * still (8C01CC40), so here it's done for all: the same thing beside it, both
+ * doing something that lets them join. */
+#define JOINS 0x8C07E9BCu    /* by what a place is doing: 0x100, it can */
+static bool can_join(const DrillArt* a, const uint8_t* p) {
+	const uint32_t doing = u32(p);
+	const uint8_t* t = doing < 16 ? prog(a, JOINS + doing * 4, 4) : NULL;
+	return t && u32(t) & 0x100;
+}
+static int joined(const DrillArt* a, const DrillState* st, int row, int col) {
+	static const int DR[] = { 0, 1, 0, -1 }, DC[] = { 1, 0, -1, 0 };
+	const uint8_t* p = st->shaft[row][col];
+	int sides = 0;
+	for (int i = 0; i < 4 && can_join(a, p); ++i) {
+		const int r = row + DR[i], c = col + DC[i];
+		if (r < 0 || r >= DRILL_ROWS) continue;
+		const uint8_t* q = st->shaft[r][c];
+		if (u16(q + 0x2A) == u16(p + 0x2A) && can_join(a, q)) sides |= 1 << i;
 	}
+	return sides;
+}
+
+/* a level's blocks */
+static bool look_sheets(DrillArt* a, int look) {
+	if (a->look == look) return true;
+	a->look = -1;
+	for (int i = 32; i < 5 * 32; ++i) free(a->tile[i]), a->tile[i] = NULL;
+	for (int i = 0; i < 4; ++i) if (!sheet(a, 1, 59 + look, i, NULL, &a->block[i])) return false;
+	a->look = look;
+	return true;
+}
+
+/* What's drawn for a place: which tile, and where: x in the game's own pixels
+ * (40 a place), y in its picture's lines. False: nothing. */
+typedef struct {
+	const Sheet* s;
+	int slot, u, v, x, y;
+} Block;
+static bool block(DrillArt* a, const DrillState* st, int row, int col, Block* b) {
+	const uint8_t* p = st->shaft[row][col];
 	const bool hidden = st->blink & 2; /* (what blinks is left out two frames of four) */
+	const int kind = p[0x2A], doing = (int) u32(p);
+	if (!u16(p + 0x2A) || ((int8_t) p[0x39] >= 0x11 && hidden)) return false;
+	if (kind == AIR) {
+		if ((int8_t) p[0x26] <= 9 && (int8_t) p[0x26] > 0 && hidden) return false;
+		const bool clock = st->mode == 6 && p[0x33] >= 1 && p[0x33] <= 5;
+		const int f = clock ? (p[0x33] - 1) * 3 + p[0x28] / 10 % 3 : p[0x28] >> 2 & 7;
+		corner(a, (clock ? CLOCKS : AIRS) + (uint32_t) f * 12, &b->u, &b->v);
+		b->s = &a->air, b->slot = 6 * 32 + (clock ? 8 : 0) + f;
+	} else if (kind >= X_BLOCK && kind <= SLAB && doing != 10) {
+		const int f = doing == 6 ? 16 + (p[0x39] >> 1 & 7) : doing == 8 || doing == 9 ? 24 + (p[0x37] >> 1 & 7) : joined(a, st, row, col);
+		corner(a, (f < 16 ? SHAPES : f < 24 ? GOING - 16 * 12 : DRILLED - 24 * 12) + (uint32_t) f * 12, &b->u, &b->v);
+		b->s = kind == X_BLOCK ? &a->x : kind == SLAB ? &a->slab : &a->block[kind - BLUE], b->slot = (kind - X_BLOCK) * 32 + f;
+	} else {
+		return false;
+	}
+	/* (the picture's first whole row is the 15th, 8 lines down) */
+	b->x = col * 40 + (int16_t) u16(p + 0x16), b->y = 8 + (row - 15) * 40 + st->shake + st->slide + (int16_t) u16(p + 0x1E) - (s16(p + 0x40) >> 8);
+	if (p[0x3A]) b->x += number(a, WOBBLES, p[0x3B] >> 1 & 15);
+	const int land = s16(p + 0x44);
+	/* (counted down after it's drawn: 6 is the frame it is set, one ahead) */
+	if (land > 0 && land < 6) b->y += number(a, LANDS, 5 - land);
+	return b->s->px != NULL;
+}
+
+int drill_moment(DrillArt* a, const DrillState* const* st, int n, int usual, const uint32_t* picture, int w, int h) {
+	const float k = (float) h / DRILL_H;
+	float best = 0, his = 0;
+	int which = -1;
+	for (int i = 0; i < n; ++i) {
+		if (!st[i]->on || !look_sheets(a, st[i]->look)) continue;
+		long off = 0;
+		int seen = 0;
+		for (int row = 14; row < 27; ++row) {
+			for (int col = 1; col < 10; ++col) {
+				/* only what isn't the same in all of them can tell */
+				bool same = true;
+				Block b, o;
+				const bool is = block(a, st[i], row, col, &b);
+				for (int j = 0; j < n && same; ++j) {
+					if (j == i || !st[j]->on) continue;
+					same = block(a, st[j], row, col, &o) == is && (!is || (o.x == b.x && o.y == b.y && o.slot == b.slot));
+				}
+				const uint32_t* t = same || !is ? NULL : tile(a, b.slot, b.s, b.u, b.v);
+				for (int y = 2; t && y < TILE_H; y += 3) {
+					const int py = (int) (((float) (b.y + y) + 0.5f) * k);
+					for (int x = 4; x < TILE_W && py >= 0 && py < h; x += 7) {
+						const uint32_t c = t[y * TILE_W + x];
+						const int px = (int) ((float) w / 2 + (across((float) b.x) + (float) x + 0.5f - DRILL_W / 2.0f) * k);
+						if (c >> 24 != 255 || px < 0 || px >= w) continue;
+						const uint32_t g = picture[(size_t) py * w + px];
+						off += abs((int) (c & 255) - (int) (g & 255)) + abs((int) (c >> 8 & 255) - (int) (g >> 8 & 255)) + abs((int) (c >> 16 & 255) - (int) (g >> 16 & 255));
+						++seen;
+					}
+				}
+			}
+		}
+		if (seen < 40) continue;
+		const float mean = (float) off / (float) seen;
+		if (i == usual) his = mean;
+		if (which < 0 || mean < best) best = mean, which = i;
+	}
+	/* (plainly better than the usual one, or not at all) */
+	return which < 0 || which == usual || (his > 0 && best > his * 0.7f) ? -1 : which;
+}
+
+static void blocks(DrillArt* a, const DrillState* st, int top, const Canvas* c) {
+	if (!look_sheets(a, st->look)) return;
 	/* the picture's first whole row is the 15th, 8 lines down */
 	const int y0 = 8 - 15 * 40 + st->shake + st->slide - top;
 	for (int row = 0; row < DRILL_ROWS; ++row) {
 		if (y0 + row * 40 - 40 >= c->h || y0 + row * 40 + 80 < 0) continue;
 		for (int col = 1; col < 10; ++col) {
-			const uint8_t* p = st->shaft[row][col];
-			const int kind = p[0x2A], doing = (int) u32(p), left = (int8_t) p[0x39];
-			if (!u16(p + 0x2A) || (left >= 0x11 && hidden)) continue;
-			int slot, u, v;
-			const Sheet* s;
-			if (kind == AIR) {
-				if ((int8_t) p[0x26] <= 9 && (int8_t) p[0x26] > 0 && hidden) continue;
-				const bool clock = st->mode == 6 && p[0x33] >= 1 && p[0x33] <= 5;
-				const int f = clock ? (p[0x33] - 1) * 3 + (int) (st->blink / 8 % 3) : p[0x28] >> 2 & 7;
-				corner(a, (clock ? CLOCKS : AIRS) + (uint32_t) f * 12, &u, &v);
-				s = &a->air, slot = 6 * 32 + (clock ? 8 : 0) + f;
-			} else if (kind >= X_BLOCK && kind <= SLAB && doing != 10) {
-				const int f = doing == 6 ? 16 + (p[0x39] >> 1 & 7) : doing == 8 || doing == 9 ? 24 + (p[0x37] >> 1 & 7) : p[0x35] & 15;
-				corner(a, (f < 16 ? SHAPES : f < 24 ? GOING - 16 * 12 : DRILLED - 24 * 12) + (uint32_t) f * 12, &u, &v);
-				s = kind == X_BLOCK ? &a->x : kind == SLAB ? &a->slab : &a->block[kind - BLUE], slot = (kind - X_BLOCK) * 32 + f;
-			} else {
-				continue;
-			}
-			int x = col * 40 + (int16_t) u16(p + 0x16), y = y0 + row * 40 + (int16_t) u16(p + 0x1E) - (s16(p + 0x40) >> 8);
-			if (p[0x3A]) x += number(a, WOBBLES, p[0x3B] >> 1 & 15);
-			const int land = s16(p + 0x44);
-			/* (counted down after it's drawn: 6 is the frame it is set, one ahead) */
-			if (land > 0 && land < 6) y += number(a, LANDS, 5 - land);
+			Block b;
+			if (!block(a, st, row, col, &b)) continue;
+			const int y = b.y - top;
 			if (y >= c->h || y <= -TILE_H) continue;
-			if (x % 4 == 0) {
-				const uint32_t* t = tile(a, slot, s, u, v);
-				if (t) put(c, t, TILE_W, TILE_H, x * 5 / 4 - 40, y, OVER);
+			if (b.x % 4 == 0) {
+				const uint32_t* t = tile(a, b.slot, b.s, b.u, b.v);
+				if (t) put(c, t, TILE_W, TILE_H, b.x * 5 / 4 - 40, y, OVER);
 			} else {
-				part(c, s, (float) u, (float) v, 40, 40, across((float) x), (float) y, TILE_W, TILE_H, 0xFFFFFFFFu, OVER);
+				part(c, b.s, (float) b.u, (float) b.v, 40, 40, across((float) b.x), (float) y, TILE_W, TILE_H, 0xFFFFFFFFu, OVER);
 			}
 		}
 	}
@@ -533,7 +614,7 @@ static void frame_round(const DrillArt* a, const DrillState* st, int top, const 
 void drill_draw(DrillArt* a, const DrillState* st, int top, int h, bool frame, uint32_t* px) {
 	const Canvas all = { px, DRILL_W, h, 0, DRILL_W }, shaft = { px, DRILL_W, h, 10, 460 };
 	/* what's behind moves only with the shaft: kept, and drawn again when it does */
-	__typeof__(a->of) of = { st->behind, st->shade, st->row, st->slide, st->shake, st->way, st->opening, st->mode, st->height[0] };
+	__typeof__(a->of) of = { st->behind, st->shade, st->row, st->slide, st->shake, st->way, st->opening, st->mode, st->course, st->height[0] };
 	if (!a->back || a->backH != h) {
 		free(a->back);
 		a->back = malloc((size_t) DRILL_W * h * 4);

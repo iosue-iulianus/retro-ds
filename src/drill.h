@@ -15,19 +15,20 @@
 #define DRILL_H 480
 #define DRILL_PANEL_X 490    /* the panel at its right, where the VMU goes */
 #define DRILL_PANEL_W 141
-#define DRILL_LAG 2          /* the game's picture is this many frames behind its memory */
+#define DRILL_LAG 2          /* the game's picture is this many frames behind its memory, most often */
 
 /* The game's memory at one frame, as its own drawing reads it. */
 typedef struct {
 	bool on;                 /* a run is on, by one player, and all of this can be trusted */
 	int mode;                /* 5 arcade, 6 time attack, 7 survival */
 	int length;              /* arcade: 0 the 5000 ft run, 1 the 2500 ft one */
+	int course;              /* time attack: which, from 0 */
 	int player, look;        /* which player's colors; the blocks' look, 0 to 4 */
 	int row, depth;          /* rows down, and in feet */
 	int slide, shake, way;   /* the shaft's own slide; one more, and the whole way down, in pixels */
 	int opening;             /* where a level's picture starts */
 	uint32_t blink;          /* the game's frame counter */
-	uint32_t behind, shade;  /* the level's list of what lies behind, and its color */
+	uint32_t behind, shade;  /* the level's list of what lies behind (0: nothing, survival is in space), and its color */
 	float height[DRILL_BEHIND];
 	uint8_t shaft[DRILL_ROWS][DRILL_COLS][DRILL_PLACE];
 } DrillState;
@@ -38,6 +39,11 @@ typedef struct DrillArt DrillArt;
 /* From the disc. NULL: not the version its tables are for, or it can't be read. */
 DrillArt* drill_art_open(const char* discPath);
 void drill_art_free(DrillArt* a);
+
+/* Which of n remembered moments the game's picture (w x h, 0xAABBGGRR) shows,
+ * by the blocks that aren't the same in all of them: one that fits plainly
+ * better than st[usual], else -1 (it's the usual one, or nothing tells). */
+int drill_moment(DrillArt* a, const DrillState* const* st, int n, int usual, const uint32_t* picture, int w, int h);
 
 /* The game's picture gone on past its edges: DRILL_W x h of its pixels from
  * line `top` (below 0: above the picture), 0xAABBGGRR. frame: with the panel,
