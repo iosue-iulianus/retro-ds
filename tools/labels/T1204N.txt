@@ -2,7 +2,8 @@
 
 # Both discs start the same program, byte for byte. The names come from
 # structures at fixed places, which three pointers in the program hold
-# (8C1411F4, 8C1411F8, 8C1411FC).
+# (8C1411F4, 8C1411F8, 8C1411FC): the same three on disc 2, where Chris's
+# items, his room and its bit on the map were seen at the addresses below.
 
 8C241880 4 health  160 is full; under 120 and under 60 are the two grades of CAUTION, under 30 DANGER
     written from 160 to 80, 45 and 20 in the cell: the VMU goes from FINE to
@@ -30,3 +31,8 @@
     neither; the second word all set, the whole of the prison's first floor;
     the first word's floors cleared, the arrow to the other floor goes. The
     game sets a room's bit as it's entered
+8C241474 4x3 player_place  across, up and down the room, floating point
+    not written: the map's arrow, redrawn from it, stands where the game's does
+    in the prison, the palace, the residence and disc 2's first area
+8C241484 4 player_facing  a whole turn is 65536
+    not written: as player_place, the arrow points as the game's does
