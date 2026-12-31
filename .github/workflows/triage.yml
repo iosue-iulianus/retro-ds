@@ -46,6 +46,7 @@ jobs:
               "Mega Man X": "game: Mega Man X",
               "Final Fantasy VI": "game: Final Fantasy VI",
               "Castlevania - Symphony of the Night": "game: Symphony of the Night",
+              "Resident Evil Code - Veronica": "game: Resident Evil Code: Veronica",
             };
             const devices = {
               "Retroid Pocket Duo": "device: Retroid Pocket Duo",

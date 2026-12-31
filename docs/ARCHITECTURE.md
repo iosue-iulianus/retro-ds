@@ -170,6 +170,13 @@ Each game's rules, addresses and data formats are its page in
   one of the game's own health capsules, written into a free place among its
   items, so the game does the filling (MMX-13). The weaknesses found (MMX-14) are kept in RetroDS's
   states (`MMXW`).
+- **Resident Evil Code: Veronica** (Dreamcast, USA, both discs;
+  `src/recv.c`, `recv_page.c`, `game_recv.c`; `docs/games/code-veronica.md`).
+  A row beside the Dreamcast's (`dcModule`), which it takes everything else
+  from. One page while the game is played: the map, the weapon, the items and
+  the VMU, put together from the disc's own files and lists. Nothing is
+  written: a touch is played as the game's own buttons through its own item
+  screen, which stays out of sight behind the game's last picture (CV-7).
 - **Super Mario World 2: Yoshi's Island** (USA 1.0 and Rev 1; `src/yi.c`,
   `game_yi.c`; YI-1 to 24). A Super FX game. The second screen is put
   together from the game's own pictures taken on a hidden core copy (YI-7:
@@ -395,6 +402,10 @@ its RAM, its stick): they are about the core, not about a second screen.
 - `mmx.c` / `mmx.h`: Mega Man X's second screen from the ROM and the game's
   memory: its weapons screen's art unpacked, the page laid out, what a tap
   presses next; `game_mmx.c` shows it in a play session and makes the taps.
+- `recv.c` / `recv.h`: Code: Veronica's memory read, and a touch played as
+  buttons, each waiting for the game's own flags; `recv_page.c` /
+  `recv_page.h`: its page and map from the disc; `game_recv.c` shows them in
+  a play session and turns a finger into touches.
 - `yi.c` / `yi.h`: Yoshi's Island's second screen: the game's state and
   battery save read, the hidden copy's runs (the glyph sheet, the
   player's panels, the logo), the pages put together from the game's own
