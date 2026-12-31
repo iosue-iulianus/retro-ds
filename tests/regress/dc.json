@@ -655,6 +655,59 @@
    ]
   },
   {
+   "id": "dc-wide-state-picture",
+   "rules": [
+    "DC-7"
+   ],
+   "state": "code-veronica/cell-first-room",
+   "settings": {
+    "dc_widescreen": 1,
+    "dc_resolution": 1440
+   },
+   "expect": "#306: a state saved with Widescreen on: its picture in the pause menu is the middle 4:3 of the game's, not the whole wide picture squashed: the cell's bars reach its right edge, and the grey wall beyond them isn't in it.",
+   "golden": [],
+   "script": [
+    "60 HOME",
+    "+4 -",
+    "+20 TAP:bottom:0.13,0.754",
+    "+60 HOME",
+    "+4 -",
+    "+40 SHOT:slot"
+   ],
+   "checks": [
+    {
+     "type": "not_uniform",
+     "what": "the slot's picture, not the plate of an empty one",
+     "color": "#1e1e28",
+     "tol": 4,
+     "frac": 0.5,
+     "shot": "slot",
+     "screen": "bottom",
+     "rect": [
+      250,
+      300,
+      400,
+      450
+     ]
+    },
+    {
+     "type": "not_uniform",
+     "what": "no wall at the picture's right edge",
+     "color": "#14161a",
+     "tol": 6,
+     "frac": 0.6,
+     "shot": "slot",
+     "screen": "bottom",
+     "rect": [
+      536,
+      420,
+      553,
+      500
+     ]
+    }
+   ]
+  },
+  {
    "id": "dc-run-ahead",
    "rules": [
     "DC-9"
