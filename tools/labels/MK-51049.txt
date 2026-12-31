@@ -1,0 +1,18 @@
+# title: ChuChu Rocket! (USA)
+
+# V1.007. Each found and proven on this disc.
+
+8C186CFC 4 cursor_x  player 1's cursor, a float: 15 a tile, a tile's middle at 7.5
+    written in a puzzle and a battle: the cursor is on that tile, and the arrow's button lays the arrow there
+8C186D04 4 cursor_y  the same, down
+    written with cursor_x
+8C186CF6 2 cursor_col  the tile it's on, 0 to 11 (the game's, from cursor_x)
+8C186CF8 2 cursor_row  0 to 8
+8C1AF100 4 screen  12 4P Battle, 13 Team Battle, 14 Stage Challenge, 15 Puzzle; 2, 3, 5, 7 menus; 8 Puzzle Edit
+    each seen in play and paused
+8C1AF154 1 live  1 while a board is in play (from its title on); 0 in menus, the demo, a challenge's card, a stage cleared or failed, a battle's winner
+    seen in each
+8C1AF155 1 paused  1 while paused
+    seen in all four kinds of game
+8C1AE6FC 4x108 tiles  rows of 12: +0 an arrow's way (0 down, 1 left, 2 up, 3 right), +1 what's there (1 a rocket, 2 a hole mice come from, 4 a hole, 8 an arrow, 16 a mouse's start)
+    180 slides in a battle: the way and the 8 appear on the tile slid on
