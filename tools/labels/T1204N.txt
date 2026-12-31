@@ -11,16 +11,22 @@
 8C215F60 1 character  0 Claire, 1 Chris; which of the item lists is shown
     written 1 before a change of room: the status screen is Chris's, with his items
 8C215F61 1 stage  the first number of a room's file (R0_0010: 0)
-    not proven: only stage 0 seen
+    followed through the game's own change of room into stages 0 to 5: the
+    map screen opens on that area each time (not written itself)
 8C215F62 1 room  the room in the stage (R0_0010: 1)
-    followed, not written itself: through the game's own change of room to
-    rooms 1, 2 and 3 of stage 0, it holds each one's number once the room is up
+    written 2 for 3: the map draws room 2 in red instead of room 3. Followed
+    through the game's own change of room into ten rooms
 8C21614C 4x16 claire_items  the first is the slot in hand, the second the lighter's, then the list; an item is its number << 16 and its count
     00080001 is a knife. Four written (8 with 15, 0C with 42, 14 with 1, 5 with
     3): Combat Knife, handgun bullets 42, a first aid spray, a handgun 3. Again
-    in another room (9 with 6, 14 with 2): Handgun 6, a spray. What the first
-    word does isn't proven yet
+    in another room (9 with 6, 14 with 2): Handgun 6, a spray. The first word
+    is the place in the list of what's in hand, counted from it (1 the lighter,
+    0 nothing): written 3 for 5, Equipment shows the knife, not the handgun.
+    Two shots take the handgun's count from 12 to 10
 8C21618C 4x16 chris_items  as Claire's, filled from the start of a new game
     seen as they were with Chris chosen: knife, handgun 18, bullets 30, a spray
-8C21612C 4x8 map_flags  a bit a room, the highest first; the second word is stage 0's rooms
-    not proven yet: rooms 1, 2 and 3 each set their own bit when entered
+8C21612C 4x8 map_flags  a bit a room visited and a floor reached, the highest first; the second word starts with stage 0's rooms
+    the map screen: a room's bit cleared, it isn't drawn, the one she's in
+    neither; the second word all set, the whole of the prison's first floor;
+    the first word's floors cleared, the arrow to the other floor goes. The
+    game sets a room's bit as it's entered
