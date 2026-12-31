@@ -3936,9 +3936,11 @@ static void ss_setup(const char* rom, const char* code) {
 		gmDef = module_default(lp->sys);
 		if (!gmDef) gmDef = &gmNone;
 		/* (its hooks only once its open() has said yes; when it says no, its
-		 * names over its system's default's hooks) */
-		gmOwn = lp->open && lp->open(rom, code);
-		module_session(&gmNow, lp, !lp->open || gmOwn);
+		 * names over its system's default's hooks. open() may be its base's) */
+		module_session(&gmNow, lp, true);
+		bool (*open)(const char*, const char*) = gmNow.open;
+		gmOwn = open && open(rom, code);
+		module_session(&gmNow, lp, !open || gmOwn);
 		gm = &gmNow;
 		/* (the capture, where the module has a profile for it and its own drawing isn't up) */
 		mc = gmOwn ? NULL : mapcap_create(rom, lp->capture, true);

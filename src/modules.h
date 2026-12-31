@@ -40,6 +40,11 @@ typedef struct GameModule {
 	const char* help;      /* ... and what's on its second screen */
 	bool secondScreen;     /* has a second screen of its own: in the list without
 	                        * Show all games, --supported */
+	const struct GameModule* base; /* a changed copy of that game (a romhack): in a session,
+	                        * each hook this row leaves NULL, open and close too, is
+	                        * base's (module_session); its fields are this row's own */
+	const void* variant;   /* what base's hooks are told is this copy's own: base's file
+	                        * says what it is (game_alttp.c: an AltKind, alttp_kind.h) */
 
 	/* ---- how its second screen is set up */
 	bool logoScreen;       /* the second screen is its from the start: its pages, else the
@@ -116,13 +121,14 @@ const GameModule* module_own(const System* sys, const char* code);
 const GameModule* module_for(const System* sys, const char* code);
 /* The same from a file's path and code (the game list). */
 const GameModule* module_for_path(const char* path, const char* code);
-/* A session's module, into out: m's names and set-up fields; its hooks,
- * each one it leaves NULL its system's default's (ownHooks), or the
+/* A session's module, into out: m's names and set-up fields; its hooks (with
+ * its base's where it has none), each one it leaves NULL its system's
+ * default's (ownHooks), or the
  * default's hooks alone (its open() said no: nothing drawn to fit then, none
  * of its own rows on This game, and the default's logo screen). */
 void module_session(GameModule* out, const GameModule* m, bool ownHooks);
 
 /* The rows (each in its game's file; the two plain defaults in modules.c) */
-extern const GameModule smModule, alttpModule, sotnModule, smwModule, dkcModule, dkc2Module, dkc3Module, mmxModule, yiModule, ff6Module, dcModule;
+extern const GameModule smModule, alttpModule, alttpRetranslationModule, sotnModule, smwModule, dkcModule, dkc2Module, dkc3Module, mmxModule, yiModule, ff6Module, dcModule;
 
 #endif
