@@ -87,6 +87,37 @@ static void pad_face(int s, int w, int h, SDL_Rect win, int k, SDL_Color line, S
 	if (f > 0) ui_fill_quad(s, (SDL_FPoint[4]) { { cx - a * f, my - inR * f }, { cx + a * f, my - inR * f }, { cx, my + (startH - inR) * f }, { cx, my + (startH - inR) * f } }, shell);
 }
 
+/* the VMU's pixels, each k x k of the screen's, `gap` of them left between two */
+static void draw_lcd(int s, const uint8_t* lcd, int x0, int y0, int k, bool lit, int gap) {
+	const SDL_Color black = { 0, 0, 0, 255 }, on = lit ? GLASS : INK;
+	ui_fill(s, (SDL_Rect) { x0, y0, VMU_W * k, VMU_H * k }, lit ? black : GLASS);
+	for (int y = 0; y < VMU_H; ++y) {
+		/* (the core keeps the bottom row first) */
+		const uint8_t* row = lcd + (VMU_H - 1 - y) * VMU_W;
+		for (int x = 0; x < VMU_W;) {
+			if (row[x]) { /* (0 is a lit pixel) */
+				++x;
+				continue;
+			}
+			int x1 = x;
+			while (x1 < VMU_W && !row[x1]) ++x1;
+			if (gap) {
+				for (int i = x; i < x1; ++i) ui_fill(s, (SDL_Rect) { x0 + i * k, y0 + y * k, k - gap, k - gap }, on);
+			} else {
+				ui_fill(s, (SDL_Rect) { x0 + x * k, y0 + y * k, (x1 - x) * k, k }, on);
+			}
+			x = x1;
+		}
+	}
+}
+
+void dc_vmu_at(int s, int x, int y, int k) {
+	uint64_t writes = 0;
+	const uint8_t* lcd = emu_vmu_screen(&emu, &writes);
+	if (lcd && writes) draw_lcd(s, lcd, x, y, k, false, 0);
+	else ui_fill(s, (SDL_Rect) { x, y, VMU_W * k, VMU_H * k }, (SDL_Color) { 20, 26, 22, 255 }); /* (its glass, nothing on it yet) */
+}
+
 static void draw_dc_vmu(int s) {
 	uint64_t writes = 0;
 	const uint8_t* lcd = emu_vmu_screen(&emu, &writes);
@@ -127,27 +158,7 @@ static void draw_dc_vmu(int s) {
 		ui_fill(s, (SDL_Rect) { 0, 0, r.w, r.h }, black);
 	}
 	if (!lcd || !writes) return; /* (nothing drawn yet: black, or the pad with the VMU's glass dark) */
-	const int gap = grid && k >= 4 ? (k >= 16 ? k / 12 : 1) : 0;
-	const SDL_Color on = lit ? GLASS : INK;
-	ui_fill(s, (SDL_Rect) { x0, y0, w, h }, lit ? black : GLASS);
-	for (int y = 0; y < VMU_H; ++y) {
-		/* (the core keeps the bottom row first) */
-		const uint8_t* row = lcd + (VMU_H - 1 - y) * VMU_W;
-		for (int x = 0; x < VMU_W;) {
-			if (row[x]) { /* (0 is a lit pixel) */
-				++x;
-				continue;
-			}
-			int x1 = x;
-			while (x1 < VMU_W && !row[x1]) ++x1;
-			if (gap) {
-				for (int i = x; i < x1; ++i) ui_fill(s, (SDL_Rect) { x0 + i * k, y0 + y * k, k - gap, k - gap }, on);
-			} else {
-				ui_fill(s, (SDL_Rect) { x0 + x * k, y0 + y * k, (x1 - x) * k, k }, on);
-			}
-			x = x1;
-		}
-	}
+	draw_lcd(s, lcd, x0, y0, k, lit, grid && k >= 4 ? (k >= 16 ? k / 12 : 1) : 0);
 }
 
 /* ---- the module (modules.h): the Dreamcast's default, every one of its

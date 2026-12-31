@@ -163,6 +163,7 @@ typedef struct Config {
 	bool dkc3HideCounters; /* DKC3-8: and for Donkey Kong Country 3 */
 	/* Yoshi's Island's second screen (YI-9) */
 	char yiBackground[8]; /* chalk, black */
+	char recvBackdrop[8]; /* CV-12: black, grid */
 	bool ff6PartyList;    /* FF6-2: the party's list over the game screen's battle windows (off: the game screen is never covered) */
 	int dcAniso;          /* Flycast's anisotropic filtering: 0 (off), 2, 4, 8 or 16 */
 	bool dcVga;           /* the game is told a VGA box is plugged in (else a television) */

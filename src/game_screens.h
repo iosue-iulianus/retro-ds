@@ -66,6 +66,10 @@ void draw_logo_at(int s, int dy); /* on the second screen, dy down from its plac
 void draw_logo_in(int s, SDL_Rect area); /* the game's logo filling area (game.c) */
 void draw_logo_over(int s, Uint8 alpha); /* the game's logo in its place and at its usual strength (alpha 255; less: coming up), no black behind it (game.c) */
 
+/* ---- the Dreamcast's, for a game of its with a page of its own (game_dc.c): the VMU's screen as the game
+ * has it now, its corner at x, y, k of the screen's pixels to one of its */
+void dc_vmu_at(int s, int x, int y, int k);
+
 /* ---- game.c's and the pause menu's, for the modules */
 void game_cheats_apply(void); /* (pause_menu.c) the player's cheats and the module's own codes, given to the core again */
 void game_picture_part(int s, SDL_Rect src, SDL_Rect dst); /* (game.c) a part of the game's picture (src, in its pixels) drawn at dst on screen s */

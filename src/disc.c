@@ -692,6 +692,30 @@ uint8_t* disc_read_file(const char* discPath, const char* path, size_t* n) {
 	return out;
 }
 
+uint8_t* disc_read_part(const char* discPath, const char* path, uint32_t from, uint32_t want) {
+	Disc* d = is_gdi(discPath) ? NULL : disc_open(discPath);
+	uint32_t area = 0;
+	if (!d && (d = gd_open(discPath))) area = GD_AREA;
+	if (!d) return NULL;
+	uint8_t sec[2048], *out = NULL;
+	uint32_t lba, size;
+	if (want && want <= 8u * 1024 * 1024 && read_sector(d, area + 16, sec) && sec[0] == 1 && !memcmp(sec + 1, "CD001", 5) &&
+	    find_path(d, sec, path, '/', &lba, &size) && from <= size && want <= size - from && (out = malloc(want))) {
+		for (uint32_t done = 0; done < want;) {
+			const uint32_t at = from + done, in = at % 2048, k = want - done < 2048 - in ? want - done : 2048 - in;
+			if (!read_sector(d, lba + at / 2048, sec)) {
+				free(out);
+				out = NULL;
+				break;
+			}
+			memcpy(out + done, sec + in, k);
+			done += k;
+		}
+	}
+	disc_close(d);
+	return out;
+}
+
 /* SYSTEM.CNF's boot line as rcheevos reads it (rhash/hash_disc.c,
  * rc_hash_find_playstation_executable): a line starting "BOOT", "=",
  * "cdrom:" dropped, then the path up to a space or ";". */

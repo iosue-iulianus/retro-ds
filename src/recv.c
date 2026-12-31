@@ -6,7 +6,9 @@
 
 /* the game's structures, at fixed places (tools/labels/T1204N.txt) */
 #define SYS 0x8C215EDCu    /* the game's state: flags, the room, the items */
+#define SYS_ON (SYS + 0x54)
 #define SYS_TASKS (SYS + 0x58)
+#define SYS_GAME (SYS + 0x5C)
 #define SYS_PAUSE (SYS + 0x40)
 #define SYS_STATUS (SYS + 0x60)
 #define SYS_CALLS (SYS + 0x64)
@@ -15,6 +17,8 @@
 #define SYS_PAD_ON (SYS + 0x1B0B0) /* the buttons as the game reads them, a bit an action */
 #define SYS_LAYOUT (SYS + 0x0C)    /* the player's button layout, A to D */
 #define PLAYER 0x8C241464u
+#define PLAYER_AT (PLAYER + 0x10)
+#define PLAYER_TURN (PLAYER + 0x20)
 #define PLAYER_HP (PLAYER + 0x41C)
 #define LAYOUTS 0x8C1413F4u        /* four tables: the pad's buttons for each action */
 #define MENU 0x8C327C40u           /* the item screen */
@@ -25,6 +29,8 @@
 #define MENU_COMMAND (MENU + 0x7C)
 #define MENU_SUB (MENU + 0x7D)
 
+#define ON_PLAYING 0x80u           /* a game is being played (and not its title) */
+#define GAME_SIDE_PACK 0x8000000u
 #define TASK_PLAY 0x200u           /* set in play */
 #define TASK_MENU 0x80u            /* set while the item screen is up */
 #define TASK_CHECKS 0x1000u        /* the game looks for the button that opens it */
@@ -35,7 +41,7 @@
 #define FLAG_HEALING 0x20u
 #define FLAG_LEAVING 0x4u
 #define FLAG_BOX_CLOSING 0x800000u
-enum { MODE_LIST = 1, MODE_TABS = 2, MODE_COMMAND = 4 };
+enum { MODE_LIST = 1, MODE_COMMAND = 4, MODE_SHOW = 8 };
 
 /* what the game calls its buttons, by their place in a layout's table */
 enum { DO_UP, DO_DOWN, DO_LEFT, DO_RIGHT, DO_CONFIRM = 11, DO_CANCEL = 12, DO_ITEMS = 14 };
@@ -44,19 +50,34 @@ enum { DO_UP, DO_DOWN, DO_LEFT, DO_RIGHT, DO_CONFIRM = 11, DO_CANCEL = 12, DO_IT
 #define LOWERS_GUN 60  /* frames to wait for the game to take the button: a gun being lowered, the last touch ending */
 #define MOST_PRESSES 40 /* for one choice: the longest way through a full list is 27 */
 
+static float read_float(Emu* e, uint32_t addr) {
+	const uint32_t v = emu_read32(e, addr);
+	float f;
+	memcpy(&f, &v, sizeof f);
+	return f;
+}
+
 void recv_read(Emu* e, RecvState* st) {
 	memset(st, 0, sizeof *st);
 	st->who = emu_read8(e, SYS_WHO);
 	st->stage = emu_read8(e, SYS_WHO + 1);
 	st->room = emu_read8(e, SYS_WHO + 2);
 	st->health = (int32_t) emu_read32(e, PLAYER_HP);
-	st->playing = emu_read32(e, SYS_TASKS) != 0 && st->who < 4;
+	st->playing = (emu_read32(e, SYS_ON) & ON_PLAYING) && st->who < 4;
 	if (!st->playing) return;
+	st->places = emu_read32(e, SYS_GAME) & GAME_SIDE_PACK ? 10 : 8;
+	st->x = read_float(e, PLAYER_AT), st->y = read_float(e, PLAYER_AT + 4), st->z = read_float(e, PLAYER_AT + 8);
+	st->facing = (int) (emu_read32(e, PLAYER_TURN) & 0xFFFF);
+	/* (each kind's place in the game's state, and its words: bhFlagCk) */
+	static const uint16_t MARKS[12][2] = { [1] = { 0x90, 32 }, [2] = { 0x210, 16 }, [3] = { 0x190, 32 }, [4] = { 0x68, 1 }, [5] = { 0x60, 1 }, [6] = { 0x70, 1 }, [7] = { 0x110, 16 }, [8] = { 0x250, 8 }, [9] = { 0x150, 16 }, [11] = { 0x5C, 1 } };
+	for (int k = 0; k < 12; ++k) {
+		for (int i = 0; i < MARKS[k][1]; ++i) st->flags[k][i] = emu_read32(e, SYS + MARKS[k][0] + (uint32_t) i * 4);
+	}
 	const uint32_t list = SYS_ITEMS + (uint32_t) st->who * 64;
 	st->hand = (int) (emu_read32(e, list) & 15);
 	for (int i = RECV_LIGHTER; i < RECV_LIST + RECV_SLOTS; ++i) {
 		const uint32_t v = emu_read32(e, list + (uint32_t) i * 4);
-		st->item[i] = (RecvItem) { (uint8_t) (v >> 16), (uint16_t) v };
+		st->item[i] = (RecvItem) { (uint8_t) (v >> 16), (uint8_t) (v >> 24), (uint16_t) v };
 	}
 }
 
@@ -91,7 +112,7 @@ void recv_touch_begin(RecvTouch* t) {
 }
 
 static bool alike(RecvItem a, RecvItem b) {
-	return a.id == b.id && a.count == b.count;
+	return a.id == b.id && a.kind == b.kind && a.count == b.count;
 }
 
 static RecvWhich which(const RecvState* st, int place) {
@@ -154,13 +175,14 @@ static uint32_t act(Emu* e, RecvTouch* t, bool list, bool second) {
 		return press(e, t, DO_CONFIRM);
 	}
 	/* the command box: EQUIP or USE first, then CHECK, then COMBINE */
-	const int want = t->op == RECV_COMBINE ? 2 : 0;
+	const int want = t->op == RECV_COMBINE ? 2 : t->op == RECV_CHECK ? 1 : 0;
 	if ((int) emu_read8(e, MENU_COMMAND) != want) return press(e, t, DO_DOWN);
 	t->sent = t->op != RECV_COMBINE;
+	if (t->op == RECV_CHECK) t->phase = RECV_SHOWING;
 	return press(e, t, DO_CONFIRM);
 }
 
-uint32_t recv_touch(Emu* e, RecvTouch* t) {
+uint32_t recv_touch(Emu* e, RecvTouch* t, uint32_t player) {
 	if (t->phase == RECV_CLOSED) return 0;
 	const uint32_t seen = emu_read32(e, SYS_PAD_ON);
 	/* (the pause and map screens set the menu's task too: only the item screen's own flag says it's opening) */
@@ -172,6 +194,15 @@ uint32_t recv_touch(Emu* e, RecvTouch* t) {
 		t->frames = 0;
 	}
 
+	if (t->phase == RECV_SHOWING && up) { /* the player looks, turns it, goes on in its text, and leaves it */
+		const int mode = emu_read16(e, MENU_MODE);
+		if (mode == MODE_SHOW) t->shown = true;
+		if (!t->shown || mode != MODE_LIST) return t->shown ? player : 0;
+		t->phase = RECV_READY;
+		t->op = RECV_NOTHING;
+		t->hold = false;
+		t->frames = 0;
+	}
 	if (!up) {
 		if (t->phase != RECV_OPENING) { /* closed, or an item used where it belongs: the game leaves its screen by itself, and the scene goes on */
 			return (emu_read32(e, SYS_TASKS) & TASK_PLAY) || t->frames > PATIENCE ? over(t, RECV_DONE) : 0;
