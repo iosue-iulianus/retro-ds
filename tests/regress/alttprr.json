@@ -129,25 +129,25 @@
     },
     {
      "type": "differs",
-     "what": "the game screen's Y box changed",
+     "what": "the game screen's Y box changed (Redux's HUD has it at the top right)",
      "a": {
       "shot": "before",
       "screen": "bottom",
       "rect": [
-       100,
-       40,
-       220,
-       140
+       1080,
+       60,
+       1240,
+       200
       ]
      },
      "b": {
       "shot": "after",
       "screen": "bottom",
       "rect": [
-       100,
-       40,
-       220,
-       140
+       1080,
+       60,
+       1240,
+       200
       ]
      },
      "frac": 0.001
