@@ -28,6 +28,8 @@
  *   peek ADDR [LEN]        print LEN bytes (hex SNES address: 7E0998)
  *   hide LINES X Y         SNES (the bsnes patch): layer 3 left out of the
  *                          first LINES lines, the sprite at (X, Y) (hex) too
+ *   vmu                    Dreamcast: the VMU's screen, 32 rows of 48 from the
+ *                          top, a hex digit for every four pixels
  *   poke ADDR LEN VAL      write 1, 2 or 4 bytes (all hex but LEN; any other
  *                          LEN stops the script: it used to write one byte
  *                          and say nothing); an address
@@ -767,6 +769,14 @@ int main(int argc, char** argv) {
 			printf("peek %06X:", addr);
 			for (int i = 0; i < len; ++i) printf(" %02X", emu_read8(e, addr + i));
 			printf("\n");
+		} else if (!strcmp(cmd, "vmu")) {
+			const uint8_t* v = emu_vmu_screen(e, NULL);
+			printf("vmu:");
+			for (int y = VMU_H - 1; v && y >= 0; --y) {
+				printf(" ");
+				for (int x = 0; x < VMU_W; x += 4) printf("%X", !v[y * VMU_W + x] << 3 | !v[y * VMU_W + x + 1] << 2 | !v[y * VMU_W + x + 2] << 1 | !v[y * VMU_W + x + 3]);
+			}
+			printf("%s\n", v ? "" : " none");
 		} else if (!strcmp(cmd, "poke")) {
 			unsigned addr = (unsigned) strtoul(s1, NULL, 16);
 			unsigned v = (unsigned) strtoul(s3, NULL, 16);

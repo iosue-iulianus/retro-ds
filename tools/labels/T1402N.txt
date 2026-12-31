@@ -1,0 +1,32 @@
+# title: Mr. Driller (USA)
+
+# One player's block starts at 8C197008: every address below in 8C1970xx to
+# 8C197Fxx is in it. Its drawing is the routine 8C021F20: what follows was read
+# there and then drawn again outside the game, the same pixels as the game's
+# own picture in levels 2 and 6 but for the driller and the counters.
+
+8C197330 4 depth_rows  how many rows down you are, 5 ft each
+    written 370 more in level 2: the next level is 5
+8C19734C 4 shaft_slide  0 to -35, how far the shaft has slid up as you go down a row
+    not written: with it the drawing is the game's own, without it up to 35
+    pixels off
+8C197394 2 air  percent
+    written 64 again and again: the gauge is full
+8C197396 2 fall_speed  256 a pixel a frame: 500 in levels 1 and 2, 600 in 3 and 4, 700 from 5
+    not written: seen in seven levels
+8C1973D0 4 shaft  the pointer to the shaft: 32 rows of 16 places of 80 bytes, the wall at 0 and 10
+    not written itself (it moves nothing by itself): a place changed through
+    it above the picture fell into it and joined a row of its color.
+    Yours is always row 20; the picture begins in row 14. A place's own
+    bytes: +00 what it does (0 empty, 1 falling, 3 loose or a capsule, 4 at
+    rest, 5 joined and blinking, 6 going, 8 and 9 drilled), +2A what it is
+    (3 air, 0D the X block, 0E blue, 0F green, 10 red, 11 yellow), +35 the
+    sides it's joined on (1 right, 2 down, 4 left, 8 up), +37 and +39 frames
+    of being drilled and of going, +3A and +3B the wobble, +40 how far above
+    its place it's still drawn (256 a pixel), +44 the landing
+8C1974B8 4 depth_ft  a copy: a write is put back
+8C197560 4 backdrop  the pointer to the level's list of what lies behind the shaft
+    not written: 8C07B48C and 20 bytes a level; the places' heights are at
+    8C197564, 4 bytes each, those above the picture too
+8C197D88 4 block_look  which of the five looks the blocks have (0 to 4)
+    not written: the right pictures in levels 1 to 4 and 6
