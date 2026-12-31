@@ -35,6 +35,7 @@ import checks_dkc3
 import checks_mmx
 import checks_ff6
 import checks_ra
+import checks_drill
 import checks_recv
 import checks_sm
 import checks_smw
@@ -44,7 +45,7 @@ from check_lib import HARNESS, REPO, report, results
 
 # every game's: {name: (whose ROM it takes, its function)}
 CHECKS = {}
-for part in (checks_alttp, checks_sm, checks_smw, checks_dkc, checks_dkc2, checks_dkc3, checks_mmx, checks_ra, checks_recv, checks_sotn, checks_app, checks_yi, checks_ff6):
+for part in (checks_alttp, checks_sm, checks_smw, checks_dkc, checks_dkc2, checks_dkc3, checks_drill, checks_mmx, checks_ra, checks_recv, checks_sotn, checks_app, checks_yi, checks_ff6):
     CHECKS.update(part.CHECKS)
 
 SOTN_JOB = "ra-sotn"   # (RetroAchievements on Symphony of the Night: ramap's and raunlock's, run once)
@@ -66,7 +67,7 @@ def run_one(name, a, out):
         except Exception as ex:
             report(name, False, "could not run: %s" % ex)
         return
-    rom = {"alttp": a.alttp, "sm": a.sm, "smw": a.smw, "dkc": a.dkc, "dkc2": a.dkc2, "dkc3": a.dkc3, "mmx": a.mmx, "yi": a.yi, "ff6": a.ff6, "cv": a.cv}[game]
+    rom = {"alttp": a.alttp, "sm": a.sm, "smw": a.smw, "dkc": a.dkc, "dkc2": a.dkc2, "dkc3": a.dkc3, "mmx": a.mmx, "yi": a.yi, "ff6": a.ff6, "cv": a.cv, "drill": a.drill}[game]
     if not rom:
         print("%-9s skip (no %s ROM given)" % (name, game))
         return
@@ -108,6 +109,7 @@ def main():
     ap.add_argument("--ff6", help="Final Fantasy III (USA) 1.0 ROM")
     ap.add_argument("--dc", help="a Dreamcast disc (.gdi): Resident Evil Code: Veronica (USA) disc 1")
     ap.add_argument("--cv", help="Resident Evil Code: Veronica (USA) disc 1 (.gdi), disc 2's folder beside its")
+    ap.add_argument("--drill", help="Mr. Driller (USA) (.gdi)")
     ap.add_argument("--data", default=os.path.join(os.path.dirname(REPO), "test-data"))
     ap.add_argument("--out")
     ap.add_argument("--only", help="comma-separated: " + ",".join(CHECKS))

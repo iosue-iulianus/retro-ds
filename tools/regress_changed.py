@@ -65,6 +65,7 @@ OWN = {
     "yi": ["src/yi.[ch]", "src/game_yi.c", "docs/games/yoshis-island.md", "tests/regress/yi.json", "tools/yi_*.py", "tools/checks_yi.py", "tools/harness_yi.c"],
     "ff6": ["src/ff6.[ch]", "src/game_ff6.c", "docs/games/final-fantasy-vi.md", "docs/games/ff6-*.md", "tests/regress/ff6.json", "tools/ff6_*.py", "tools/checks_ff6.py", "tools/harness_ff6.c"],
     "sotn": ["src/sotn.[ch]", "src/game_sotn.c", "src/disc.[ch]", "docs/games/symphony-of-the-night.md", "tests/regress/sotn.json", "tools/checks_sotn.py", "tools/harness_sotn.c"],
+    "drill": ["src/drill.[ch]", "src/game_drill.c", "src/game_dc.c", "src/disc.[ch]", "docs/games/mr-driller.md", "tests/regress/drill.json", "tools/checks_drill.py", "tools/harness_drill.c"],
     "cv": ["src/recv.[ch]", "src/recv_page.[ch]", "src/game_recv.c", "src/game_dc.c", "src/disc.[ch]", "docs/games/code-veronica.md", "tests/regress/cv.json", "tools/checks_recv.py", "tools/harness_recv.c"],
     "dc": ["src/game_dc.c", "src/emu_gl.[ch]", "src/disc.[ch]", "src/discset.[ch]", "src/discpick.[ch]", "src/startvoice.[ch]", "src/sap.[ch]", "docs/games/dreamcast.md", "tests/regress/dc.json"],
 }

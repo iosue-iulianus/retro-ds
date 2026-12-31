@@ -33,6 +33,7 @@ GAMES = {
              "symphony-of-the-night", "symphony-of-the-night.md", "SOTN", "psx", "--sotn"),
     "cv": ("Resident Evil Code: Veronica", ["dreamcast gdi/Resident Evil - Code Veronica*/Resident Evil - Code Veronica*Disc 1*.gdi"],
            "dreamcast/code-veronica", "code-veronica.md", "CV", "dreamcast", "--cv"),
+    "drill": ("Mr. Driller", ["dreamcast gdi/Mr Driller*/Mr Driller*.gdi"], "dreamcast/mr-driller", "mr-driller.md", "DRILL", "dreamcast", "--drill"),
     # (every other Dreamcast game has the same second screen, its VMU: Code: Veronica is the one tested, before it's played)
     "dc": ("Dreamcast", ["dreamcast gdi/Resident Evil - Code Veronica*/Resident Evil - Code Veronica*Disc 1*.gdi"],
            "dreamcast", "dreamcast.md", "DC", "dreamcast", "--dc"),
