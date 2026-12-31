@@ -347,6 +347,314 @@
    ]
   },
   {
+   "id": "dc-wide-480",
+   "rules": [
+    "DC-4",
+    "DC-7"
+   ],
+   "state": "code-veronica/cell-first-room",
+   "settings": {
+    "dc_widescreen": 1,
+    "dc_resolution": 480
+   },
+   "expect": "#306: Widescreen with the picture drawn at 480 lines: the whole wide picture, the grey wall beside the cell at its right edge.",
+   "golden": [],
+   "script": [
+    "60 SHOT:x"
+   ],
+   "checks": [
+    {
+     "type": "uniform",
+     "what": "the wall at the picture's right edge",
+     "color": "#14161a",
+     "tol": 8,
+     "frac": 0.95,
+     "shot": "x",
+     "screen": "top",
+     "rect": [
+      1740,
+      100,
+      1916,
+      1000
+     ]
+    },
+    {
+     "type": "not_uniform",
+     "what": "the cell's bars left of it, not the wall",
+     "color": "#14161a",
+     "tol": 8,
+     "frac": 0.6,
+     "shot": "x",
+     "screen": "top",
+     "rect": [
+      1300,
+      300,
+      1640,
+      1000
+     ]
+    }
+   ]
+  },
+  {
+   "id": "dc-wide-720",
+   "rules": [
+    "DC-4",
+    "DC-7"
+   ],
+   "state": "code-veronica/cell-first-room",
+   "settings": {
+    "dc_widescreen": 1,
+    "dc_resolution": 720
+   },
+   "expect": "#306: Widescreen with the picture drawn at 720 lines: the whole wide picture, the grey wall beside the cell at its right edge.",
+   "golden": [],
+   "script": [
+    "60 SHOT:x"
+   ],
+   "checks": [
+    {
+     "type": "uniform",
+     "what": "the wall at the picture's right edge",
+     "color": "#14161a",
+     "tol": 8,
+     "frac": 0.95,
+     "shot": "x",
+     "screen": "top",
+     "rect": [
+      1740,
+      100,
+      1916,
+      1000
+     ]
+    },
+    {
+     "type": "not_uniform",
+     "what": "the cell's bars left of it, not the wall",
+     "color": "#14161a",
+     "tol": 8,
+     "frac": 0.6,
+     "shot": "x",
+     "screen": "top",
+     "rect": [
+      1300,
+      300,
+      1640,
+      1000
+     ]
+    }
+   ]
+  },
+  {
+   "id": "dc-wide-960",
+   "rules": [
+    "DC-4",
+    "DC-7"
+   ],
+   "state": "code-veronica/cell-first-room",
+   "settings": {
+    "dc_widescreen": 1,
+    "dc_resolution": 960
+   },
+   "expect": "#306: Widescreen with the picture drawn at 960 lines: the whole wide picture, the grey wall beside the cell at its right edge.",
+   "golden": [],
+   "script": [
+    "60 SHOT:x"
+   ],
+   "checks": [
+    {
+     "type": "uniform",
+     "what": "the wall at the picture's right edge",
+     "color": "#14161a",
+     "tol": 8,
+     "frac": 0.95,
+     "shot": "x",
+     "screen": "top",
+     "rect": [
+      1740,
+      100,
+      1916,
+      1000
+     ]
+    },
+    {
+     "type": "not_uniform",
+     "what": "the cell's bars left of it, not the wall",
+     "color": "#14161a",
+     "tol": 8,
+     "frac": 0.6,
+     "shot": "x",
+     "screen": "top",
+     "rect": [
+      1300,
+      300,
+      1640,
+      1000
+     ]
+    }
+   ]
+  },
+  {
+   "id": "dc-wide-1080",
+   "rules": [
+    "DC-4",
+    "DC-7"
+   ],
+   "state": "code-veronica/cell-first-room",
+   "settings": {
+    "dc_widescreen": 1,
+    "dc_resolution": 1080
+   },
+   "expect": "#306: Widescreen with the picture drawn at 1080 lines: the whole wide picture, the grey wall beside the cell at its right edge.",
+   "golden": [],
+   "script": [
+    "60 SHOT:x"
+   ],
+   "checks": [
+    {
+     "type": "uniform",
+     "what": "the wall at the picture's right edge",
+     "color": "#14161a",
+     "tol": 8,
+     "frac": 0.95,
+     "shot": "x",
+     "screen": "top",
+     "rect": [
+      1740,
+      100,
+      1916,
+      1000
+     ]
+    },
+    {
+     "type": "not_uniform",
+     "what": "the cell's bars left of it, not the wall",
+     "color": "#14161a",
+     "tol": 8,
+     "frac": 0.6,
+     "shot": "x",
+     "screen": "top",
+     "rect": [
+      1300,
+      300,
+      1640,
+      1000
+     ]
+    }
+   ]
+  },
+  {
+   "id": "dc-wide-1440",
+   "rules": [
+    "DC-4",
+    "DC-7"
+   ],
+   "state": "code-veronica/cell-first-room",
+   "settings": {
+    "dc_widescreen": 1,
+    "dc_resolution": 1440
+   },
+   "expect": "#306: Widescreen with the picture drawn at 1440 lines: the whole wide picture, the grey wall beside the cell at its right edge.",
+   "golden": [],
+   "script": [
+    "60 SHOT:x"
+   ],
+   "checks": [
+    {
+     "type": "uniform",
+     "what": "the wall at the picture's right edge",
+     "color": "#14161a",
+     "tol": 8,
+     "frac": 0.95,
+     "shot": "x",
+     "screen": "top",
+     "rect": [
+      1740,
+      100,
+      1916,
+      1000
+     ]
+    },
+    {
+     "type": "not_uniform",
+     "what": "the cell's bars left of it, not the wall",
+     "color": "#14161a",
+     "tol": 8,
+     "frac": 0.6,
+     "shot": "x",
+     "screen": "top",
+     "rect": [
+      1300,
+      300,
+      1640,
+      1000
+     ]
+    }
+   ]
+  },
+  {
+   "id": "dc-wide-1440-in-game",
+   "sanitize": true,
+   "rules": [
+    "DC-4",
+    "DC-7"
+   ],
+   "state": "code-veronica/cell-first-room",
+   "settings": {
+    "dc_widescreen": 1,
+    "dc_resolution": 1080
+   },
+   "expect": "#306: Widescreen on, Picture resolution changed from 1440 x 1080 to 1920 x 1440 on This game while the game runs: the whole wide picture after it, the grey wall at its right edge.",
+   "golden": [],
+   "script": [
+    "60 HOME",
+    "+4 -",
+    "+16 R",
+    "+4 -",
+    "+30 RIGHT",
+    "+4 -",
+    "+20 B",
+    "+4 -",
+    "+60 SHOT:x"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the resolution changed",
+     "match": "setting: dc_resolution = 1440 \\(this game\\)"
+    },
+    {
+     "type": "uniform",
+     "what": "the wall at the picture's right edge",
+     "color": "#14161a",
+     "tol": 8,
+     "frac": 0.95,
+     "shot": "x",
+     "screen": "top",
+     "rect": [
+      1740,
+      100,
+      1916,
+      1000
+     ]
+    },
+    {
+     "type": "not_uniform",
+     "what": "the cell's bars left of it, not the wall",
+     "color": "#14161a",
+     "tol": 8,
+     "frac": 0.6,
+     "shot": "x",
+     "screen": "top",
+     "rect": [
+      1300,
+      300,
+      1640,
+      1000
+     ]
+    }
+   ]
+  },
+  {
    "id": "dc-run-ahead",
    "rules": [
     "DC-9"
