@@ -4083,3 +4083,15 @@ msgstr "Scritta sul VMU Pro: 1 scheda."
 
 msgid "Your Dreamcast games' VMU cards on this device and on an 8BitMods VMU Pro, side by side: copy saves between them, sync each game's card, and put a backup back."
 msgstr "Le schede VMU dei tuoi giochi Dreamcast su questo dispositivo e su un VMU Pro di 8BitMods, fianco a fianco: copia salvataggi dall'una all'altra, sincronizza la scheda di ogni gioco e ripristina un backup."
+
+#: src/config.c
+msgid "Behind the map, the items and the VMU: black, or the grid of the game's own map."
+msgstr "Dietro la mappa, gli oggetti e la VMU: nero, o la griglia della mappa del gioco."
+
+#: src/config.c
+msgid "Map grid"
+msgstr "Griglia della mappa"
+
+#: src/game_recv.c
+msgid "The map of where you've been, the weapon in hand with its ammo, your items and the VMU, on one page. Tap a weapon to take it in hand, drag an item onto another to combine them, or onto the VMU to use it. The game does it itself, and is paused meanwhile."
+msgstr "La mappa dei luoghi in cui sei stato, l'arma in mano con le sue munizioni, i tuoi oggetti e la VMU, in una sola pagina. Tocca un'arma per impugnarla, trascina un oggetto su un altro per combinarli, o sulla VMU per usarlo. Lo fa il gioco stesso, che intanto resta in pausa."

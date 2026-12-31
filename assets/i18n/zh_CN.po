@@ -4069,3 +4069,15 @@ msgstr "已写入 VMU Pro：1 张卡。"
 
 msgid "Your Dreamcast games' VMU cards on this device and on an 8BitMods VMU Pro, side by side: copy saves between them, sync each game's card, and put a backup back."
 msgstr "并排显示本设备和 8BitMods VMU Pro 上 Dreamcast 游戏的 VMU 卡：互相复制存档、同步每个游戏的卡、还原备份。"
+
+#: src/config.c
+msgid "Behind the map, the items and the VMU: black, or the grid of the game's own map."
+msgstr "地图、物品和 VMU 的背景：黑色，或游戏地图的网格。"
+
+#: src/config.c
+msgid "Map grid"
+msgstr "地图网格"
+
+#: src/game_recv.c
+msgid "The map of where you've been, the weapon in hand with its ammo, your items and the VMU, on one page. Tap a weapon to take it in hand, drag an item onto another to combine them, or onto the VMU to use it. The game does it itself, and is paused meanwhile."
+msgstr "在一页上显示你去过的地方的地图、手中的武器及其弹药、你的物品和 VMU。点按武器即可装备，把一件物品拖到另一件上即可组合，拖到 VMU 上即可使用。这些都由游戏自己完成，期间游戏会暂停。"

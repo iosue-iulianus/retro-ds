@@ -4069,3 +4069,15 @@ msgstr "VMU Pro에 씀: 카드 1장."
 
 msgid "Your Dreamcast games' VMU cards on this device and on an 8BitMods VMU Pro, side by side: copy saves between them, sync each game's card, and put a backup back."
 msgstr "이 기기와 8BitMods VMU Pro에 있는 Dreamcast 게임의 VMU 카드를 나란히 보여 줍니다: 세이브를 서로 복사하고, 게임마다 카드를 동기화하고, 백업을 복원하세요."
+
+#: src/config.c
+msgid "Behind the map, the items and the VMU: black, or the grid of the game's own map."
+msgstr "지도, 아이템, VMU의 배경: 검은색 또는 게임 지도의 격자."
+
+#: src/config.c
+msgid "Map grid"
+msgstr "지도 격자"
+
+#: src/game_recv.c
+msgid "The map of where you've been, the weapon in hand with its ammo, your items and the VMU, on one page. Tap a weapon to take it in hand, drag an item onto another to combine them, or onto the VMU to use it. The game does it itself, and is paused meanwhile."
+msgstr "가 본 곳의 지도, 손에 든 무기와 탄약, 아이템, VMU를 한 페이지에 보여 줍니다. 무기를 탭하면 장비하고, 아이템을 다른 아이템 위로 끌면 조합하며, VMU 위로 끌면 사용합니다. 게임이 직접 처리하고, 그동안 게임은 일시정지됩니다."

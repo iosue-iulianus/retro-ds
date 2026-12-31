@@ -855,6 +855,10 @@ msgid "Battles drawn from the game on the second screen: the party's status, the
 msgstr ""
 
 #: src/config.c
+msgid "Behind the map, the items and the VMU: black, or the grid of the game's own map."
+msgstr ""
+
+#: src/config.c
 msgid "Behind the panels: the overworld border's pattern, the overworld's sea, or black."
 msgstr ""
 
@@ -2542,6 +2546,10 @@ msgstr ""
 
 #: src/library.c
 msgid "Map buttons"
+msgstr ""
+
+#: src/config.c
+msgid "Map grid"
 msgstr ""
 
 #: src/library.c
@@ -4765,6 +4773,10 @@ msgstr ""
 
 #: src/sgdb.c
 msgid "the logo"
+msgstr ""
+
+#: src/game_recv.c
+msgid "The map of where you've been, the weapon in hand with its ammo, your items and the VMU, on one page. Tap a weapon to take it in hand, drag an item onto another to combine them, or onto the VMU to use it. The game does it itself, and is paused meanwhile."
 msgstr ""
 
 #: src/library.c
