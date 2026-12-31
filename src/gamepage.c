@@ -4,6 +4,7 @@
 #include "android.h"
 #include "i18n.h"
 #include "paths.h"
+#include "clip.h"
 #include "system.h"
 #include "ui.h"
 #include "vmushow.h"
@@ -753,10 +754,30 @@ const char* gamepage_gallery_file(bool* video) {
 	return pg.media[pg.gsel].path;
 }
 
+/* A widescreen Dreamcast clip saved before 2.1.1 has only the picture's middle 4:3 noted as its
+ * place (its own picture is wide): made as wide as the game was drawn, within its screen (the
+ * clip's frame is the screens stacked, as clip.c does). Any other clip's place is left. */
+static bool media_look(Media* m);
+static void old_wide_place(const Media* m, float c[4]) {
+	if (!pg.vmu || !m->src || m->src->w * 2 < m->src->h * 3) return;
+	int W = 0, H = CLIP_BAND * (nScreens - 1), on = 0;
+	for (int i = 0; i < nScreens; ++i) W = SDL_max(W, screens[i].rect.w), H += screens[i].rect.h;
+	if (W <= 0 || H <= 0 || c[3] <= 0 || SDL_fabsf(c[2] * W / (c[3] * H) - 4 / 3.f) > 0.02f) return;
+	for (int i = 1, top = screens[0].rect.h + CLIP_BAND; i < nScreens; top += screens[i++].rect.h + CLIP_BAND)
+		if (c[1] * H >= top - 2) on = i;
+	float most = (float) screens[on].rect.w / W, wider = (float) m->src->w / m->src->h * 3 / 4;
+	float w = c[2] * wider, h = c[3];
+	if (w > most + 0.005f) w = c[2], h = c[3] / wider; /* (no room at the sides: black above and below) */
+	w = SDL_min(w, most);
+	c[0] += (c[2] - w) / 2, c[1] += (c[3] - h) / 2, c[2] = w, c[3] = h;
+}
+
 bool gamepage_gallery_crop(float crop[4]) {
 	if (!pg.gallery || pg.gsel >= pg.nMedia || !pg.media[pg.gsel].video) return false;
-	const Media* m = &pg.media[pg.gsel];
+	Media* m = &pg.media[pg.gsel];
+	media_look(m);
 	for (int k = 0; k < 4; ++k) crop[k] = m->crop[2] > 0 ? m->crop[k] : (k < 2 ? 0.f : 1.f); /* (not known: the whole frame) */
+	if (m->crop[2] > 0) old_wide_place(m, crop);
 	return true;
 }
 
