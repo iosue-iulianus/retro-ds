@@ -12,6 +12,9 @@
  *                                game's own pixels), the map drawn at twice that
  *   recv own NAME                the status screen's boxes from the same
  *                                pieces (NAME.png), to compare with the game's
+ *   recv map NAME                the player's floor as the game's own map screen
+ *                                would show it (NAME.png, 640 x 480): what of it
+ *                                stands still, clear elsewhere
  *   recv floors                  the floor the player is on, and those reached from it */
 #include "harness.h"
 #include "../src/recv_page.h"
@@ -80,12 +83,22 @@ static void page(Emu* e, const char* name, int w, int h, bool grid) {
 
 static int script(Emu* e, const char* rom, const HarnessLine* l) {
 	if (strcmp(l->cmd, "recv")) return HARNESS_NOT_MINE;
-	if (!strcmp(l->s1, "page") || !strcmp(l->s1, "own") || !strcmp(l->s1, "floors")) {
+	if (!strcmp(l->s1, "page") || !strcmp(l->s1, "own") || !strcmp(l->s1, "map") || !strcmp(l->s1, "floors")) {
 		if (!opened(rom)) return 1;
 		RecvState st;
 		recv_read(e, &st);
 		if (!strcmp(l->s1, "page")) {
 			page(e, l->s2, atoi(l->s3) ? atoi(l->s3) : 640, atoi(l->s4) ? atoi(l->s4) : 480, *l->s5 != 0);
+		} else if (!strcmp(l->s1, "map")) {
+			static uint32_t px[640 * 480];
+			RecvMap m = { 0 };
+			const RecvFloor f = recv_floor_of(art, &st);
+			const bool is = recv_map(art, &st, f, &m);
+			printf("recv map: floor %d,%d%s, %d triangles\n", f.map, f.floor, is ? "" : " (none)", m.n);
+			const RecvLook look = recv_look(&m, 640, 480, 1, 0, 0, 1);
+			recv_map_draw(art, &m, &look, 640, 480, 1, px);
+			picture(l->s2, px, 640, 480);
+			recv_map_free(&m);
 		} else if (!strcmp(l->s1, "own")) {
 			static uint32_t px[640 * 480];
 			recv_own_screen(art, &st, px);

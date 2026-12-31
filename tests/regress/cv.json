@@ -1,0 +1,680 @@
+{
+ "game": "cv",
+ "by_hand": {},
+ "cases": [
+  {
+   "id": "cv-fresh-boot",
+   "rules": [
+    "CV-1",
+    "CV-14"
+   ],
+   "expect": "From power-on, before a game is played: the game above, and below the VMU in the controller window, as for every Dreamcast game: its glass unlit, then the game's own picture on it. The page is made from the disc as it starts.",
+   "script": [
+    "60 SHOT:early",
+    "900 SHOT:boot"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the page's art read from the disc",
+     "match": "second screen: drawn by RetroDS \\(Code: Veronica's map, items and VMU"
+    },
+    {
+     "type": "log",
+     "what": "the game on the top screen",
+     "match": "screens: a Dreamcast game, on the top screen"
+    },
+    {
+     "type": "no_log",
+     "what": "CV-11: nothing written to the game",
+     "match": "^write "
+    }
+   ],
+   "fresh_boot": true,
+   "sanitize": true,
+   "timeout": 900,
+   "golden_mask": [
+    [
+     0,
+     0,
+     1920,
+     1080
+    ]
+   ]
+  },
+  {
+   "id": "cv-page",
+   "rules": [
+    "CV-2",
+    "CV-3",
+    "CV-5",
+    "CV-9",
+    "CV-13"
+   ],
+   "expect": "The yard: PRISON 1F with the yard in red, the player's arrow in it, a door, and an arrow down to the floor below; the handgun with 12 in EQUIPMENT; bullets 30, the knife without a number, a green herb, the handgun 12 in the list; the lighter in STANDARD; Handgun below; the heartbeat over FINE on the VMU, and health nowhere else. Black behind.",
+   "state": "yard-handgun",
+   "script": [
+    "30 SHOT:page"
+   ],
+   "checks": [
+    {
+     "type": "no_log",
+     "what": "CV-11: nothing written to the game",
+     "match": "^write "
+    }
+   ]
+  },
+  {
+   "id": "cv-page-thor",
+   "rules": [
+    "CV-2",
+    "CV-13"
+   ],
+   "expect": "The same at the AYN Thor's sizes (1240 x 1080 below): the map taller, the boxes as large as on the Duo, nothing cut off.",
+   "state": "yard-handgun",
+   "script": [
+    "30 SHOT:page"
+   ],
+   "checks": [
+    {
+     "type": "no_log",
+     "what": "CV-11: nothing written to the game",
+     "match": "^write "
+    }
+   ],
+   "env": {
+    "RETRODS_SCREENS": "1920x1080,1240x1080",
+    "RETRODS_WINDOW": "1920x2160"
+   }
+  },
+  {
+   "id": "cv-page-upper-screen",
+   "rules": [
+    "CV-2",
+    "CV-13"
+   ],
+   "expect": "The page on the wide upper screen, the game below: the map wider, nothing cut off or stretched.",
+   "state": "yard-handgun",
+   "script": [
+    "30 SHOT:page"
+   ],
+   "checks": [
+    {
+     "type": "no_log",
+     "what": "CV-11: nothing written to the game",
+     "match": "^write "
+    }
+   ],
+   "settings": {
+    "dc_game_screen": 1
+   }
+  },
+  {
+   "id": "cv-page-grid",
+   "rules": [
+    "CV-12",
+    "CV-3"
+   ],
+   "expect": "Second screen backdrop on Map grid, every room of the prison visited: the map's grid behind the whole page; the floor whole, its rooms blue, the yard red, doors yellow, a save place and an item box marked, arrows down and to the right.",
+   "state": "yard-whole-floor",
+   "script": [
+    "30 SHOT:page"
+   ],
+   "checks": [
+    {
+     "type": "no_log",
+     "what": "CV-11: nothing written to the game",
+     "match": "^write "
+    }
+   ],
+   "settings": {
+    "recv_backdrop": "grid"
+   }
+  },
+  {
+   "id": "cv-page-side-pack",
+   "rules": [
+    "CV-5",
+    "CV-2"
+   ],
+   "expect": "With the side pack: ten places, the Gold Lugers over two of them at 50; the launcher's 3 and the ribbon's 2 in the last row; the VMU smaller to make room.",
+   "state": "side-pack",
+   "script": [
+    "30 SHOT:page"
+   ],
+   "checks": [
+    {
+     "type": "no_log",
+     "what": "CV-11: nothing written to the game",
+     "match": "^write "
+    }
+   ]
+  },
+  {
+   "id": "cv-no-map",
+   "rules": [
+    "CV-10",
+    "CV-9"
+   ],
+   "expect": "A place the map doesn't have: the VMU large in the middle in the game's frame, the weapon and the lighter below, no list.",
+   "state": "scene-no-map",
+   "script": [
+    "30 SHOT:page"
+   ],
+   "checks": [
+    {
+     "type": "no_log",
+     "what": "CV-11: nothing written to the game",
+     "match": "^write "
+    }
+   ]
+  },
+  {
+   "id": "cv-scanlines",
+   "rules": [
+    "CV-13"
+   ],
+   "expect": "With Shader on Basic scanlines at 60%: dark lines over the whole page, even from top to bottom.",
+   "state": "yard-handgun",
+   "script": [
+    "30 SHOT:page"
+   ],
+   "checks": [
+    {
+     "type": "no_log",
+     "what": "CV-11: nothing written to the game",
+     "match": "^write "
+    }
+   ],
+   "settings": {
+    "shader": "scanlines",
+    "lcd_strength": 60
+   }
+  },
+  {
+   "id": "cv-floors",
+   "rules": [
+    "CV-4"
+   ],
+   "expect": "A tap on the arrow down: PRISON B1F, no player on it, an arrow up. A tap on that: 1F again. Then to the right: the next area, IRON BRIDGE.",
+   "state": "yard-whole-floor",
+   "script": [
+    "30 TAP:bottom:0.365,0.77",
+    "40 SHOT:below",
+    "50 TAP:bottom:0.365,0.05",
+    "60 SHOT:back",
+    "70 TAP:bottom:0.675,0.41",
+    "80 SHOT:right"
+   ],
+   "checks": [
+    {
+     "type": "no_log",
+     "what": "CV-11: nothing written to the game",
+     "match": "^write "
+    }
+   ]
+  },
+  {
+   "id": "cv-closer",
+   "rules": [
+    "CV-4"
+   ],
+   "expect": "Two fingers on the map: closer, the walls and doors as sharp as before; then moved by one finger; it stops at the floor's edge.",
+   "state": "yard-whole-floor",
+   "script": [
+    "30 PINCH:bottom:0.3,0.45,120,360",
+    "50 SHOT:closer",
+    "60 SWIPE:bottom:0.3,0.5,0.15,0.3",
+    "70 SHOT:moved"
+   ],
+   "checks": [
+    {
+     "type": "no_log",
+     "what": "CV-11: nothing written to the game",
+     "match": "^write "
+    }
+   ]
+  },
+  {
+   "id": "cv-drag-combine",
+   "rules": [
+    "CV-6",
+    "CV-7",
+    "CV-11"
+   ],
+   "expect": "The bullets dragged onto the handgun. over: they're under the finger, their place empty, a green frame round the handgun and COMBINE below it. held: let go, the game's picture above as it was (its item screen isn't shown), Claire's face on the VMU. done: 27 bullets, 15 in the handgun, the game going on.",
+   "state": "yard-handgun",
+   "script": [
+    "30 PTR:1,1,1021,243",
+    "32 PTR:3,1,1089,291",
+    "36 PTR:3,1,1158,340",
+    "40 SHOT:over",
+    "44 PTR:2,1,1158,340",
+    "90 SHOT:held",
+    "170 SHOT:held2",
+    "260 SHOT:done",
+    "261 PEEK:8C21614C,24"
+   ],
+   "checks": [
+    {
+     "type": "same",
+     "what": "CV-7: the game's picture stays as it was while its item screen is behind it",
+     "a": {
+      "shot": "held",
+      "screen": "top"
+     },
+     "b": {
+      "shot": "held2",
+      "screen": "top"
+     }
+    },
+    {
+     "type": "log",
+     "what": "the game combined them",
+     "match": "peek 8C21614C: 05 00 00 00 01 00 37 00 1B 00 0C 00 00 00 08 00 01 00 15 00 0F 00 09 00"
+    },
+    {
+     "type": "log",
+     "what": "asked and done",
+     "match": "CV-6: combine 2 with another\\n(.*\\n)*.*CV-6: the touch: done"
+    },
+    {
+     "type": "no_log",
+     "what": "CV-11: nothing written to the game",
+     "match": "^write "
+    }
+   ],
+   "golden": [
+    "over",
+    "held",
+    "done"
+   ]
+  },
+  {
+   "id": "cv-drag-use",
+   "rules": [
+    "CV-6",
+    "CV-9"
+   ],
+   "expect": "The herb dragged onto the VMU. over: a green frame round the VMU, USE above it, Green Herb below. done: the herb gone, the handgun in its place, health 130 to 160.",
+   "state": "yard-handgun",
+   "script": [
+    "30 PTR:1,1,1021,340",
+    "32 PTR:3,1,1060,582",
+    "36 PTR:3,1,1100,824",
+    "40 SHOT:over",
+    "44 PTR:2,1,1100,824",
+    "260 SHOT:done",
+    "261 PEEK:8C241880,4"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "healed by the game",
+     "match": "peek 8C241880: A0 00 00 00"
+    },
+    {
+     "type": "no_log",
+     "what": "CV-11: nothing written to the game",
+     "match": "^write "
+    }
+   ]
+  },
+  {
+   "id": "cv-drag-equip",
+   "rules": [
+    "CV-6"
+   ],
+   "expect": "The knife dragged onto EQUIPMENT: EQUIP said beside it, then the knife there and in Claire's hand.",
+   "state": "yard-handgun",
+   "script": [
+    "30 PTR:1,1,1158,243",
+    "32 PTR:3,1,1129,173",
+    "36 PTR:3,1,1100,104",
+    "40 SHOT:over",
+    "44 PTR:2,1,1100,104",
+    "260 SHOT:done",
+    "261 PEEK:8C21614C,4"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the knife in hand",
+     "match": "peek 8C21614C: 03 00 00 00"
+    },
+    {
+     "type": "no_log",
+     "what": "CV-11: nothing written to the game",
+     "match": "^write "
+    }
+   ]
+  },
+  {
+   "id": "cv-drag-nothing",
+   "rules": [
+    "CV-6"
+   ],
+   "expect": "The knife dragged onto the herb, which it doesn't go with: no frame and no word; let go, it's back in its place and nothing has changed.",
+   "state": "yard-handgun",
+   "script": [
+    "30 PTR:1,1,1158,243",
+    "32 PTR:3,1,1089,291",
+    "36 PTR:3,1,1021,340",
+    "40 SHOT:over",
+    "44 PTR:2,1,1021,340",
+    "260 SHOT:done",
+    "261 PEEK:8C21614C,24"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "as it was",
+     "match": "peek 8C21614C: 05 00 00 00 01 00 37 00 1E 00 0C 00 00 00 08 00 01 00 15 00 0C 00 09 00"
+    },
+    {
+     "type": "no_log",
+     "what": "nothing asked of the game",
+     "match": "CV-6: (combine|use|equip)"
+    },
+    {
+     "type": "no_log",
+     "what": "CV-11: nothing written to the game",
+     "match": "^write "
+    }
+   ]
+  },
+  {
+   "id": "cv-tap",
+   "rules": [
+    "CV-6"
+   ],
+   "expect": "A tap on the knife: in hand, Combat Knife below, and in Claire's hand above. A tap on it again: put away, EQUIPMENT empty.",
+   "state": "yard-handgun",
+   "script": [
+    "30 TAP:bottom:0.905,0.254",
+    "220 SHOT:knife",
+    "221 PEEK:8C21614C,4",
+    "230 TAP:bottom:0.905,0.254",
+    "430 SHOT:away",
+    "431 PEEK:8C21614C,4"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the knife, then nothing",
+     "match": "peek 8C21614C: 03 00 00 00\\n(.*\\n)*.*peek 8C21614C: 00 00 00 00"
+    },
+    {
+     "type": "no_log",
+     "what": "CV-11: nothing written to the game",
+     "match": "^write "
+    }
+   ]
+  },
+  {
+   "id": "cv-tap-lighter",
+   "rules": [
+    "CV-6"
+   ],
+   "expect": "A tap on the lighter in STANDARD: it's in hand, and lit above.",
+   "state": "yard-handgun",
+   "script": [
+    "30 TAP:bottom:0.075,0.87",
+    "240 SHOT:lighter",
+    "241 PEEK:8C21614C,4"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the lighter in hand",
+     "match": "peek 8C21614C: 01 00 00 00"
+    },
+    {
+     "type": "no_log",
+     "what": "CV-11: nothing written to the game",
+     "match": "^write "
+    }
+   ]
+  },
+  {
+   "id": "cv-box",
+   "rules": [
+    "CV-8",
+    "CV-7"
+   ],
+   "expect": "A tap on the herb: the game's command box beside it, USE, CHECK and COMBINE, the herb framed green, the game's picture held above. A tap beside the box: gone, the game going on.",
+   "state": "yard-handgun",
+   "script": [
+    "30 TAP:bottom:0.798,0.354",
+    "60 SHOT:box",
+    "130 TAP:bottom:0.3,0.5",
+    "240 SHOT:away",
+    "241 PEEK:8C21614C,24"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "nothing done",
+     "match": "peek 8C21614C: 05 00 00 00 01 00 37 00 1E 00 0C 00 00 00 08 00 01 00 15 00 0C 00 09 00"
+    },
+    {
+     "type": "no_log",
+     "what": "CV-11: nothing written to the game",
+     "match": "^write "
+    }
+   ]
+  },
+  {
+   "id": "cv-box-use",
+   "rules": [
+    "CV-8"
+   ],
+   "expect": "USE in the box: the herb is used.",
+   "state": "yard-handgun",
+   "script": [
+    "30 TAP:bottom:0.798,0.354",
+    "60 TAP:bottom:0.656,0.371",
+    "260 SHOT:used",
+    "261 PEEK:8C241880,4"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "healed by the game",
+     "match": "peek 8C241880: A0 00 00 00"
+    },
+    {
+     "type": "no_log",
+     "what": "CV-11: nothing written to the game",
+     "match": "^write "
+    }
+   ]
+  },
+  {
+   "id": "cv-box-check",
+   "rules": [
+    "CV-8",
+    "CV-14"
+   ],
+   "expect": "CHECK in the box: the game's item screen above with the herb turning, and its text by the player's buttons; left with them, the game goes on by itself.",
+   "state": "yard-handgun",
+   "script": [
+    "30 TAP:bottom:0.798,0.354",
+    "60 TAP:bottom:0.656,0.4375",
+    "260 SHOT:look",
+    "270 B",
+    "278 -",
+    "420 SHOT:back"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "looked at, and over",
+     "match": "CV-6: check 4\\n(.*\\n)*.*CV-6: the touch: done"
+    },
+    {
+     "type": "no_log",
+     "what": "CV-11: nothing written to the game",
+     "match": "^write "
+    }
+   ],
+   "golden": [
+    "back"
+   ]
+  },
+  {
+   "id": "cv-box-combine",
+   "rules": [
+    "CV-8"
+   ],
+   "expect": "COMBINE in the bullets' box: they're framed red; a tap on the handgun: combined.",
+   "state": "yard-handgun",
+   "script": [
+    "30 TAP:bottom:0.798,0.254",
+    "60 TAP:bottom:0.656,0.404",
+    "70 SHOT:asked",
+    "130 TAP:bottom:0.905,0.354",
+    "340 SHOT:done",
+    "341 PEEK:8C21614C,24"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the game combined them",
+     "match": "peek 8C21614C: 05 00 00 00 01 00 37 00 1B 00 0C 00 00 00 08 00 01 00 15 00 0F 00 09 00"
+    },
+    {
+     "type": "no_log",
+     "what": "CV-11: nothing written to the game",
+     "match": "^write "
+    }
+   ]
+  },
+  {
+   "id": "cv-refused",
+   "rules": [
+    "CV-7"
+   ],
+   "expect": "In a line of text a tap on the lighter does nothing: the text stays, no picture held.",
+   "state": "cell-text",
+   "script": [
+    "30 TAP:bottom:0.075,0.87",
+    "60 SHOT:text",
+    "130 SHOT:after"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the game doesn't open its screen now",
+     "match": "CV-6: the touch: not now"
+    },
+    {
+     "type": "no_log",
+     "what": "CV-11: nothing written to the game",
+     "match": "^write "
+    }
+   ]
+  },
+  {
+   "id": "cv-saved-in-touch",
+   "rules": [
+    "CV-11"
+   ],
+   "expect": "A state saved with the finger on an item, loaded: the game's item screen is closed, and the game goes on.",
+   "state": "yard-handgun",
+   "script": [
+    "30 PTR:1,1,1021,243",
+    "120 HOME",
+    "122 HOME+R",
+    "126 -",
+    "170 PTR:2,1,1021,243",
+    "320 HOME",
+    "324 HOME+L",
+    "330 -",
+    "450 SHOT:after",
+    "460 PEEK:8C327C40,4"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "saved with the finger down, and loaded",
+     "match": "hotkey: save_state\\n(.*\\n)*.*hotkey: load_state"
+    },
+    {
+     "type": "no_log",
+     "what": "CV-11: nothing written to the game",
+     "match": "^write "
+    }
+   ],
+   "golden": [
+    "after"
+   ]
+  },
+  {
+   "id": "cv-check-own",
+   "rules": [
+    "CV-2",
+    "CV-5",
+    "CV-13"
+   ],
+   "expect": "The boxes put together from the disc, over the game's own item screen: the same, pixel for pixel, with eight places and with ten.",
+   "check": "cvown"
+  },
+  {
+   "id": "cv-check-map",
+   "rules": [
+    "CV-3"
+   ],
+   "expect": "Three floors drawn from the disc against the game's own map screen: a prison's, a palace's, disc 2's first. (Every room of both discs was compared once, Dec 31, 2026: findings.)",
+   "check": "cvmap"
+  },
+  {
+   "id": "cv-check-touch",
+   "rules": [
+    "CV-6",
+    "CV-7",
+    "CV-11"
+   ],
+   "expect": "Each kind of touch played by the game, in each button layout and with awkward lists: what the game has after is what its own screen would give.",
+   "check": "cvtouch"
+  },
+  {
+   "id": "cv-check-moments",
+   "rules": [
+    "CV-7"
+   ],
+   "expect": "A touch at fifteen awkward moments, five of them with a zombie at her: the game takes it or nothing happens, and nothing is left open.",
+   "check": "cvmoments"
+  },
+  {
+   "id": "cv-check-saves",
+   "rules": [
+    "CV-11"
+   ],
+   "expect": "After each kind of touch the game is saved at its typewriter and loaded from power-on: as it was.",
+   "check": "cvsaves",
+   "heavy": true
+  },
+  {
+   "id": "cv-soak",
+   "rules": [
+    "CV-11"
+   ],
+   "expect": "2500 ticks of seeded random taps, drags and pad presses in the yard, under the sanitizers: no crash, no sanitizer report, nothing written to the game.",
+   "state": "yard-handgun",
+   "heavy": true,
+   "soak": {
+    "ticks": 2500,
+    "seed": 7
+   },
+   "checks": [
+    {
+     "type": "no_log",
+     "what": "CV-11: nothing written to the game",
+     "match": "^write "
+    }
+   ],
+   "timeout": 900
+  }
+ ]
+}
