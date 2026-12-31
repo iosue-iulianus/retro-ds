@@ -16,17 +16,17 @@ What RetroDS does with this game. Each rule is a promise; change the rule here f
 
 ## Rules
 
-**DRILL-1. The shaft above you.** While you dig, the upper screen shows the rows of the shaft above the game's own picture: the rows the game keeps there and never shows. They fall, wobble, join, blink and pop as they do in the game, at the same moment.
+**DRILL-1. The shaft above you.** While you dig, in every mode and in the game's own demo, the upper screen shows the rows of the shaft above the game's own picture: the rows the game keeps there and never shows. They fall, wobble, join, blink and pop as they do in the game, at the same moment.
 
 **DRILL-2. One playfield over two screens.** A block is as large above as below, in millimeters, and the columns stand in line. The upper screen is in step with the game's picture: nothing jumps as it crosses from one to the other.
 
-**DRILL-3. The gap between the screens** is Gap between screens' (Settings > Dual Screens). Automatic: the shaft goes on behind the hinge, so what falls takes as long to come out below as it would in one tall picture (4.4 rows on the Duo). None: straight on, the picture's first line under the upper screen's last.
+**DRILL-3. The gap between the screens** is Gap between screens' (Settings > Dual Screens, and Screens on the pause menu), as for everything in RetroDS that passes from one screen to the other. Automatic: the shaft goes on behind the hinge, so what falls takes as long to come out below as it would in one tall picture (4.4 rows on the Duo; any black above the game's picture counts too). None: straight on, the picture's first line under the upper screen's last.
 
 **DRILL-4. As many rows as fit.** The game keeps 14 and most of a fifteenth above its picture. Higher up there is only the open shaft.
 
 **DRILL-5. The game's own frame goes on** beside the shaft: the panel at the right in the mode's own color with the VMU on it, and the strip of the depth with its lines and numbers.
 
-**DRILL-6. What lies behind the shaft goes on too:** the pipes and the lost things of each level, the picture each level opens with, and the town over the first.
+**DRILL-6. What lies behind the shaft goes on too:** the pipes and the lost things of each level, the picture each level opens with, and the town over the first, with its sky. Survival is in space: black.
 
 **DRILL-7. The game is on the lower screen** from the start, for this game only: its Game screen is a setting of its own (`drill_game_screen`). On the upper screen, if the player puts it there, the lower one shows the VMU: a shaft below would be the wrong way round.
 
@@ -47,10 +47,13 @@ What RetroDS does with this game. Each rule is a promise; change the rule here f
 ## How it works
 
 - **The shaft in memory:** 32 rows of 16 places, 80 bytes each, behind a pointer that is checked before it's followed (the walls have to stand where they do). The player is always in row 20; the picture begins in row 14.
-- **The game's picture is two frames behind its memory:** what's drawn is the memory of two frames ago.
+- **The game's picture is two frames behind its memory,** and now and then one more or less: what's drawn is the remembered moment whose lines on the depth strip are where the picture has them (`drill_lines`).
+- **Which blocks are joined** the game works out for the rows in its picture alone. Here its own rule is applied to all of them (`joined`).
 - **Drawn as `8C021F20` and `8C026AC0` do:** the tables (the shapes' places in the art, the wobble, the landing, each level's colors, what lies behind it) are read from the program on the disc.
 - **The disc's archive** (`CDATA.DAT`): tables of tables marked `olnk`, each file packed (a flag byte, a token a bit; a length of 5 bits, a distance of 11).
 
 ## Known limits
 
+- In survival the stars and the satellite don't go on above the picture.
+- A block landing above the picture doesn't dip as those in it do: the game counts that for the rows it draws alone.
 - The numbers and signs the game lays over its own picture (AIR, 1000 ft) are not on the upper screen.

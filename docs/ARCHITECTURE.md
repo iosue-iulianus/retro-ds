@@ -177,6 +177,14 @@ Each game's rules, addresses and data formats are its page in
   the VMU, put together from the disc's own files and lists. Nothing is
   written: a touch is played as the game's own buttons through its own item
   screen, which stays out of sight behind the game's last picture (CV-7).
+- **Mr. Driller** (Dreamcast, USA; `src/drill.c`, `game_drill.c`;
+  `docs/games/mr-driller.md`). A row beside the Dreamcast's too. One
+  playfield over both screens: the rows of the shaft above the game's
+  picture, which the game keeps in its memory and never shows, drawn from the
+  disc's art as the game's own routines draw the rest, with the game on the
+  lower screen by its own Game screen setting. Its place and size come from
+  the game's picture, in millimeters; the memory drawn is that of two frames
+  ago, as the picture is. Nothing is written.
 - **Super Mario World 2: Yoshi's Island** (USA 1.0 and Rev 1; `src/yi.c`,
   `game_yi.c`; YI-1 to 24). A Super FX game. The second screen is put
   together from the game's own pictures taken on a hidden core copy (YI-7:
@@ -406,6 +414,9 @@ its RAM, its stick): they are about the core, not about a second screen.
   buttons, each waiting for the game's own flags; `recv_page.c` /
   `recv_page.h`: its page and map from the disc; `game_recv.c` shows them in
   a play session and turns a finger into touches.
+- `drill.c` / `drill.h`: Mr. Driller's shaft: the game's memory read, the
+  disc's archive unpacked, and the game's picture drawn on past its upper
+  edge; `game_drill.c` puts it on the upper screen in line with the game's.
 - `yi.c` / `yi.h`: Yoshi's Island's second screen: the game's state and
   battery save read, the hidden copy's runs (the glyph sheet, the
   player's panels, the logo), the pages put together from the game's own
