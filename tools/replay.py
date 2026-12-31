@@ -51,7 +51,7 @@ BUTTONS = ["A", "B", "X", "Y", "START", "SELECT", "HOME", "L", "R", "L2", "R2", 
 # the settings a replay runs with: what changes the pictures or what happens
 SETTINGS = {"scale", "map_scale", "shader", "swap", "screen_gap_mm", "overlays", "overlay_style", "bezel_logo", "frame_buffer"}
 GAME_PREFIXES = ("sm_", "alttp_", "smw_", "yi_", "sotn_", "ff6_")
-CODES = {"D63ED5F8": "sm", "SLUS-00067": "sotn"}
+CODES = {"D63ED5F8": "sm", "CD1C51F4": "alttprr", "SLUS-00067": "sotn"}
 
 
 def buttons(mask):

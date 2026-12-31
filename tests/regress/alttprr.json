@@ -1,0 +1,241 @@
+{
+ "game": "alttprr",
+ "by_hand": {
+  "ALTTPRR-6": "which ROMs are this game is the module's game codes (src/game_alttp_retranslation.c's ids): a ROM with another CRC32 has no module of its own, which the app's cases for an unknown Super Nintendo game cover (app-unknown-snes-*)"
+ },
+ "cases": [
+  {
+   "id": "alttprr-fresh-boot",
+   "fresh_boot": true,
+   "rules": [
+    "ALTTPRR-5",
+    "ALTTPRR-1"
+   ],
+   "expect": "From power-on with no save: the title (the top screen black, then Redux's logo, taken 51 frames earlier than the USA release's), START to the file screen, an empty file, a name, and Link waking in his house (module 7): the game playable, the top screen showing the logo (houses have no map). RetroDS draws its second screen (A Link to the Past's, with Redux's own ways), not the logo alone.",
+   "script": [
+    "5 UNTIL:7E0010=01,press=START,every=60,max=3000",
+    "+20 SHOT:files",
+    "+10 UNTIL:7E0010=04,press=A,every=60,max=1500",
+    "+30 A",
+    "+4 -",
+    "+30 A",
+    "+4 -",
+    "+30 UNTIL:7E0010=07,press=START,every=50,max=9000",
+    "+1 PEEK:7E0010,1",
+    "+120 SHOT:house"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "Link is in his house",
+     "match": "script: peek 7E0010: 07"
+    },
+    {
+     "type": "log",
+     "what": "RetroDS draws the second screen",
+     "match": "second screen: drawn by RetroDS"
+    }
+   ],
+   "sanitize": true
+  },
+  {
+   "id": "alttprr-items-and-map",
+   "rules": [
+    "ALTTPRR-1",
+    "ALTTPRR-2",
+    "ALTTPRR-3"
+   ],
+   "expect": "In the Dark World (the contributor's save: crystals, two bottles) Redux's items screen lies over the world map: its one blue window with 24 slots, the crystals and the play time on the right, the equipment along the bottom, the selected slot's name in its box under the window. X slides it away to the map, the MARKERS pane at the top right and the zoom indicator, both framed in Redux's thin blue frame; X again brings it back. Each slide asks the game for its own sound ($7E012F: $12 closing, $11 opening).",
+   "state": "host-dark-world-bottles",
+   "script": [
+    "60 SHOT:items",
+    "61 X",
+    "65 -",
+    "120 SHOT:map",
+    "121 X",
+    "125 -",
+    "180 SHOT:items-again"
+   ],
+   "checks": [
+    {
+     "type": "same",
+     "what": "the items come back as they were",
+     "a": {
+      "shot": "items",
+      "screen": "top"
+     },
+     "b": {
+      "shot": "items-again",
+      "screen": "top"
+     }
+    },
+    {
+     "type": "differs",
+     "what": "the map isn't the items",
+     "a": {
+      "shot": "items",
+      "screen": "top"
+     },
+     "b": {
+      "shot": "map",
+      "screen": "top"
+     },
+     "frac": 0.05
+    },
+    {
+     "type": "log",
+     "what": "the closing then the opening sound asked of the game",
+     "match": "\\$7E012F 00>12(.*\\n)*.*\\$7E012F 00>11"
+    }
+   ]
+  },
+  {
+   "id": "alttprr-bottle-select",
+   "rules": [
+    "ALTTPRR-2"
+   ],
+   "expect": "A tap on the first bottle (the red potion) selects that bottle for Y: the ring moves to it and its name (RED POTION) shows in the box; the game's Y item ($7E0202) is 16 with $7F5020 = 1 and $7F5021 = 1, and the game screen's Y box shows the potion.",
+   "state": "host-dark-world-bottles",
+   "script": [
+    "60 SHOT:before",
+    "62 TAP:top:0.403,0.642",
+    "100 PEEK:7E0202,1",
+    "101 PEEK:7F5020,2",
+    "102 SHOT:after"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "a bottle is the Y item",
+     "match": "script: peek 7E0202: 10"
+    },
+    {
+     "type": "log",
+     "what": "the first bottle, chosen as a bottle",
+     "match": "script: peek 7F5020: 01 01"
+    },
+    {
+     "type": "differs",
+     "what": "the selection moved",
+     "a": {
+      "shot": "before",
+      "screen": "top"
+     },
+     "b": {
+      "shot": "after",
+      "screen": "top"
+     },
+     "frac": 0.001
+    },
+    {
+     "type": "differs",
+     "what": "the game screen's Y box changed",
+     "a": {
+      "shot": "before",
+      "screen": "bottom",
+      "rect": [
+       100,
+       40,
+       220,
+       140
+      ]
+     },
+     "b": {
+      "shot": "after",
+      "screen": "bottom",
+      "rect": [
+       100,
+       40,
+       220,
+       140
+      ]
+     },
+     "frac": 0.001
+    }
+   ]
+  },
+  {
+   "id": "alttprr-dungeon",
+   "rules": [
+    "ALTTPRR-4",
+    "ALTTPRR-2"
+   ],
+   "expect": "In the Sanctuary with its map, compass and big key: the items screen shows the three at the window's top right; X slides the items away and the dungeon's map shows as Redux's own: the frame with MAP, the floor list (2F, 1F, B1) with Link at 1F, and the rooms as plain blue blocks on a grid (not the USA release's room pictures, no diagonal pattern), Link's room with its brackets.",
+   "state": "host-sanctuary-map-compass-big-key",
+   "script": [
+    "60 SHOT:items",
+    "61 X",
+    "65 -",
+    "140 SHOT:map"
+   ],
+   "checks": [
+    {
+     "type": "differs",
+     "what": "the map isn't the items",
+     "a": {
+      "shot": "items",
+      "screen": "top"
+     },
+     "b": {
+      "shot": "map",
+      "screen": "top"
+     },
+     "frac": 0.05
+    }
+   ]
+  },
+  {
+   "id": "alttprr-check-writes",
+   "rules": [
+    "ALTTPRR-2"
+   ],
+   "check": "rr-writes",
+   "expect": "Every slot's select (1 to 24, the two bottles the save has among them) writes only what Redux's own list allows; a write off it refused, nothing written."
+  },
+  {
+   "id": "alttprr-soak",
+   "rules": [
+    "ALTTPRR-1",
+    "ALTTPRR-2"
+   ],
+   "heavy": true,
+   "expect": "2500 ticks of seeded random taps, swipes and pad presses in the Dark World, under the sanitizers: no crash, no sanitizer report.",
+   "state": "host-dark-world-bottles",
+   "soak": {
+    "ticks": 2500,
+    "seed": 5
+   }
+  },
+  {
+   "id": "alttprr-shader-pages",
+   "rules": [],
+   "golden": [],
+   "settings": {
+    "shader": "crt-gdv-mini"
+   },
+   "env": {
+    "SDL_RENDER_DRIVER": "opengles2"
+   },
+   "expect": "#238: Redux's items, then (X) the map, through CRT gdv-mini: as sharp as without, under even lines that stay where they are.",
+   "state": "host-dark-world-bottles",
+   "script": [
+    "60 SHOT:items",
+    "61 X",
+    "65 -",
+    "160 SHOT:map"
+   ],
+   "checks": [
+    {
+     "type": "no_log",
+     "what": "the shader was drawn",
+     "match": "^shader.*(not drawn|didn't|is plain)"
+    },
+    {
+     "type": "log",
+     "what": "the lines of the items' picture, over the whole screen",
+     "match": "^shader: the second screen's page: 224 lines in 0,0 1920x1080"
+    }
+   ]
+  }
+ ]
+}
