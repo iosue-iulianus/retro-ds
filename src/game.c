@@ -3823,7 +3823,7 @@ static void clip_gallery_picture(const char* path, double seconds) {
 	 * frame: x y w h), so the gallery plays the game alone, not both screens stacked */
 	float place[4];
 	int s = game_screen();
-	SDL_Rect pic = ui_image_rect(s, picW, picH, cfg->scale), sr = screens[s].rect;
+	SDL_Rect pic = ui_image_rect(s, picW, picH, game_scale()), sr = screens[s].rect;
 	if (clip_screen_place(s, place) && sr.w > 0 && sr.h > 0 && pic.w > 0 && pic.h > 0)
 		snprintf(len, sizeof(len), "%d %d %d %d %d", (int) (seconds + 0.5), (int) ((place[0] + place[2] * pic.x / sr.w) * 10000), (int) ((place[1] + place[3] * pic.y / sr.h) * 10000),
 		         (int) (place[2] * pic.w / sr.w * 10000), (int) (place[3] * pic.h / sr.h * 10000));
