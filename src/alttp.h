@@ -29,8 +29,11 @@
 typedef struct Alttp Alttp;
 
 /* rom: the game as played (no copier header), taken over (freed by
- * alttp_free). NULL if it isn't the ROM this knows (USA, 777AAC2F). */
-Alttp* alttp_new(uint8_t* rom, size_t size);
+ * alttp_free). kind: a changed ROM's own ways (alttp_kind.h, from its
+ * module), NULL for the USA ROM. NULL if it isn't that ROM (USA: 777AAC2F;
+ * else kind's CRC32). */
+typedef struct AltKind AltKind;
+Alttp* alttp_new(uint8_t* rom, size_t size, const AltKind* kind);
 void alttp_free(Alttp* a);
 
 /* What changed in alttp_update */
@@ -58,7 +61,7 @@ int alttp_items_hit(const Alttp* a, int x, int y);
 
 /* What alttp_select may write (ALTTP-10; docs/games/a-link-to-the-past.md,
  * "Selecting an item"), for emu_apply */
-const WriteRange* alttp_write_ranges(int* n);
+const WriteRange* alttp_write_ranges(const Alttp* a, int* n);
 /* Selecting Y item `item` as the game's own items screen leaves it when
  * it closes (ItemMenu_Close, $0D:DFBA): the item, the one Y uses, the
  * HUD's item box and its upload. Fills out (at most max) and returns how
@@ -101,7 +104,7 @@ const uint32_t* alttp_sky(const Alttp* a, int world);
 const uint32_t* alttp_zoom_pane(const Alttp* a);
 /* The items screen's panes on its picture (alttp_items), in its pixels: x, y,
  * w, h each; returns how many (ALTTP-1: what's over the map) */
-int alttp_items_panes(int rects[][4], int max);
+int alttp_items_panes(const Alttp* a, int rects[][4], int max);
 /* ALTTP-15: the player's markers' pictures, 16 x 16 (kind 0 to
  * ALTTP_MARK_KINDS - 1: bombs, hammer, glove, hookshot, flippers, boots,
  * fairy, heart piece), from the items screen's icons and video RAM; 0 if

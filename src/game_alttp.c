@@ -87,7 +87,7 @@ static int altZoomAt[2] = { -1, -1 }; /* the level each view's picture shows (-1
  * the black round a pane runs into it there.) */
 static const uint32_t* alt_items_clear(const uint32_t* in) {
 	static uint32_t out[ALTTP_W * ALTTP_H];
-	int r[8][4], n = alttp_items_panes(r, 8);
+	int r[8][4], n = alt ? alttp_items_panes(alt, r, 8) : 0;
 	for (int y = 0; y < ALTTP_H; ++y) {
 		for (int x = 0; x < ALTTP_W; ++x) {
 			int i = y * ALTTP_W + x;
@@ -486,13 +486,15 @@ static void alt_free(void) {
 }
 
 /* The ROM as played, read again. False: it isn't the game RetroDS knows
- * (a patched one): the capture then (the module's capture). */
+ * (a patched one): the capture then (the module's capture). A changed
+ * game whose module has this one as its base gives its own ways (its
+ * module's variant, alttp_kind.h). */
 static bool alt_open(const char* rom, const char* code) {
-	(void) code;
 	alt_free();
+	const GameModule* m = module_own(NULL, code);
 	size_t n = 0;
 	uint8_t* data = emu_rom_read_played(rom, &n, NULL, NULL, NULL);
-	alt = alttp_new(data, n);
+	alt = alttp_new(data, n, m ? (const AltKind*) m->variant : NULL);
 	fprintf(stderr, "second screen: %s\n", alt ? "drawn by RetroDS (A Link to the Past's items and map)" : "can't draw A Link to the Past's screens");
 	return alt != NULL;
 }
@@ -1180,7 +1182,7 @@ static void alt_sound(uint8_t id) {
 	if (!w || n < 0x20000 || !alttp_playing(alt) || w[0x012F]) return;
 	Write out = { 0x7E012F, id };
 	int nOk;
-	const WriteRange* ok = alttp_write_ranges(&nOk);
+	const WriteRange* ok = alttp_write_ranges(alt, &nOk);
 	char what[64];
 	snprintf(what, sizeof what, "(frame %llu) sound $%02X", (unsigned long long) frameCount, id);
 	emu_apply(&emu, what, &out, 1, ok, nOk);
@@ -1227,7 +1229,7 @@ static void alt_tap(int x, int y) {
 	if (!w || n < 0x20000) return;
 	Write out[32];
 	int k = alttp_select(alt, w, item, out, 32), nOk;
-	const WriteRange* ok = alttp_write_ranges(&nOk);
+	const WriteRange* ok = alttp_write_ranges(alt, &nOk);
 	char what[96];
 	snprintf(what, sizeof what, "(frame %llu) Y item %d", (unsigned long long) frameCount, item);
 	if (k > 0 && emu_apply(&emu, what, out, k, ok, nOk) > 0) alt_tick(); /* (the items screen shows it now) */

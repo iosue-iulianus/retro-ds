@@ -4,6 +4,7 @@
  * and are checked against the game's own screens. */
 #include "alttp.h"
 #include "alttp_dungeon.h"
+#include "alttp_kind.h"
 
 #include <math.h>
 #include <stdio.h>
@@ -111,7 +112,7 @@
 
 #define BLANK 0x207F
 #define FILL 0x24F5
-#define MENU_ROW0 3 /* the items screen's first row shown */
+#define MENU_ROW0 ALTTP_MENU_ROW0 /* the items screen's first row shown */
 
 #define CELL 16 /* what counts as seen: 16 x 16 world pixels, whole */
 #define CELLS (ALTTP_WORLD / CELL)
@@ -132,6 +133,7 @@ static const int8_t paneBox[P_COUNT][4] = { { 1, 5, 19, 19 }, { 21, 5, 30, 10 },
 struct Alttp {
 	uint8_t* rom;
 	size_t romSize;
+	const AltKind* kind; /* a changed ROM's own ways (alttp_kind.h); NULL: the USA ROM */
 	AltDungeon* dun; /* the dungeon map (alttp_dungeon.c) */
 	uint8_t ram[0x20000]; /* the work RAM of the last update */
 	bool have;            /* ram holds the game's */
@@ -370,8 +372,8 @@ static void goal_tiles(Alttp* a) {
 	}
 }
 
-Alttp* alttp_new(uint8_t* rom, size_t size) {
-	if (!rom || size < 0x100000 || crc32_of(rom, size) != ROM_CRC) {
+Alttp* alttp_new(uint8_t* rom, size_t size, const AltKind* kind) {
+	if (!rom || size < 0x100000 || crc32_of(rom, size) != (kind ? kind->crc : ROM_CRC)) {
 		free(rom);
 		return NULL;
 	}
@@ -380,7 +382,7 @@ Alttp* alttp_new(uint8_t* rom, size_t size) {
 		free(rom);
 		return NULL;
 	}
-	a->rom = rom, a->romSize = size;
+	a->rom = rom, a->romSize = size, a->kind = kind;
 	a->dun = altdun_new(rom, size);
 	a->lastArea = -1;
 	a->stoodDir = a->lastDir = -1;
@@ -496,18 +498,22 @@ static void rom_block(const Alttp* a, Pane* p, int c, int r, uint32_t addr, int 
 	}
 }
 
-/* the game's frame: corners $FB, sides $FC, top and bottom $F9 */
-static void box(Pane* p, int c0, int r0, int c1, int r1, int pal) {
+/* the game's frame: corners $FB, sides $FC, top and bottom `edge` ($F9) */
+static void box_edge(Pane* p, int c0, int r0, int c1, int r1, int pal, uint16_t edge) {
 	uint16_t q = (uint16_t) (pal << 10);
 	put(p, c0, r0, 0x20FB | q);
 	put(p, c1, r0, 0x60FB | q);
 	put(p, c0, r1, 0xA0FB | q);
 	put(p, c1, r1, 0xE0FB | q);
 	for (int r = r0 + 1; r < r1; ++r) put(p, c0, r, 0x20FC | q), put(p, c1, r, 0x60FC | q);
-	for (int c = c0 + 1; c < c1; ++c) put(p, c, r0, 0x20F9 | q), put(p, c, r1, 0xA0F9 | q);
+	for (int c = c0 + 1; c < c1; ++c) put(p, c, r0, 0x2000 | edge | q), put(p, c, r1, 0xA000 | edge | q);
 	for (int r = r0 + 1; r < r1; ++r) {
 		for (int c = c0 + 1; c < c1; ++c) put(p, c, r, FILL);
 	}
+}
+
+static void box(Pane* p, int c0, int r0, int c1, int r1, int pal) {
+	box_edge(p, c0, r0, c1, r1, pal, 0xF9);
 }
 
 /* the icon table of item kind k (1 bow ... 20 mirror, 21 gloves ... 28 mail) */
@@ -561,6 +567,32 @@ static void ring(Pane* p, int c, int r) {
 	put(p, c, r + 2, q | 0xA061), put(p, c + 1, r + 2, q | 0xE061);
 	put(p, c - 1, r - 1, q | 0x2060), put(p, c + 2, r - 1, q | 0x6060);
 	put(p, c + 2, r + 2, q | 0xE060), put(p, c - 1, r + 2, q | 0xA060);
+}
+
+/* for a changed ROM's own code (alttp_kind.h) */
+uint8_t alttp_rom8(const Alttp* a, uint32_t addr) {
+	return rom8(a, addr);
+}
+
+uint16_t alttp_rom16(const Alttp* a, uint32_t addr) {
+	return rom16(a, addr);
+}
+
+uint8_t alttp_ram8(const Alttp* a, uint32_t off) {
+	return r8(a, off);
+}
+
+uint16_t alttp_ram16(const Alttp* a, uint32_t off) {
+	return r16(a, off);
+}
+
+uint16_t* alttp_menu(Alttp* a) {
+	return a->menu;
+}
+
+void alttp_menu_ring(Alttp* a, int c, int r) {
+	Pane p = { a->menu, 0, 0 };
+	ring(&p, c, r);
 }
 
 static void build_menu(Alttp* a, bool ringOn) {
@@ -684,7 +716,8 @@ static void frame_pane(const Alttp* a, const uint8_t* vram, int W, int H, uint32
 	int C = W / 8, R = H / 8;
 	static uint16_t m[32 * 32];
 	Pane p = { m, 0, 0 };
-	box(&p, 0, 0, C - 1, R - 1, 7);
+	if (a->kind) box_edge(&p, 0, 0, C - 1, R - 1, a->kind->framePal, a->kind->frameEdge);
+	else box(&p, 0, 0, C - 1, R - 1, 7);
 	for (int i = 0; i < W * H; ++i) px[i] = 0;
 	for (int r = 0; r < R; ++r) {
 		for (int c = 0; c < C; ++c) draw_tile2(a, vram, m[r * 32 + c], &px[r * 8 * W + c * 8], W);
@@ -753,6 +786,7 @@ static uint32_t items_key(const Alttp* a, const uint8_t* vram) {
 	uint32_t k = crc32(0, a->ram + R_ITEMS, 0x40);
 	uint8_t more[4] = { r8(a, R_CUR_ITEM), r8(a, R_DUNGEON), r8(a, R_PROGRESS), r8(a, R_BOTTLE) };
 	k = crc32(k, more, sizeof more);
+	if (a->kind && a->kind->items_key) k = a->kind->items_key(a, k);
 	k = crc32(k, a->ram + R_PALETTE, 64);
 	k = crc32(k, vram + V_BG3_CHR * 2, 0x2000);
 	return k | 1;
@@ -769,6 +803,7 @@ static bool selectable(const Alttp* a, int item) {
 }
 
 int alttp_items_hit(const Alttp* a, int x, int y) {
+	if (a->kind) return a->kind->items_hit(a, x, y);
 	int dx = paneTouch[P_ITEMS][0] - paneGame[P_ITEMS][0], dy = paneTouch[P_ITEMS][1] - paneGame[P_ITEMS][1];
 	for (int i = 0; i < 20; ++i) {
 		int c, r;
@@ -792,16 +827,22 @@ static const WriteRange altWrites[] = {
 	{ 0x7E012F, 1, "the sound request (ALTTP-16)" },
 };
 
-const WriteRange* alttp_write_ranges(int* n) {
+const WriteRange* alttp_write_ranges(const Alttp* a, int* n) {
+	if (a && a->kind) {
+		*n = a->kind->nWrites;
+		return a->kind->writes;
+	}
 	*n = (int) (sizeof altWrites / sizeof altWrites[0]);
 	return altWrites;
 }
 
 int alttp_select(const Alttp* a, const uint8_t* wram, int item, Write* out, int max) {
 	(void) wram;
-	if (item < 1 || item > 20 || max < 14 || !alttp_playing(a)) return 0;
+	if (!alttp_playing(a)) return 0;
 	/* when the game itself would let START open its screen */
 	if (r8(a, R_MENU_CUSTOM) | r8(a, R_IMMOBILE) | r8(a, R_BLOCK_MENU)) return 0;
+	if (a->kind) return a->kind->select(a, item, out, max);
+	if (item < 1 || item > 20 || max < 14) return 0;
 	if (!selectable(a, item)) return 0;
 	int n = 0;
 	int bottle = r8(a, R_BOTTLE);
@@ -1536,7 +1577,8 @@ int alttp_update(Alttp* a, const uint8_t* wram, const uint8_t* vram, const uint8
 		uint32_t k = items_key(a, vram);
 		if (k != a->itemsKey) {
 			a->itemsKey = k;
-			build_menu(a, true);
+			if (a->kind) a->kind->build_items(a, true);
+			else build_menu(a, true);
 			render_items(a, vram);
 			ch |= ALTTP_ITEMS;
 		}
@@ -1911,7 +1953,8 @@ bool alttp_seen_merge(Alttp* a, const void* data, size_t n) {
 }
 
 /* ALTTP-1: the panes' places on the items picture (alttp.h) */
-int alttp_items_panes(int rects[][4], int max) {
+int alttp_items_panes(const Alttp* a, int rects[][4], int max) {
+	if (a && a->kind) return a->kind->items_panes(rects, max);
 	int n = 0;
 	for (int p = 0; p < P_COUNT && n < max; ++p, ++n) {
 		int dx = paneTouch[p][0] - paneGame[p][0], dy = paneTouch[p][1] - paneGame[p][1];
