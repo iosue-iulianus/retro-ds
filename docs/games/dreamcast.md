@@ -32,7 +32,7 @@ Every Dreamcast game gets the same second screen (but one, below): the console r
 
 ## Settings
 
-**DC-7. Flycast's options, for each game.** The pause menu's This game page (and the game page's Settings for this game) offers Picture resolution (640 x 480 to 1920 x 1440), Anisotropic filtering, Widescreen (Flycast's widening of what the game draws: glitches at the edges in some games), Cable (television or VGA) and Region, with VMU size and Controller window. Not offered: texture upscaling, frame skipping (the owner, Dec 19, 2026). A change reaches the core at its next frame.
+**DC-7. Flycast's options, for each game.** The pause menu's This game page (and the game page's Settings for this game) offers Picture resolution (640 x 480 to 1920 x 1440), Anisotropic filtering, Widescreen (Flycast's widening of what the game draws: glitches at the edges in some games; whole at every Picture resolution: at 1920 x 1440 the game is drawn 2560 x 1440 and shown shrunk to 1920 x 1080; a state's picture is the middle 4:3, where the game's own counters stay), Cable (television or VGA) and Region, with VMU size and Controller window. Not offered: texture upscaling, frame skipping (the owner, Dec 19, 2026). A change reaches the core at its next frame.
 
 ## Saves and states
 

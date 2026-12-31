@@ -579,6 +579,7 @@ def before_files(case, b, home, out):
     """what a case's first run left, made ready for its second (#170, a game's page):
     "gallery": a screenshot (the first run's picture of both screens) and a stand-in clip (the PC
     can't record one) with its picture, the game's frame as the first run saved it with a state;
+    "clips": more stand-in clips, each with its place in the video and its picture's size (#306);
     "touch": every file in the states folder given that time (seconds since 1970), so the dates
     the page shows are the same every run (with RETRODS_NOW in the case's env)."""
     st = os.path.join(home, "states")
@@ -597,6 +598,16 @@ def before_files(case, b, home, out):
             shutil.copy(os.path.join(st, frames[0]), os.path.join(pics, clip + ".png"))
             with open(os.path.join(pics, "lengths.cfg"), "w") as f:
                 f.write("%s = 30\n" % clip)
+            # "clips": [its place as lengths.cfg notes it, its picture's width, height], newest first
+            for i, (place, w, h) in enumerate(b.get("clips", [])):
+                name = base + "-20261130-1200%02d.mp4" % i
+                path = os.path.join(st, "clips", name)
+                with open(path, "wb") as f:
+                    f.write(b"a stand-in for a clip\n")
+                os.utime(path, (1796000000 - i * 60,) * 2)
+                Image.open(os.path.join(st, frames[0])).convert("RGB").resize((w, h)).save(os.path.join(pics, name + ".png"))
+                with open(os.path.join(pics, "lengths.cfg"), "a") as f:
+                    f.write("%s = %s\n" % (name, place))
     if b.get("touch"):
         for root, _, files in os.walk(st):
             for f in files:

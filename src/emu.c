@@ -783,14 +783,19 @@ static bool env_cb(unsigned cmd, void* data) {
 static void video_cb(const void* data, unsigned w, unsigned h, size_t pitch) {
 	Emu* e = cur;
 	if (!e || !data || e->blind) return; /* NULL: the same picture again */
-	if (w > EMU_MAX_W) w = EMU_MAX_W;
-	if (h > EMU_MAX_H) h = EMU_MAX_H;
 	if (data == RETRO_HW_FRAME_BUFFER_VALID) {
 		/* drawn with the GPU into the core's framebuffer: read back, so
-		 * fb is the picture as for any other core */
-		if (e->core->gl && emu_gl_read(e->core->gl, (int) w, (int) h, e->fb)) e->w = (int) w, e->h = (int) h;
+		 * fb is the picture as for any other core. One wider than fb
+		 * (Flycast's widescreen at 1440 lines: 2560) is shrunk to fit, its
+		 * shape kept: 1920 x 1080 */
+		int outW = (int) w, outH = (int) h;
+		if (outW > EMU_MAX_W) outH = outH * EMU_MAX_W / outW, outW = EMU_MAX_W;
+		if (outH > EMU_MAX_H) outW = outW * EMU_MAX_H / outH, outH = EMU_MAX_H;
+		if (e->core->gl && emu_gl_read(e->core->gl, (int) w, (int) h, outW, outH, e->fb)) e->w = outW, e->h = outH;
 		return;
 	}
+	if (w > EMU_MAX_W) w = EMU_MAX_W;
+	if (h > EMU_MAX_H) h = EMU_MAX_H;
 	/* (a frame run ahead: its picture beside the real frame's, never over it) */
 	uint32_t* fb = e->toAhead ? e->aheadFb : e->fb;
 	if (e->toAhead) e->aheadW = (int) w, e->aheadH = (int) h;
