@@ -708,6 +708,95 @@
    ]
   },
   {
+   "id": "dc-wide-old-clips",
+   "rules": [
+    "DC-7"
+   ],
+   "state": "list",
+   "expect": "#306, the gallery's clips of a widescreen game: one saved before 2.1.1, whose place was noted as the middle 4:3 of the top screen, plays the whole width; one with the game on the bottom screen, its full width without the black above and below; a clip of a 4:3 game and one noted right already play the place noted.",
+   "before": {
+    "state": "code-veronica/cell-first-room",
+    "script": [
+     "40 HOME+R",
+     "+4 -",
+     "+60 SHOT:before",
+     "+10 QUIT"
+    ],
+    "gallery": true,
+    "clips": [
+     [
+      "60 1250 0 7500 5232",
+      854,
+      480
+     ],
+     [
+      "60 1666 5348 6666 4651",
+      1920,
+      1080
+     ],
+     [
+      "60 1250 0 7500 5232",
+      640,
+      480
+     ],
+     [
+      "60 0 0 9994 5227",
+      1920,
+      1080
+     ]
+    ]
+   },
+   "golden": [],
+   "script": [
+    "40 A",
+    "+2 -",
+    "100 DOWN",
+    "+3 -",
+    "+6 DOWN",
+    "+3 -",
+    "+9 A",
+    "+3 -",
+    "+6 RIGHT",
+    "+3 -",
+    "+50 -",
+    "+6 RIGHT",
+    "+3 -",
+    "+50 -",
+    "+6 RIGHT",
+    "+3 -",
+    "+50 -",
+    "+6 DOWN",
+    "+3 -",
+    "+50 -",
+    "+6 LEFT",
+    "+3 -",
+    "+50 -",
+    "+6 SHOT:last"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "an old wide clip, the game on the top screen: the whole width",
+     "match": "^gallery: the clip plays, its part 0\\.000,0\\.000 1\\.000x0\\.523$"
+    },
+    {
+     "type": "log",
+     "what": "an old wide clip, the game on the bottom screen: its full width, the black left out",
+     "match": "^gallery: the clip plays, its part 0\\.167,0\\.593 0\\.667x0\\.349$"
+    },
+    {
+     "type": "log",
+     "what": "a 4:3 game's clip: the middle, as noted",
+     "match": "^gallery: the clip plays, its part 0\\.125,0\\.000 0\\.750x0\\.523$"
+    },
+    {
+     "type": "log",
+     "what": "a wide clip noted right: as noted",
+     "match": "^gallery: the clip plays, its part 0\\.000,0\\.000 0\\.999x0\\.523$"
+    }
+   ]
+  },
+  {
    "id": "dc-run-ahead",
    "rules": [
     "DC-9"
