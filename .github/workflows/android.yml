@@ -18,7 +18,8 @@ on:
   push:
     branches: [retrods]
   pull_request:
-    branches: [retrods]
+    # (dreamcast-games: the new Dreamcast games, until they go into retrods)
+    branches: [retrods, dreamcast-games]
   workflow_dispatch:
 
 jobs:
