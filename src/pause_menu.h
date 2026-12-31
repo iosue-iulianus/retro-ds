@@ -91,7 +91,7 @@ void slot_pic_path(const char* state, char* out, size_t n);
 void slot_pics_dirty(void);
 void slot_pics_free(void);
 void menu_textures_free(void);
-void slot_pic_write(const char* state);
+void slot_pic_write(const char* state, bool whole);
 int battery_percent(void);
 void set_page(int page);
 uint32_t pick_rgb(void);
