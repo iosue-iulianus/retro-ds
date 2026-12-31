@@ -16,10 +16,9 @@ name: Android
 
 on:
   push:
-    branches: [retrods, retrodc]
+    branches: [retrods]
   pull_request:
-    # (retrodc: the new Dreamcast games, until they go into retrods)
-    branches: [retrods, retrodc]
+    branches: [retrods]
   workflow_dispatch:
 
 jobs:
