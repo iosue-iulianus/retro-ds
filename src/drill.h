@@ -1,0 +1,48 @@
+/* Mr. Driller (Dreamcast): what the second screen reads of the game, and the
+ * shaft above its picture drawn from the disc's own art (DRILL-1 on,
+ * docs/games/mr-driller.md). Addresses: tools/labels/T1402N.txt. Nothing here
+ * knows of the session or the screens: it is in the harness too. */
+#ifndef RETRODS_DRILL_H
+#define RETRODS_DRILL_H
+
+#include "emu.h"
+
+#define DRILL_ROWS 32
+#define DRILL_COLS 16        /* a wall, 9 places, a wall; the rest unused */
+#define DRILL_PLACE 80       /* a place's bytes */
+#define DRILL_BEHIND 128     /* things behind the shaft, at most */
+#define DRILL_W 640          /* the game's picture */
+#define DRILL_H 480
+#define DRILL_PANEL_X 490    /* the panel at its right, where the VMU goes */
+#define DRILL_PANEL_W 141
+#define DRILL_LAG 2          /* the game's picture is this many frames behind its memory */
+
+/* The game's memory at one frame, as its own drawing reads it. */
+typedef struct {
+	bool on;                 /* a run is on, by one player, and all of this can be trusted */
+	int mode;                /* 5 arcade, 6 time attack, 7 survival */
+	int length;              /* arcade: 0 the 5000 ft run, 1 the 2500 ft one */
+	int player, look;        /* which player's colors; the blocks' look, 0 to 4 */
+	int row, depth;          /* rows down, and in feet */
+	int slide, shake, way;   /* the shaft's own slide; one more, and the whole way down, in pixels */
+	int opening;             /* where a level's picture starts */
+	uint32_t blink;          /* the game's frame counter */
+	uint32_t behind, shade;  /* the level's list of what lies behind, and its color */
+	float height[DRILL_BEHIND];
+	uint8_t shaft[DRILL_ROWS][DRILL_COLS][DRILL_PLACE];
+} DrillState;
+
+bool drill_read(Emu* e, DrillState* st); /* st->on */
+
+typedef struct DrillArt DrillArt;
+/* From the disc. NULL: not the version its tables are for, or it can't be read. */
+DrillArt* drill_art_open(const char* discPath);
+void drill_art_free(DrillArt* a);
+
+/* The game's picture gone on past its edges: DRILL_W x h of its pixels from
+ * line `top` (below 0: above the picture), 0xAABBGGRR. frame: with the panel,
+ * the strip of the depth and the edge at the left (DRILL-5), the panel's own
+ * first line at `top`. */
+void drill_draw(DrillArt* a, const DrillState* st, int top, int h, bool frame, uint32_t* px);
+
+#endif
