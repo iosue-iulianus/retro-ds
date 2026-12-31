@@ -420,6 +420,17 @@ are any.
   from the Duo), not the game's name, which with name tags on is the whole
   file name and ran out of the box; it would do for any other such game. The game's own art and voice are
   #263's.
+- **Mr. Driller has the shaft above you on the upper screen, the game
+  below** (Dec 31, 2026, #318; the owner's idea, as Namco's own Drill
+  Spirits on the DS): rows the original never shows, an exception to
+  Philosophy 3, with a switch that is on from the start. From moving
+  mockups: the game's own frame carried on beside it, over black; as many
+  rows as fit, over six. **The shaft goes by Gap between screens,** behind
+  the hinge on Automatic, though the DS game goes straight on: "Id rather go
+  with the apps behavior for other apps...tie it to the screen gap. If
+  someone doesnt like it they can change it from automatic to no gap". The
+  game is on the lower screen for this game alone, by a Game screen setting
+  of its own.
 
 ## The app's look and menus
 
