@@ -338,20 +338,24 @@ static SDL_Texture** slot_pic(int i, int w, int rad, int* pw, int* ph) {
 	*pw = src->w, *ph = src->h;
 	return slotInfo[i].tex;
 }
-/* the picture for a state just saved: the game's picture now */
+/* the picture for a state just saved: the game's picture now (whole: all of
+ * a wide one, for a clip; else state_picture_part) */
 int stbi_write_png(char const* filename, int w, int h, int comp, const void* data, int stride_in_bytes);
-void slot_pic_write(const char* state) {
+void state_picture_part(int* x, int* w); /* game.c */
+void slot_pic_write(const char* state, bool whole) {
 	char f[1200];
 	slot_pic_path(state, f, sizeof(f));
 	remove(f);
 	if (!emu.fb || emu.w <= 0 || emu.h <= 0) return;
-	unsigned char* px = malloc((size_t) emu.w * emu.h * 4);
+	int x0 = 0, w = emu.w;
+	if (!whole) state_picture_part(&x0, &w);
+	unsigned char* px = malloc((size_t) w * emu.h * 4);
 	if (!px) return;
-	for (int i = 0; i < emu.w * emu.h; ++i) {
-		uint32_t c = emu.fb[i];
+	for (int i = 0; i < w * emu.h; ++i) {
+		uint32_t c = emu.fb[i / w * emu.w + x0 + i % w];
 		px[i * 4] = c & 0xFF, px[i * 4 + 1] = (c >> 8) & 0xFF, px[i * 4 + 2] = (c >> 16) & 0xFF, px[i * 4 + 3] = 255;
 	}
-	if (!stbi_write_png(f, emu.w, emu.h, 4, px, emu.w * 4)) remove(f);
+	if (!stbi_write_png(f, w, emu.h, 4, px, w * 4)) remove(f);
 	free(px);
 }
 static void slot_step(int d) {

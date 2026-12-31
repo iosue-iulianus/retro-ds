@@ -1273,8 +1273,18 @@ int stbi_write_png(char const* filename, int w, int h, int comp, const void* dat
 
 int game_screen(void);
 
+/* The part of the game's picture a state's picture shows: all of it, or the
+ * middle 4:3 of a wide one (Flycast's widescreen adds to the sides and leaves
+ * the game's own counters in the middle; the menus' frames are 4:3). */
+void state_picture_part(int* x, int* w) {
+	*w = emu.aspect > 1.4 ? (int) lround(emu.w * (4.0 / 3) / emu.aspect) : emu.w;
+	*x = (emu.w - *w) / 2;
+}
+
 static void save_thumbs(void) {
-	SDL_Surface* s = SDL_CreateRGBSurfaceWithFormatFrom(emu.fb, emu.w, emu.h, 32, emu.w * 4, SDL_PIXELFORMAT_XBGR8888);
+	int x, w;
+	state_picture_part(&x, &w);
+	SDL_Surface* s = SDL_CreateRGBSurfaceWithFormatFrom(emu.fb + x, w, emu.h, 32, emu.w * 4, SDL_PIXELFORMAT_XBGR8888);
 	if (s) {
 		SDL_SaveBMP(s, gp.thumb);
 		SDL_FreeSurface(s);
@@ -1475,7 +1485,7 @@ bool user_save(const char* path) {
 	bool ok = state_save(path);
 	if (!ok && kept) rename(f, path); /* (the old one stays as it was) */
 	if (!ok && picKept) rename(picUndo, pic);
-	if (ok) slot_pic_write(path);
+	if (ok) slot_pic_write(path, false);
 	if (ok && kept) {
 		undoKind = UNDO_SAVE;
 		snprintf(undoPath, sizeof(undoPath), "%s", path);
@@ -3807,13 +3817,13 @@ static void clip_gallery_picture(const char* path, double seconds) {
 	const char* name = strrchr(path, '/') ? strrchr(path, '/') + 1 : path;
 	art_folder("clips", dir, sizeof(dir));
 	snprintf(f, sizeof(f), "%s/%s", dir, name);
-	slot_pic_write(f); /* (<f>.png: the game's picture, as a save state's) */
+	slot_pic_write(f, true); /* (<f>.png: the game's picture, a wide one whole) */
 	snprintf(f, sizeof(f), "%s/lengths.cfg", dir);
 	/* its length, and where the game's picture is in the clip's frame (ten-thousandths of the
 	 * frame: x y w h), so the gallery plays the game alone, not both screens stacked */
 	float place[4];
 	int s = game_screen();
-	SDL_Rect pic = ui_image_rect(s, picW, picH, cfg->scale), sr = screens[s].rect;
+	SDL_Rect pic = ui_image_rect(s, picW, picH, game_scale()), sr = screens[s].rect;
 	if (clip_screen_place(s, place) && sr.w > 0 && sr.h > 0 && pic.w > 0 && pic.h > 0)
 		snprintf(len, sizeof(len), "%d %d %d %d %d", (int) (seconds + 0.5), (int) ((place[0] + place[2] * pic.x / sr.w) * 10000), (int) ((place[1] + place[3] * pic.y / sr.h) * 10000),
 		         (int) (place[2] * pic.w / sr.w * 10000), (int) (place[3] * pic.h / sr.h * 10000));

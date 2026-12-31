@@ -31,9 +31,11 @@ uintptr_t emu_gl_framebuffer(const EmuGl* g);
 /* A GL function by name, for the core. */
 void* emu_gl_proc(const char* name);
 /* The frame's picture, w x h from the framebuffer's bottom left (libretro's
- * origin), into out: w pixels a row, the top row first, each pixel bytes
- * R, G, B, 255. The core's own bindings are left as they were. */
-bool emu_gl_read(EmuGl* g, int w, int h, uint32_t* out);
+ * origin), into out: outW pixels a row, the top row first, each pixel bytes
+ * R, G, B, 255; shrunk by the GPU, smoothed, when outW x outH is smaller.
+ * The core's own bindings are left as they were. False with no picture: a
+ * frame larger than the framebuffer, which grows for the next one. */
+bool emu_gl_read(EmuGl* g, int w, int h, int outW, int outH, uint32_t* out);
 /* "D3D12 (...)", "Adreno ...": the GPU's name, for the log. */
 const char* emu_gl_renderer(const EmuGl* g);
 
