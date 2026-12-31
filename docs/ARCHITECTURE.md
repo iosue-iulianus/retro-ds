@@ -170,6 +170,12 @@ Each game's rules, addresses and data formats are its page in
   one of the game's own health capsules, written into a free place among its
   items, so the game does the filling (MMX-13). The weaknesses found (MMX-14) are kept in RetroDS's
   states (`MMXW`).
+- **ChuChu Rocket!** (Dreamcast, USA; `src/chuchu.c`, `game_chuchu.c`;
+  `docs/games/chuchu-rocket.md`). The board in play is the game's own
+  picture again, placed so the board alone fills the second screen
+  (`game_picture_whole`; `shows_picture` has the frame sent to that screen's
+  view too). A finger's slide writes player 1's cursor to its tile (CCR-8)
+  and presses the game's own arrow button.
 - **Super Mario World 2: Yoshi's Island** (USA 1.0 and Rev 1; `src/yi.c`,
   `game_yi.c`; YI-1 to 24). A Super FX game. The second screen is put
   together from the game's own pictures taken on a hidden core copy (YI-7:
@@ -395,6 +401,9 @@ its RAM, its stick): they are about the core, not about a second screen.
 - `mmx.c` / `mmx.h`: Mega Man X's second screen from the ROM and the game's
   memory: its weapons screen's art unpacked, the page laid out, what a tap
   presses next; `game_mmx.c` shows it in a play session and makes the taps.
+- `chuchu.c` / `chuchu.h`: ChuChu Rocket!'s memory read, its cursor placed,
+  where the board is in its picture; `game_chuchu.c`: the board drawn in a
+  play session, a finger turned into the game's moves.
 - `yi.c` / `yi.h`: Yoshi's Island's second screen: the game's state and
   battery save read, the hidden copy's runs (the glyph sheet, the
   player's panels, the logo), the pages put together from the game's own

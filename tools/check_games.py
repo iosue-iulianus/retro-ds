@@ -106,6 +106,7 @@ def main():
     ap.add_argument("--sotn", help="Castlevania: Symphony of the Night (USA) .cue (RetroAchievements checks)")
     ap.add_argument("--ff6", help="Final Fantasy III (USA) 1.0 ROM")
     ap.add_argument("--dc", help="a Dreamcast disc (.gdi): Resident Evil Code: Veronica (USA) disc 1")
+    ap.add_argument("--ccr", help="ChuChu Rocket! (USA) (.gdi)")
     ap.add_argument("--data", default=os.path.join(os.path.dirname(REPO), "test-data"))
     ap.add_argument("--out")
     ap.add_argument("--only", help="comma-separated: " + ",".join(CHECKS))
