@@ -37,6 +37,7 @@
 #define ROOM_POINTERS 0x0AF605u
 #define ROOM_ORDER_POINTERS 0x0AFBE4u
 #define ROOM_TEMPLATES 0x0AF009u
+#define TEMPLATE_READ 0x0AE652u /* LDA ROOM_TEMPLATES,Y; or a JSR to a routine reading them from elsewhere */
 #define CORNER_TILES 0x0AE429u
 #define CORNER_ADDR 0x0AE431u
 #define HORIZONTAL_TILES 0x0AE439u
@@ -78,6 +79,7 @@ typedef struct {
 struct AltDungeon {
 	const uint8_t* rom;
 	size_t size;
+	uint32_t templates; /* the room pictures (ROOM_TEMPLATES, or where the ROM moved them) */
 	uint16_t vram[0x8000]; /* tiles and tilemaps as the map has them */
 	uint16_t sprTiles[DUNGEONS][0x1000]; /* each dungeon's sprite set ($5000 up) */
 	bool sprMade[DUNGEONS];
@@ -196,6 +198,12 @@ AltDungeon* altdun_new(const uint8_t* rom, size_t size) {
 	AltDungeon* d = calloc(1, sizeof *d);
 	if (!d) return NULL;
 	d->rom = rom, d->size = size;
+	d->templates = ROOM_TEMPLATES;
+	/* (Retranslation Redux moved them to $21:9010: JSR to PHX TYX LDA long,X TXY PLX RTS) */
+	if (b8(d, TEMPLATE_READ) == 0x20) {
+		uint32_t at = 0x0A0000u | w16(d, TEMPLATE_READ + 1);
+		if (b8(d, at + 2) == 0xBF) d->templates = (uint32_t) w16(d, at + 3) | (uint32_t) b8(d, at + 5) << 16;
+	}
 	make_bg_tiles(d);
 	return d;
 }
@@ -299,7 +307,7 @@ static void draw_floor(AltDungeon* d, const uint8_t* ram, const Floors* f, uint1
 			}
 			static const int bit[4] = { 8, 4, 2, 1 }, off[4] = { 0, 2, 0x40, 0x42 };
 			for (int q = 0; q < 4; ++q) {
-				uint16_t w0 = w16(d, ROOM_TEMPLATES + tpl * 8 + q * 2);
+				uint16_t w0 = w16(d, d->templates + tpl * 8 + q * 2);
 				int add = 0;
 				if (w0 != 0x0B00 && !(seen & bit[q])) {
 					if (!(w0 & 0x1000)) {
