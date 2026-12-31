@@ -66,7 +66,7 @@ typedef struct {
 	/* the driver's own */
 	RecvOp op;
 	RecvWhich from, to;
-	uint32_t press;        /* the key held now */
+	uint32_t press, bit;   /* the key held now, and how the game sees it */
 	int frames, presses;
 	bool sent, shown;
 } RecvTouch;
@@ -76,7 +76,8 @@ bool recv_can_touch(Emu* e);   /* the game would open it now */
 void recv_touch_begin(RecvTouch* t);
 /* what was chosen: places in the list as `st` had it when the player chose */
 void recv_touch_ask(RecvTouch* t, const RecvState* st, RecvOp op, int from, int to);
-/* player: the keys the player holds, given on while the game shows an item */
+/* player: the keys the player holds, given on until the game's item screen
+ * opens, and while it shows an item */
 uint32_t recv_touch(Emu* e, RecvTouch* t, uint32_t player);
 
 #endif

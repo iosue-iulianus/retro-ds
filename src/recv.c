@@ -144,6 +144,7 @@ void recv_touch_ask(RecvTouch* t, const RecvState* st, RecvOp op, int from, int 
 static uint32_t press(Emu* e, RecvTouch* t, int action) {
 	t->frames = 0;
 	++t->presses;
+	t->bit = 1u << action;
 	return t->press = key_for(e, action);
 }
 
@@ -189,7 +190,7 @@ uint32_t recv_touch(Emu* e, RecvTouch* t, uint32_t player) {
 	const bool up = t->phase == RECV_OPENING ? (emu_read32(e, SYS_STATUS) & STATUS_ITEMS) != 0 : recv_item_screen(e);
 	++t->frames;
 	if (t->press) { /* a button stays down until the game has read it */
-		if (!seen && t->frames <= 20) return t->press;
+		if (!(seen & t->bit) && t->frames <= 20) return t->press;
 		t->press = 0;
 		t->frames = 0;
 	}
@@ -207,8 +208,9 @@ uint32_t recv_touch(Emu* e, RecvTouch* t, uint32_t player) {
 		if (t->phase != RECV_OPENING) { /* closed, or an item used where it belongs: the game leaves its screen by itself, and the scene goes on */
 			return (emu_read32(e, SYS_TASKS) & TASK_PLAY) || t->frames > PATIENCE ? over(t, RECV_DONE) : 0;
 		}
-		if (t->presses && t->frames < 4) return 0; /* (it takes the button in the frame it reads it) */
-		if (seen || !recv_can_touch(e)) return t->frames > LOWERS_GUN ? over(t, RECV_BUSY) : 0;
+		if (t->presses && t->frames < 4) return player; /* (it takes the button in the frame it reads it) */
+		/* (until the game takes it, it goes on, and the buttons are the player's: a zombie has them, say) */
+		if (seen & 1u << DO_ITEMS || !recv_can_touch(e)) return t->frames > LOWERS_GUN ? over(t, RECV_BUSY) : player;
 		return t->presses == 3 ? over(t, RECV_BUSY) : press(e, t, DO_ITEMS);
 	}
 	if (t->frames > PATIENCE) return over(t, RECV_LOST);

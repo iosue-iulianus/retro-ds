@@ -254,11 +254,11 @@ static void fill(const Pic* o, RecvRect r, uint32_t c) {
 
 /* One of the status screen's boxes, as the game puts it together: a list of
  * pieces (0x30 bytes each: where, which way round, which piece of which
- * list, how often again and how far apart, its color). `skip`: the first
- * pieces left out; `most`: how many are drawn at most. */
-static void box(const RecvArt* a, const Pic* o, int which, int x0, int y0, int skip, int most) {
+ * list, how often again and how far apart, its color). `tall`: the list with
+ * the side pack's row; `most`: how many of the pieces. */
+static void box(const RecvArt* a, const Pic* o, int which, int x0, int y0, bool tall, int most) {
 	const uint32_t list = u32(at(a, BOXES + (uint32_t) which * 4, 4));
-	for (int i = skip; i < 40 && i < most; ++i) {
+	for (int i = 0; i < 40 && i < most; ++i) {
 		const uint8_t* p = at(a, list + (uint32_t) i * 0x30, 0x30);
 		const int turned = p[14], piece = (int8_t) p[15], set = p[17], times = p[24];
 		if (piece == -1) return;
@@ -271,7 +271,7 @@ static void box(const RecvArt* a, const Pic* o, int which, int x0, int y0, int s
 		const float tint[3] = { f32(p + 32), f32(p + 36), f32(p + 40) };
 		int y = (int) f32(p + 4);
 		/* (the list without the side pack: its foot a row higher, SidePackSet) */
-		if (which == BOX_LIST && o->h && (i == 6 || i == 8 || i == 9 || i == 13 || i == 14) && y >= 200) y = i == 6 ? 160 : i == 8 || i == 13 ? 200 : 220;
+		if (which == BOX_LIST && !tall && (i == 6 || i == 8 || i == 9 || i == 13 || i == 14) && y >= 200) y = i == 6 ? 160 : i == 8 || i == 13 ? 200 : 220;
 		for (int c = 0; c <= times >> 4; ++c) {
 			for (int r = 0; r <= (times & 15); ++r) {
 				part(o, s, from, (RecvRect) { x0 + (int) f32(p) + (int) (c * f32(p + 20)), y0 + y + (int) (r * f32(p + 20)), w, h }, turned & 8, turned & 16, tint);
@@ -290,7 +290,7 @@ static bool pic_new(Pic* p, int w, int h) {
 static void framed(const RecvArt* a, const Pic* o, RecvRect r) {
 	Pic b;
 	if (!pic_new(&b, 396, 108)) return;
-	box(a, &b, BOX_TEXT, 0, 0, 0, 40);
+	box(a, &b, BOX_TEXT, 0, 0, false, 40);
 	for (int y = 0; y < r.h; ++y) {
 		const int sy = y < EDGE ? y : y >= r.h - EDGE ? b.h - (r.h - y) : EDGE + (y - EDGE) % (b.h - 2 * EDGE);
 		for (int x = 0; x < r.w; ++x) {
@@ -485,7 +485,7 @@ static void hand_box(const RecvArt* a, const Pic* o, const RecvPage* p, RecvRect
 	/* (the box ends where its pipe to the next would begin) */
 	Pic b;
 	if (!pic_new(&b, 168, 80)) return;
-	box(a, &b, BOX_EQUIPMENT, 0, 0, 0, 40);
+	box(a, &b, BOX_EQUIPMENT, 0, 0, false, 40);
 	part(o, &b, (RecvRect) { 0, 0, b.w, b.h }, (RecvRect) { r.x - 24, r.y - 8, b.w, b.h }, false, false, NULL);
 	free(b.px);
 }
@@ -494,7 +494,7 @@ static void lighter_box(const RecvArt* a, const Pic* o, const RecvPage* p, RecvR
 	if (p->item[RECV_LIGHTER].id) icon(a, o, p->item[RECV_LIGHTER], r.x, r.y);
 	Pic b;
 	if (!pic_new(&b, 91, 80)) return;
-	box(a, &b, BOX_STANDARD, 0, 0, 0, 40);
+	box(a, &b, BOX_STANDARD, 0, 0, false, 40);
 	part(o, &b, (RecvRect) { 0, 0, b.w, b.h }, (RecvRect) { r.x - 8, r.y - 8, b.w, b.h }, false, false, NULL);
 	free(b.px);
 }
@@ -558,7 +558,7 @@ void recv_page_draw(const RecvArt* a, const RecvPage* p, int w, int h, uint32_t*
 	Pic b;
 	if (pic_new(&b, 175, 300)) {
 		/* (the game's own, up to where its screen's edge would be; its foot by how many rows it has) */
-		box(a, &b, BOX_LIST, 0, 0, 0, 40);
+		box(a, &b, BOX_LIST, 0, 0, false, 40);
 		const int foot = 8 + 4 * CELL_H, rest = 28;
 		part(&o, &b, (RecvRect) { 0, 0, b.w, foot }, (RecvRect) { lx, ly, b.w, foot }, false, false, NULL);
 		for (int r = 4; r < rows; ++r) part(&o, &b, (RecvRect) { 0, foot - CELL_H, b.w, CELL_H }, (RecvRect) { lx, ly + 8 + r * CELL_H, b.w, CELL_H }, false, false, NULL);
@@ -580,7 +580,7 @@ void recv_page_draw(const RecvArt* a, const RecvPage* p, int w, int h, uint32_t*
 	if (at_.box.w) {
 		Pic c;
 		if (pic_new(&c, 96, 200)) {
-			box(a, &c, BOX_COMMAND, 0, 0, 0, 13); /* (the frame without its words) */
+			box(a, &c, BOX_COMMAND, 0, 0, false, 13); /* (the frame without its words) */
 			const int body = BOX_TOP + 3 * BOX_ROW;
 			fill(&o, at_.box, 0xFF000000u);
 			part(&o, &c, (RecvRect) { 4, 0, BOX_W, body }, (RecvRect) { at_.box.x, at_.box.y, BOX_W, body }, false, false, NULL);
@@ -1011,6 +1011,14 @@ void recv_map_draw(const RecvArt* a, const RecvMap* m, const RecvLook* l, int w,
 		have = big ? (size_t) W * H : 0;
 	}
 	if (!big) return;
+	uint32_t color[256];
+	int colors = 35;
+	for (int i = 0; i < 32; ++i) color[i] = recv_map_color(a, i, 0);
+	for (int i = 0; i < 2; ++i) {
+		const uint32_t c = u32(at(a, MAP_GROUND + (uint32_t) i * 4, 4));
+		color[32 + i] = 0xFF000000u | (c & 0xFF) << 16 | (c & 0xFF00) | (c >> 16 & 0xFF);
+	}
+	color[34] = GREEN;
 	memset(big, 32, (size_t) W * H);
 	for (int y = 0; y < H; ++y) {
 		uint8_t* row = big + (size_t) y * W;
@@ -1027,9 +1035,15 @@ void recv_map_draw(const RecvArt* a, const RecvMap* m, const RecvLook* l, int w,
 		memset(big + (size_t) y1 * W + x0, 34, (size_t) (x1 - x0 + 1));
 		for (int y = y0; y <= y1; ++y) big[(size_t) y * W + x0] = big[(size_t) y * W + x1] = 34;
 	}
+	uint8_t mix[256];
+	int mixed = -1;
 	for (int i = 0; i < m->n; ++i) {
 		const RecvTri* t = &m->tri[i];
 		if (t->color >= RECV_ALIVE) continue;
+		/* (a few of the game's colors are clear in part: signs, their ground
+		 * seen through them: a color of its own for each mix) */
+		const float solid = f32(at(a, MAP_COLORS + (uint32_t) t->color * 16, 4));
+		if (solid < 0.99f && t->color != mixed) memset(mix, 0, sizeof mix), mixed = t->color;
 		float X[3], Y[3];
 		for (int k = 0; k < 3; ++k) X[k] = ((t->x[k] - l->x) * l->sx + (float) w / 2) * 2, Y[k] = ((t->z[k] - l->z) * l->sz + (float) h / 2) * 2;
 		const float top = fminf(Y[0], fminf(Y[1], Y[2])), foot = fmaxf(Y[0], fmaxf(Y[1], Y[2]));
@@ -1043,16 +1057,23 @@ void recv_map_draw(const RecvArt* a, const RecvMap* m, const RecvLook* l, int w,
 				lo = fminf(lo, x), hi = fmaxf(hi, x);
 			}
 			const int x0 = (int) fmaxf(0, ceilf(lo - 0.5f)), x1 = (int) fminf((float) W, ceilf(hi - 0.5f));
-			if (x1 > x0) memset(big + (size_t) y * W + x0, t->color, (size_t) (x1 - x0));
+			if (x1 <= x0) continue;
+			uint8_t* row = big + (size_t) y * W;
+			if (solid >= 0.99f) {
+				memset(row + x0, t->color, (size_t) (x1 - x0));
+				continue;
+			}
+			for (int x = x0; x < x1; ++x) {
+				const int under = row[x];
+				if (!mix[under] && colors < 256) {
+					color[colors] = 0xFF000000u;
+					for (int k = 0; k < 24; k += 8) color[colors] |= (uint32_t) ((float) (color[t->color] >> k & 255) * solid + (float) (color[under] >> k & 255) * (1 - solid)) << k;
+					mix[under] = (uint8_t) colors++;
+				}
+				if (mix[under]) row[x] = mix[under];
+			}
 		}
 	}
-	uint32_t color[35];
-	for (int i = 0; i < 32; ++i) color[i] = recv_map_color(a, i, 0);
-	for (int i = 0; i < 2; ++i) {
-		const uint32_t c = u32(at(a, MAP_GROUND + (uint32_t) i * 4, 4));
-		color[32 + i] = 0xFF000000u | (c & 0xFF) << 16 | (c & 0xFF00) | (c >> 16 & 0xFF);
-	}
-	color[34] = GREEN;
 	for (int y = 0; y < h; ++y) {
 		const uint8_t *r0 = big + (size_t) y * 2 * W, *r1 = r0 + W;
 		for (int x = 0; x < w; ++x, r0 += 2, r1 += 2) {
@@ -1075,8 +1096,8 @@ void recv_own_screen(const RecvArt* a, const RecvState* st, uint32_t* px) {
 	memcpy(p.item, st->item, sizeof p.item);
 	hand_box(a, &o, &p, (RecvRect) { 332 + 24, 48, 2 * CELL_W, CELL_H });
 	lighter_box(a, &o, &p, (RecvRect) { 528, 48, CELL_W, CELL_H });
-	box(a, &o, BOX_LIST, 436, 120, 0, 40);
-	box(a, &o, BOX_TEXT, 28, 332, 0, 40);
+	box(a, &o, BOX_LIST, 436, 120, st->places > 8, 40);
+	box(a, &o, BOX_TEXT, 28, 332, false, 40);
 	for (int i = RECV_LIST, c = 0; i < RECV_LIST + RECV_SLOTS && c < st->places; ++i) {
 		const RecvRect r = cell_at(436, 120, c / 2, c % 2);
 		blank(a, &o, r);

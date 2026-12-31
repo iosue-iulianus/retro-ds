@@ -130,6 +130,7 @@ static uint32_t rc_keys(uint32_t keys) {
 		return keys;
 	}
 	const RecvPhase was = touch.phase;
+	if (was == RECV_OPENING && !heldFor && recv_item_screen(&emu)) hold_picture(); /* (it has just begun to go dark) */
 	keys = recv_touch(&emu, &touch, keys);
 	if (touch.phase == RECV_SHOWING) heldFor = 0; /* (CHECK: the game shows it) */
 	if (was != touch.phase && !playing_touch()) {
@@ -394,7 +395,7 @@ static void finger_down(int x, int y) {
 	if (place && st.item[place].id) {
 		if (recv_item_screen(&emu)) return; /* (the player has the game's own open) */
 		finger = ON_ITEM, fromPlace = place, lifted = false;
-		hold_picture();
+		heldFor = 0;
 		recv_touch_begin(&touch);
 		return;
 	}
