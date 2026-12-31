@@ -81,6 +81,7 @@ typedef struct GameModule {
 	void (*before_draw)(void);            /* once a drawing: the view's glide */
 	bool (*draw)(int s);                  /* the second screen; false: nothing of its own now. It says how many lines its page has
 	                                       * (ui_shader_over, or a picture drawn with SHADER_ON), for Look > Shader: ui.h */
+	bool (*shows_picture)(void);          /* draw shows a part of the game's picture now (game_picture_whole): sent to its screen too */
 	bool (*draw_game)(int s);             /* the game's screen, when it isn't the game's picture (the logo there) */
 	void (*draw_over_game)(int s, SDL_Rect img, bool covers); /* over the game's picture; covers: the player hasn't turned them off */
 	int (*touch)(const Pointer* p);       /* 0 not its, 1 taken, 2 taken and the view changed */
@@ -103,7 +104,7 @@ typedef struct GameModule {
 	const char* (*scale)(void);           /* the game screen's scale as drawn (NULL: the setting's) */
 } GameModule;
 /* (the hooks: open to scale, one after another, nothing between them) */
-#define MODULE_HOOKS 25
+#define MODULE_HOOKS 26
 
 /* The table, in Help's order: i from 0, NULL past its end. */
 const GameModule* module_at(int i);

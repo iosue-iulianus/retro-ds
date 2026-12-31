@@ -3567,6 +3567,10 @@ void draw_logo_in(int s, SDL_Rect area) {
 	ui_image(s, logoTex, logoW, logoH, "fit", &area);
 }
 
+void game_picture_whole(int s, SDL_Rect dst) {
+	ui_image_pixels_to(s, gameTex, picW, picH, dst, SHADER_ON);
+}
+
 void game_picture_part(int s, SDL_Rect src, SDL_Rect dst) {
 	ui_image_part(s, gameTex, src, dst);
 }
@@ -5143,8 +5147,10 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 		}
 		if (cfg->ghosting) shownFb = ghost_frame(shownFb, shownW, shownH);
 		/* only the view the game is on needs it (all of them right after a swap,
-		 * since the menu draws the game without uploading) */
+		 * since the menu draws the game without uploading, and while the second
+		 * screen shows a part of it) */
 		game_tex_fit(shownW, shownH);
+		if (gm->shows_picture && gm->shows_picture()) gameTexAll = true;
 		for (int i = 0; i < nViews; ++i) {
 			if (gameTexAll || i == screens[game_screen()].view) ui_update_texture(gameTex[i], shownFb, shownW * 4);
 		}

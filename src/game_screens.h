@@ -68,6 +68,7 @@ void draw_logo_over(int s, Uint8 alpha); /* the game's logo in its place and at 
 
 /* ---- game.c's and the pause menu's, for the modules */
 void game_cheats_apply(void); /* (pause_menu.c) the player's cheats and the module's own codes, given to the core again */
+void game_picture_whole(int s, SDL_Rect dst); /* (game.c) the game's picture at dst on screen s, drawn as it is on its own; larger than the screen for a part of it to fill it (the module's shows_picture says when) */
 void game_picture_part(int s, SDL_Rect src, SDL_Rect dst); /* (game.c) a part of the game's picture (src, in its pixels) drawn at dst on screen s */
 
 #endif
