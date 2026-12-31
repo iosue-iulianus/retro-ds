@@ -8,8 +8,8 @@ name: Checks
 
 on:
   pull_request:
-    # (dreamcast-games: the new Dreamcast games, until they go into retrods)
-    branches: [retrods, dreamcast-games]
+    # (retrodc: the new Dreamcast games, until they go into retrods)
+    branches: [retrods, retrodc]
   workflow_dispatch:
 
 permissions:
