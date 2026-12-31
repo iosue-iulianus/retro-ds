@@ -71,3 +71,4 @@ What RetroDS does with this game. Each rule is a promise; change the rule here f
 
 - Its map and pause screens, its files and the item box aren't on the second screen.
 - Wesker's and Battle Game's lists have not been played.
+- An item used at its own place (the glass eye at the model): the game takes it and leaves its item screen by itself, the same by touch as by hand. The scene that follows has not been seen after a touch.

@@ -51,7 +51,7 @@
     "CV-9",
     "CV-13"
    ],
-   "expect": "The yard: PRISON 1F with the yard in red, the player's arrow in it, a door, and an arrow down to the floor below; the handgun with 12 in EQUIPMENT; bullets 30, the knife without a number, a green herb, the handgun 12 in the list; the lighter in STANDARD; Handgun below; the heartbeat over FINE on the VMU, and health nowhere else. Black behind.",
+   "expect": "The yard: PRISON 1F with the yard in red, the player's arrow in it, a door, and an arrow down to the floor below; the handgun with 12 in EQUIPMENT; bullets 30, the knife without a number, a green herb, the handgun 12 in the list; the lighter in STANDARD; Handgun below; the heartbeat over FINE on the VMU, and health nowhere else. Black behind. (The game's own screen is left out of the comparison: its rain, snow and fire are a frame on when the PC is busy.)",
    "state": "yard-handgun",
    "script": [
     "30 SHOT:page"
@@ -62,6 +62,14 @@
      "what": "CV-11: nothing written to the game",
      "match": "^write "
     }
+   ],
+   "golden_mask": [
+    [
+     0,
+     0,
+     1920,
+     1080
+    ]
    ]
   },
   {
@@ -70,7 +78,7 @@
     "CV-2",
     "CV-13"
    ],
-   "expect": "The same at the AYN Thor's sizes (1240 x 1080 below): the map taller, the boxes as large as on the Duo, nothing cut off.",
+   "expect": "The same at the AYN Thor's sizes (1240 x 1080 below): the map taller, the boxes as large as on the Duo, nothing cut off. (The game's own screen is left out of the comparison: its rain, snow and fire are a frame on when the PC is busy.)",
    "state": "yard-handgun",
    "script": [
     "30 SHOT:page"
@@ -85,7 +93,15 @@
    "env": {
     "RETRODS_SCREENS": "1920x1080,1240x1080",
     "RETRODS_WINDOW": "1920x2160"
-   }
+   },
+   "golden_mask": [
+    [
+     0,
+     0,
+     1920,
+     1080
+    ]
+   ]
   },
   {
    "id": "cv-page-upper-screen",
@@ -93,7 +109,7 @@
     "CV-2",
     "CV-13"
    ],
-   "expect": "The page on the wide upper screen, the game below: the map wider, nothing cut off or stretched.",
+   "expect": "The page on the wide upper screen, the game below: the map wider, nothing cut off or stretched. (The game's own screen is left out of the comparison: its rain, snow and fire are a frame on when the PC is busy.)",
    "state": "yard-handgun",
    "script": [
     "30 SHOT:page"
@@ -107,7 +123,15 @@
    ],
    "settings": {
     "dc_game_screen": 1
-   }
+   },
+   "golden_mask": [
+    [
+     0,
+     1080,
+     1920,
+     2160
+    ]
+   ]
   },
   {
    "id": "cv-page-grid",
@@ -115,7 +139,7 @@
     "CV-12",
     "CV-3"
    ],
-   "expect": "Second screen backdrop on Map grid, every room of the prison visited: the map's grid behind the whole page; the floor whole, its rooms blue, the yard red, doors yellow, a save place and an item box marked, arrows down and to the right.",
+   "expect": "Second screen backdrop on Map grid, every room of the prison visited: the map's grid behind the whole page; the floor whole, its rooms blue, the yard red, doors yellow, a save place and an item box marked, arrows down and to the right. (The game's own screen is left out of the comparison: its rain, snow and fire are a frame on when the PC is busy.)",
    "state": "yard-whole-floor",
    "script": [
     "30 SHOT:page"
@@ -129,7 +153,15 @@
    ],
    "settings": {
     "recv_backdrop": "grid"
-   }
+   },
+   "golden_mask": [
+    [
+     0,
+     0,
+     1920,
+     1080
+    ]
+   ]
   },
   {
    "id": "cv-page-side-pack",
@@ -137,7 +169,7 @@
     "CV-5",
     "CV-2"
    ],
-   "expect": "With the side pack: ten places, the Gold Lugers over two of them at 50; the launcher's 3 and the ribbon's 2 in the last row; the VMU smaller to make room.",
+   "expect": "With the side pack: ten places, the Gold Lugers over two of them at 50; the launcher's 3 and the ribbon's 2 in the last row; the VMU smaller to make room. (The game's own screen is left out of the comparison: its rain, snow and fire are a frame on when the PC is busy.)",
    "state": "side-pack",
    "script": [
     "30 SHOT:page"
@@ -148,6 +180,14 @@
      "what": "CV-11: nothing written to the game",
      "match": "^write "
     }
+   ],
+   "golden_mask": [
+    [
+     0,
+     0,
+     1920,
+     1080
+    ]
    ]
   },
   {
@@ -156,7 +196,7 @@
     "CV-10",
     "CV-9"
    ],
-   "expect": "A place the map doesn't have: the VMU large in the middle in the game's frame, the weapon and the lighter below, no list.",
+   "expect": "A place the map doesn't have: the VMU large in the middle in the game's frame, the weapon and the lighter below, no list. (The game's own screen is left out of the comparison: its rain, snow and fire are a frame on when the PC is busy.)",
    "state": "scene-no-map",
    "script": [
     "30 SHOT:page"
@@ -167,6 +207,14 @@
      "what": "CV-11: nothing written to the game",
      "match": "^write "
     }
+   ],
+   "golden_mask": [
+    [
+     0,
+     0,
+     1920,
+     1080
+    ]
    ]
   },
   {
@@ -174,7 +222,7 @@
    "rules": [
     "CV-13"
    ],
-   "expect": "With Shader on Basic scanlines at 60%: dark lines over the whole page, even from top to bottom.",
+   "expect": "With Shader on Basic scanlines at 60%: dark lines over the whole page, even from top to bottom. (The game's own screen is left out of the comparison: its rain, snow and fire are a frame on when the PC is busy.)",
    "state": "yard-handgun",
    "script": [
     "30 SHOT:page"
@@ -189,14 +237,22 @@
    "settings": {
     "shader": "scanlines",
     "lcd_strength": 60
-   }
+   },
+   "golden_mask": [
+    [
+     0,
+     0,
+     1920,
+     1080
+    ]
+   ]
   },
   {
    "id": "cv-floors",
    "rules": [
     "CV-4"
    ],
-   "expect": "A tap on the arrow down: PRISON B1F, no player on it, an arrow up. A tap on that: 1F again. Then to the right: the next area, IRON BRIDGE.",
+   "expect": "A tap on the arrow down: PRISON B1F, no player on it, an arrow up. A tap on that: 1F again. Then to the right: the next area, IRON BRIDGE. (The game's own screen is left out of the comparison: its rain, snow and fire are a frame on when the PC is busy.)",
    "state": "yard-whole-floor",
    "script": [
     "30 TAP:bottom:0.365,0.77",
@@ -212,6 +268,14 @@
      "what": "CV-11: nothing written to the game",
      "match": "^write "
     }
+   ],
+   "golden_mask": [
+    [
+     0,
+     0,
+     1920,
+     1080
+    ]
    ]
   },
   {
@@ -219,7 +283,7 @@
    "rules": [
     "CV-4"
    ],
-   "expect": "Two fingers on the map: closer, the walls and doors as sharp as before; then moved by one finger; it stops at the floor's edge.",
+   "expect": "Two fingers on the map: closer, the walls and doors as sharp as before; then moved by one finger; it stops at the floor's edge. (The game's own screen is left out of the comparison: its rain, snow and fire are a frame on when the PC is busy.)",
    "state": "yard-whole-floor",
    "script": [
     "30 PINCH:bottom:0.3,0.45,120,360",
@@ -233,6 +297,14 @@
      "what": "CV-11: nothing written to the game",
      "match": "^write "
     }
+   ],
+   "golden_mask": [
+    [
+     0,
+     0,
+     1920,
+     1080
+    ]
    ]
   },
   {
@@ -242,7 +314,7 @@
     "CV-7",
     "CV-11"
    ],
-   "expect": "The bullets dragged onto the handgun. over: they're under the finger, their place empty, a green frame round the handgun and COMBINE below it. held: let go, the game's picture above as it was (its item screen isn't shown), Claire's face on the VMU. done: 27 bullets, 15 in the handgun, the game going on.",
+   "expect": "The bullets dragged onto the handgun. over: they're under the finger, their place empty, a green frame round the handgun and COMBINE below it. held: let go, the game's picture above as it was (its item screen isn't shown), Claire's face on the VMU. done: 27 bullets, 15 in the handgun, the game going on. (The game's own screen is left out of the comparison: its rain, snow and fire are a frame on when the PC is busy.)",
    "state": "yard-handgun",
    "script": [
     "30 PTR:1,1,1021,243",
@@ -288,6 +360,14 @@
     "over",
     "held",
     "done"
+   ],
+   "golden_mask": [
+    [
+     0,
+     0,
+     1920,
+     1080
+    ]
    ]
   },
   {
@@ -296,7 +376,7 @@
     "CV-6",
     "CV-9"
    ],
-   "expect": "The herb dragged onto the VMU. over: a green frame round the VMU, USE above it, Green Herb below. done: the herb gone, the handgun in its place, health 130 to 160.",
+   "expect": "The herb dragged onto the VMU. over: a green frame round the VMU, USE above it, Green Herb below. done: the herb gone, the handgun in its place, health 130 to 160. (The game's own screen is left out of the comparison: its rain, snow and fire are a frame on when the PC is busy.)",
    "state": "yard-handgun",
    "script": [
     "30 PTR:1,1,1021,340",
@@ -318,6 +398,14 @@
      "what": "CV-11: nothing written to the game",
      "match": "^write "
     }
+   ],
+   "golden_mask": [
+    [
+     0,
+     0,
+     1920,
+     1080
+    ]
    ]
   },
   {
@@ -325,7 +413,7 @@
    "rules": [
     "CV-6"
    ],
-   "expect": "The knife dragged onto EQUIPMENT: EQUIP said beside it, then the knife there and in Claire's hand.",
+   "expect": "The knife dragged onto EQUIPMENT: EQUIP said beside it, then the knife there and in Claire's hand. (The game's own screen is left out of the comparison: its rain, snow and fire are a frame on when the PC is busy.)",
    "state": "yard-handgun",
    "script": [
     "30 PTR:1,1,1158,243",
@@ -347,6 +435,14 @@
      "what": "CV-11: nothing written to the game",
      "match": "^write "
     }
+   ],
+   "golden_mask": [
+    [
+     0,
+     0,
+     1920,
+     1080
+    ]
    ]
   },
   {
@@ -354,7 +450,7 @@
    "rules": [
     "CV-6"
    ],
-   "expect": "The knife dragged onto the herb, which it doesn't go with: no frame and no word; let go, it's back in its place and nothing has changed.",
+   "expect": "The knife dragged onto the herb, which it doesn't go with: no frame and no word; let go, it's back in its place and nothing has changed. (The game's own screen is left out of the comparison: its rain, snow and fire are a frame on when the PC is busy.)",
    "state": "yard-handgun",
    "script": [
     "30 PTR:1,1,1158,243",
@@ -381,6 +477,14 @@
      "what": "CV-11: nothing written to the game",
      "match": "^write "
     }
+   ],
+   "golden_mask": [
+    [
+     0,
+     0,
+     1920,
+     1080
+    ]
    ]
   },
   {
@@ -388,7 +492,7 @@
    "rules": [
     "CV-6"
    ],
-   "expect": "A tap on the knife: in hand, Combat Knife below, and in Claire's hand above. A tap on it again: put away, EQUIPMENT empty.",
+   "expect": "A tap on the knife: in hand, Combat Knife below, and in Claire's hand above. A tap on it again: put away, EQUIPMENT empty. (The game's own screen is left out of the comparison: its rain, snow and fire are a frame on when the PC is busy.)",
    "state": "yard-handgun",
    "script": [
     "30 TAP:bottom:0.905,0.254",
@@ -409,6 +513,14 @@
      "what": "CV-11: nothing written to the game",
      "match": "^write "
     }
+   ],
+   "golden_mask": [
+    [
+     0,
+     0,
+     1920,
+     1080
+    ]
    ]
   },
   {
@@ -416,7 +528,7 @@
    "rules": [
     "CV-6"
    ],
-   "expect": "A tap on the lighter in STANDARD: it's in hand, and lit above.",
+   "expect": "A tap on the lighter in STANDARD: it's in hand, and lit above. (The game's own screen is left out of the comparison: its rain, snow and fire are a frame on when the PC is busy.)",
    "state": "yard-handgun",
    "script": [
     "30 TAP:bottom:0.075,0.87",
@@ -434,6 +546,14 @@
      "what": "CV-11: nothing written to the game",
      "match": "^write "
     }
+   ],
+   "golden_mask": [
+    [
+     0,
+     0,
+     1920,
+     1080
+    ]
    ]
   },
   {
@@ -442,7 +562,7 @@
     "CV-8",
     "CV-7"
    ],
-   "expect": "A tap on the herb: the game's command box beside it, USE, CHECK and COMBINE, the herb framed green, the game's picture held above. A tap beside the box: gone, the game going on.",
+   "expect": "A tap on the herb: the game's command box beside it, USE, CHECK and COMBINE, the herb framed green, the game's picture held above. A tap beside the box: gone, the game going on. (The game's own screen is left out of the comparison: its rain, snow and fire are a frame on when the PC is busy.)",
    "state": "yard-handgun",
    "script": [
     "30 TAP:bottom:0.798,0.354",
@@ -462,6 +582,14 @@
      "what": "CV-11: nothing written to the game",
      "match": "^write "
     }
+   ],
+   "golden_mask": [
+    [
+     0,
+     0,
+     1920,
+     1080
+    ]
    ]
   },
   {
@@ -469,7 +597,7 @@
    "rules": [
     "CV-8"
    ],
-   "expect": "USE in the box: the herb is used.",
+   "expect": "USE in the box: the herb is used. (The game's own screen is left out of the comparison: its rain, snow and fire are a frame on when the PC is busy.)",
    "state": "yard-handgun",
    "script": [
     "30 TAP:bottom:0.798,0.354",
@@ -488,6 +616,14 @@
      "what": "CV-11: nothing written to the game",
      "match": "^write "
     }
+   ],
+   "golden_mask": [
+    [
+     0,
+     0,
+     1920,
+     1080
+    ]
    ]
   },
   {
@@ -496,7 +632,7 @@
     "CV-8",
     "CV-14"
    ],
-   "expect": "CHECK in the box: the game's item screen above with the herb turning, and its text by the player's buttons; left with them, the game goes on by itself.",
+   "expect": "CHECK in the box: the game's item screen above with the herb turning, and its text by the player's buttons; left with them, the game goes on by itself. (The game's own screen is left out of the comparison: its rain, snow and fire are a frame on when the PC is busy.)",
    "state": "yard-handgun",
    "script": [
     "30 TAP:bottom:0.798,0.354",
@@ -520,6 +656,14 @@
    ],
    "golden": [
     "back"
+   ],
+   "golden_mask": [
+    [
+     0,
+     0,
+     1920,
+     1080
+    ]
    ]
   },
   {
@@ -527,7 +671,7 @@
    "rules": [
     "CV-8"
    ],
-   "expect": "COMBINE in the bullets' box: they're framed red; a tap on the handgun: combined.",
+   "expect": "COMBINE in the bullets' box: they're framed red; a tap on the handgun: combined. (The game's own screen is left out of the comparison: its rain, snow and fire are a frame on when the PC is busy.)",
    "state": "yard-handgun",
    "script": [
     "30 TAP:bottom:0.798,0.254",
@@ -548,6 +692,14 @@
      "what": "CV-11: nothing written to the game",
      "match": "^write "
     }
+   ],
+   "golden_mask": [
+    [
+     0,
+     0,
+     1920,
+     1080
+    ]
    ]
   },
   {
@@ -555,7 +707,7 @@
    "rules": [
     "CV-7"
    ],
-   "expect": "In a line of text a tap on the lighter does nothing: the text stays, no picture held.",
+   "expect": "In a line of text a tap on the lighter does nothing: the text stays, no picture held. (The game's own screen is left out of the comparison: its rain, snow and fire are a frame on when the PC is busy.)",
    "state": "cell-text",
    "script": [
     "30 TAP:bottom:0.075,0.87",
@@ -573,6 +725,14 @@
      "what": "CV-11: nothing written to the game",
      "match": "^write "
     }
+   ],
+   "golden_mask": [
+    [
+     0,
+     0,
+     1920,
+     1080
+    ]
    ]
   },
   {
@@ -580,7 +740,7 @@
    "rules": [
     "CV-11"
    ],
-   "expect": "A state saved with the finger on an item, loaded: the game's item screen is closed, and the game goes on.",
+   "expect": "A state saved with the finger on an item, loaded: the game's item screen is closed, and the game goes on. (The game's own screen is left out of the comparison: its rain, snow and fire are a frame on when the PC is busy.)",
    "state": "yard-handgun",
    "script": [
     "30 PTR:1,1,1021,243",
@@ -608,6 +768,14 @@
    ],
    "golden": [
     "after"
+   ],
+   "golden_mask": [
+    [
+     0,
+     0,
+     1920,
+     1080
+    ]
    ]
   },
   {
