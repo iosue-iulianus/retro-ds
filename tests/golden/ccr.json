@@ -9,6 +9,10 @@
  "ccr-challenge": {
   "laid": "b068331070dec961ad3caeb66c29884fce8195cd5d91e1390dd19aaa9003d2dd"
  },
+ "ccr-fresh-boot": {
+  "boot": "dc6163c03d830de387c4a281d1b94113836126196a93efc75171b90a4dee6342",
+  "early": "25c0f4377f92c817b6181e97f02d0fd810a7e300a07154fa333980e8bf13b714"
+ },
  "ccr-menus": {
   "menu": "18bfd2ba156354e9df89ce019bde42916658ccb0cfbdd7e7202159772ba1f28e"
  },
