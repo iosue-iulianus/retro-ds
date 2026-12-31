@@ -29,6 +29,7 @@
  *                          loading a state with one does) */
 #include "harness.h"
 #include "../src/alttp.h"
+#include "../src/alttp_retranslation.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -45,6 +46,11 @@ static bool alt_open(const char* romPath) {
 		size_t n = 0;
 		uint8_t* rom = emu_rom_read_played(romPath, &n, NULL, NULL, NULL);
 		alt = alttp_new(rom, n, NULL);
+		if (!alt) {
+			/* (Retranslation Redux: its own ways, alttp_retranslation.c) */
+			rom = emu_rom_read_played(romPath, &n, NULL, NULL, NULL);
+			alt = alttp_new(rom, n, &alttpRetranslationKind);
+		}
 		if (!alt) fprintf(stderr, "alttp: not a ROM it knows\n");
 	}
 	return alt != NULL;

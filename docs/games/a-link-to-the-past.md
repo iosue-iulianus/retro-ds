@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Releases | USA (this page); Japan 1.0 to 1.2 and Europe have their own ROMs and addresses |
+| Releases | USA (this page); Japan 1.0 to 1.2 and Europe have their own ROMs and addresses. Redux's Retranslation patch over the USA ROM has its own page, [a-link-to-the-past-retranslation-redux.md](a-link-to-the-past-retranslation-redux.md): this second screen, with what it does its own way |
 | Dumps | `777AAC2F` "Legend of Zelda, The - A Link to the Past (USA)" (tested) (MD5 `608c22b8...`, the ROM spannerisms/usdasm assembles to) |
 | Module | `alttpModule`, the row at the end of `src/game_alttp.c` (the second screen in a play session), in `src/modules.c`'s table. `src/alttp.c` and `src/alttp_dungeon.c` make the items screen, the world map and the dungeon maps |
 | Tests | `scripts/check-games.sh alttp` (`tests/regress/alttp.json`: 20 cases, each naming the rules it checks; the states in `test-data/a-link-to-the-past/`); the harness's `alttp` commands and the Python references; `tools/alttp_save.py` makes test saves. ALTTP-14 (the sword across the real gap) is seen on the Duo only |
