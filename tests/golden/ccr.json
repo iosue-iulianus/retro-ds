@@ -12,6 +12,10 @@
  "ccr-challenge-over": {
   "over": "c161c38a218a9e7ef7cded0d4e78cb8ffc9f1d37c12f7cc44d5652bf2966eac0"
  },
+ "ccr-edges": {
+  "paused": "e2464f1721b73885696c6ecb131da6504fdf1c87c477b404e04ad376ffb1919a",
+  "play": "2445262ec0e32c13478db8470822555aef966c3d1218b383db324e240fc84b3c"
+ },
  "ccr-fresh-boot": {
   "boot": "dc6163c03d830de387c4a281d1b94113836126196a93efc75171b90a4dee6342",
   "early": "25c0f4377f92c817b6181e97f02d0fd810a7e300a07154fa333980e8bf13b714"
@@ -53,6 +57,10 @@
  "ccr-meter-again": {
   "card": "6a97ca71edfc191197417902bee88ff46f4875e76456fdaf3184593d2d920edb"
  },
+ "ccr-no-menu": {
+  "menu": "d0d9b8ef485223df7e87eafdf151d3a6e2e521f84081195809006ba56ac946a8",
+  "none": "23640026c4b1b40672bdbf1640935a7f3ffa7ec16fd0812b5e1682136c8a0f9b"
+ },
  "ccr-paused": {
   "paused": "25ee7c310f1be484252953eb191fe291d20c91e23329df2fa66e43341a56811a"
  },
@@ -64,7 +72,7 @@
  },
  "ccr-puzzle-solved": {
   "left": "f7959f36f157ab86a9a4988b3cc91347ddef735f8f7d2166909cf1522d443842",
-  "off": "f8c7ddc1e7869107f10c45fbdeb6104bb2509f21dafbdb2b7425f03f21bd4782"
+  "off": "b4ab99b71c6930a2470a63e517baef8b009a717fe7463ae0a4ee4ca89c455529"
  },
  "ccr-state-loaded": {
   "after": "98499645a3ac87872c7f70ce8d8b396b12c9f9e3de83be4355e67217c1e6a5fc"
@@ -100,6 +108,10 @@
  },
  "ccr-top-team": {
   "a": "4f4d1960f956018b8307a8242d045b488f9f81aff3f3aeb0fc88df5d0ad587e0"
+ },
+ "ccr-touch-dash": {
+  "back": "e53b65f260447a5f0fce8345e255f768ba83ea2cd03c5a202cbd1fa0a3c6be9a",
+  "running": "35170fd7cb180d93a80f4b8fdfd7e9fd6c747d6234ebf3629be4e62742da23d3"
  },
  "ccr-try-forgotten": {
   "kept": "2cbb65cdb2f81317de858a111b1d63e31d0940ea9a5c7590611f7a215c72012d",

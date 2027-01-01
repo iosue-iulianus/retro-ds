@@ -26,7 +26,7 @@ What RetroDS does with this game. Each rule is a promise; change the rule here f
 
 **CCR-5. In a puzzle, a tap on an arrow takes it back.** So does a slide on it, as pressing any arrow's button there does in the game. In the other kinds of game an arrow can't be taken back, and a tap does nothing more than bring the cursor.
 
-**CCR-6. Paused, or with the stage over, touches lay nothing:** they answer the menu that's up (CCR-13). What a finger asked before a state was loaded is forgotten. For a second after a board goes (a battle's time is up), a touch is taken for one of its last and does nothing: it doesn't open RetroDS's menu, as a touch on the VMU does.
+**CCR-6. Paused, or with the stage over, touches lay nothing:** they answer the menu that's up (CCR-13). What a finger asked before a state was loaded is forgotten.
 
 **CCR-7. Every button still works,** at any time: the stick and the arrows' buttons, Start Dash and Cancel (the triggers), Start. For the moment an arrow is being laid by touch (three frames, two between arrows), the player's own arrow buttons wait.
 
@@ -42,11 +42,18 @@ What RetroDS does with this game. Each rule is a promise; change the rule here f
 
 **CCR-13. The menus over a board are answered by touch,** and stand in the middle of the second screen, large, over the board as it was: PAUSED (Resume, Quit), a puzzle CLEARED and a challenge CLEARED (Next, Stage select; the challenge's times; Excellent!! where a puzzle was solved with arrows to spare), a challenge FAILED (Try again, Stage Select). The option lit is the one the game has lit, whichever way it got there. A tap on an option chooses it, pressed as the game's own buttons. Where the game only waits to go on, a challenge's card and a battle's winner, a tap anywhere does. A menu takes touches a third of a second after it comes up, so that a slide meant for the board doesn't answer it. The last challenge (End) has the game's own menus, cut with the board: paused it's as the others.
 
+**CCR-14. Start Dash and Cancel are touched too,** where a puzzle has them on the game's screen: the trigger is down while the finger is. So, as with the trigger, touching Start Dash again while the mice run, or holding it, makes them run twice as fast. The one touched sits a little lower.
+
+**CCR-15. A touch never opens RetroDS's menu in this game,** on either screen, in its menus too: a game played by touch would have it come up by mistake. Back opens it, as everywhere, and the hotkeys.
+
+**CCR-16. The board's edges are the board's.** While a board is being played, a swipe in from the sides of its screen is a slide on the outer tiles, not Android's back gesture. Paused, in the menus, on the other screen and in RetroDS's own menu the gesture is Android's again. (The swipe up from the bottom edge stays Android's: no app can take it.)
+
 ## Exceptions
 
 - **CCR-3 to CCR-5 (Philosophy 5, "play with the buttons"): this game is played by touch.** The owner's word, Dec 31, 2026: its one move is pointing at a tile and a way, which a finger does directly. The buttons all still work.
 - **CCR-8 (`docs/DECISIONS.md`, press rather than write): the cursor's place.** Steering it there with the stick takes up to a second or more, which is the game.
 
+- **CCR-15 (`docs/MENUS.md`: a tap opens the menu): not here.** The owner, Jan 1, 2027: "force the retrods menu on this game to be only accessible via android back".
 - **CCR-9 (the game's screen is the game): the board leaves it.** The second screen has taken it over; the owner's pick, Jan 1, 2027.
 - **CCR-10 (Philosophy 3): the last try stays up.** The picture and the circle are the game's, which wipes them after two seconds. It makes a puzzle a little easier. The owner's pick, Jan 1, 2027.
 - **CCR-13 (Philosophy 3): the menus' places and sizes.** In the game they're off the board's middle, and cut to the board they lost their edges. The owner, Jan 1, 2027: "not centered and should support touch".

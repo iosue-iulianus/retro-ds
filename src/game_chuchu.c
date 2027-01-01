@@ -24,8 +24,6 @@
 #define SLIDE 0.3f
 #define SLIDE_SURE 0.7f
 #define CLEAR_WAY 1.25f
-/* frames after a board goes that a touch is still taken for one of its last (CCR-6) */
-#define AFTER 60
 
 typedef struct {
 	int col, row;
@@ -36,7 +34,6 @@ static ChuState st;
 static Act acts[8];      /* to do, the first one now */
 static int nActs, held;  /* held: frames the first one has had */
 static int apart = APART;/* frames since an arrow's button was down */
-static int after;        /* frames left of AFTER */
 static struct {
 	bool down, used;     /* used: this touch has laid its arrow */
 	float x, y;          /* where it came down, in tiles */
@@ -56,6 +53,15 @@ static int menuFrames;    /* since the menu that's up came up */
 #define MENU_SETTLED 20   /* ... before it takes a touch: one meant for the board isn't an answer */
 #define ANSWER_EVERY 10   /* frames from one press to the next, if it's still up */
 #define ANSWER_MOST 240
+
+/* CCR-14: Start Dash or Cancel on the game's screen, under a finger: the
+ * trigger is down while the finger is, and for PRESS frames at least */
+typedef struct {
+	uint32_t key; /* 0: neither */
+	bool on;      /* the finger is still there */
+	int frames;
+} Button;
+static Button button;
 
 /* ---- the game's screen (CCR-9) */
 static char disc[1100];
@@ -242,6 +248,8 @@ static void put_meter(const Page* p, float x, float y, float k) {
 	else if (!st.menu || st.menu == CHU_CARD) put_live(p, METER, x, y, k);
 }
 
+#define TRIGGER_K 1.3f
+static const ChuRect DASH = { 60, 292, 111 * TRIGGER_K, 106 * TRIGGER_K }, CANCEL = { 250, 319, 111 * TRIGGER_K, 64 * TRIGGER_K };
 /* CCR-10: a puzzle */
 static void puzzle_page(const Page* p) {
 	const float left = 30;
@@ -267,8 +275,9 @@ static void puzzle_page(const Page* p) {
 	}
 	put_kept(p, &name, left + (NAME.x - 131) * k, top + (NAME.y - 371) * k, NAME.w * k, NAME.h * k);
 	if (st.menu != CHU_SOLVED) { /* (then the second screen has the buttons: CCR-13) */
-		put(p, CA_DASH, left + 30, 292, 1.3f);
-		put(p, CA_CANCEL, left + 220, 319, 1.3f);
+		/* (one pressed sits a little lower) */
+		put(p, CA_DASH, DASH.x, DASH.y + (button.key == K_R ? 3 : 0), TRIGGER_K);
+		put(p, CA_CANCEL, CANCEL.x, CANCEL.y + (button.key == K_L ? 3 : 0), TRIGGER_K);
 	}
 	/* the last try, while there's one to learn from; else the set's stages */
 	if (lastTry.px && !over) {
@@ -358,6 +367,12 @@ static bool page_up(void) {
 	default: return false;
 	}
 }
+/* the page on a screen w x h */
+static Page page_place(int s, int w, int h) {
+	Page p = { .s = s, .k = fminf(w / PAGE_W, h / PAGE_H) };
+	p.x = (w - PAGE_W * p.k) / 2, p.y = (h - PAGE_H * p.k) / 2;
+	return p;
+}
 static bool cr_draw_game(int s) {
 	if (!page_up() || !art_ready()) return false;
 	const SDL_Rect full = { 0, 0, screens[s].rect.w, screens[s].rect.h };
@@ -365,8 +380,7 @@ static bool cr_draw_game(int s) {
 	const int lines = 480, across = full.h > 0 ? full.w * lines / full.h : 0;
 	const bool crt = SHADER_IS_CRT(cfg->shader) && ui_crt_begin(s, across, lines, full);
 	const int w = crt ? across : full.w, h = crt ? lines : full.h;
-	Page p = { .s = s, .k = fminf(w / PAGE_W, h / PAGE_H) };
-	p.x = (w - PAGE_W * p.k) / 2, p.y = (h - PAGE_H * p.k) / 2;
+	const Page p = page_place(s, w, h);
 	put_sky(s, w, h);
 	if (st.game == CHU_PUZZLE) puzzle_page(&p);
 	else if (st.game == CHU_CHALLENGE) challenge_page(&p);
@@ -377,7 +391,8 @@ static bool cr_draw_game(int s) {
 }
 
 static void forget(void) {
-	nActs = held = 0, apart = 0, after = 0;
+	nActs = held = 0, apart = 0;
+	button = (Button) { 0 };
 	memset(&finger, 0, sizeof finger);
 	answer.menu = CHU_NO_MENU, answer.on = -1;
 }
@@ -435,6 +450,10 @@ static uint32_t answer_keys(uint32_t keys) {
 /* the keys before the game gets them (game.c): CCR-3, CCR-4 */
 static uint32_t cr_keys(uint32_t keys) {
 	if (answer.menu) return answer_keys(keys);
+	if (button.key) {
+		if (st.game != CHU_PUZZLE || st.menu || (!button.on && button.frames >= PRESS)) button.key = 0;
+		else ++button.frames, keys |= button.key;
+	}
 	if (!st.play) {
 		nActs = held = 0;
 	} else if (nActs) {
@@ -459,7 +478,6 @@ static void cr_tick(void) {
 	chu_read(&emu, &st);
 	menuFrames = st.menu && st.menu == was ? menuFrames + 1 : 0;
 	if (!menuFrames) answer.on = -1;
-	after = st.game ? AFTER : after > 0 ? after - 1 : 0;
 	if (st.ours && nScreens == 2) art_ready(), keep_up();
 }
 
@@ -615,6 +633,11 @@ static bool cr_draw(int s) {
 	return true;
 }
 
+/* CCR-16: a board being played on */
+static bool cr_edges(void) {
+	return board_up() && st.play;
+}
+
 /* the way a finger has slid, as the game's button; 0: not far enough to say */
 static uint32_t way(float dx, float dy) {
 	const float ax = fabsf(dx), ay = fabsf(dy), far = fmaxf(ax, ay);
@@ -622,18 +645,34 @@ static uint32_t way(float dx, float dy) {
 	return ax > ay ? dx > 0 ? K_A : K_Y : dy > 0 ? K_B : K_X;
 }
 
+/* CCR-14: the game's screen, where a puzzle has its two buttons to touch */
+static bool over_button(const Page* page, ChuRect b, const Pointer* p) {
+	const float more = 12, x = (p->x - page->x) / page->k, y = (p->y - page->y) / page->k;
+	return x >= b.x - more && y >= b.y - more && x < b.x + b.w + more && y < b.y + b.h + more;
+}
+static void button_touch(const Pointer* p) {
+	if (p->kind == 2) button.on = false;
+	if (p->kind != 1 || st.game != CHU_PUZZLE || st.menu || !st.play || !page_up()) return;
+	const Page page = page_place(p->screen, screens[p->screen].rect.w, screens[p->screen].rect.h);
+	const uint32_t key = over_button(&page, DASH, p) ? K_R : over_button(&page, CANCEL, p) ? K_L : 0;
+	if (key) button = (Button) { .key = key, .on = true };
+}
+
+/* every touch is the game's: none opens RetroDS's menu (CCR-15) */
 static int cr_touch(const Pointer* p) {
-	if (nScreens != 2 || p->screen != 1 - game_screen()) return 0;
+	if (nScreens != 2) return 0;
+	if (p->screen == game_screen()) {
+		button_touch(p);
+		return 1;
+	}
 	if (st.menu) {
 		finger.down = false;
 		menu_touch(p);
 		return 1;
 	}
 	if (!st.game) {
-		/* (not RetroDS's menu, which a touch on the VMU opens) */
-		const bool last = after > 0 || finger.down;
-		if (p->kind == 2) finger.down = false;
-		return last;
+		finger.down = false;
+		return 1;
 	}
 	SDL_Rect box;
 	ChuRect tile;
@@ -674,7 +713,7 @@ const GameModule chuchuModule = {
 	.name = "ChuChu Rocket!",
 	.title = "ChuChu Rocket!",
 	.helpTitle = "ChuChu Rocket!",
-	.help = N_("The board, large, and played by touch: put a finger on a tile and slide the way the mice should go. In a puzzle, tap an arrow to take it back. The game's screen has the rest, large: the arrows left and your last failed try, or the clock and the scores. The game's own buttons all still work."),
+	.help = N_("The board, large, and played by touch: put a finger on a tile and slide the way the mice should go. In a puzzle, tap an arrow to take it back. The game's screen has the rest, large: the arrows left and your last failed try, or the clock and the scores; in a puzzle, touch Start Dash and Cancel there. The game's own buttons all still work. In this game a touch never opens RetroDS's menu: use Back."),
 	.secondScreen = true,
 	.logoScreen = true,
 	.open = cr_open,
@@ -686,6 +725,7 @@ const GameModule chuchuModule = {
 	.shows_picture = board_up,
 	.draw_game = cr_draw_game,
 	.touch = cr_touch,
+	.edges = cr_edges,
 	.state_load = cr_state_load,
 	.restart = forget,
 };

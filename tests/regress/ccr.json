@@ -1419,6 +1419,135 @@
    ]
   },
   {
+   "id": "ccr-touch-dash",
+   "rules": [
+    "CCR-14"
+   ],
+   "state": "puzzle-13",
+   "expect": "Stage 13: a touch on Start Dash, on the top screen, and the mice run (running); one on Cancel, and they're back in their places, arrows to lay (back).",
+   "script": [
+    "60 TAP:top:0.1547,0.7521",
+    "75 PEEK:8C22D898,1",
+    "76 SHOT:running",
+    "80 TAP:top:0.3773,0.7521",
+    "110 PEEK:8C22D898,2",
+    "111 SHOT:back"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "running",
+     "match": "peek 8C22D898: 03$"
+    },
+    {
+     "type": "log",
+     "what": "cancelled",
+     "match": "peek 8C22D898: 02 00"
+    },
+    {
+     "type": "no_log",
+     "what": "CCR-8: only the cursor written",
+     "match": "refused|^write (?!CCR-3)"
+    }
+   ],
+   "golden_mask": [
+    [
+     0,
+     0,
+     1920,
+     2160
+    ]
+   ]
+  },
+  {
+   "id": "ccr-no-menu",
+   "rules": [
+    "CCR-15"
+   ],
+   "state": "mode-select",
+   "expect": "Mode Select: a tap on each screen, and RetroDS's menu stays closed (the VMU below, the game above). Then Back (HOME here) opens it.",
+   "script": [
+    "60 TAP:top:0.5,0.5",
+    "90 TAP:bottom:0.5,0.5",
+    "120 SHOT:none",
+    "130 HOME",
+    "134 -",
+    "170 SHOT:menu"
+   ],
+   "checks": [
+    {
+     "type": "uniform",
+     "what": "the pad round the VMU, no menu",
+     "color": "#0c0c0e",
+     "frac": 0.95,
+     "shot": "none",
+     "screen": "bottom",
+     "rect": [
+      0,
+      0,
+      200,
+      200
+     ]
+    },
+    {
+     "type": "not_uniform",
+     "what": "the menu, by Back",
+     "color": "#0c0c0e",
+     "frac": 0.95,
+     "shot": "menu",
+     "screen": "bottom",
+     "rect": [
+      0,
+      0,
+      200,
+      200
+     ]
+    }
+   ],
+   "golden_mask": [
+    [
+     0,
+     0,
+     1920,
+     2160
+    ]
+   ]
+  },
+  {
+   "id": "ccr-edges",
+   "rules": [
+    "CCR-16"
+   ],
+   "state": "battle-start",
+   "expect": "4P Battle: while it's played the second screen's sides are the game's; paused, they're Android's again. (Whether Android obeys is for the Duo: dumpsys window.)",
+   "script": [
+    "60 SHOT:play",
+    "70 START",
+    "76 -",
+    "110 SHOT:paused"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the sides kept while it is played",
+     "match": "edges: the second screen's are the game's"
+    },
+    {
+     "type": "log",
+     "what": "given back when paused",
+     "match": "edges: Android's again"
+    }
+   ],
+   "golden_mask": [
+    [
+     0,
+     0,
+     1920,
+     2160
+    ]
+   ]
+  },
+  {
    "id": "ccr-soak",
    "rules": [
     "CCR-3",
