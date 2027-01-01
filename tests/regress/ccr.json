@@ -7,7 +7,7 @@
    "rules": [
     "CCR-1"
    ],
-   "expect": "From power-on, before the menus: the game above, the VMU in the controller window below. Nothing is written.",
+   "expect": "From power-on, before the menus: the game above, the VMU in the controller window below. Nothing is written. (What the game draws on the VMU changes as its start goes on, so the glass is left out of the comparison.)",
    "fresh_boot": true,
    "sanitize": true,
    "timeout": 900,
@@ -17,6 +17,12 @@
      0,
      1920,
      1080
+    ],
+    [
+     700,
+     1300,
+     1260,
+     1740
     ]
    ],
    "script": [
