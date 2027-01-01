@@ -191,6 +191,10 @@ static void put(const Page* p, int id, float x, float y, float k) {
 static void put_part(const Page* p, int id, SDL_Rect part, float x, float y, float k) {
 	ui_image_part_smooth(p->s, artTex, (SDL_Rect) { art->at[id].x + part.x, art->at[id].y + part.y, part.w, part.h }, on_page(p, x, y, part.w * k, part.h * k));
 }
+/* a white piece on white: without its outermost pixels, which smoothing would mix with what's beside it in the art */
+static void put_inside(const Page* p, int id, float x, float y, float k) {
+	put_part(p, id, (SDL_Rect) { 1, 1, art->at[id].w - 2, art->at[id].h - 2 }, x + k, y + k, k);
+}
 static void put_kept(const Page* p, Kept* k, float x, float y, float w, float h) {
 	if (kept_ready(k)) ui_image_part_smooth(p->s, k->tex, (SDL_Rect) { 0, 0, k->w, k->h }, on_page(p, x, y, w, h));
 }
@@ -220,7 +224,7 @@ static void puzzle_page(const Page* p) {
 		const int edge = SDL_max(2, (int) lroundf(3 * p->k));
 		ui_fill_round(p->s, (SDL_Rect) { r.x - edge, r.y - edge, r.w + 2 * edge, r.h + 2 * edge }, (SDL_Color) { 57, 41, 121, 255 }, edge * 2);
 		ui_fill_round(p->s, r, (SDL_Color) { 255, 255, 255, 255 }, edge);
-		put(p, CA_SET + pill, left + 318 + (98 - 144 * 0.66f) / 2, 64 + (24 - 28 * 0.66f) / 2, 0.66f);
+		put_inside(p, CA_SET + pill, left + 318 + (98 - 144 * 0.66f) / 2, 64 + (24 - 28 * 0.66f) / 2, 0.66f);
 	}
 	/* the arrows left, by their way, as the game lists them */
 	const float k = 0.885f, top = 178;
@@ -297,7 +301,7 @@ static void challenge_page(const Page* p) {
 	put_live(p, CLOCK, 20, y + 20, 1.9f);
 	put_live(p, METER, 280, y + 2, 0.9f);
 	put(p, CA_CARD + kind, 356, y, 1.24f);
-	put(p, CA_CARD_NUMBER + number, 356 + 254 * 1.24f, y + 35 * 1.24f, 1.24f);
+	put_inside(p, CA_CARD_NUMBER + number, 356 + 254 * 1.24f, y + 35 * 1.24f, 1.24f);
 	const SDL_Color black = { 0, 0, 0, 255 };
 	const float k = 1.62f, by = 320;
 	if (mice) {

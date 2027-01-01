@@ -8,7 +8,7 @@
 | Code | `src/chuchu.c` (the game's memory read, its cursor placed), `src/chuchu_art.c` (its pictures, from the disc), `src/game_chuchu.c` (a play session: the two screens, a finger turned into the game's own moves) |
 | Tests | `scripts/check-games.sh ccr` (`tests/regress/ccr.json`, each case naming the rules it checks; the states in `test-data/dreamcast/chuchu-rocket/`) |
 | Addresses | `tools/labels/MK-51049.txt` |
-| Status | Rules from the owner's picks of Dec 31, 2026 (#328). and Jan 1, 2027. Touch played by the owner on the Duo, Jan 1, 2027; the top screen on the PC only so far |
+| Status | Rules from the owner's picks of Dec 31, 2026 (#328). and Jan 1, 2027. Touch played by the owner on the Duo, Jan 1, 2027; the top screen run there by script the same night (60 frames a second with a CRT shader), not yet played |
 
 What RetroDS does with this game. Each rule is a promise; change the rule here first, then the code, then the tests. Rule numbers are never reused: a dropped rule stays, marked *retired*. A Dreamcast game's own rules (DC-1 to DC-21: discs, cards, states) hold here too, but for DC-2 and DC-3 while a board is up.
 
