@@ -285,7 +285,7 @@
     "CCR-1",
     "CCR-6"
    ],
-   "expect": "4P Battle, paused: the board stays, with the game's own PAUSED over it, and a slide does nothing.",
+   "expect": "4P Battle, paused (a state from there): a slide lays nothing.",
    "state": "battle-paused",
    "golden_mask": [
     [
@@ -301,20 +301,6 @@
     "61 SHOT:paused"
    ],
    "checks": [
-    {
-     "type": "not_uniform",
-     "what": "the board to the screen's corner",
-     "color": "#0c0c0e",
-     "frac": 0.5,
-     "shot": "paused",
-     "screen": "bottom",
-     "rect": [
-      0,
-      0,
-      200,
-      200
-     ]
-    },
     {
      "type": "no_log",
      "what": "nothing laid",
@@ -433,7 +419,8 @@
    "id": "ccr-puzzle-solved",
    "rules": [
     "CCR-1",
-    "CCR-6"
+    "CCR-6",
+    "CCR-13"
    ],
    "expect": "Puzzle 1 solved by touch: an up arrow laid, Start Dash, the mice all in their rockets. off: the rockets fly off, on the board below too; a tap then does nothing (RetroDS's menu stays closed). left: Stage Select chosen, the VMU is back. (The rockets' row is left out of the comparison: their smoke isn't the same every run.)",
    "state": "puzzle-1",
@@ -970,42 +957,6 @@
    ]
   },
   {
-   "id": "ccr-challenge-over",
-   "rules": [
-    "CCR-9"
-   ],
-   "state": "challenge-d1-100-mice",
-   "expect": "Stage Challenge D1 when the time is up: the whole game is back on the top screen, with FAILED! and its menu, not the goal's card.",
-   "script": [
-    "210 UNTIL:8C1AF154=00,max=2500",
-    "300 SHOT:over"
-   ],
-   "checks": [
-    {
-     "type": "not_uniform",
-     "what": "the game's picture, not the card",
-     "color": "#ffffff",
-     "frac": 0.4,
-     "shot": "over",
-     "screen": "top",
-     "rect": [
-      820,
-      110,
-      1640,
-      620
-     ]
-    }
-   ],
-   "golden_mask": [
-    [
-     0,
-     0,
-     1920,
-     2160
-    ]
-   ]
-  },
-  {
    "id": "ccr-top-soccer",
    "rules": [
     "CCR-12"
@@ -1106,6 +1057,321 @@
      200,
      1900,
      870
+    ]
+   ]
+  },
+  {
+   "id": "ccr-menu-paused",
+   "rules": [
+    "CCR-13"
+   ],
+   "expect": "4P Battle paused: PAUSED in the middle of the board as it was, Resume lit; the stick's right lights Quit (quit); a tap on Resume and the battle goes on (on).",
+   "state": "battle-start",
+   "script": [
+    "60 START",
+    "66 -",
+    "100 SHOT:paused",
+    "110 RIGHT",
+    "114 -",
+    "140 SHOT:quit",
+    "141 TAP:bottom:0.2,0.44",
+    "200 PEEK:8C1AF154,2",
+    "201 SHOT:on"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "in play again",
+     "match": "peek 8C1AF154: 01 00"
+    },
+    {
+     "type": "no_log",
+     "what": "CCR-8: only the cursor written",
+     "match": "refused|^write (?!CCR-3)"
+    }
+   ],
+   "golden_mask": [
+    [
+     0,
+     0,
+     1920,
+     2160
+    ]
+   ]
+  },
+  {
+   "id": "ccr-menu-quit",
+   "rules": [
+    "CCR-13"
+   ],
+   "expect": "4P Battle paused: a tap on Quit leaves it for Stage Select.",
+   "state": "battle-start",
+   "script": [
+    "60 START",
+    "66 -",
+    "100 TAP:bottom:0.8,0.44",
+    "260 PEEK:8C1AF100,1",
+    "261 SHOT:left"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "Stage Select",
+     "match": "peek 8C1AF100: 07"
+    },
+    {
+     "type": "no_log",
+     "what": "CCR-8: only the cursor written",
+     "match": "refused|^write (?!CCR-3)"
+    }
+   ],
+   "golden_mask": [
+    [
+     0,
+     0,
+     1920,
+     2160
+    ]
+   ]
+  },
+  {
+   "id": "ccr-menu-solved",
+   "rules": [
+    "CCR-13"
+   ],
+   "expect": "Puzzle 1 solved: Stage 01 CLEARED! in the middle over its board, the box with Next and Stage select under it; a tap on Next, and it's stage 2.",
+   "state": "puzzle-1",
+   "script": [
+    "60 SWIPE:bottom:0.4590,0.7213,0.4590,0.5902",
+    "100 R",
+    "106 -",
+    "110 UNTIL:8C22D898=05,max=1500",
+    "180 SHOT:solved",
+    "190 TAP:bottom:0.5,0.64",
+    "400 PEEK:8C1AE8BC,1",
+    "401 SHOT:next"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "stage 2",
+     "match": "peek 8C1AE8BC: 01"
+    },
+    {
+     "type": "no_log",
+     "what": "CCR-8: only the cursor written",
+     "match": "refused|^write (?!CCR-3)"
+    }
+   ],
+   "golden_mask": [
+    [
+     0,
+     0,
+     1920,
+     2160
+    ]
+   ]
+  },
+  {
+   "id": "ccr-menu-excellent",
+   "rules": [
+    "CCR-13"
+   ],
+   "expect": "Puzzle 1 solved with an arrow to spare (a state from there, on the star sky): Excellent!! Stage cleared with fewer panels! over the banner, as the game has it.",
+   "state": "puzzle-1-excellent",
+   "script": [
+    "60 SHOT:a"
+   ],
+   "checks": [
+    {
+     "type": "no_log",
+     "what": "CCR-8: only the cursor written",
+     "match": "refused|^write (?!CCR-3)"
+    }
+   ],
+   "golden_mask": [
+    [
+     0,
+     0,
+     1920,
+     1080
+    ]
+   ]
+  },
+  {
+   "id": "ccr-menu-cleared",
+   "rules": [
+    "CCR-13"
+   ],
+   "expect": "Challenge E1 cleared (a state from there: on the star sky, with no board from before): the banner, the three times, and the box; a tap on Stage select leaves for it.",
+   "state": "challenge-e1-cleared",
+   "script": [
+    "60 SHOT:cleared",
+    "70 TAP:bottom:0.5,0.84",
+    "220 PEEK:8C1AF100,1"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "Stage Select",
+     "match": "peek 8C1AF100: 07"
+    },
+    {
+     "type": "no_log",
+     "what": "CCR-8: only the cursor written",
+     "match": "refused|^write (?!CCR-3)"
+    }
+   ],
+   "golden_mask": [
+    [
+     0,
+     0,
+     1920,
+     1080
+    ]
+   ]
+  },
+  {
+   "id": "ccr-menu-failed",
+   "rules": [
+    "CCR-9",
+    "CCR-12",
+    "CCR-13"
+   ],
+   "expect": "Challenge D1, the time running out: the goal stays on the top screen, Challenge D1 FAILED! whole in the middle below, over the board, with Try again lit; a tap on Stage Select, though it isn't the one lit, leaves for it.",
+   "state": "challenge-d1-100-mice",
+   "script": [
+    "60 UNTIL:8C22D804=06,max=2500",
+    "130 SHOT:failed",
+    "140 TAP:bottom:0.5,0.77",
+    "300 PEEK:8C1AF100,1"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "Stage Select",
+     "match": "peek 8C1AF100: 07"
+    },
+    {
+     "type": "no_log",
+     "what": "CCR-8: only the cursor written",
+     "match": "refused|^write (?!CCR-3)"
+    }
+   ],
+   "golden_mask": [
+    [
+     0,
+     0,
+     1920,
+     2160
+    ]
+   ]
+  },
+  {
+   "id": "ccr-menu-again",
+   "rules": [
+    "CCR-12",
+    "CCR-13"
+   ],
+   "expect": "Challenge D1 failed: a tap on Try again brings its card (the goal on the top screen too), a tap on that starts it.",
+   "state": "challenge-d1-failed",
+   "script": [
+    "70 TAP:bottom:0.5,0.58",
+    "180 PEEK:8C22D804,1",
+    "181 SHOT:card",
+    "210 TAP:bottom:0.5,0.5",
+    "420 PEEK:8C22D804,2",
+    "421 SHOT:play"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the card",
+     "match": "peek 8C22D804: 01$"
+    },
+    {
+     "type": "log",
+     "what": "in play",
+     "match": "peek 8C22D804: 03 00"
+    },
+    {
+     "type": "no_log",
+     "what": "CCR-8: only the cursor written",
+     "match": "refused|^write (?!CCR-3)"
+    }
+   ],
+   "golden_mask": [
+    [
+     0,
+     0,
+     1920,
+     2160
+    ]
+   ]
+  },
+  {
+   "id": "ccr-menu-winner",
+   "rules": [
+    "CCR-13"
+   ],
+   "expect": "A battle is over, Winner! on the top screen: a tap on the second screen goes on to the next battle.",
+   "state": "battle-over",
+   "script": [
+    "500 SHOT:winner",
+    "510 TAP:bottom:0.5,0.5",
+    "720 PEEK:8C1AF154,1"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the next battle",
+     "match": "peek 8C1AF154: 01"
+    },
+    {
+     "type": "no_log",
+     "what": "CCR-8: only the cursor written",
+     "match": "refused|^write (?!CCR-3)"
+    }
+   ],
+   "golden_mask": [
+    [
+     0,
+     0,
+     1920,
+     2160
+    ]
+   ]
+  },
+  {
+   "id": "ccr-menu-late-slide",
+   "rules": [
+    "CCR-13"
+   ],
+   "expect": "Challenge D1, a slide just as it fails, over Try again: no answer, the menu waits.",
+   "state": "challenge-d1-100-mice",
+   "script": [
+    "60 UNTIL:8C22D804=06,max=2500",
+    "63 TAP:bottom:0.5,0.58",
+    "160 PEEK:8C22D804,1"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "still FAILED",
+     "match": "peek 8C22D804: 06"
+    },
+    {
+     "type": "no_log",
+     "what": "CCR-8: only the cursor written",
+     "match": "refused|^write (?!CCR-3)"
+    }
+   ],
+   "golden_mask": [
+    [
+     0,
+     0,
+     1920,
+     2160
     ]
    ]
   },
