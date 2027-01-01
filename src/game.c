@@ -2889,6 +2889,19 @@ static bool scene_black(void) {
 }
 
 /* once a frame, after the module's tick, before the frame's upload */
+/* a module's second screen played on to its sides: a swipe in from them is the
+ * game's, not Android's back gesture. Not while a menu of ours is up */
+static void edges_update(bool over) {
+	static int last; /* a bit a view */
+	const int want = !over && !menuOpen && gm->edges && gm->edges() ? 1 << screens[1 - game_screen()].view : 0;
+	if (want == last) return;
+	last = want;
+	fprintf(stderr, "edges: %s\n", want ? "the second screen's are the game's" : "Android's again");
+#ifdef __ANDROID__
+	android_game_edges(want & 1, want & 2);
+#endif
+}
+
 static void scene_update(void) {
 	if (nScreens < 2 || cfg->swap) {
 		/* (the game below anyway; the player's own swap back up: at once) */
@@ -4526,6 +4539,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 		}
 
 		note_poll();
+		edges_update(false);
 
 		/* ---- pointer: any tap opens the menu; taps in the menu press buttons */
 		Pointer p;
@@ -5360,6 +5374,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 	if (audioConv) SDL_FreeAudioStream(audioConv);
 	mapcap_destroy(mc);
 	mc = NULL;
+	edges_update(true);
 	if (gm->close) gm->close(); /* (saves what it keeps beside the save) */
 	if (uiGameFirst) uiGameFirst = false, ui_layout(); /* (the screens as for every game again) */
 	if (ownScreen) {

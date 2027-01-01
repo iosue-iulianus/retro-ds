@@ -153,6 +153,17 @@ above each other held tall, side by side held wide.
 Settings > System > Rotation (Auto, Portrait, Landscape; `rotation.cfg`)
 holds the window one way; with two displays it is always landscape.
 
+## The back gesture
+
+With gesture navigation, a swipe in from a screen's side is Android's Back.
+Where a module's second screen is played on to its sides (`edges` in
+`modules.h`: ChuChu Rocket, CCR-16), `game.c`'s `edges_update` has it kept off
+that window alone (`RetroDsActivity.gameEdges`,
+`setSystemGestureExclusionRects`), and given back as soon as the play stops or
+the menu opens. Android's limit of 200 dp a side doesn't hold for a window
+with its bars hidden as ours are. To see it: `dumpsys window`, each display's
+`mSystemGestureExclusion`.
+
 ## Buttons
 
 - Android keeps HOME, so **BACK** stands in for it (SDL's back button is

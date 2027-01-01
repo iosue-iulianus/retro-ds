@@ -85,6 +85,7 @@ typedef struct GameModule {
 	bool (*draw_game)(int s);             /* the game's screen, when it isn't the game's picture (the logo there) */
 	void (*draw_over_game)(int s, SDL_Rect img, bool covers); /* over the game's picture; covers: the player hasn't turned them off */
 	int (*touch)(const Pointer* p);       /* 0 not its, 1 taken, 2 taken and the view changed */
+	bool (*edges)(void);                  /* the second screen is being played on, to its sides: Android's back gesture is kept off it */
 	bool (*pinch)(void);                  /* two fingers zoom its page now */
 	bool (*ahead_hold)(void);             /* #135: no frame runs ahead now */
 	bool (*scene_below)(void);            /* #178: the game on the lower screen now */
@@ -104,7 +105,7 @@ typedef struct GameModule {
 	const char* (*scale)(void);           /* the game screen's scale as drawn (NULL: the setting's) */
 } GameModule;
 /* (the hooks: open to scale, one after another, nothing between them) */
-#define MODULE_HOOKS 26
+#define MODULE_HOOKS 27
 
 /* The table, in Help's order: i from 0, NULL past its end. */
 const GameModule* module_at(int i);

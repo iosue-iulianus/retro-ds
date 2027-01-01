@@ -658,6 +658,24 @@ public class RetroDsActivity extends SDLActivity {
         for (int i = 0; i < n; ++i) tickHandler.postDelayed(tickRun, delayMs + (long) i * gapMs);
     }
 
+    /** Called by the native side (the game's thread): on which of the two
+     * windows a swipe in from the sides is a touch for the game, not
+     * Android's back gesture. (With the bars hidden as they are here,
+     * Android has no limit to how much of a side can be kept.) */
+    public void gameEdges(boolean main, boolean other) {
+        runOnUiThread(() -> {
+            keepEdges(getWindow().getDecorView(), main);
+            if (second != null) second.gameEdges(other);
+        });
+    }
+
+    static void keepEdges(View v, boolean on) {
+        if (v == null || Build.VERSION.SDK_INT < 29) return; /* (no such gesture before) */
+        v.setSystemGestureExclusionRects(on
+                ? java.util.Collections.singletonList(new android.graphics.Rect(0, 0, v.getWidth(), v.getHeight()))
+                : java.util.Collections.emptyList());
+    }
+
     /** One tick: Android's EFFECT_TICK with the touch usage (so the system's
      * own touch feedback setting applies, and a new tick cuts off the one
      * before). Before Android 10 there is no built-in tick: a short buzz. */

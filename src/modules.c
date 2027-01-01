@@ -122,6 +122,7 @@ void module_session(GameModule* out, const GameModule* m, bool ownHooks) {
 	INHERIT(draw_game);
 	INHERIT(draw_over_game);
 	INHERIT(touch);
+	INHERIT(edges);
 	INHERIT(pinch);
 	INHERIT(ahead_hold);
 	INHERIT(scene_below);
