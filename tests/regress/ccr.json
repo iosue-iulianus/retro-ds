@@ -740,9 +740,9 @@
      "shot": "start",
      "screen": "top",
      "rect": [
-      1060,
+      75,
       270,
-      1860,
+      875,
       660
      ]
     },
@@ -754,9 +754,9 @@
      "shot": "off",
      "screen": "top",
      "rect": [
-      1060,
+      75,
       270,
-      1860,
+      875,
       660
      ]
     },
@@ -768,9 +768,9 @@
      "shot": "solved",
      "screen": "top",
      "rect": [
-      1060,
+      75,
       270,
-      1860,
+      875,
       660
      ]
     },
@@ -782,9 +782,9 @@
      "shot": "failed",
      "screen": "top",
      "rect": [
-      1060,
+      75,
       270,
-      1860,
+      875,
       660
      ]
     },
@@ -796,9 +796,9 @@
      "shot": "fixing",
      "screen": "top",
      "rect": [
-      1060,
+      75,
       270,
-      1860,
+      875,
       660
      ]
     },
@@ -816,9 +816,9 @@
      2160
     ],
     [
-     1030,
+     30,
      200,
-     1900,
+     900,
      870
     ]
    ]
@@ -1024,9 +1024,9 @@
      "shot": "kept",
      "screen": "top",
      "rect": [
-      1060,
+      75,
       270,
-      1860,
+      875,
       660
      ]
     },
@@ -1038,9 +1038,9 @@
      "shot": "loaded",
      "screen": "top",
      "rect": [
-      1060,
+      75,
       270,
-      1860,
+      875,
       660
      ]
     }
@@ -1053,9 +1053,9 @@
      2160
     ],
     [
-     1030,
+     30,
      200,
-     1900,
+     900,
      870
     ]
    ]
@@ -1426,10 +1426,10 @@
    "state": "puzzle-13",
    "expect": "Stage 13: a touch on Start Dash, on the top screen, and the mice run (running); one on Cancel, and they're back in their places, arrows to lay (back).",
    "script": [
-    "60 TAP:top:0.1547,0.7521",
+    "60 TAP:top:0.8578,0.7521",
     "75 PEEK:8C22D898,1",
     "76 SHOT:running",
-    "80 TAP:top:0.3773,0.7521",
+    "80 TAP:top:0.6258,0.7521",
     "110 PEEK:8C22D898,2",
     "111 SHOT:back"
    ],

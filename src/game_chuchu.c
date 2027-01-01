@@ -249,10 +249,11 @@ static void put_meter(const Page* p, float x, float y, float k) {
 }
 
 #define TRIGGER_K 1.3f
-static const ChuRect DASH = { 60, 292, 111 * TRIGGER_K, 106 * TRIGGER_K }, CANCEL = { 250, 319, 111 * TRIGGER_K, 64 * TRIGGER_K };
-/* CCR-10: a puzzle */
+static const ChuRect DASH = { 660, 292, 111 * TRIGGER_K, 106 * TRIGGER_K }, CANCEL = { 462, 319, 111 * TRIGGER_K, 64 * TRIGGER_K };
+/* CCR-10: a puzzle. What's touched is on the right, under the thumb, each
+ * trigger on its own side */
 static void puzzle_page(const Page* p) {
-	const float left = 30;
+	const float left = 413;
 	const int set = st.stage / CHU_SET, number = st.stage % CHU_SET;
 	const bool own = set >= CHU_SETS, over = !st.live && !st.failed; /* (not live while a failed run is shown either) */
 	put(p, CA_STAGE, left + 2, 46, 1.5f);
@@ -281,9 +282,9 @@ static void puzzle_page(const Page* p) {
 	}
 	/* the last try, while there's one to learn from; else the set's stages */
 	if (lastTry.px && !over) {
-		put_kept(p, &lastTry, 462, 96, 373, 280);
+		put_kept(p, &lastTry, 18, 96, 373, 280);
 	} else if (!own) {
-		const float lx = 458, ly = 110, lk = 1.24f;
+		const float lx = 20, ly = 110, lk = 1.24f;
 		put(p, CA_LIST, lx, ly, lk);
 		for (int i = 0; i < CHU_SET; ++i) {
 			const float cx = lx + (42 + 54 * (i % 5)) * lk, cy = ly + (26 + 34 * (i / 5)) * lk;
