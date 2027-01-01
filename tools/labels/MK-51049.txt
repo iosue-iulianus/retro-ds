@@ -35,3 +35,8 @@
 8C1AF530 4x2 goals  Cat soccer's, the player's and the computer's
     11 and 9 on the screen
 8C1AE8E4 4 frames_played  not while the roulette turns
+8C22D804 4 challenge_phase  1 the goal's card, 2 about to start, 3 play, 4 won, 5 "CLEARED!", 6 "FAILED!"
+    seen in each, in four challenges
+8C1AF164 1 paused_lit  the option lit: 0 Resume, 1 Quit
+8C0BD0F0 1 failed_lit  0 Try again, 1 Stage Select
+    both seen going with the picture, past each end

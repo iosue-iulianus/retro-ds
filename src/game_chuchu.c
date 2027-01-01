@@ -43,6 +43,20 @@ static struct {
 	int col, row;
 } finger;
 
+/* CCR-13: a menu's option touched, pressed as the game's buttons until the
+ * menu goes: to the option first, where there are two to go between */
+static struct {
+	ChuMenu menu;     /* being answered */
+	int option;
+	int frames;
+	uint32_t key;
+	int on;           /* the option a finger is on, -1 none */
+} answer = { .on = -1 };
+static int menuFrames;    /* since the menu that's up came up */
+#define MENU_SETTLED 20   /* ... before it takes a touch: one meant for the board isn't an answer */
+#define ANSWER_EVERY 10   /* frames from one press to the next, if it's still up */
+#define ANSWER_MOST 240
+
 /* ---- the game's screen (CCR-9) */
 static char disc[1100];
 static ChuArt* art;
@@ -57,6 +71,8 @@ typedef struct {
 	bool old[2];  /* px is newer than the texture */
 } Kept;
 static Kept name, lastTry;
+static Kept meter;           /* as it was: an ending's banner lies over it */
+static Kept field;           /* the board as it was before a menu came up over it (CCR-13) */
 static int shownStage = -1;  /* the stage they're of */
 static bool tryKept;         /* this failed run's */
 #define CIRCLED 45           /* frames after a run fails: the game's red circle has closed in */
@@ -110,6 +126,8 @@ static bool near_color(uint32_t p, int r, int g, int b) {
 	return abs((int) (p & 255) - r) < 40 && abs((int) (p >> 8 & 255) - g) < 40 && abs((int) (p >> 16 & 255) - b) < 40;
 }
 
+/* the clock and the meter: the picture's own, where nothing lies over them while it's played */
+static const ChuRect CLOCK = { 0, 21, 128, 102 }, METER = { 38, 152, 64, 284 };
 /* the puzzle's name in its frame, where the game has it while it's played */
 static const ChuRect NAME = { 316, 365, 278, 34 };
 /* it's there and nothing lies over it: its dark blue frame is whole */
@@ -145,6 +163,12 @@ static void keep_up(void) {
 			keep(&lastTry, chu_board(wide(), &tile));
 		}
 	}
+	if (!st.game) kept_drop(&field), kept_drop(&meter);
+	if (st.game && !st.menu && frameCount % 12 == 0) {
+		ChuRect tile;
+		keep(&field, chu_board(wide(), &tile));
+	}
+	if (st.play && st.game != CHU_PUZZLE && frameCount % 6 == 0) keep(&meter, (ChuRect) { wide() / 2 - 320 + METER.x, METER.y, METER.w, METER.h });
 	if (st.game != CHU_BATTLE && st.game != CHU_TEAM) {
 		computer = 0;
 	} else if (st.play) {
@@ -202,13 +226,21 @@ static void put_kept(const Page* p, Kept* k, float x, float y, float w, float h)
 static void put_live(const Page* p, ChuRect r, float x, float y, float k) {
 	game_picture_lines(p->s, (SDL_FRect) { wide() / 2 - 320 + r.x, r.y, r.w, r.h }, on_page(p, x, y, r.w * k, r.h * k));
 }
+/* the stars over all of a screen */
+static void put_sky(int s, int w, int h) {
+	const SDL_Rect sky = { art->at[CA_SKY].x, art->at[CA_SKY].y, art->at[CA_SKY].w, art->at[CA_SKY].h };
+	const float k = fmaxf((float) w / sky.w, (float) h / sky.h);
+	ui_image_part_smooth(s, artTex, sky, (SDL_Rect) { 0, 0, (int) ceilf(sky.w * k), (int) ceilf(sky.h * k) });
+}
 /* three digits, as the boxes have them */
 static void put_score(const Page* p, int n, float x, float y, float k) {
 	n = n < 0 ? 0 : n > 999 ? 999 : n;
 	for (int i = 2; i >= 0; --i, n /= 10) put(p, CA_SCORE + n % 10, x + i * 31 * k, y, k);
 }
-/* the clock and the meter: nothing ever lies over them there, so they're the picture's own */
-static const ChuRect CLOCK = { 0, 21, 128, 102 }, METER = { 38, 152, 64, 284 };
+static void put_meter(const Page* p, float x, float y, float k) {
+	if (meter.px) put_kept(p, &meter, x, y, METER.w * k, METER.h * k);
+	else if (!st.menu || st.menu == CHU_CARD) put_live(p, METER, x, y, k);
+}
 
 /* CCR-10: a puzzle */
 static void puzzle_page(const Page* p) {
@@ -235,9 +267,7 @@ static void puzzle_page(const Page* p) {
 		for (int i = 0; i < st.left[way] && i < 13; ++i, x += 34 * k) put(p, CA_ARROW + way, x, top + 31 * k, k * 33 / 64);
 	}
 	put_kept(p, &name, left + (NAME.x - 131) * k, top + (NAME.y - 371) * k, NAME.w * k, NAME.h * k);
-	if (st.solved_now) {
-		put(p, CA_NEXT, left + 60, 312, 1.5f);
-	} else {
+	if (st.menu != CHU_SOLVED) { /* (then the second screen has the buttons: CCR-13) */
 		put(p, CA_DASH, left + 30, 292, 1.3f);
 		put(p, CA_CANCEL, left + 220, 319, 1.3f);
 	}
@@ -265,7 +295,7 @@ static void computer_plate(const Page* p, float x, float y, float w, float h, fl
 /* CCR-11: a battle */
 static void battle_page(const Page* p) {
 	put_live(p, CLOCK, 146, 36, 2.3f);
-	put_live(p, METER, 592, 36, 0.86f);
+	put_meter(p, 592, 36, 0.86f);
 	const SDL_Color black = { 0, 0, 0, 255 };
 	if (st.game == CHU_TEAM) {
 		const float k = 1.62f, y = 318;
@@ -299,7 +329,7 @@ static void challenge_page(const Page* p) {
 	const bool mice = kind == 3, soccer = kind == 4;
 	const float y = mice || soccer ? 40 : 112;
 	put_live(p, CLOCK, 20, y + 20, 1.9f);
-	put_live(p, METER, 280, y + 2, 0.9f);
+	put_meter(p, 280, y + 2, 0.9f);
 	put(p, CA_CARD + kind, 356, y, 1.24f);
 	put_inside(p, CA_CARD_NUMBER + number, 356 + 254 * 1.24f, y + 35 * 1.24f, 1.24f);
 	const SDL_Color black = { 0, 0, 0, 255 };
@@ -319,15 +349,14 @@ static void challenge_page(const Page* p) {
 	}
 }
 
-/* a page for what's going on: the last challenge has no page of its own, and
- * once a challenge is over the game says how it went all over its picture */
+/* a page for what's going on: the last challenge has none of its own */
 static bool page_up(void) {
 	if (nScreens != 2) return false;
 	switch (st.game) {
 	case CHU_PUZZLE: return true;
 	case CHU_BATTLE:
 	case CHU_TEAM: return st.live;
-	case CHU_CHALLENGE: return st.live && st.stage < CHU_SET - 1;
+	case CHU_CHALLENGE: return st.stage < CHU_SET - 1;
 	default: return false;
 	}
 }
@@ -340,9 +369,7 @@ static bool cr_draw_game(int s) {
 	const int w = crt ? across : full.w, h = crt ? lines : full.h;
 	Page p = { .s = s, .k = fminf(w / PAGE_W, h / PAGE_H) };
 	p.x = (w - PAGE_W * p.k) / 2, p.y = (h - PAGE_H * p.k) / 2;
-	const float cover = fmaxf((float) w / art->at[CA_SKY].w, (float) h / art->at[CA_SKY].h);
-	ui_image_part_smooth(s, artTex, (SDL_Rect) { art->at[CA_SKY].x, art->at[CA_SKY].y, art->at[CA_SKY].w, art->at[CA_SKY].h },
-	                     (SDL_Rect) { 0, 0, (int) ceilf(art->at[CA_SKY].w * cover), (int) ceilf(art->at[CA_SKY].h * cover) });
+	put_sky(s, w, h);
 	if (st.game == CHU_PUZZLE) puzzle_page(&p);
 	else if (st.game == CHU_CHALLENGE) challenge_page(&p);
 	else battle_page(&p);
@@ -354,6 +381,7 @@ static bool cr_draw_game(int s) {
 static void forget(void) {
 	nActs = held = 0, apart = 0, after = 0;
 	memset(&finger, 0, sizeof finger);
+	answer.menu = CHU_NO_MENU, answer.on = -1;
 }
 
 static bool cr_open(const char* rom, const char* code) {
@@ -367,14 +395,14 @@ static bool cr_open(const char* rom, const char* code) {
 
 static void cr_textures(void) {
 	ui_free_image(artTex);
-	kept_textures_drop(&name), kept_textures_drop(&lastTry);
+	kept_textures_drop(&name), kept_textures_drop(&lastTry), kept_textures_drop(&meter), kept_textures_drop(&field);
 }
 
 static void cr_close(void) {
 	cr_textures();
 	chu_art_free(art);
 	art = NULL, artLanguage = -1;
-	kept_drop(&name), kept_drop(&lastTry);
+	kept_drop(&name), kept_drop(&lastTry), kept_drop(&meter), kept_drop(&field);
 	shownStage = -1, computer = 0;
 	memset(&st, 0, sizeof st);
 	forget();
@@ -389,8 +417,26 @@ static void act_done(void) {
 	held = 0;
 }
 
+/* (two options to go between; else a button each) */
+static bool menu_moves(ChuMenu m) {
+	return m == CHU_PAUSED || m == CHU_FAILED;
+}
+static uint32_t answer_keys(uint32_t keys) {
+	if (st.menu != answer.menu || answer.frames >= ANSWER_MOST) {
+		answer.menu = CHU_NO_MENU;
+		return keys;
+	}
+	const int at = answer.frames++ % ANSWER_EVERY;
+	if (!at) {
+		if (menu_moves(st.menu)) answer.key = st.lit == answer.option ? K_B : st.menu == CHU_PAUSED ? K_RIGHT : K_DOWN;
+		else answer.key = answer.option ? K_A : K_B;
+	}
+	return at < PRESS ? answer.key : 0;
+}
+
 /* the keys before the game gets them (game.c): CCR-3, CCR-4 */
 static uint32_t cr_keys(uint32_t keys) {
+	if (answer.menu) return answer_keys(keys);
 	if (!st.play) {
 		nActs = held = 0;
 	} else if (nActs) {
@@ -411,7 +457,10 @@ static uint32_t cr_keys(uint32_t keys) {
 }
 
 static void cr_tick(void) {
+	const ChuMenu was = st.menu;
 	chu_read(&emu, &st);
+	menuFrames = st.menu && st.menu == was ? menuFrames + 1 : 0;
+	if (!menuFrames) answer.on = -1;
 	after = st.game ? AFTER : after > 0 ? after - 1 : 0;
 	if (st.ours && nScreens == 2) art_ready(), keep_up();
 }
@@ -431,6 +480,121 @@ static SDL_Rect place(int s, SDL_Rect* box, ChuRect* tile, float* k) {
 	return (SDL_Rect) { (int) lroundf(x - b.x * *k), (int) lroundf(y - b.y * *k), (int) lroundf(wide() * *k), (int) lroundf(480 * *k) };
 }
 
+/* ---- CCR-13: a menu over the board, in the middle and large enough to touch,
+ * from the game's own art. Its page is MENU_W x MENU_H */
+#define MENU_W 640.0f
+#define MENU_H 480.0f
+#define PAUSED_K 1.55f
+#define PAUSED_X ((MENU_W - 377 * PAUSED_K) / 2)
+#define PAUSED_Y 92.0f
+#define ROCKET_K 2.0f
+#define ROCKET_X ((MENU_W - 178 * ROCKET_K) / 2)
+#define NEXT_W 168.0f
+static bool menu_drawn(void) {
+	return st.game && st.menu >= CHU_PAUSED && st.menu != CHU_CARD && (st.game != CHU_CHALLENGE || st.stage < CHU_SET - 1 || st.menu == CHU_PAUSED) && art_ready();
+}
+static float next_k(void) {
+	return st.menu == CHU_SOLVED ? 2.1f : 1.7f;
+}
+static float next_y(void) {
+	return st.menu == CHU_SOLVED ? 276 : 324;
+}
+/* where an option is touched: a little more than what's drawn */
+static ChuRect option_at(int i) {
+	const float more = 8;
+	ChuRect r;
+	if (st.menu == CHU_PAUSED) {
+		r = (ChuRect) { PAUSED_X + (i ? 249 : 2) * PAUSED_K, PAUSED_Y + 55 * PAUSED_K, 124 * PAUSED_K, 44 * PAUSED_K };
+	} else if (st.menu == CHU_FAILED) {
+		r = (ChuRect) { ROCKET_X, 244 + 92 * i, 178 * ROCKET_K, 36 * ROCKET_K };
+	} else {
+		/* (the two lines of one box) */
+		r = (ChuRect) { (MENU_W - NEXT_W * next_k()) / 2, next_y() + 33 * next_k() * i, NEXT_W * next_k(), 31 * next_k() };
+		return (ChuRect) { r.x - more, i ? r.y : r.y - more, r.w + 2 * more, r.h + more + (i ? 0 : 2 * next_k()) };
+	}
+	return (ChuRect) { r.x - more, r.y - more, r.w + 2 * more, r.h + 2 * more };
+}
+/* the banner: its band from edge to edge, the words and the stage on it in the middle */
+static void banner(const Page* p, float y, float k, int before, int after, int first, int second) {
+	const float across = 640 * k, x0 = (MENU_W - across) / 2;
+	put(p, CA_BAND, x0, y, k);
+	put(p, CA_BAND_R, x0 + 512 * k, y, k);
+	const float w = k * 0.95f, all = (art->at[before].w + 88 + art->at[after].w) * w;
+	float x = (MENU_W - all) / 2;
+	put(p, before, x, y + 19 * k, w);
+	x += art->at[before].w * w;
+	put(p, first, x + 2 * w, y + 26 * k, w);
+	put(p, second, x + 44 * w, y + 26 * k, w);
+	put(p, after, x + 88 * w, y + 19 * k, w);
+}
+static void menu_page(const Page* p) {
+	const int number = st.stage % CHU_SET + 1, letter = CA_LETTER + st.stage % 5, row = CA_DIGIT + st.stage / 5 + 1;
+	if (st.menu == CHU_PAUSED) {
+		const float k = PAUSED_K, x = PAUSED_X, y = PAUSED_Y;
+		const int go = st.lit == 0, quit = st.lit == 1;
+		put(p, CA_PAUSED_L, x, y, k);
+		put(p, CA_PAUSED_R, x + 256 * k, y, k);
+		put(p, CA_SAYS + go, x, y + 55 * k, k);
+		put(p, CA_TAIL_R + go, x + 124 * k, y + 55 * k, k);
+		put(p, CA_SAYS + quit, x + 247 * k, y + 55 * k, k);
+		put(p, CA_TAIL_L + quit, x + 217 * k, y + 55 * k, k);
+		put(p, CA_RESUME, x + 11 * k, y + 62 * k, k);
+		put(p, CA_QUIT, x + 264 * k, y + 60 * k, k);
+		put(p, CA_CAT, x + 161 * k, y + 53 * k, k);
+	} else if (st.menu == CHU_SOLVED) {
+		bool spare = false;
+		for (int i = 0; i < 4; ++i) spare |= st.left[i] > 0;
+		if (spare) put(p, CA_EXCELLENT, (MENU_W - 454 * 0.95f) / 2, 8, 0.95f);
+		banner(p, 128, 1.2f, CA_STAGE_WORD, CA_STAGE_CLEARED, CA_DIGIT + number / 10, CA_DIGIT + number % 10);
+		put(p, CA_NEXT, (MENU_W - NEXT_W * next_k()) / 2, next_y(), next_k());
+	} else if (st.menu == CHU_CLEARED) {
+		banner(p, 10, 1.1f, CA_CHALLENGE_WORD, CA_CHALLENGE_CLEARED, letter, row);
+		/* (the times are the picture's own, each in its panel's window) */
+		static const struct { float x, y, windowX, windowY, fromY; } T[] = { { 101, 138, 281, 9, 249 }, { 101, 190, 281, 9, 295 }, { 205, 244, 177, 10, 351 } };
+		for (int i = 0; i < 3; ++i) {
+			put(p, CA_TIMES + i, T[i].x, T[i].y, 1);
+			put_live(p, (ChuRect) { 387, T[i].fromY, 121, 25 }, T[i].x + T[i].windowX, T[i].y + T[i].windowY, 1);
+		}
+		put(p, CA_NEXT, (MENU_W - NEXT_W * next_k()) / 2, next_y(), next_k());
+	} else {
+		banner(p, 84, 1.2f, CA_CHALLENGE_WORD, CA_CHALLENGE_FAILED, letter, row);
+		for (int i = 0; i < 2; ++i) {
+			const float y = 244 + 92 * i, k = ROCKET_K;
+			const int text = i ? CA_STAGE_SELECT : CA_TRY_AGAIN;
+			put(p, CA_ROCKET + (st.lit == i), ROCKET_X, y, k);
+			put(p, text, ROCKET_X + (178 - art->at[text].w) * k / 2, y + 6 * k, k);
+		}
+	}
+}
+static Page menu_place(int s) {
+	const SDL_Rect r = screens[s].rect;
+	Page p = { .s = s, .k = fminf(r.w / MENU_W, r.h / MENU_H) };
+	p.x = (r.w - MENU_W * p.k) / 2, p.y = (r.h - MENU_H * p.k) / 2;
+	return p;
+}
+
+/* a touch while the game waits for an answer */
+static void menu_touch(const Pointer* p) {
+	int on = -1;
+	if (st.menu == CHU_CARD || st.menu == CHU_WINNER) {
+		on = 0; /* (anywhere: on with it) */
+	} else if (menu_drawn()) {
+		const Page m = menu_place(p->screen);
+		const float x = (p->x - m.x) / m.k, y = (p->y - m.y) / m.k;
+		for (int i = 0; i < 2; ++i) {
+			const ChuRect o = option_at(i);
+			if (x >= o.x && y >= o.y && x < o.x + o.w && y < o.y + o.h) on = i;
+		}
+	}
+	if (p->kind == 1) answer.on = menuFrames >= MENU_SETTLED ? on : -1;
+	if (p->kind != 2) return;
+	if (on >= 0 && on == answer.on && !answer.menu) {
+		fprintf(stderr, "CCR-13: menu %d, option %d\n", (int) st.menu, on);
+		answer.menu = st.menu, answer.option = on, answer.frames = 0;
+	}
+	answer.on = -1;
+}
+
 /* CCR-2 */
 static bool cr_draw(int s) {
 	if (!board_up()) return false;
@@ -441,8 +605,18 @@ static bool cr_draw(int s) {
 	ui_fill(s, (SDL_Rect) { 0, 0, r.w, r.h }, borderColor);
 	box.x += r.x, box.y += r.y; /* (a clip is the window's) */
 	ui_clip(s, &box);
-	game_picture_whole(s, whole);
+	const bool menu = menu_drawn();
+	if (!menu) game_picture_whole(s, whole);
 	ui_clip(s, NULL);
+	if (menu) {
+		const Page p = menu_place(s);
+		box.x -= r.x, box.y -= r.y;
+		ui_clip(s, &r); /* (the banner's band runs over the edges) */
+		if (kept_ready(&field)) ui_image_part_smooth(s, field.tex, (SDL_Rect) { 0, 0, field.w, field.h }, box);
+		else put_sky(s, r.w, r.h); /* (a state loaded in the middle of it: no board from before) */
+		menu_page(&p);
+		ui_clip(s, NULL);
+	}
 	return true;
 }
 
@@ -455,6 +629,11 @@ static uint32_t way(float dx, float dy) {
 
 static int cr_touch(const Pointer* p) {
 	if (nScreens != 2 || p->screen != 1 - game_screen()) return 0;
+	if (st.menu) {
+		finger.down = false;
+		menu_touch(p);
+		return 1;
+	}
 	if (!st.game) {
 		/* (not RetroDS's menu, which a touch on the VMU opens) */
 		const bool last = after > 0 || finger.down;
@@ -491,6 +670,7 @@ static void cr_state_load(const uint8_t* b, size_t n, bool replay) {
 	(void) b, (void) n, (void) replay;
 	forget();
 	shownStage = -1; /* (and the last try isn't this moment's) */
+	kept_drop(&meter), kept_drop(&field);
 }
 
 const GameModule chuchuModule = {

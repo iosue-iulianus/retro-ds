@@ -26,19 +26,21 @@ What RetroDS does with this game. Each rule is a promise; change the rule here f
 
 **CCR-5. In a puzzle, a tap on an arrow takes it back.** So does a slide on it, as pressing any arrow's button there does in the game. In the other kinds of game an arrow can't be taken back, and a tap does nothing more than bring the cursor.
 
-**CCR-6. Paused, or with the stage over, touches do nothing.** What a finger asked before a state was loaded is forgotten. For a second after a board goes (a battle's time is up), a touch is taken for one of its last and does nothing: it doesn't open RetroDS's menu, as a touch on the VMU does.
+**CCR-6. Paused, or with the stage over, touches lay nothing:** they answer the menu that's up (CCR-13). What a finger asked before a state was loaded is forgotten. For a second after a board goes (a battle's time is up), a touch is taken for one of its last and does nothing: it doesn't open RetroDS's menu, as a touch on the VMU does.
 
 **CCR-7. Every button still works,** at any time: the stick and the arrows' buttons, Start Dash and Cancel (the triggers), Start. For the moment an arrow is being laid by touch (three frames, two between arrows), the player's own arrow buttons wait.
 
 **CCR-8. What's written to the game: where player 1's cursor is,** and nothing else: `8C186CFC` (across) and `8C186D04` (down), four bytes each, for a touch, while a board is in play and not paused. The arrow itself is the game's own button, pressed.
 
-**CCR-9. The board is on one screen only.** While it's on the second screen, the game's screen has the rest of what the game shows, large, on the game's own star sky from edge to edge (CCR-10 to CCR-12). Everything there is the game's own art from the player's disc, in the game's language, with its numbers live; the clock, the meter and a puzzle's name are the game's picture itself. Anywhere the board isn't on the second screen, and once a challenge is over (its result and its menu lie over the whole picture), the game's screen is the game as it is. The last challenge (End) keeps the whole game there too: it hasn't been seen.
+**CCR-9. The board is on one screen only.** While it's on the second screen, the game's screen has the rest of what the game shows, large, on the game's own star sky from edge to edge (CCR-10 to CCR-12). Everything there is the game's own art from the player's disc, in the game's language, with its numbers live; the clock, the meter and a puzzle's name are the game's picture itself. Anywhere the board isn't on the second screen, the game's screen is the game as it is. The last challenge (End) keeps the whole game there too: it hasn't been seen.
 
 **CCR-10. In a puzzle:** the stage, its set and its name, the arrows still to lay, and the buttons for Start Dash and Cancel (once it's solved, the ones to go on). Beside them **the last try**: the moment the last run failed, with the game's own red circle round where, until the stage is solved or left. While there's none, the set's 25 stages as on the game's Stage Select, a tick on each one solved, this one in orange (a puzzle of the player's own has no such list).
 
 **CCR-11. In a battle, a scoreboard:** the clock, the rocket meter, each player's or team's score in its own box, COMPUTER on the ones the computer plays, and the crowns for who leads once anyone has scored.
 
-**CCR-12. In a challenge, its goal:** the card the game shows before it starts, all the while it's played, with the clock and the meter; in 100 mice the mice so far, in Cat soccer both sides' score.
+**CCR-12. In a challenge, its goal:** the card the game shows before it starts, from then until the challenge is left, with the clock and the meter; in 100 mice the mice so far, in Cat soccer both sides' score.
+
+**CCR-13. The menus over a board are answered by touch,** and stand in the middle of the second screen, large, over the board as it was: PAUSED (Resume, Quit), a puzzle CLEARED and a challenge CLEARED (Next, Stage select; the challenge's times; Excellent!! where a puzzle was solved with arrows to spare), a challenge FAILED (Try again, Stage Select). The option lit is the one the game has lit, whichever way it got there. A tap on an option chooses it, pressed as the game's own buttons. Where the game only waits to go on, a challenge's card and a battle's winner, a tap anywhere does. A menu takes touches a third of a second after it comes up, so that a slide meant for the board doesn't answer it. The last challenge (End) has the game's own menus, cut with the board: paused it's as the others.
 
 ## Exceptions
 
@@ -47,6 +49,7 @@ What RetroDS does with this game. Each rule is a promise; change the rule here f
 
 - **CCR-9 (the game's screen is the game): the board leaves it.** The second screen has taken it over; the owner's pick, Jan 1, 2027.
 - **CCR-10 (Philosophy 3): the last try stays up.** The picture and the circle are the game's, which wipes them after two seconds. It makes a puzzle a little easier. The owner's pick, Jan 1, 2027.
+- **CCR-13 (Philosophy 3): the menus' places and sizes.** In the game they're off the board's middle, and cut to the board they lost their edges. The owner, Jan 1, 2027: "not centered and should support touch".
 - **CCR-10 to CCR-12 (Philosophy 3): the arrangement.** The game's pieces, larger than it has them and in other places.
 
 ## What the game does, as found

@@ -16,6 +16,9 @@
 
 typedef enum { CHU_NONE, CHU_BATTLE, CHU_TEAM, CHU_CHALLENGE, CHU_PUZZLE } ChuGame;
 enum { CHU_DOWN, CHU_LEFT, CHU_UP, CHU_RIGHT }; /* an arrow's way */
+/* what the game waits for an answer to (CCR-13): paused; a challenge's card; a
+ * puzzle solved, a challenge cleared or failed; a battle's winner */
+typedef enum { CHU_NO_MENU, CHU_PAUSED, CHU_CARD, CHU_SOLVED, CHU_CLEARED, CHU_FAILED, CHU_WINNER } ChuMenu;
 
 typedef struct {
 	bool ours;    /* this disc's program is running: the rest can be read */
@@ -23,11 +26,12 @@ typedef struct {
 	ChuGame game; /* whose board is up, where chu_board says (CCR-1); NONE: none is */
 	bool play;    /* ... and in play: not paused, not over */
 	bool live;    /* ... in play or paused */
+	ChuMenu menu;
+	int lit;      /* the option lit, where the menu has two to go between: 0 the first */
 	int row;      /* the cursor's */
 	int stage;    /* a puzzle's: its set times CHU_SET, and its place there (the player's own from 100 on); a challenge's */
 	/* a puzzle's */
 	bool planning; /* arrows can be laid */
-	bool solved_now; /* "CLEARED!" is up */
 	int failed;   /* frames since a run failed, while the game circles where; else 0 */
 	uint8_t left[4];            /* arrows still to lay, by their way */
 	uint32_t solved[CHU_SETS];  /* a bit a puzzle */

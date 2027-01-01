@@ -13,7 +13,10 @@
 #define LEFT 0x8C1862A4u
 #define PHASE_FRAMES 0x8C22D894u
 #define PHASE 0x8C22D898u
-enum { PHASE_PLAN = 2, PHASE_SOLVED = 5, PHASE_FAILED = 6 };
+#define CHALLENGE_PHASE 0x8C22D804u
+enum { PHASE_CARD = 1, PHASE_PLAN = 2, PHASE_SOLVED = 5, PHASE_FAILED = 6 }; /* (a challenge's the same, but for 2) */
+#define PAUSED_LIT 0x8C1AF164u
+#define FAILED_LIT 0x8C0BD0F0u
 #define SOLVED 0x8C22D8A4u
 #define SCREEN 0x8C1AF100u
 #define LIVE 0x8C1AF154u
@@ -40,16 +43,26 @@ void chu_read(Emu* e, ChuState* st) {
 	if (screen < SCREEN_BATTLE || screen > SCREEN_PUZZLE) return;
 	st->live = emu_read8(e, LIVE) == 1;
 	/* (a battle over, the game looks at its board from the side) */
-	if (!st->live && screen < SCREEN_CHALLENGE) return;
+	if (!st->live && screen < SCREEN_CHALLENGE) {
+		st->menu = CHU_WINNER;
+		return;
+	}
 	st->game = CHU_BATTLE + (ChuGame) (screen - SCREEN_BATTLE);
 	st->play = st->live && !emu_read8(e, PAUSED);
 	st->row = emu_read16(e, CURSOR_ROW);
 	st->stage = emu_read8(e, STAGE);
 	if (st->game == CHU_PUZZLE) {
 		const uint32_t phase = emu_read32(e, PHASE);
-		st->planning = phase == PHASE_PLAN, st->solved_now = phase == PHASE_SOLVED;
+		st->planning = phase == PHASE_PLAN;
+		if (phase == PHASE_SOLVED) st->menu = CHU_SOLVED;
 		if (phase == PHASE_FAILED) st->failed = (int) (emu_read32(e, PHASE_FRAMES) & 0xFFFF);
+	} else if (st->game == CHU_CHALLENGE) {
+		const uint32_t phase = emu_read32(e, CHALLENGE_PHASE);
+		if (phase == PHASE_CARD) st->menu = CHU_CARD;
+		if (phase == PHASE_SOLVED) st->menu = CHU_CLEARED;
+		if (phase == PHASE_FAILED) st->menu = CHU_FAILED, st->lit = emu_read8(e, FAILED_LIT) & 1;
 	}
+	if (st->live && !st->play) st->menu = CHU_PAUSED, st->lit = emu_read8(e, PAUSED_LIT) & 1;
 	for (uint32_t i = 0; i < 4; ++i) {
 		st->left[i] = emu_read8(e, LEFT + i);
 		st->solved[i] = emu_read32(e, SOLVED + 4 * i);

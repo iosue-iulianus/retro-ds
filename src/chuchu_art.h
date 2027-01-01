@@ -22,6 +22,17 @@ typedef enum {
 	CA_CARD,                      /* a challenge's goal, A to E */
 	CA_CARD_NUMBER = CA_CARD + 5, /* 1 to 5 */
 	CA_PLAYER_BOX = CA_CARD_NUMBER + 5, CA_COMPUTER_BOX, CA_MICE_L, CA_MICE_R,
+	CA_BAND = CA_MICE_R + 1, CA_BAND_R, /* the banner's band, in two */
+	CA_STAGE_WORD, CA_STAGE_CLEARED, CA_CHALLENGE_WORD, CA_CHALLENGE_CLEARED, CA_CHALLENGE_FAILED, CA_EXCELLENT,
+	CA_LETTER,                    /* A to E, as the banner has them */
+	CA_ROCKET = CA_LETTER + 5,    /* an option: not lit, lit */
+	CA_TRY_AGAIN = CA_ROCKET + 2, CA_STAGE_SELECT,
+	CA_TIMES,                     /* the total before, this stage's, the total now */
+	CA_PAUSED_L = CA_TIMES + 3, CA_PAUSED_R, CA_RESUME, CA_QUIT,
+	CA_SAYS,                      /* a speech bubble: not lit, lit */
+	CA_TAIL_R = CA_SAYS + 2,      /* ... its tail, to the right */
+	CA_TAIL_L = CA_TAIL_R + 2,    /* ... to the left */
+	CA_CAT = CA_TAIL_L + 2,
 	CA_COUNT
 } ChuPiece;
 

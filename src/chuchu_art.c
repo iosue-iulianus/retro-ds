@@ -131,7 +131,7 @@ static Pic picture(const Bytes* b, const char* name) {
 
 /* ---- the one picture: pieces beside each other, rows under each other */
 #define ATLAS 1024 /* its width */
-#define ATLAS_H 1536
+#define ATLAS_H 2048
 #define GAP 2 /* (clear between two: one never shows at another's edge) */
 typedef struct {
 	ChuArt* a;
@@ -167,6 +167,26 @@ static void piece(Shelf* s, ChuPiece id, const Bytes* from, const char* name, in
 		if (to) copy(to, &p, x, y, w, h);
 	}
 	free(p.px);
+}
+
+/* ... turned to face the other way */
+static void mirrored(Shelf* s, ChuPiece id, const Bytes* from, const char* name) {
+	Pic p = picture(from, name);
+	uint32_t* to = p.px ? place(s, id, p.w, p.h) : NULL;
+	if (!to) s->ok = false;
+	for (int y = 0; to && y < p.h; ++y) {
+		for (int x = 0; x < p.w; ++x) to[y * ATLAS + x] = p.px[y * p.w + p.w - 1 - x];
+	}
+	free(p.px);
+}
+/* "CLEARED!" of a challenge: its last stroke is in a picture of its own */
+static void joined(Shelf* s, ChuPiece id, const Bytes* from) {
+	Pic a = picture(from, "challengeclear"), b = picture(from, "fukidasi7");
+	enum { X = 332, W = 180, END = 20, H = 64 };
+	uint32_t* to = a.px && b.px && a.w == X + W && a.h == H && b.w >= END && b.h == H ? place(s, id, W + END, H) : NULL;
+	if (to) copy(to, &a, X, 0, W, H), copy(to + W, &b, 0, 0, END, H);
+	else s->ok = false;
+	free(a.px), free(b.px);
 }
 
 /* the arrow, which points up, turned to each way */
@@ -243,6 +263,26 @@ ChuArt* chu_art_load(const char* disc, int language) {
 	b = archive(disc, language, "CHALLENGEPAUSE");
 	for (int i = 0; i < 5; ++i) snprintf(name, sizeof name, "c%c", 'a' + i), piece(&s, CA_CARD + i, &b, name, 4, 4, 386, 195);
 	for (int i = 0; i < 5; ++i) snprintf(name, sizeof name, "odainum%02d", i + 1), piece(&s, CA_CARD_NUMBER + i, &b, name, 0, 0, 0, 0);
+	piece(&s, CA_PAUSED_L, &b, "pauseboard0", 0, 0, 256, 192);
+	piece(&s, CA_PAUSED_R, &b, "pauseboard1", 0, 0, 128, 192);
+	piece(&s, CA_RESUME, &b, "tudukeru", 0, 0, 0, 0);
+	piece(&s, CA_QUIT, &b, "yameru", 0, 0, 0, 0);
+	static const char* const SAYS[] = { "fukidasi11", "fukidasi9" }, *const TAIL[] = { "fukidasi12", "fukidasi10" };
+	for (int i = 0; i < 2; ++i) piece(&s, CA_SAYS + i, &b, SAYS[i], 0, 0, 0, 0), piece(&s, CA_TAIL_R + i, &b, TAIL[i], 0, 0, 0, 0), mirrored(&s, CA_TAIL_L + i, &b, TAIL[i]);
+	piece(&s, CA_CAT, &b, "yellowneko", 0, 0, 0, 0);
+	free(b.p);
+	b = archive(disc, language, "CHALLENGECLEAR");
+	piece(&s, CA_BAND, &b, "titleline0", 0, 0, 512, 98);
+	piece(&s, CA_BAND_R, &b, "titleline1", 0, 0, 128, 98);
+	piece(&s, CA_CHALLENGE_WORD, &b, "challengeclear", 0, 0, 230, 64);
+	joined(&s, CA_CHALLENGE_CLEARED, &b);
+	piece(&s, CA_CHALLENGE_FAILED, &b, "challengemiss", 332, 0, 158, 64);
+	piece(&s, CA_ROCKET, &b, "bluerocket", 0, 0, 182, 38);
+	piece(&s, CA_ROCKET + 1, &b, "yellowrocket", 0, 0, 182, 38);
+	piece(&s, CA_TRY_AGAIN, &b, "rocketmoji24", 6, 0, 102, 26);
+	piece(&s, CA_STAGE_SELECT, &b, "rocketmoji26", 7, 0, 133, 26);
+	static const char* const TIMES[] = { "challengepanel0", "challengepanel2", "challengepanel1" };
+	for (int i = 0; i < 3; ++i) piece(&s, CA_TIMES + i, &b, TIMES[i], 0, 0, i == 2 ? 334 : 438, 46);
 	free(b.p);
 	b = archive(disc, language, "PUZZLE");
 	list_panel(&s, &b);
@@ -274,6 +314,10 @@ ChuArt* chu_art_load(const char* disc, int language) {
 	static const char* const SET[] = { "normal", "hard", "special", "mania", "original" };
 	for (int i = 0; i < 5; ++i) piece(&s, CA_SET + i, &b, SET[i], 0, 0, 144, 28);
 	piece(&s, CA_NEXT, &b, "puzzlesetumei0", 0, 0, 168, 64);
+	piece(&s, CA_STAGE_WORD, &b, "puzzleclear", 46, 0, 136, 64);
+	piece(&s, CA_STAGE_CLEARED, &b, "puzzleclear", 284, 0, 202, 64);
+	piece(&s, CA_EXCELLENT, &b, "excellent", 0, 0, 454, 108);
+	for (int i = 0; i < 5; ++i) snprintf(name, sizeof name, "new%c", 'a' + i), piece(&s, CA_LETTER + i, &b, name, 0, 0, 44, 46);
 	free(b.p);
 	b = archive(disc, language, "PLAYERCLEAR");
 	for (int i = 0; i < 10; ++i) snprintf(name, sizeof name, "winno%d", i), piece(&s, CA_SCORE + i, &b, name, 0, 0, 26, 32);
