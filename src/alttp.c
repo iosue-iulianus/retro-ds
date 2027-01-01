@@ -1573,7 +1573,8 @@ int alttp_update(Alttp* a, const uint8_t* wram, const uint8_t* vram, const uint8
 		capture(a, vram, true), ch |= ALTTP_MAP;
 	}
 	if (goals_update(a)) ch |= ALTTP_GOALS;
-	if (vram) {
+	/* The flute destination map replaces the items' tiles and palette. */
+	if (vram && !(m == 0x0E && r8(a, R_SUBMODULE) == 0x0A)) {
 		uint32_t k = items_key(a, vram);
 		if (k != a->itemsKey) {
 			a->itemsKey = k;

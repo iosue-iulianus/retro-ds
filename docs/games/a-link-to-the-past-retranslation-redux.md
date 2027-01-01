@@ -25,6 +25,8 @@ What RetroDS does with this copy of the game. It's [A Link to the Past](a-link-t
 
 **ALTTPRR-6. This patch only.** Only `CD1C51F4` is this game. Any other ROM of Redux is a game RetroDS has no module for: its logo, or its name, on the second screen (#208), until it has a row of its own, checked as this one was.
 
+**ALTTPRR-7. The flute's destination map.** While the game's flute destination map is open, the items screen keeps its last good picture rather than taking the map's tiles or colours. It updates again when the game leaves that menu.
+
 ## Exceptions
 
 - ALTTPRR-2 against Philosophy's "laid out for touch": Redux's items screen is drawn where the game has it, as one window, not moved apart for touch as ALTTP-10's panes are. *For the owner to decide.*
@@ -67,6 +69,7 @@ Redux's source ([its repository](https://github.com/ShadowOne333/A-Link-to-the-P
 
 - **Host,** with the bsnes core driven frame by frame and RetroDS's code fed the game's memory each frame: the items screen against the game's own `$7E1000` with its screen open, word for word (800 words): the contributor's save (the Dark World, crystals, two bottles), the ring on and off, the cursor moved, a bottle chosen, the pendants with a play time of 66:43, a dungeon's map, compass and big key with and without its treasure, the crystals all had, no Y item at all. The only difference: the play time's colon while it blinks off. Every tap (slots 1, 2, 4, 7, 11, 14, 15, 16, 20, 21, 22, with a bottle chosen and without) against what the game's screen leaves when it closes there: the same bytes. The Sanctuary's dungeon map against the game's own, pixel for pixel at each step of the blink. The USA release unchanged: its items screen, world map and zoom pane, the taps' places and its writes, the same bytes with this change and without.
 - **Device,** the Retroid Pocket Duo: the items over the map, X sliding them away and back, a bottle tapped (the HUD showing it), a dungeon's items and its map, the logo, the panes' frames.
+- **Host,** flute destination map: `alttprr-flute-map` checks the items picture before, during and after the map, then selects the bow. Its `harness-flute-ready` state is made from a fresh game outside Link's house, with the harness setting `$7EF3C5=03`, `$7EF340=02`, `$7EF34C=03`, `$7EF34F=02`, `$7E0202=0D`, `$7E0303=08` and `$7F5021=00`; it contains no player's save.
 
 ## Not covered yet
 
