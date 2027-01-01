@@ -109,6 +109,14 @@
      "what": "CCR-8: only the cursor written",
      "match": "refused|^write (?!CCR-3)"
     }
+   ],
+   "golden_mask": [
+    [
+     0,
+     1080,
+     1920,
+     2160
+    ]
    ]
   },
   {
@@ -151,6 +159,14 @@
      "what": "CCR-8: only the cursor written",
      "match": "refused|^write (?!CCR-3)"
     }
+   ],
+   "golden_mask": [
+    [
+     0,
+     1080,
+     1920,
+     2160
+    ]
    ]
   },
   {
@@ -565,6 +581,14 @@
      "what": "CCR-8: only the cursor written",
      "match": "refused|^write (?!CCR-3)"
     }
+   ],
+   "golden_mask": [
+    [
+     0,
+     1080,
+     1920,
+     2160
+    ]
    ]
   },
   {
@@ -595,6 +619,14 @@
      "what": "CCR-8: only the cursor written",
      "match": "refused|^write (?!CCR-3)"
     }
+   ],
+   "golden_mask": [
+    [
+     0,
+     1080,
+     1920,
+     2160
+    ]
    ]
   },
   {
@@ -624,6 +656,14 @@
      "what": "CCR-8: only the cursor written",
      "match": "refused|^write (?!CCR-3)"
     }
+   ],
+   "golden_mask": [
+    [
+     0,
+     0,
+     1920,
+     1080
+    ]
    ]
   },
   {
@@ -665,6 +705,402 @@
      "what": "CCR-8: only the cursor written",
      "match": "refused|^write (?!CCR-3)"
     }
+   ]
+  },
+  {
+   "id": "ccr-top-puzzle",
+   "rules": [
+    "CCR-9",
+    "CCR-10"
+   ],
+   "state": "puzzle-13",
+   "expect": "Stage 13 of Normal, the top screen. start: the stage, Dream catch!, three arrows left (down, left, up), the 25 stages with a tick on 1 and 13 in orange; no board. failed, fixing: the last try in the list's place, its red circle at the top left hole, all through the next try; one arrow back in the panel once it's tapped away. off: solved, the list is back. solved: a tick on 13 too, and the buttons for the next stage.",
+   "script": [
+    "60 SHOT:start",
+    "70 SWIPE:bottom:0.7048,0.0661,0.7048,0.1971",
+    "90 SWIPE:bottom:0.6229,0.9397,0.6229,0.8086",
+    "110 SWIPE:bottom:0.9505,0.5029,0.8522,0.5029",
+    "140 R",
+    "146 -",
+    "150 UNTIL:8C22D898=06,max=900",
+    "205 SHOT:failed",
+    "290 TAP:bottom:0.9505,0.5029",
+    "320 SHOT:fixing",
+    "321 SWIPE:bottom:0.9505,0.1753,0.8767,0.1753",
+    "350 R",
+    "356 -",
+    "360 UNTIL:8C1AF154=00,max=1500",
+    "430 SHOT:off",
+    "700 SHOT:solved"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the game's own pictures, from the disc",
+     "match": "its pictures read from the disc \\(language 1\\)"
+    },
+    {
+     "type": "uniform",
+     "what": "the list of stages beside the arrows",
+     "color": "#ffffff",
+     "frac": 0.25,
+     "shot": "start",
+     "screen": "top",
+     "rect": [
+      1060,
+      270,
+      1860,
+      660
+     ]
+    },
+    {
+     "type": "uniform",
+     "what": "the list of stages beside the arrows",
+     "color": "#ffffff",
+     "frac": 0.25,
+     "shot": "off",
+     "screen": "top",
+     "rect": [
+      1060,
+      270,
+      1860,
+      660
+     ]
+    },
+    {
+     "type": "uniform",
+     "what": "the list of stages beside the arrows",
+     "color": "#ffffff",
+     "frac": 0.25,
+     "shot": "solved",
+     "screen": "top",
+     "rect": [
+      1060,
+      270,
+      1860,
+      660
+     ]
+    },
+    {
+     "type": "not_uniform",
+     "what": "the last try there instead of the list",
+     "color": "#ffffff",
+     "frac": 0.2,
+     "shot": "failed",
+     "screen": "top",
+     "rect": [
+      1060,
+      270,
+      1860,
+      660
+     ]
+    },
+    {
+     "type": "not_uniform",
+     "what": "the last try there instead of the list",
+     "color": "#ffffff",
+     "frac": 0.2,
+     "shot": "fixing",
+     "screen": "top",
+     "rect": [
+      1060,
+      270,
+      1860,
+      660
+     ]
+    },
+    {
+     "type": "no_log",
+     "what": "CCR-8: only the cursor written",
+     "match": "refused|^write (?!CCR-3)"
+    }
+   ],
+   "golden_mask": [
+    [
+     0,
+     1080,
+     1920,
+     2160
+    ],
+    [
+     1030,
+     200,
+     1900,
+     870
+    ]
+   ]
+  },
+  {
+   "id": "ccr-top-battle",
+   "rules": [
+    "CCR-9",
+    "CCR-11"
+   ],
+   "state": "battle-start",
+   "expect": "4P Battle, the top screen: the clock at 2:58, the meter full, four boxes at 000, Computer on three. (The clock and the meter are the game's own picture, a frame sooner or later: left out of the comparison.)",
+   "script": [
+    "60 SHOT:a"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the game's own pictures, from the disc",
+     "match": "its pictures read from the disc \\(language 1\\)"
+    },
+    {
+     "type": "no_log",
+     "what": "CCR-8: only the cursor written",
+     "match": "refused|^write (?!CCR-3)"
+    }
+   ],
+   "golden_mask": [
+    [
+     0,
+     1080,
+     1920,
+     2160
+    ],
+    [
+     0,
+     0,
+     1460,
+     680
+    ]
+   ]
+  },
+  {
+   "id": "ccr-top-crowns",
+   "rules": [
+    "CCR-9",
+    "CCR-11"
+   ],
+   "state": "battle-start",
+   "expect": "4P Battle, 14 seconds in: the boxes have each player's score, and a crown each by rank, the gold one on the highest. (A battle isn't the same twice: for the eye, not compared.)",
+   "script": [
+    "900 SHOT:b",
+    "901 PEEK:8C1AF500,16"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the game's own pictures, from the disc",
+     "match": "its pictures read from the disc \\(language 1\\)"
+    },
+    {
+     "type": "no_log",
+     "what": "CCR-8: only the cursor written",
+     "match": "refused|^write (?!CCR-3)"
+    }
+   ],
+   "golden_mask": [
+    [
+     0,
+     0,
+     1920,
+     2160
+    ]
+   ]
+  },
+  {
+   "id": "ccr-top-team",
+   "rules": [
+    "CCR-9",
+    "CCR-11"
+   ],
+   "state": "team-paused",
+   "expect": "Team Battle, the top screen: the clock, the meter, the two teams' boxes with their scores, Computer on three of the four names, a crown on each. (A battle isn't the same twice: for the eye, not compared.)",
+   "script": [
+    "30 START",
+    "36 -",
+    "400 SHOT:a"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the game's own pictures, from the disc",
+     "match": "its pictures read from the disc \\(language 1\\)"
+    }
+   ],
+   "golden_mask": [
+    [
+     0,
+     0,
+     1920,
+     2160
+    ]
+   ]
+  },
+  {
+   "id": "ccr-top-challenge",
+   "rules": [
+    "CCR-9",
+    "CCR-12"
+   ],
+   "state": "challenge-d1-100-mice",
+   "expect": "Stage Challenge D1: the clock, the meter, the goal's card with D 1, and the box that counts mice.",
+   "script": [
+    "200 SHOT:a"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the game's own pictures, from the disc",
+     "match": "its pictures read from the disc \\(language 1\\)"
+    }
+   ],
+   "golden_mask": [
+    [
+     0,
+     1080,
+     1920,
+     2160
+    ],
+    [
+     0,
+     0,
+     800,
+     680
+    ]
+   ]
+  },
+  {
+   "id": "ccr-challenge-over",
+   "rules": [
+    "CCR-9"
+   ],
+   "state": "challenge-d1-100-mice",
+   "expect": "Stage Challenge D1 when the time is up: the whole game is back on the top screen, with FAILED! and its menu, not the goal's card.",
+   "script": [
+    "210 UNTIL:8C1AF154=00,max=2500",
+    "300 SHOT:over"
+   ],
+   "checks": [
+    {
+     "type": "not_uniform",
+     "what": "the game's picture, not the card",
+     "color": "#ffffff",
+     "frac": 0.4,
+     "shot": "over",
+     "screen": "top",
+     "rect": [
+      820,
+      110,
+      1640,
+      620
+     ]
+    }
+   ],
+   "golden_mask": [
+    [
+     0,
+     0,
+     1920,
+     2160
+    ]
+   ]
+  },
+  {
+   "id": "ccr-top-soccer",
+   "rules": [
+    "CCR-12"
+   ],
+   "state": "challenge-e1-cat-soccer",
+   "expect": "Stage Challenge E1, Cat soccer: the goal's card, the clock, and both sides' scores, 013 to 011, not 000.",
+   "script": [
+    "200 SHOT:a",
+    "201 PEEK:8C1AF530,8"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the scores the game has",
+     "match": "peek 8C1AF530: 0D 00 00 00 0B 00 00 00"
+    }
+   ],
+   "golden_mask": [
+    [
+     0,
+     1080,
+     1920,
+     2160
+    ],
+    [
+     0,
+     0,
+     800,
+     680
+    ],
+    [
+     0,
+     700,
+     1920,
+     1080
+    ]
+   ]
+  },
+  {
+   "id": "ccr-try-forgotten",
+   "rules": [
+    "CCR-10"
+   ],
+   "state": "puzzle-13-by-retrods",
+   "expect": "Stage 13: a run fails and its try stays up (kept). A state is loaded: the list is back in its place (loaded).",
+   "script": [
+    "60 R",
+    "66 -",
+    "70 UNTIL:8C22D898=06,max=900",
+    "260 SHOT:kept",
+    "270 LOAD:puzzle-13-by-retrods",
+    "330 SHOT:loaded"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the game's own pictures, from the disc",
+     "match": "its pictures read from the disc \\(language 1\\)"
+    },
+    {
+     "type": "not_uniform",
+     "what": "the last try there instead of the list",
+     "color": "#ffffff",
+     "frac": 0.2,
+     "shot": "kept",
+     "screen": "top",
+     "rect": [
+      1060,
+      270,
+      1860,
+      660
+     ]
+    },
+    {
+     "type": "uniform",
+     "what": "the list of stages beside the arrows",
+     "color": "#ffffff",
+     "frac": 0.25,
+     "shot": "loaded",
+     "screen": "top",
+     "rect": [
+      1060,
+      270,
+      1860,
+      660
+     ]
+    }
+   ],
+   "golden_mask": [
+    [
+     0,
+     1080,
+     1920,
+     2160
+    ],
+    [
+     1030,
+     200,
+     1900,
+     870
+    ]
    ]
   },
   {
