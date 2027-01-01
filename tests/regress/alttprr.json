@@ -185,6 +185,83 @@
    ]
   },
   {
+   "id": "alttprr-flute-map",
+   "rules": [
+    "ALTTPRR-7"
+   ],
+   "golden": [],
+   "expect": "After Link plays the flute outdoors, the game screen shows the destination map. The second screen keeps the items window as it was, with its own tiles and colours, throughout the selection; once Link lands, it responds to a tap on the bow.",
+   "state": "harness-flute-ready",
+   "script": [
+    "60 SHOT:before",
+    "61 Y",
+    "65 -",
+    "400 PEEK:7E0010,2",
+    "401 SHOT:selection",
+    "402 A",
+    "406 -",
+    "850 SHOT:landed",
+    "851 TAP:top:0.255,0.32",
+    "885 PEEK:7E0202,1",
+    "886 SHOT:bow"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the game's flute destination map is open",
+     "match": "script: peek 7E0010: 0E 0A"
+    },
+    {
+     "type": "same",
+     "what": "the items window keeps its tiles and colours while the destination map is open",
+     "a": {
+      "shot": "before",
+      "screen": "top",
+      "rect": [400, 130, 1510, 880]
+     },
+     "b": {
+      "shot": "selection",
+      "screen": "top",
+      "rect": [400, 130, 1510, 880]
+     }
+    },
+    {
+     "type": "same",
+     "what": "the items window is normal after landing",
+     "a": {
+      "shot": "before",
+      "screen": "top",
+      "rect": [400, 130, 1510, 880]
+     },
+     "b": {
+      "shot": "landed",
+      "screen": "top",
+      "rect": [400, 130, 1510, 880]
+     }
+    },
+    {
+     "type": "log",
+     "what": "the bow can be selected after landing",
+     "match": "script: peek 7E0202: 01"
+    },
+    {
+     "type": "differs",
+     "what": "the items window updates after landing",
+     "a": {
+      "shot": "landed",
+      "screen": "top",
+      "rect": [400, 130, 1510, 880]
+     },
+     "b": {
+      "shot": "bow",
+      "screen": "top",
+      "rect": [400, 130, 1510, 880]
+     },
+     "frac": 0.0001
+    }
+   ]
+  },
+  {
    "id": "alttprr-check-writes",
    "rules": [
     "ALTTPRR-2"
