@@ -163,7 +163,7 @@ static void keep_up(void) {
 			keep(&lastTry, chu_board(wide(), &tile));
 		}
 	}
-	if (!st.game) kept_drop(&field), kept_drop(&meter);
+	if (!st.game || st.menu == CHU_CARD) kept_drop(&field), kept_drop(&meter); /* (another game begins) */
 	if (st.game && !st.menu && frameCount % 12 == 0) {
 		ChuRect tile;
 		keep(&field, chu_board(wide(), &tile));

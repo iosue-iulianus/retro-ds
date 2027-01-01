@@ -1310,6 +1310,49 @@
    ]
   },
   {
+   "id": "ccr-meter-again",
+   "rules": [
+    "CCR-12",
+    "CCR-13"
+   ],
+   "expect": "Challenge D1 played until the time is up, then Try again: on its card the meter is lit again, all nine rockets, not dark from the try before.",
+   "state": "challenge-d1-100-mice",
+   "script": [
+    "60 UNTIL:8C22D804=06,max=2500",
+    "130 TAP:bottom:0.5,0.58",
+    "260 SHOT:card"
+   ],
+   "checks": [
+    {
+     "type": "uniform",
+     "what": "the lit rockets of the meter",
+     "color": "#33feff",
+     "frac": 0.012,
+     "shot": "card",
+     "screen": "top",
+     "rect": [
+      630,
+      96,
+      764,
+      300
+     ]
+    },
+    {
+     "type": "no_log",
+     "what": "CCR-8: only the cursor written",
+     "match": "refused|^write (?!CCR-3)"
+    }
+   ],
+   "golden_mask": [
+    [
+     0,
+     0,
+     1920,
+     2160
+    ]
+   ]
+  },
+  {
    "id": "ccr-menu-winner",
    "rules": [
     "CCR-13"
