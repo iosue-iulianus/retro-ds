@@ -260,8 +260,7 @@ static void puzzle_page(const Page* p) {
 	}
 	/* the arrows left, by their way, as the game lists them */
 	const float k = 0.885f, top = 178;
-	put(p, CA_PANEL_L, left, top, k);
-	put(p, CA_PANEL_R, left + 256 * k, top, k);
+	put(p, CA_PANEL, left, top, k);
 	float x = left + 9 * k;
 	for (int way = 0; way < 4; ++way) {
 		for (int i = 0; i < st.left[way] && i < 13; ++i, x += 34 * k) put(p, CA_ARROW + way, x, top + 31 * k, k * 33 / 64);
@@ -338,8 +337,7 @@ static void challenge_page(const Page* p) {
 		const float x = 168;
 		ui_fill(p->s, on_page(p, x + 9 * k, by + 28 * k, 102 * k, 44 * k), black);
 		put_score(p, st.score[0], x + 16 * k, by + 34 * k, k);
-		put(p, CA_MICE_L, x, by, k);
-		put(p, CA_MICE_R, x + 256 * k, by, k);
+		put(p, CA_MICE, x, by, k);
 	} else if (soccer) {
 		const float x = 50;
 		put(p, CA_PLAYER_BOX, x, by, k);
@@ -516,9 +514,7 @@ static ChuRect option_at(int i) {
 }
 /* the banner: its band from edge to edge, the words and the stage on it in the middle */
 static void banner(const Page* p, float y, float k, int before, int after, int first, int second) {
-	const float across = 640 * k, x0 = (MENU_W - across) / 2;
-	put(p, CA_BAND, x0, y, k);
-	put(p, CA_BAND_R, x0 + 512 * k, y, k);
+	put(p, CA_BAND, (MENU_W - art->at[CA_BAND].w * k) / 2, y, k);
 	const float w = k * 0.95f, all = (art->at[before].w + 88 + art->at[after].w) * w;
 	float x = (MENU_W - all) / 2;
 	put(p, before, x, y + 19 * k, w);
@@ -532,8 +528,7 @@ static void menu_page(const Page* p) {
 	if (st.menu == CHU_PAUSED) {
 		const float k = PAUSED_K, x = PAUSED_X, y = PAUSED_Y;
 		const int go = st.lit == 0, quit = st.lit == 1;
-		put(p, CA_PAUSED_L, x, y, k);
-		put(p, CA_PAUSED_R, x + 256 * k, y, k);
+		put(p, CA_PAUSED, x, y, k);
 		put(p, CA_SAYS + go, x, y + 55 * k, k);
 		put(p, CA_TAIL_R + go, x + 124 * k, y + 55 * k, k);
 		put(p, CA_SAYS + quit, x + 247 * k, y + 55 * k, k);

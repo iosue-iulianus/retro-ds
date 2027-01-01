@@ -179,12 +179,13 @@ static void mirrored(Shelf* s, ChuPiece id, const Bytes* from, const char* name)
 	}
 	free(p.px);
 }
-/* "CLEARED!" of a challenge: its last stroke is in a picture of its own */
-static void joined(Shelf* s, ChuPiece id, const Bytes* from) {
-	Pic a = picture(from, "challengeclear"), b = picture(from, "fukidasi7");
-	enum { X = 332, W = 180, END = 20, H = 64 };
-	uint32_t* to = a.px && b.px && a.w == X + W && a.h == H && b.w >= END && b.h == H ? place(s, id, W + END, H) : NULL;
-	if (to) copy(to, &a, X, 0, W, H), copy(to + W, &b, 0, 0, END, H);
+/* a picture the disc has in two, made one again: drawn as two, a line showed where they meet */
+typedef struct { const char* name; int x, y, w, h; } Part;
+static void joined(Shelf* s, ChuPiece id, const Bytes* from, Part left, Part right) {
+	Pic a = picture(from, left.name), b = picture(from, right.name);
+	const bool there = a.px && b.px && left.x + left.w <= a.w && left.y + left.h <= a.h && right.x + right.w <= b.w && right.y + right.h <= b.h;
+	uint32_t* to = there ? place(s, id, left.w + right.w, left.h > right.h ? left.h : right.h) : NULL;
+	if (to) copy(to, &a, left.x, left.y, left.w, left.h), copy(to + left.w, &b, right.x, right.y, right.w, right.h);
 	else s->ok = false;
 	free(a.px), free(b.px);
 }
@@ -263,8 +264,7 @@ ChuArt* chu_art_load(const char* disc, int language) {
 	b = archive(disc, language, "CHALLENGEPAUSE");
 	for (int i = 0; i < 5; ++i) snprintf(name, sizeof name, "c%c", 'a' + i), piece(&s, CA_CARD + i, &b, name, 4, 4, 386, 195);
 	for (int i = 0; i < 5; ++i) snprintf(name, sizeof name, "odainum%02d", i + 1), piece(&s, CA_CARD_NUMBER + i, &b, name, 0, 0, 0, 0);
-	piece(&s, CA_PAUSED_L, &b, "pauseboard0", 0, 0, 256, 192);
-	piece(&s, CA_PAUSED_R, &b, "pauseboard1", 0, 0, 128, 192);
+	joined(&s, CA_PAUSED, &b, (Part) { "pauseboard0", 0, 0, 256, 192 }, (Part) { "pauseboard1", 0, 0, 128, 192 });
 	piece(&s, CA_RESUME, &b, "tudukeru", 0, 0, 0, 0);
 	piece(&s, CA_QUIT, &b, "yameru", 0, 0, 0, 0);
 	static const char* const SAYS[] = { "fukidasi11", "fukidasi9" }, *const TAIL[] = { "fukidasi12", "fukidasi10" };
@@ -272,10 +272,9 @@ ChuArt* chu_art_load(const char* disc, int language) {
 	piece(&s, CA_CAT, &b, "yellowneko", 0, 0, 0, 0);
 	free(b.p);
 	b = archive(disc, language, "CHALLENGECLEAR");
-	piece(&s, CA_BAND, &b, "titleline0", 0, 0, 512, 98);
-	piece(&s, CA_BAND_R, &b, "titleline1", 0, 0, 128, 98);
+	joined(&s, CA_BAND, &b, (Part) { "titleline0", 0, 0, 512, 98 }, (Part) { "titleline1", 0, 0, 128, 98 });
 	piece(&s, CA_CHALLENGE_WORD, &b, "challengeclear", 0, 0, 230, 64);
-	joined(&s, CA_CHALLENGE_CLEARED, &b);
+	joined(&s, CA_CHALLENGE_CLEARED, &b, (Part) { "challengeclear", 332, 0, 180, 64 }, (Part) { "fukidasi7", 0, 0, 20, 64 });
 	piece(&s, CA_CHALLENGE_FAILED, &b, "challengemiss", 332, 0, 158, 64);
 	piece(&s, CA_ROCKET, &b, "bluerocket", 0, 0, 182, 38);
 	piece(&s, CA_ROCKET + 1, &b, "yellowrocket", 0, 0, 182, 38);
@@ -299,13 +298,11 @@ ChuArt* chu_art_load(const char* disc, int language) {
 	b = archive(disc, language, "CHALLENGEMENU");
 	piece(&s, CA_PLAYER_BOX, &b, "scef", 0, 4, 232, 72);
 	piece(&s, CA_COMPUTER_BOX, &b, "scef", 0, 100, 232, 73);
-	piece(&s, CA_MICE_L, &b, "scd", 0, 0, 256, 78);
-	piece(&s, CA_MICE_R, &b, "scd", 0, 96, 64, 78);
+	joined(&s, CA_MICE, &b, (Part) { "scd", 0, 0, 256, 78 }, (Part) { "scd", 0, 96, 64, 78 });
 	free(b.p);
 	b = archive(disc, language, "PUZZLEMENU");
 	piece(&s, CA_STAGE, &b, "stage", 0, 0, 126, 48);
-	piece(&s, CA_PANEL_L, &b, "pzright", 0, 0, 256, 74);
-	piece(&s, CA_PANEL_R, &b, "pzright", 0, 96, 208, 74);
+	joined(&s, CA_PANEL, &b, (Part) { "pzright", 0, 0, 256, 74 }, (Part) { "pzright", 0, 96, 208, 74 });
 	piece(&s, CA_DASH, &b, "pzleft01", 14, 6, 111, 106);
 	piece(&s, CA_CANCEL, &b, "pzleft02", 14, 0, 111, 64);
 	free(b.p);

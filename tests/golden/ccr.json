@@ -21,28 +21,28 @@
   "play": "fb74b74dd19551cd689780d31ee1559480c56cfb73f26059d3247fea77792be6"
  },
  "ccr-menu-cleared": {
-  "cleared": "82dd41cc7f340a1c9af44415a22cdfb342b11b913e536bfbbf9e32d4da67f3ce"
+  "cleared": "792ab5144496baf29344c5a41dcaf8a032f1b25bbc9e39bbe4fb1f901d81823d"
  },
  "ccr-menu-excellent": {
-  "a": "91cbc77fd56fdbed948df79cd0000ebe490df7ef57a3ae3b23c11863f2b88897"
+  "a": "610aa9ebfed851c76fc0f7e4034b7b0e7333b7ff623cbbcf53b9a8269351cd60"
  },
  "ccr-menu-failed": {
-  "failed": "ca6fb8e3d452b6c33bd5feedf0e4511866d760cc818728ba73ee7f975f4a07c1"
+  "failed": "a4dabf73d4ed40c00c2e440f55726ab5be84f91c9233bff24a8c8ee154244d61"
  },
  "ccr-menu-late-slide": {
   "look": "485610f0db9e49903fdafd2df2b0519f1807dc1b7febfce2440d56cedf5ad9e3"
  },
  "ccr-menu-paused": {
   "on": "6e3d9e4947d1c247ecc1e4649793b2d4ca5c05a26cc8ac29a1471624ef3399a3",
-  "paused": "70d2ec539c7f53f9cd23afff0c193d9444fd998761e996788e91dc51d9ac2f9a",
-  "quit": "b10dba2bb6be4f76379d36a02e0d4564b3e953d6303a25d6f5a322a21ab93d91"
+  "paused": "4b57e043d1595f8674b07719521d5a16aaf5577b5d58db697e594a994f663498",
+  "quit": "da588cfb2bc035f9569055e3c5ec1bfa4474ac7376f8d713a84194a3bf8b5abe"
  },
  "ccr-menu-quit": {
   "left": "d448d1f2a93d7a10c4e39e77c6bd253c6fd48a8e215e179b740a053d83f56f33"
  },
  "ccr-menu-solved": {
-  "next": "05101aa69b364745aaf4d20c90ddf3e9ebbd35839b78f6745d0b8c0626d6a822",
-  "solved": "294d30a27bbd18aa6b337c788579eb9ac8c86ad6af2964114f0b760b228c301c"
+  "next": "774f27b21da985887c1ff7584202cf51b7abf2e373747b94470b7a4c8bf18acc",
+  "solved": "f84d4f7c2122c77c541de86fab993ea322859e12c1b051c67a098d206ed7f3e8"
  },
  "ccr-menu-winner": {
   "winner": "e0ceaadc77e97d7898c1a946c7be436f3f2bb400aa2ec6510377f9dc46aab51d"
@@ -77,23 +77,23 @@
   "laid": "59ff0d23e5c9816d5110eb2aedef50d1d1a80eafac9d6c181715a47b8dc70406"
  },
  "ccr-thor": {
-  "laid": "ec5b2f0b0735fc860f79b3e70044089def790d12d3fa7c7dc83af5c28e0dc5d9"
+  "laid": "2737a68c69504b1b3b4f8e7cf0545c67a3ce98e46f88936e35df554215b31f81"
  },
  "ccr-top-battle": {
   "a": "2445262ec0e32c13478db8470822555aef966c3d1218b383db324e240fc84b3c"
  },
  "ccr-top-challenge": {
-  "a": "d6ff1e3d268afb42b8164cc1a730968311516cf22fd97eff02961987edd49f16"
+  "a": "93ca7bc1663ae850c36a67c7971d68467313b079cb6a22dcc7c277506805ba6c"
  },
  "ccr-top-crowns": {
   "b": "263b9eb19ca8bc47097824640ed65ca87e2a759adef63077e95dfeb2cfbd9962"
  },
  "ccr-top-puzzle": {
-  "failed": "5814a6996763cd9f9c34e1d257de4caf732cd961c74f3dc62de9b57004d5ccc9",
-  "fixing": "535616c0421a731afe1044e7d0b7c1063e74ac839ba9225379fbbe800abec0e1",
-  "off": "b51521c4463c9ad097e64621e07577573deee0915124621eeec34fef4d4d4fd4",
-  "solved": "1a481ab36f8c1b980cd3b3a9a6a85c9d27ae1488a565b5ab73808129ff2acae5",
-  "start": "a36d49957e0d3e77a04778dc09e7c559ab771a651e03c14d84689da3376c479c"
+  "failed": "aeb963f1d3ed6cb962c899e1a5c4a1f26014658ba21ad0f44b3d99e858f2008e",
+  "fixing": "2bf851f4e1229631f23849ff5d1d59620775e33ddc571d0fe532534cefd8a47e",
+  "off": "b8bac365a937315aeb193cf2c5e9d1cebd805327d3ebbe29aacc1e8dce1740f7",
+  "solved": "b7309144e5eb8e489ee807a5798ba0b64f9e0a663ed03f469edd30215123e09a",
+  "start": "eadfc88605dfa60aef8728d4d3363f65b443569d88d1a71f999d5f009c7c8116"
  },
  "ccr-top-soccer": {
   "a": "752d5c82cd9bd99bdf96f46347d43c71670dd0c2839cd8eb827f524e2f53b956"

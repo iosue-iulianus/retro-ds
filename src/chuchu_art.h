@@ -9,7 +9,7 @@ typedef enum {
 	CA_SKY,                       /* the stars behind everything */
 	CA_STAGE, CA_DIGIT,           /* "stage"; 0 to 9 */
 	CA_SET = CA_DIGIT + 10,       /* Normal, Hard, Special, Mania, Original */
-	CA_PANEL_L = CA_SET + 5, CA_PANEL_R, /* Available panels, in two halves */
+	CA_PANEL = CA_SET + 5,        /* Available panels */
 	CA_ARROW,                     /* player 1's, by its way (CHU_DOWN ...) */
 	CA_DASH = CA_ARROW + 4, CA_CANCEL,
 	CA_NEXT,                      /* the buttons once a puzzle is solved */
@@ -21,14 +21,14 @@ typedef enum {
 	CA_COMPUTER = CA_CROWN + 4,   /* a computer player's name */
 	CA_CARD,                      /* a challenge's goal, A to E */
 	CA_CARD_NUMBER = CA_CARD + 5, /* 1 to 5 */
-	CA_PLAYER_BOX = CA_CARD_NUMBER + 5, CA_COMPUTER_BOX, CA_MICE_L, CA_MICE_R,
-	CA_BAND = CA_MICE_R + 1, CA_BAND_R, /* the banner's band, in two */
+	CA_PLAYER_BOX = CA_CARD_NUMBER + 5, CA_COMPUTER_BOX, CA_MICE,
+	CA_BAND,                      /* the banner's band */
 	CA_STAGE_WORD, CA_STAGE_CLEARED, CA_CHALLENGE_WORD, CA_CHALLENGE_CLEARED, CA_CHALLENGE_FAILED, CA_EXCELLENT,
 	CA_LETTER,                    /* A to E, as the banner has them */
 	CA_ROCKET = CA_LETTER + 5,    /* an option: not lit, lit */
 	CA_TRY_AGAIN = CA_ROCKET + 2, CA_STAGE_SELECT,
 	CA_TIMES,                     /* the total before, this stage's, the total now */
-	CA_PAUSED_L = CA_TIMES + 3, CA_PAUSED_R, CA_RESUME, CA_QUIT,
+	CA_PAUSED = CA_TIMES + 3, CA_RESUME, CA_QUIT,
 	CA_SAYS,                      /* a speech bubble: not lit, lit */
 	CA_TAIL_R = CA_SAYS + 2,      /* ... its tail, to the right */
 	CA_TAIL_L = CA_TAIL_R + 2,    /* ... to the left */
