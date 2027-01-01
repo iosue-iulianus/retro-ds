@@ -1,5 +1,5 @@
-/* ChuChu Rocket! (Dreamcast, USA): what the second screen reads of the game,
- * and the one thing written to it, where player 1's cursor is
+/* ChuChu Rocket! (Dreamcast, USA): what RetroDS reads of the game, and the one
+ * thing written to it, where player 1's cursor is
  * (docs/games/chuchu-rocket.md). Addresses: tools/labels/MK-51049.txt. */
 #ifndef RETRODS_CHUCHU_H
 #define RETRODS_CHUCHU_H
@@ -9,11 +9,32 @@
 #define CHU_COLS 12
 #define CHU_ROWS 9
 #define CHU_WRITES 8
+#define CHU_SET 25         /* puzzles in a set (Normal, Hard, Special, Mania), challenges in all */
+#define CHU_SETS 4
+#define CHU_PLAYERS 4
+#define CHU_LANGUAGES 5
+
+typedef enum { CHU_NONE, CHU_BATTLE, CHU_TEAM, CHU_CHALLENGE, CHU_PUZZLE } ChuGame;
+enum { CHU_DOWN, CHU_LEFT, CHU_UP, CHU_RIGHT }; /* an arrow's way */
 
 typedef struct {
-	bool board;   /* the board is up, where chu_board says (CCR-1) */
+	bool ours;    /* this disc's program is running: the rest can be read */
+	int language; /* 0 Japanese, 1 English, 2 German, 3 French, 4 Spanish */
+	ChuGame game; /* whose board is up, where chu_board says (CCR-1); NONE: none is */
 	bool play;    /* ... and in play: not paused, not over */
-	bool puzzle;  /* the kind where an arrow is taken back (CCR-5) */
+	bool live;    /* ... in play or paused */
+	int row;      /* the cursor's */
+	int stage;    /* a puzzle's: its set times CHU_SET, and its place there (the player's own from 100 on); a challenge's */
+	/* a puzzle's */
+	bool planning; /* arrows can be laid */
+	bool solved_now; /* "CLEARED!" is up */
+	int failed;   /* frames since a run failed, while the game circles where; else 0 */
+	uint8_t left[4];            /* arrows still to lay, by their way */
+	uint32_t solved[CHU_SETS];  /* a bit a puzzle */
+	/* the others' */
+	int score[CHU_PLAYERS], rank[CHU_PLAYERS]; /* rank: 0 the first */
+	int team[2], teamRank[2];
+	int goals[2]; /* Cat soccer's */
 } ChuState;
 
 /* a part of the game's picture, in its own lines (480 of them) */

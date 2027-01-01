@@ -6,11 +6,24 @@
 
 #define MARK_AT 0x8C014E60u /* the program's own code there: this disc's is the one running */
 #define MARK 0x43086343u
+#define LANGUAGE 0x8C0CFD58u
 #define CURSOR_X 0x8C186CFCu
 #define CURSOR_Y 0x8C186D04u
+#define CURSOR_ROW 0x8C186CF8u
+#define LEFT 0x8C1862A4u
+#define PHASE_FRAMES 0x8C22D894u
+#define PHASE 0x8C22D898u
+enum { PHASE_PLAN = 2, PHASE_SOLVED = 5, PHASE_FAILED = 6 };
+#define SOLVED 0x8C22D8A4u
 #define SCREEN 0x8C1AF100u
 #define LIVE 0x8C1AF154u
 #define PAUSED 0x8C1AF155u
+#define STAGE 0x8C1AE8BCu
+#define SCORE 0x8C1AF500u
+#define RANK 0x8C1AF510u
+#define TEAM 0x8C1AF520u
+#define TEAM_RANK 0x8C1AF528u
+#define GOALS 0x8C1AF530u
 #define TILES 0x8C1AE6FCu
 #define TILE_KIND 1
 #define KIND_ARROW 0x08
@@ -20,13 +33,30 @@ enum { SCREEN_BATTLE = 12, SCREEN_TEAM, SCREEN_CHALLENGE, SCREEN_PUZZLE };
 void chu_read(Emu* e, ChuState* st) {
 	memset(st, 0, sizeof *st);
 	if (emu_read32(e, MARK_AT) != MARK) return;
+	st->ours = true;
+	const uint32_t language = emu_read32(e, LANGUAGE);
+	st->language = language < CHU_LANGUAGES ? (int) language : 1;
 	const uint32_t screen = emu_read32(e, SCREEN);
 	if (screen < SCREEN_BATTLE || screen > SCREEN_PUZZLE) return;
-	const bool live = emu_read8(e, LIVE) == 1;
+	st->live = emu_read8(e, LIVE) == 1;
 	/* (a battle over, the game looks at its board from the side) */
-	st->board = live || screen >= SCREEN_CHALLENGE;
-	st->play = live && !emu_read8(e, PAUSED);
-	st->puzzle = screen == SCREEN_PUZZLE;
+	if (!st->live && screen < SCREEN_CHALLENGE) return;
+	st->game = CHU_BATTLE + (ChuGame) (screen - SCREEN_BATTLE);
+	st->play = st->live && !emu_read8(e, PAUSED);
+	st->row = emu_read16(e, CURSOR_ROW);
+	st->stage = emu_read8(e, STAGE);
+	if (st->game == CHU_PUZZLE) {
+		const uint32_t phase = emu_read32(e, PHASE);
+		st->planning = phase == PHASE_PLAN, st->solved_now = phase == PHASE_SOLVED;
+		if (phase == PHASE_FAILED) st->failed = (int) (emu_read32(e, PHASE_FRAMES) & 0xFFFF);
+	}
+	for (uint32_t i = 0; i < 4; ++i) {
+		st->left[i] = emu_read8(e, LEFT + i);
+		st->solved[i] = emu_read32(e, SOLVED + 4 * i);
+		st->score[i] = (int) emu_read32(e, SCORE + 4 * i);
+		st->rank[i] = (int) emu_read32(e, RANK + 4 * i);
+	}
+	for (uint32_t i = 0; i < 2; ++i) st->team[i] = (int) emu_read32(e, TEAM + 4 * i), st->teamRank[i] = (int) emu_read32(e, TEAM_RANK + 4 * i), st->goals[i] = (int) emu_read32(e, GOALS + 4 * i);
 }
 
 bool chu_arrow(Emu* e, int col, int row) {

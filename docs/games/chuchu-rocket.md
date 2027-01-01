@@ -5,20 +5,20 @@
 | Releases | Dreamcast, USA, V1.007 (`MK-51049`). Europe's and Japan's are other programs: they keep the VMU alone, as every Dreamcast game (`docs/games/dreamcast.md`) |
 | Known by | The product number, then the program itself (a word of its code, `src/chuchu.c`) |
 | Module | `chuchuModule`, the row at the end of `src/game_chuchu.c`. What it doesn't have is `dcModule`'s: the core's options, the picture, which screen the game is on |
-| Code | `src/chuchu.c` (the game's memory read, its cursor placed), `src/game_chuchu.c` (a play session: the board, a finger turned into the game's own moves) |
+| Code | `src/chuchu.c` (the game's memory read, its cursor placed), `src/chuchu_art.c` (its pictures, from the disc), `src/game_chuchu.c` (a play session: the two screens, a finger turned into the game's own moves) |
 | Tests | `scripts/check-games.sh ccr` (`tests/regress/ccr.json`, each case naming the rules it checks; the states in `test-data/dreamcast/chuchu-rocket/`) |
 | Addresses | `tools/labels/MK-51049.txt` |
-| Status | Rules from the owner's picks of Dec 31, 2026 (#328). Run on the Duo by script on Jan 1, 2027 (60 frames a second in a full battle); not yet played there by hand |
+| Status | Rules from the owner's picks of Dec 31, 2026 (#328). and Jan 1, 2027. Touch played by the owner on the Duo, Jan 1, 2027; the top screen on the PC only so far |
 
 What RetroDS does with this game. Each rule is a promise; change the rule here first, then the code, then the tests. Rule numbers are never reused: a dropped rule stays, marked *retired*. A Dreamcast game's own rules (DC-1 to DC-21: discs, cards, states) hold here too, but for DC-2 and DC-3 while a board is up.
 
-*The owner's decisions, Dec 31, 2026, from moving mockups (`ui-mockups/crazy-taxi-chuchu-236/`, beside the repository): the whole game on the top screen, the board alone on the bottom one, filling it; a finger put on a tile and slid the way the mice should go.*
+*The owner's decisions, Dec 31, 2026, from moving mockups (`ui-mockups/crazy-taxi-chuchu-236/`, beside the repository): the whole game on the top screen, the board alone on the bottom one, filling it; a finger put on a tile and slid the way the mice should go. Jan 1, 2027, after playing it on the Duo: "it's great and the touches work", but both screens showing the board was "a bit off". From mockups (`ui-mockups/chuchu-top-328/`): the board leaves the top screen, which has the rest of the game large, a puzzle's last failed try, a battle's scoreboard, a challenge's goal (1C, 2A, 3A: "Perfect"). Puzzle matters most: a handheld has one player.*
 
 ## Rules
 
 **CCR-1. While the game shows a board to play, it's on the second screen:** in 4P Battle and Team Battle from their start until the time is up, in Stage Challenge and Puzzle until they're left (what the game writes over it too: a stage's name, CLEARED!, FAILED!), paused or not. Everywhere else (the title, the menus, a battle's winner, Puzzle Edit, the game playing by itself), the VMU, as for every Dreamcast game.
 
-**CCR-2. The board is the game's own picture,** the same frame as on the game's screen, only the 12 x 9 tiles and their fence, as large as fits. Nothing is drawn over it. The game's screen stays whole: the time, the scores, the arrows left.
+**CCR-2. The board is the game's own picture,** the same frame as on the game's screen, only the 12 x 9 tiles and their fence, as large as fits. Nothing is drawn over it.
 
 **CCR-3. A finger put on a tile brings the game's own cursor there** (player 1's), at once.
 
@@ -32,16 +32,31 @@ What RetroDS does with this game. Each rule is a promise; change the rule here f
 
 **CCR-8. What's written to the game: where player 1's cursor is,** and nothing else: `8C186CFC` (across) and `8C186D04` (down), four bytes each, for a touch, while a board is in play and not paused. The arrow itself is the game's own button, pressed.
 
+**CCR-9. The board is on one screen only.** While it's on the second screen, the game's screen has the rest of what the game shows, large, on the game's own star sky from edge to edge (CCR-10 to CCR-12). Everything there is the game's own art from the player's disc, in the game's language, with its numbers live; the clock, the meter and a puzzle's name are the game's picture itself. Anywhere the board isn't on the second screen, and once a challenge is over (its result and its menu lie over the whole picture), the game's screen is the game as it is. The last challenge (End) keeps the whole game there too: it hasn't been seen.
+
+**CCR-10. In a puzzle:** the stage, its set and its name, the arrows still to lay, and the buttons for Start Dash and Cancel (once it's solved, the ones to go on). Beside them **the last try**: the moment the last run failed, with the game's own red circle round where, until the stage is solved or left. While there's none, the set's 25 stages as on the game's Stage Select, a tick on each one solved, this one in orange (a puzzle of the player's own has no such list).
+
+**CCR-11. In a battle, a scoreboard:** the clock, the rocket meter, each player's or team's score in its own box, COMPUTER on the ones the computer plays, and the crowns for who leads once anyone has scored.
+
+**CCR-12. In a challenge, its goal:** the card the game shows before it starts, all the while it's played, with the clock and the meter; in 100 mice the mice so far, in Cat soccer both sides' score.
+
 ## Exceptions
 
 - **CCR-3 to CCR-5 (Philosophy 5, "play with the buttons"): this game is played by touch.** The owner's word, Dec 31, 2026: its one move is pointing at a tile and a way, which a finger does directly. The buttons all still work.
 - **CCR-8 (`docs/DECISIONS.md`, press rather than write): the cursor's place.** Steering it there with the stick takes up to a second or more, which is the game.
+
+- **CCR-9 (the game's screen is the game): the board leaves it.** The second screen has taken it over; the owner's pick, Jan 1, 2027.
+- **CCR-10 (Philosophy 3): the last try stays up.** The picture and the circle are the game's, which wipes them after two seconds. It makes a puzzle a little easier. The owner's pick, Jan 1, 2027.
+- **CCR-10 to CCR-12 (Philosophy 3): the arrangement.** The game's pieces, larger than it has them and in other places.
 
 ## What the game does, as found
 
 - **It looks at the pad every other frame.** A place and a button there for one frame can be missed, or lay the arrow on the tile before. Three frames with both, two without: 41 to 56 slides of 60, one every 7 to 14 frames, laid their arrow on their tile, and the rest had a rocket, a hole, another's arrow or the roulette in the way.
 - **The board is at the same place in all four kinds of game,** and in widescreen it keeps its size and its place about the middle. Puzzle Edit's is elsewhere.
 - **The other players' cursors** are three more like player 1's. Touch is player 1's.
+
+- **A puzzle has phases:** arrows being laid, running, failed (two seconds), solved. A run ends the same way whether a mouse is lost to a hole or a cat, or a cat gets a rocket.
+- **The disc has a folder for each language** with the same files: archives of named textures, packed with Sega's PRS. They're read once, in under a tenth of a second on the PC.
 
 ## Known limits
 

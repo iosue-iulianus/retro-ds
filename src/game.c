@@ -3571,6 +3571,11 @@ void game_picture_whole(int s, SDL_Rect dst) {
 	ui_image_pixels_to(s, gameTex, picW, picH, dst, SHADER_ON);
 }
 
+void game_picture_lines(int s, SDL_FRect src, SDL_Rect dst) {
+	const float k = texH / 480.0f, kx = k * ((float) texW / texH) / ((float) picW / picH);
+	ui_image_part_smooth(s, gameTex, (SDL_Rect) { (int) lroundf(src.x * kx), (int) lroundf(src.y * k), (int) lroundf(src.w * kx), (int) lroundf(src.h * k) }, dst);
+}
+
 void game_picture_part(int s, SDL_Rect src, SDL_Rect dst) {
 	ui_image_part(s, gameTex, src, dst);
 }

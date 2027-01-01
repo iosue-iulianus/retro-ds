@@ -10,9 +10,28 @@
 8C186CF8 2 cursor_row  0 to 8
 8C1AF100 4 screen  12 4P Battle, 13 Team Battle, 14 Stage Challenge, 15 Puzzle; 2, 3, 5, 7 menus; 8 Puzzle Edit
     each seen in play and paused
-8C1AF154 1 live  1 while a board is in play (from its title on); 0 in menus, the demo, a challenge's card, a stage cleared or failed, a battle's winner
+8C1AF154 1 live  1 while a board is in play (from its title on); 0 in menus, the demo, a challenge's card, a stage cleared or failed, a puzzle's run as it has failed, a battle's winner
     seen in each
 8C1AF155 1 paused  1 while paused
     seen in all four kinds of game
 8C1AE6FC 4x108 tiles  rows of 12: +0 an arrow's way (0 down, 1 left, 2 up, 3 right), +1 what's there (1 a rocket, 2 a hole mice come from, 4 a hole, 8 an arrow, 16 a mouse's start)
     180 slides in a battle: the way and the 8 appear on the tile slid on
+8C0CFD58 4 language  0 Japanese, 1 English, 2 German, 3 French, 4 Spanish: the disc's folder its files come from
+    the code at 8C052002 picks the folder by it
+8C22D894 4 phase_frames  frames in this phase of a puzzle
+8C22D898 4 puzzle_phase  2 arrows can be laid, 3 running, 5 "CLEARED!", 6 a run failed (the red circle)
+    seen in two puzzles, a run lost in a hole and one to a cat
+8C1862A4 1x4 arrows_left  still to lay: down, left, up, right
+    written 2, 1, 1, 2: the game's own list shows them, in that order
+8C22D8A4 4x4 puzzles_solved  a word a set (Normal, Hard, Special, Mania), a bit a puzzle; the save's copy is at 8C2236E0
+    written all but three: the stage list lacks those ticks
+8C1AE8BC 1 stage  a puzzle's number from 0, 25 a set, the player's own from 100; a challenge's along the rows: A1 0, B1 1, A2 5
+    seen in six puzzles of two sets and six challenges
+8C1AF500 4x4 scores  players 1 to 4; 100 mice's count is the first
+    seen in a battle; written in 100 mice
+8C1AF510 4x4 ranks  0 the first
+8C1AF520 4x2 team_scores  players 1 and 3, 2 and 4
+8C1AF528 4x2 team_ranks
+8C1AF530 4x2 goals  Cat soccer's, the player's and the computer's
+    11 and 9 on the screen
+8C1AE8E4 4 frames_played  not while the roulette turns

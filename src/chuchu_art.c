@@ -1,0 +1,296 @@
+/* ChuChu Rocket!'s own pictures, from the disc (chuchu_art.h). Each language
+ * has a folder of the same files: archives of named textures (PVMH), packed
+ * with Sega's PRS. */
+#include "chuchu_art.h"
+#include "disc.h"
+
+#include <stdbool.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+typedef struct { uint8_t* p; size_t n; } Bytes;
+typedef struct { int w, h; uint32_t* px; } Pic;
+
+static uint32_t le32(const uint8_t* p) { return p[0] | p[1] << 8 | p[2] << 16 | (uint32_t) p[3] << 24; }
+static uint32_t le16(const uint8_t* p) { return p[0] | (uint32_t) p[1] << 8; }
+
+/* ---- PRS: bits, lowest first, each say what comes next: 1 a byte as it is;
+ * 0 1 a copy from up to 8 KB back; 0 0 a short one from up to 256 bytes back */
+typedef struct { const uint8_t* p; size_t n, at; uint32_t bits; int left; bool end; } Prs;
+static uint32_t prs_byte(Prs* s) {
+	if (s->at < s->n) return s->p[s->at++];
+	s->end = true;
+	return 0;
+}
+static uint32_t prs_bit(Prs* s) {
+	if (!s->left) s->bits = prs_byte(s), s->left = 8;
+	const uint32_t b = s->bits & 1;
+	s->bits >>= 1, --s->left;
+	return b;
+}
+static Bytes unpack(const uint8_t* p, size_t n) {
+	const size_t most = 8u << 20;
+	Prs s = { .p = p, .n = n };
+	Bytes out = { 0 };
+	size_t room = 0;
+	while (!s.end) {
+		size_t back, count;
+		if (prs_bit(&s)) {
+			back = 0, count = 1;
+		} else if (prs_bit(&s)) {
+			const uint32_t lo = prs_byte(&s), v = lo | prs_byte(&s) << 8;
+			if (!v) break; /* (its end) */
+			back = 0x2000 - (v >> 3);
+			count = v & 7 ? (v & 7) + 2 : prs_byte(&s) + 1;
+		} else {
+			count = prs_bit(&s) << 1;
+			count += prs_bit(&s) + 2;
+			back = 256 - prs_byte(&s);
+		}
+		if (s.end || back > out.n || out.n + count > most) {
+			s.end = true;
+			break;
+		}
+		if (out.n + count > room) {
+			uint8_t* more = realloc(out.p, room = (out.n + count) * 2);
+			if (!more) {
+				s.end = true;
+				break;
+			}
+			out.p = more;
+		}
+		if (!back) out.p[out.n++] = (uint8_t) prs_byte(&s);
+		else for (; count; --count, ++out.n) out.p[out.n] = out.p[out.n - back];
+	}
+	if (s.end) free(out.p), out = (Bytes) { 0 };
+	return out;
+}
+
+/* ---- an archive */
+static Bytes archive(const char* disc, int language, const char* name) {
+	static const char* const FOLDER[] = { "JAPANIESE", "ENGLISH", "GERMAN", "FRENCH", "SPANISH" };
+	char path[64];
+	snprintf(path, sizeof path, "%s/%s.PRS", FOLDER[language], name);
+	size_t n = 0;
+	uint8_t* packed = disc_read_file(disc, path, &n);
+	Bytes b = packed ? unpack(packed, n) : (Bytes) { 0 };
+	free(packed);
+	if (b.n < 12 || memcmp(b.p, "PVMH", 4)) free(b.p), b = (Bytes) { 0 };
+	if (!b.p) fprintf(stderr, "ChuChu Rocket!: %s can't be read\n", path);
+	return b;
+}
+
+/* a pixel's place in a square texture: the bits of x and y, one of each in turn */
+static size_t twiddled(uint32_t x, uint32_t y) {
+	size_t at = 0;
+	for (int b = 0; b < 11; ++b) at |= (size_t) (y >> b & 1) << (2 * b) | (size_t) (x >> b & 1) << (2 * b + 1);
+	return at;
+}
+static uint32_t color(uint32_t v, int format) {
+	uint32_t a = 255, r, g, b;
+	if (format == 0) a = v >> 15 ? 255 : 0, r = (v >> 10 & 31) * 255 / 31, g = (v >> 5 & 31) * 255 / 31, b = (v & 31) * 255 / 31;
+	else if (format == 1) r = (v >> 11) * 255 / 31, g = (v >> 5 & 63) * 255 / 63, b = (v & 31) * 255 / 31;
+	else a = (v >> 12) * 17, r = (v >> 8 & 15) * 17, g = (v >> 4 & 15) * 17, b = (v & 15) * 17;
+	return a << 24 | b << 16 | g << 8 | r;
+}
+
+/* a picture of an archive by its name; px NULL: not there, or not of the kinds used here */
+static Pic picture(const Bytes* b, const char* name) {
+	Pic out = { 0 };
+	if (!b->p) return out;
+	const uint32_t flags = le16(b->p + 8), count = le16(b->p + 10);
+	const size_t entry = 2 + (flags & 8 ? 28 : 0) + (flags & 4 ? 2 : 0) + (flags & 2 ? 2 : 0) + (flags & 1 ? 4 : 0);
+	if (!(flags & 8) || 12 + entry * count > b->n) return out;
+	size_t at = 8 + (size_t) le32(b->p + 4);
+	for (uint32_t i = 0; i < count; ++i) {
+		while (at + 16 <= b->n && memcmp(b->p + at, "PVRT", 4)) at += 4;
+		if (at + 16 > b->n) return out;
+		const size_t size = le32(b->p + at + 4);
+		if (strncmp((const char*) b->p + 12 + entry * i + 2, name, 28)) {
+			at += 8 + size;
+			continue;
+		}
+		const int format = b->p[at + 8], kind = b->p[at + 9];
+		const uint32_t w = le16(b->p + at + 12), h = le16(b->p + at + 14);
+		size_t from = at + 16;
+		if (kind == 2) {
+			from += 6; /* (smaller copies first, from one pixel up) */
+			for (size_t k = 1; k < w; k *= 2) from += k * k * 2;
+		}
+		if (format > 2 || (kind != 1 && kind != 2 && kind != 9) || (kind != 9 && w != h) || w > 1024 || h > 1024 || size > b->n || from < at || from + (size_t) w * h * 2 > b->n) return out;
+		if (!(out.px = malloc((size_t) w * h * 4))) return out;
+		out.w = (int) w, out.h = (int) h;
+		for (uint32_t y = 0; y < h; ++y) {
+			for (uint32_t x = 0; x < w; ++x) out.px[y * w + x] = color(le16(b->p + from + 2 * (kind == 9 ? (size_t) y * w + x : twiddled(x, y))), format);
+		}
+		return out;
+	}
+	return out;
+}
+
+/* ---- the one picture: pieces beside each other, rows under each other */
+#define ATLAS 1024 /* its width */
+#define ATLAS_H 1536
+#define GAP 2 /* (clear between two: one never shows at another's edge) */
+typedef struct {
+	ChuArt* a;
+	int x, y, tall;
+	bool ok;
+} Shelf;
+
+static uint32_t* place(Shelf* s, ChuPiece id, int w, int h) {
+	if (s->x + w + GAP > ATLAS) s->x = 0, s->y += s->tall + GAP, s->tall = 0;
+	if (w + GAP > ATLAS || s->y + h > ATLAS_H) {
+		fprintf(stderr, "ChuChu Rocket!: no room for its pictures\n");
+		s->ok = false;
+		return NULL;
+	}
+	s->a->at[id].x = (short) s->x, s->a->at[id].y = (short) s->y, s->a->at[id].w = (short) w, s->a->at[id].h = (short) h;
+	uint32_t* to = s->a->px + s->y * ATLAS + s->x;
+	s->x += w + GAP;
+	if (h > s->tall) s->tall = h;
+	return to;
+}
+static void copy(uint32_t* to, const Pic* p, int x, int y, int w, int h) {
+	for (int i = 0; i < h; ++i) memcpy(to + i * ATLAS, p->px + (y + i) * p->w + x, (size_t) w * 4);
+}
+/* a part of a named picture as a piece (w 0: all of it) */
+static void piece(Shelf* s, ChuPiece id, const Bytes* from, const char* name, int x, int y, int w, int h) {
+	Pic p = picture(from, name);
+	if (!w) w = p.w, h = p.h;
+	if (!p.px || x + w > p.w || y + h > p.h) {
+		if (from->p) fprintf(stderr, "ChuChu Rocket!: no picture %s\n", name);
+		s->ok = false;
+	} else {
+		uint32_t* to = place(s, id, w, h);
+		if (to) copy(to, &p, x, y, w, h);
+	}
+	free(p.px);
+}
+
+/* the arrow, which points up, turned to each way */
+static void arrows(Shelf* s, const Bytes* from) {
+	Pic p = picture(from, "yp01");
+	if (!p.px || p.w != p.h) s->ok = false;
+	for (int way = 0; s->ok && way < 4; ++way) {
+		uint32_t* to = place(s, CA_ARROW + way, p.w, p.h);
+		const int m = p.w - 1;
+		for (int y = 0; to && y <= m; ++y) {
+			for (int x = 0; x <= m; ++x) {
+				/* (down, left, up, right) */
+				const int u = way == 0 ? m - x : way == 1 ? m - y : way == 2 ? x : y, v = way == 0 ? m - y : way == 1 ? x : way == 2 ? y : m - x;
+				to[y * ATLAS + x] = p.px[v * p.w + u];
+			}
+		}
+	}
+	free(p.px);
+}
+
+/* the stage list's panel: the corner where four of the page's tiles meet, its
+ * own rounded edge kept and the page round it left out */
+static void list_panel(Shelf* s, const Bytes* from) {
+	static const struct { const char* name; int x, y, w, h, toX, toY; } T[] = {
+		{ "selectback0", 16, 103, 240, 153, 0, 0 }, { "selectback5", 0, 103, 60, 153, 240, 0 },
+		{ "selectback6", 16, 0, 240, 33, 0, 153 }, { "selectback7", 0, 0, 60, 33, 240, 153 },
+	};
+	uint32_t* to = place(s, CA_LIST, 300, 186);
+	for (int i = 0; to && i < 4; ++i) {
+		Pic p = picture(from, T[i].name);
+		if (p.px && T[i].x + T[i].w <= p.w && T[i].y + T[i].h <= p.h) copy(to + T[i].toY * ATLAS + T[i].toX, &p, T[i].x, T[i].y, T[i].w, T[i].h);
+		else s->ok = false;
+		free(p.px);
+	}
+	for (int y = 0; to && y < 186; ++y) {
+		uint32_t* row = to + y * ATLAS;
+		/* (the edge is the dark blue; what's before it is the page's) */
+		for (int x = 0; x < 12 && (row[x] & 255) > 100; ++x) row[x] = 0;
+		for (int x = 299; x > 287 && (row[x] & 255) > 100; --x) row[x] = 0;
+	}
+}
+
+/* the stars: the picture the game wraps round its board, side by side, each
+ * turned over another way so that none repeats beside itself */
+static void sky(Shelf* s, const Bytes* from) {
+	Pic p = picture(from, "sphere_tx");
+	enum { W = 480, H = 270 };
+	uint32_t* to = p.px ? place(s, CA_SKY, W, H) : NULL;
+	if (!to) s->ok = false;
+	for (int y = 0; to && y < H; ++y) {
+		for (int x = 0; x < W; ++x) {
+			const int turn = (x / p.w * 5 + y / p.h * 3) & 7;
+			int u = x % p.w, v = y % p.h;
+			if (turn & 1) u = p.w - 1 - u;
+			if (turn & 2) v = p.h - 1 - v;
+			to[y * ATLAS + x] = (turn & 4 && p.w == p.h ? p.px[u * p.w + v] : p.px[v * p.w + u]) | 0xFF000000u;
+		}
+	}
+	free(p.px);
+}
+
+ChuArt* chu_art_load(const char* disc, int language) {
+	ChuArt* a = calloc(1, sizeof *a);
+	if (!a || !(a->px = calloc(ATLAS * ATLAS_H, 4))) {
+		free(a);
+		return NULL;
+	}
+	a->w = ATLAS, a->h = ATLAS_H;
+	Shelf s = { .a = a, .ok = true };
+	char name[16];
+	Bytes b = archive(disc, language, "BATTLEMODELS");
+	sky(&s, &b);
+	free(b.p);
+	b = archive(disc, language, "CHALLENGEPAUSE");
+	for (int i = 0; i < 5; ++i) snprintf(name, sizeof name, "c%c", 'a' + i), piece(&s, CA_CARD + i, &b, name, 4, 4, 386, 195);
+	for (int i = 0; i < 5; ++i) snprintf(name, sizeof name, "odainum%02d", i + 1), piece(&s, CA_CARD_NUMBER + i, &b, name, 0, 0, 0, 0);
+	free(b.p);
+	b = archive(disc, language, "PUZZLE");
+	list_panel(&s, &b);
+	piece(&s, CA_NUMBERS, &b, "puzzlenumber", 0, 0, 256, 170);
+	piece(&s, CA_BLUE, &b, "bluedaen", 0, 0, 44, 28);
+	piece(&s, CA_ORANGE, &b, "orangedaen", 0, 0, 44, 28);
+	piece(&s, CA_TICK, &b, "check", 0, 0, 0, 0);
+	free(b.p);
+	b = archive(disc, language, "GAMEMENU");
+	for (int i = 0; i < 4; ++i) piece(&s, CA_BOX + i, &b, "disp01", i & 1 ? 128 : 0, i & 2 ? 80 : 0, 114, 72);
+	piece(&s, CA_TEAM, &b, "disp01", 0, 160, 231, 70);
+	piece(&s, CA_TEAM + 1, &b, "disp02", 0, 0, 231, 71);
+	free(b.p);
+	b = archive(disc, language, "CHALLENGEMENU");
+	piece(&s, CA_PLAYER_BOX, &b, "scef", 0, 4, 232, 72);
+	piece(&s, CA_COMPUTER_BOX, &b, "scef", 0, 100, 232, 73);
+	piece(&s, CA_MICE_L, &b, "scd", 0, 0, 256, 78);
+	piece(&s, CA_MICE_R, &b, "scd", 0, 96, 64, 78);
+	free(b.p);
+	b = archive(disc, language, "PUZZLEMENU");
+	piece(&s, CA_STAGE, &b, "stage", 0, 0, 126, 48);
+	piece(&s, CA_PANEL_L, &b, "pzright", 0, 0, 256, 74);
+	piece(&s, CA_PANEL_R, &b, "pzright", 0, 96, 208, 74);
+	piece(&s, CA_DASH, &b, "pzleft01", 14, 6, 111, 106);
+	piece(&s, CA_CANCEL, &b, "pzleft02", 14, 0, 111, 64);
+	free(b.p);
+	b = archive(disc, language, "PUZZLECLEAR");
+	for (int i = 0; i < 10; ++i) snprintf(name, sizeof name, "new%d", i), piece(&s, CA_DIGIT + i, &b, name, 0, 0, 42, 46);
+	static const char* const SET[] = { "normal", "hard", "special", "mania", "original" };
+	for (int i = 0; i < 5; ++i) piece(&s, CA_SET + i, &b, SET[i], 0, 0, 144, 28);
+	piece(&s, CA_NEXT, &b, "puzzlesetumei0", 0, 0, 168, 64);
+	free(b.p);
+	b = archive(disc, language, "PLAYERCLEAR");
+	for (int i = 0; i < 10; ++i) snprintf(name, sizeof name, "winno%d", i), piece(&s, CA_SCORE + i, &b, name, 0, 0, 26, 32);
+	for (int i = 0; i < 4; ++i) snprintf(name, sizeof name, "ranking%02d", i + 1), piece(&s, CA_CROWN + i, &b, name, 0, 7, 64, 54);
+	free(b.p);
+	b = archive(disc, language, "BATTLE");
+	piece(&s, CA_COMPUTER, &b, "cpu", 0, 0, 92, 22);
+	free(b.p);
+	b = archive(disc, language, "YAJIRUSI");
+	arrows(&s, &b);
+	free(b.p);
+	if (s.ok) return a;
+	chu_art_free(a);
+	return NULL;
+}
+
+void chu_art_free(ChuArt* a) {
+	if (a) free(a->px);
+	free(a);
+}

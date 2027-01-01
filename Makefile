@@ -46,7 +46,7 @@ endif
 # (EGL: a GPU core's own context, src/emu_gl.c)
 LIBS       := -lSDL2 -lEGL -lz -ldl -lpthread -lm
 
-CORE_SRC   := src/emu.c src/emu_gl.c src/system.c src/disc.c src/sotn.c src/ff6.c src/patch.c src/mapcap.c src/profiles.c src/smmap.c src/alttp.c src/alttp_dungeon.c src/smw.c src/dkc.c src/dkcart.c src/dkc2.c src/dkc3.c src/mmx.c src/chuchu.c src/yi.c
+CORE_SRC   := src/emu.c src/emu_gl.c src/system.c src/disc.c src/sotn.c src/ff6.c src/patch.c src/mapcap.c src/profiles.c src/smmap.c src/alttp.c src/alttp_dungeon.c src/smw.c src/dkc.c src/dkcart.c src/dkc2.c src/dkc3.c src/mmx.c src/chuchu.c src/chuchu_art.c src/yi.c
 # RetroAchievements: rcheevos (MIT), vendored in third_party/rcheevos
 RC_DIR     := third_party/rcheevos
 RC_SRC     := $(wildcard $(RC_DIR)/src/*.c $(RC_DIR)/src/rapi/*.c $(RC_DIR)/src/rcheevos/*.c) $(RC_DIR)/src/rhash/md5.c
