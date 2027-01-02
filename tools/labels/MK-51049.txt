@@ -44,3 +44,18 @@
     followed down all nine and round; it stays as chosen in what was entered
 8C0B8180 1 not_in_stages  0 while a list of stages is up; 1 at a battle's players and in Mode Select
     seen in all four kinds of game, and back from a battle's list to its players
+# Puzzle Edit (screen 8)
+8C2409F0 1 edit_tool  80 and the tool: 0 File, 1 Play, 2 Walls, 3 Mice, 4 Cats, 5 Solution, 6 Rockets, 7 Holes
+8C2409F1 1 edit_sheet  83 the editor, 84 a puzzle to delete, 85 to load, 86 to save (and its comment), 88 "will be lost", 89 "play before you save", 8A "will be overwritten"
+8C22EEA4 1 edit_column  its cursor
+8C22EEA5 1 edit_row
+8C22E734 1 edit_paused
+8C22F07A 1 edit_paused_lit  0 Resume, 1 Quit
+8C22F07E 1 edit_save_ok  1 once the puzzle has been solved
+8C1AE8C8 4 speed  (float) of what moves on a board; in Puzzle Edit 0 but while a puzzle is tried
+8C240846 1 key_column  the keyboard's cursor
+8C240847 1 key_row  0 the top one
+8C22F088 1 solution_arrows  how many
+8C22F08C 12 solution_columns
+8C22F098 12 solution_rows
+8C22F0A4 12 solution_ways  0 down, 1 left, 2 up, 3 right

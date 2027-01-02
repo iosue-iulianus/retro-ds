@@ -26,12 +26,14 @@
 #define CLEAR_WAY 1.25f
 
 typedef struct {
+	ChuCursor on;
 	int col, row;
 	uint32_t key; /* 0: the cursor alone */
+	int tool;     /* the editor's it's for */
 } Act;
 
 static ChuState st;
-static Act acts[8];      /* to do, the first one now */
+static Act acts[64];     /* to do, the first one now (a wall drawn in one go is many) */
 static int nActs, held;  /* held: frames the first one has had */
 static int apart = APART;/* frames since an arrow's button was down */
 static struct {
@@ -73,12 +75,21 @@ static Button button;
 static struct {
 	ChuPage page;     /* where it was asked; none: nothing is */
 	int target;       /* the item, -1 for a button alone */
-	uint32_t steps[8];
+	uint32_t steps[24];
 	int nSteps, frames, walks;
 	uint32_t key;     /* pressed at the end, 0 for nothing */
 } ask;
 static int pageFrames;    /* since the menu came up */
 static int touched;       /* what a finger came down on, 0 nothing */
+
+/* CCR-20: a finger building on Puzzle Edit's board */
+static struct {
+	bool down, used;
+	int vx, vy;          /* the corner of tiles the finger is nearest to */
+	bool begun, clears;  /* walls: this stroke has one, and takes them away */
+	uint32_t done[CHU_ROWS + 1]; /* the walls of this stroke: a bit across, and one down from 16 on */
+	float x, y, fromX, fromY;
+} build;
 
 /* ---- the game's screen (CCR-9) */
 static char disc[1100];
@@ -201,6 +212,10 @@ static float bar_light(float x0, float x1, float y, int n) {
 	}
 	return light;
 }
+/* the board in the picture, whichever is up */
+static ChuRect board_rect(ChuRect* tile) {
+	return st.game == CHU_EDIT ? chu_edit_board(wide(), tile) : chu_board(wide(), tile);
+}
 /* the pieces kept, and what the boxes say, as the game goes on */
 static void keep_up(void) {
 	const int stage = st.game == CHU_PUZZLE ? st.stage : -1;
@@ -211,18 +226,18 @@ static void keep_up(void) {
 		if (st.failed >= CIRCLED && !tryKept) {
 			tryKept = true;
 			ChuRect tile;
-			keep(&lastTry, chu_board(wide(), &tile));
+			keep(&lastTry, board_rect(&tile));
 		}
 	}
 	if (st.menu == CHU_CLEARED && !leaving) keep(&times, (ChuRect) { TIMES.x + wide() / 2 - 320, TIMES.y, TIMES.w, TIMES.h });
 	if (st.page != CHU_TITLE) kept_drop(&plain);
 	else if (!line_there() && pageFrames > 10) keep(&plain, (ChuRect) { LINE.x + wide() / 2 - 320, LINE.y, LINE.w, LINE.h });
 	if (!st.game || st.menu == CHU_CARD) kept_drop(&field), kept_drop(&meter); /* (another game begins) */
-	if (st.game && !st.menu && frameCount % 12 == 0) {
+	if (st.game && !st.menu && !st.asks && frameCount % 12 == 0) {
 		ChuRect tile;
-		keep(&field, chu_board(wide(), &tile));
+		keep(&field, board_rect(&tile));
 	}
-	if (st.play && st.game != CHU_PUZZLE && frameCount % 6 == 0) keep(&meter, (ChuRect) { wide() / 2 - 320 + METER.x, METER.y, METER.w, METER.h });
+	if (st.play && st.game != CHU_PUZZLE && st.game != CHU_EDIT && frameCount % 6 == 0) keep(&meter, (ChuRect) { wide() / 2 - 320 + METER.x, METER.y, METER.w, METER.h });
 	if (st.game != CHU_BATTLE && st.game != CHU_TEAM) {
 		computer = 0;
 	} else if (st.play) {
@@ -282,15 +297,27 @@ static const struct {
 	{ CHU_OPTIONS, 22, 408, 410.5f, { 160, 405, 258, 46 }, 2, { { CA_SAY_PREVIOUS, K_A, BACK, 226.5f, 428, 0.66f }, { CA_SAY_ENTER, K_B, YELLOW, 353, 428, 0.66f } } },
 	{ CHU_HELP, 22, 136, 324.5f, { 14, 353, 132, 70 }, 2, { { CA_SAY_ENTER, K_B, YELLOW, 80, 372, 0.68f }, { CA_SAY_PREVIOUS, K_A, BACK, 80, 404, 0.68f } } },
 	{ CHU_HELP, 95, 560, 412.5f, { 85, 403, 487, 42 }, 3, { { CA_SAY_PREVIOUS, K_A, BACK, 169, 424, 0.84f }, { CA_SAY_HELP, K_Y, BLUE, 328, 424, 0.84f }, { CA_SAY_NEXT, K_B, YELLOW, 487, 424, 0.84f } } },
+	/* Puzzle Edit's: its questions come first, a list is behind them */
+	{ CHU_CHECKING, 488, 598, 415, { 472, 404, 146, 43 }, 1, { { CA_SAY_CANCEL, K_A, BACK, 545, 425.5f, 0.72f } } },
+	{ CHU_FILES, 388, 482, 269.5f, { 360, 264, 150, 78 }, 2, { { CA_SAY_YES, K_B, YELLOW, 436, 286, 0.72f }, { CA_SAY_NO, K_A, BACK, 434, 320, 0.72f } } },
+	{ CHU_FILES, 396, 490, 269.5f, { 368, 264, 150, 78 }, 2, { { CA_SAY_YES, K_B, YELLOW, 444, 286, 0.72f }, { CA_SAY_NO, K_A, BACK, 442, 320, 0.72f } } },
+	{ CHU_FILES, 450, 509, 323.5f, { 406, 314, 146, 43 }, 1, { { CA_SAY_ENTER, K_B, YELLOW, 480, 335.5f, 0.72f } } },
+	{ CHU_FILES, 520, 616, 368.5f, { 494, 394, 142, 68 }, 2, { { CA_SAY_ENTER, K_B, YELLOW, 566, 412.5f, 0.68f }, { CA_SAY_CANCEL, K_A, BACK, 564, 443.5f, 0.68f } } },
+	{ CHU_EDITOR, 354, 490, 285.5f, { 345, 281, 154, 85 }, 2, { { CA_SAY_YES, K_B, YELLOW, 423, 304, 0.75f }, { CA_SAY_NO, K_A, BACK, 421, 342.5f, 0.75f } } },
+	{ CHU_EDITOR, 405, 490, 268.5f, { 372, 262, 146, 46 }, 1, { { CA_SAY_ENTER, K_B, YELLOW, 446, 285, 0.74f } } },
 };
 static bool barsCovered; /* the game's screen has its covers */
-/* the bar that's up with its rockets, -1 none (in Japanese the game's own stay) */
-static int bar_up(float* light) {
-	if (!barsCovered || !art || !art->at[CA_SAY_START].w) return -1;
+/* the bar that's up, -1 none */
+static int bar_there(float* light) {
 	for (int i = 0; i < (int) (sizeof BARS / sizeof *BARS); ++i) {
 		if (BARS[i].page == st.page && (*light = bar_light(BARS[i].x0, BARS[i].x1, BARS[i].y, 9)) > 0) return i;
 	}
 	return -1;
+}
+/* ... with its rockets (in Japanese the game's own stay) */
+static int bar_up(float* light) {
+	if (!art || !art->at[CA_SAY_START].w || (!barsCovered && st.page != CHU_EDITOR)) return -1;
+	return bar_there(light);
 }
 /* how large a word is on a rocket of size k: as the game's own, or what fits */
 static float say_k(int say, float k) {
@@ -405,6 +432,15 @@ static void put_white(const Page* p, const White* b) {
 	put(p, b->id, b->x, y, b->k);
 }
 
+/* the VMU as the game draws it, in a frame as the game's, at a page's left */
+static void put_vmu(const Page* p) {
+	const SDL_Rect room = on_page(p, 20, 104, 372, 262);
+	const int edge = SDL_max(2, (int) lroundf(4 * p->k)), dot = SDL_min((room.w - 4 * edge) / VMU_W, (room.h - 4 * edge) / VMU_H);
+	const SDL_Rect glass = { room.x + (room.w - dot * VMU_W) / 2, room.y + (room.h - dot * VMU_H) / 2, dot * VMU_W, dot * VMU_H };
+	for (int i = 2; i; --i) ui_fill_round(p->s, (SDL_Rect) { glass.x - i * edge, glass.y - i * edge, glass.w + 2 * i * edge, glass.h + 2 * i * edge }, i == 2 ? NAVY : WHITE, i * edge);
+	draw_vmu_at(p->s, glass.x, glass.y, dot);
+}
+
 /* CCR-10: a puzzle. What's touched is on the right, under the thumb, each
  * trigger on its own side */
 static void puzzle_page(const Page* p) {
@@ -437,11 +473,7 @@ static void puzzle_page(const Page* p) {
 		put_kept(p, &lastTry, 18, 96, 373, 280);
 		return;
 	}
-	const SDL_Rect room = on_page(p, 20, 104, 372, 262);
-	const int edge = SDL_max(2, (int) lroundf(4 * p->k)), dot = SDL_min((room.w - 4 * edge) / VMU_W, (room.h - 4 * edge) / VMU_H);
-	const SDL_Rect glass = { room.x + (room.w - dot * VMU_W) / 2, room.y + (room.h - dot * VMU_H) / 2, dot * VMU_W, dot * VMU_H };
-	for (int i = 2; i; --i) ui_fill_round(p->s, (SDL_Rect) { glass.x - i * edge, glass.y - i * edge, glass.w + 2 * i * edge, glass.h + 2 * i * edge }, i == 2 ? NAVY : WHITE, i * edge);
-	draw_vmu_at(p->s, glass.x, glass.y, dot);
+	put_vmu(p);
 }
 
 /* the plate with a computer player's name */
@@ -506,10 +538,56 @@ static void challenge_page(const Page* p) {
 	}
 }
 
+/* ---- CCR-20: Puzzle Edit. Its tools on the game's screen, and what File and
+ * Play do once they're chosen; its board on the second */
+static const SDL_Color PANEL = { 255, 128, 0, 255 }, GREEN = { 189, 230, 222, 255 }, DARK = { 20, 16, 70, 255 }, RED = { 240, 20, 20, 255 };
+enum { ON_TOOL = 1, ON_EXIT = ON_TOOL + CHU_TOOLS, ON_DO };
+static ChuRect tool_rect(int i) {
+	return (ChuRect) { 427 + 196.5f * (i % 2), 31 + 81.0f * (i / 2), 189, 73 };
+}
+static const ChuRect EXIT = { 117, 388, 178, 58 };
+static int does(void) {
+	return st.tool == CHU_FILE ? 4 : st.tool == CHU_RUN ? 3 : 0;
+}
+static ChuRect do_rect(int i) {
+	const float w = (385 - 7.0f * (does() - 1)) / does();
+	return (ChuRect) { 427 + (w + 7) * i, 383, w, 67 };
+}
+static uint32_t do_key(int i) {
+	static const uint32_t FILE_KEY[] = { K_B, K_A, K_Y, K_X }; /* (new, delete, load, save; play, stop, faster: the pad's A, B, X, Y) */
+	return FILE_KEY[i];
+}
+static void put_box(const Page* p, ChuRect r, int label, float k, SDL_Color paper, bool lit) {
+	const int edge = SDL_max(1, (int) lroundf(1.8f * p->k)), round = (int) lroundf(6 * p->k);
+	if (lit) ui_fill_round(p->s, on_page(p, r.x - 3.5f, r.y - 3.5f, r.w + 7, r.h + 7), RED, round + edge);
+	const SDL_Rect box = on_page(p, r.x, r.y, r.w, r.h);
+	ui_fill_round(p->s, box, NAVY, round);
+	ui_fill_round(p->s, (SDL_Rect) { box.x + edge, box.y + edge, box.w - 2 * edge, box.h - 2 * edge }, paper, round - edge);
+	put_inside(p, label, r.x + (r.w - art->at[label].w * k) / 2, r.y + (r.h - art->at[label].h * k) / 2, k);
+}
+static void put_panel(const Page* p, float x, float y, float w, float h) {
+	ui_fill_round(p->s, on_page(p, x, y, w, h), DARK, (int) lroundf(11 * p->k));
+	ui_fill_round(p->s, on_page(p, x + 2.5f, y + 2.5f, w - 5, h - 5), PANEL, (int) lroundf(9 * p->k));
+}
+static int tool_now(void) { /* (the one being gone to, if one was just touched) */
+	return ask.page == CHU_EDITOR && ask.target >= 0 ? ask.target : st.tool;
+}
+static void edit_page(const Page* p) {
+	put_vmu(p);
+	put_box(p, EXIT, CA_EXIT, 1.55f, GREEN, false);
+	if (st.solved) put(p, CA_SAVE_OK, 24, 417 - art->at[CA_SAVE_OK].h * 0.7f, 1.4f);
+	put_panel(p, 413, 17, 413, 341);
+	for (int i = 0; i < CHU_TOOLS; ++i) put_box(p, tool_rect(i), CA_TOOL + i, 1.6f, GREEN, i == tool_now());
+	if (!does()) return;
+	put_panel(p, 413, 371, 413, 91);
+	for (int i = 0; i < does(); ++i) put_box(p, do_rect(i), (st.tool == CHU_RUN ? CA_DO_PLAY : CA_DO_FILE) + i, st.tool == CHU_RUN ? 1.45f : 1.1f, WHITE, false);
+}
+
 /* a page for what's going on: the last challenge has none of its own */
 static bool page_up(void) {
 	if (nScreens != 2) return false;
 	switch (st.game) {
+	case CHU_EDIT:
 	case CHU_PUZZLE: return true;
 	case CHU_BATTLE:
 	case CHU_TEAM: return st.live;
@@ -533,6 +611,7 @@ static bool cr_draw_game(int s) {
 	const Page p = page_place(s, w, h);
 	put_sky(s, w, h);
 	if (st.game == CHU_PUZZLE) puzzle_page(&p);
+	else if (st.game == CHU_EDIT) edit_page(&p);
 	else if (st.game == CHU_CHALLENGE) challenge_page(&p);
 	else battle_page(&p);
 	if (crt) ui_crt_end(s);
@@ -545,6 +624,7 @@ static void forget(void) {
 	button = (Button) { 0 };
 	ask.page = CHU_NO_PAGE, touched = 0;
 	memset(&finger, 0, sizeof finger);
+	memset(&build, 0, sizeof build);
 	answer.menu = CHU_NO_MENU, answer.on = -1;
 }
 
@@ -573,7 +653,7 @@ static void cr_close(void) {
 }
 
 static void act(uint32_t key) {
-	if (nActs < (int) (sizeof acts / sizeof *acts)) acts[nActs++] = (Act) { finger.col, finger.row, key };
+	if (nActs < (int) (sizeof acts / sizeof *acts)) acts[nActs++] = (Act) { CHU_ON_BOARD, finger.col, finger.row, key };
 }
 
 static void act_done(void) {
@@ -611,8 +691,17 @@ static int step_from(int at, uint32_t key) {
 	default: return at < 5 ? last : at - 5;
 	}
 }
+#define FILE_ROWS 12 /* puzzles in sight in a list of them */
+/* the one lit: its row is green; -1 none is */
+static int file_lit(void) {
+	for (int i = 0; i < FILE_ROWS; ++i) {
+		const uint32_t c = pixel(36, 126 + 26.1f * i);
+		if ((int) (c >> 8 & 255) > 60 && (int) (c & 255) < 40 && (int) (c >> 16 & 255) < 40) return i;
+	}
+	return -1;
+}
 static int ask_at(void) {
-	return ask.page == CHU_MODES ? st.mode : st.stage % CHU_SET;
+	return ask.page == CHU_MODES ? st.mode : ask.page == CHU_EDITOR ? st.tool : ask.page == CHU_FILES ? file_lit() : st.stage % CHU_SET;
 }
 /* the shortest way to the item asked for */
 static void ask_plan(void) {
@@ -622,6 +711,18 @@ static void ask_plan(void) {
 		const int down = (ask.target - st.mode + CHU_MODE_COUNT) % CHU_MODE_COUNT; /* (it goes round) */
 		const bool up = down > CHU_MODE_COUNT / 2;
 		for (int i = up ? CHU_MODE_COUNT - down : down; i; --i) ask.steps[ask.nSteps++] = up ? K_UP : K_DOWN;
+		return;
+	}
+	if (ask.page == CHU_EDITOR) {
+		const int right = (ask.target - st.tool + CHU_TOOLS) % CHU_TOOLS; /* (round, too) */
+		const bool left = right > CHU_TOOLS / 2;
+		if (st.running && right) ask.steps[ask.nSteps++] = K_A; /* (Stop first) */
+		for (int i = left ? CHU_TOOLS - right : right; i; --i) ask.steps[ask.nSteps++] = left ? K_L : K_R;
+		return;
+	}
+	if (ask.page == CHU_FILES) {
+		const int lit = file_lit(), down = lit < 0 ? 0 : ask.target - lit;
+		for (int i = abs(down); i; --i) ask.steps[ask.nSteps++] = down < 0 ? K_UP : K_DOWN;
 		return;
 	}
 	static const uint32_t WAY[] = { K_RIGHT, K_LEFT, K_DOWN, K_UP };
@@ -647,8 +748,9 @@ static uint32_t ask_keys(uint32_t keys) {
 	const int f = ask.frames++, step = f / (STEP_ON + STEP_OFF), walked = ask.nSteps * (STEP_ON + STEP_OFF);
 	if (step < ask.nSteps) return f % (STEP_ON + STEP_OFF) < STEP_ON ? ask.steps[step] : 0;
 	if (ask.target >= 0) {
-		if (f < walked + STEP_OFF) return 0; /* (the last step seen by the game) */
-		if (ask_at() != ask.target) {
+		/* (the last step seen by the game; in a list of puzzles, by its picture) */
+		if (f < walked + (ask.page == CHU_FILES ? 3 * STEP_OFF : STEP_OFF)) return 0;
+		if (ask_at() != ask.target && !(ask.page == CHU_FILES && ask.target >= FILE_ROWS)) {
 			/* (one it can't go to, a challenge still locked; or a button was pressed besides) */
 			if (++ask.walks >= WALK_MOST) ask.page = CHU_NO_PAGE;
 			ask_plan(), ask.frames = 0;
@@ -664,23 +766,26 @@ static uint32_t ask_keys(uint32_t keys) {
 
 /* the keys before the game gets them (game.c): CCR-3, CCR-4 */
 static uint32_t cr_keys(uint32_t keys) {
-	if (ask.page) return ask_keys(keys);
+	/* (what was touched on the editor's board comes before the next tool, unless that's begun) */
+	if (ask.page && (ask.frames || !nActs)) return ask_keys(keys);
 	if (answer.menu) return answer_keys(keys);
 	if (button.key) {
 		if (st.game != CHU_PUZZLE || st.menu || (!button.on && button.frames >= PRESS)) button.key = 0;
 		else ++button.frames, keys |= button.key;
 	}
-	if (!st.play) {
+	if (!st.play && st.page != CHU_KEYS) {
 		nActs = held = 0;
 	} else if (nActs) {
 		const Act a = acts[0];
-		if (a.key && !held && apart < APART) {
+		if (a.on == CHU_ON_EDITOR && st.tool != a.tool) {
+			act_done(); /* (another tool after all: its buttons do something else) */
+		} else if (a.key && !held && apart < APART) {
 			keys &= ~(uint32_t) ARROW_KEYS;
 		} else {
 			Write w[CHU_WRITES];
-			int nOk, n = chu_cursor(&emu, a.col, a.row, w);
+			int nOk, n = chu_cursor(&emu, a.on, a.col, a.row, w);
 			const WriteRange* ok = chu_write_ranges(&nOk);
-			if (n) emu_apply(&emu, "CCR-3 the cursor to the finger's tile", w, n, ok, nOk);
+			if (n) emu_apply(&emu, a.on == CHU_ON_BOARD ? "CCR-3 the cursor to the finger's tile" : "CCR-20 the cursor to the finger's place", w, n, ok, nOk);
 			if (a.key) keys = (keys & ~(uint32_t) ARROW_KEYS) | a.key;
 			if (++held >= (a.key ? PRESS : POINT)) act_done();
 		}
@@ -693,15 +798,35 @@ static uint32_t cr_keys(uint32_t keys) {
  * elsewhere, has gone from its picture too. That's a few frames behind its
  * memory; and quit from its pause, it shows that while it leaves */
 static bool menu_stays(const ChuState* was) {
-	if (was->menu < CHU_PAUSED || was->menu == CHU_CARD || was->menu == CHU_WINNER || st.menu == was->menu || st.page || (!st.game && !st.menu)) return false;
+	if (was->menu < CHU_PAUSED || was->menu == CHU_CARD || was->menu == CHU_WINNER || st.menu == was->menu || (st.page && st.page != CHU_EDITOR) || (!st.game && !st.menu)) return false;
 	if (was->menu == CHU_PAUSED && !st.live) return true;
 	return leaving < PICTURE_LATE;
+}
+/* Puzzle Edit says what it's on before its picture has it, and still when it
+ * isn't up at all: it's what the picture shows */
+static bool edit_seen(void) {
+	static const float AT[][2] = { { 108, 200 }, { 108, 300 }, { 300, 404.5f }, { 600, 404.5f } }; /* (the orange between its parts) */
+	for (int i = 0; i < 4; ++i) {
+		const uint32_t c = pixel(AT[i][0], AT[i][1]);
+		const int r = (int) (c & 255), g = (int) (c >> 8 & 255), b = (int) (c >> 16 & 255);
+		if (r < 90 || abs(g - r / 2) > 16 || b > 40) return false;
+	}
+	return true;
+}
+static void edit_look(void) {
+	if (st.game == CHU_EDIT && !edit_seen()) {
+		st.game = CHU_NONE, st.menu = CHU_NO_MENU;
+		st.live = st.play = st.asks = st.running = false;
+		st.page = CHU_CHECKING;
+	}
+	if (st.page == CHU_FILES && st.saving && bar_light(502, 609, 329, 9) > 0) st.page = CHU_KEYS;
 }
 static void cr_tick(void) {
 	const ChuState then = st;
 	const ChuMenu was = st.menu;
 	const ChuPage before = st.page;
 	chu_read(&emu, &st);
+	edit_look();
 	if (menu_stays(&then)) st = then, ++leaving;
 	else leaving = 0;
 	pageFrames = st.page && st.page == before ? pageFrames + 1 : 0;
@@ -712,14 +837,14 @@ static void cr_tick(void) {
 }
 
 static bool board_up(void) {
-	return nScreens == 2 && st.game;
+	return nScreens == 2 && (st.game || st.page == CHU_KEYS);
 }
 
 /* where the game's whole picture goes on screen s for the board to fill it:
  * box, the board's place there; k, screen pixels to one of the picture's lines */
 static SDL_Rect place(int s, SDL_Rect* box, ChuRect* tile, float* k) {
 	const SDL_Rect r = screens[s].rect;
-	const ChuRect b = chu_board(wide(), tile);
+	const ChuRect b = board_rect(tile);
 	*k = fminf(r.w / b.w, r.h / b.h);
 	const float x = (r.w - b.w * *k) / 2, y = (r.h - b.h * *k) / 2;
 	*box = (SDL_Rect) { (int) lroundf(x), (int) lroundf(y), (int) lroundf(b.w * *k), (int) lroundf(b.h * *k) };
@@ -853,9 +978,25 @@ static void menu_touch(const Pointer* p) {
 	answer.on = -1;
 }
 
+/* CCR-20: the keyboard for a puzzle's comment, with what's been typed, cut
+ * from the game's picture and large; under it what its buttons do */
+static const ChuRect TYPING = { 20, 180, 472, 284 };
+#define TYPING_K (MENU_W / TYPING.w)
+#define TYPING_Y 6.0f
+static const Rocket TYPED[] = { { CA_SAY_PREVIOUS, K_A, BACK, 112, 437, 1.05f }, { CA_SAY_SYMBOLS, K_L, BLUE, 320, 437, 1.05f }, { CA_SAY_DONE, K_START, YELLOW, 528, 437, 1.05f } };
+static bool keys_draw(int s) {
+	const SDL_Rect r = screens[s].rect;
+	const Page p = menu_place(s);
+	ui_fill(s, (SDL_Rect) { 0, 0, r.w, r.h }, (SDL_Color) { 214, 214, 214, 255 });
+	put_live(&p, TYPING, 0, TYPING_Y, TYPING_K);
+	for (int i = 0; i < 3 && art_ready() && art->at[CA_SAY_DONE].w; ++i) put_rocket(&p, &TYPED[i]);
+	return true;
+}
+
 /* CCR-2 */
 static bool cr_draw(int s) {
 	if (!board_up()) return false;
+	if (st.page == CHU_KEYS) return keys_draw(s);
 	SDL_Rect box;
 	ChuRect tile;
 	float k;
@@ -865,6 +1006,7 @@ static bool cr_draw(int s) {
 	ui_clip(s, &box);
 	const bool menu = menu_drawn();
 	if (!menu) game_picture_whole(s, whole);
+	if (!menu && st.asks) bar_over_game(s, whole);
 	ui_clip(s, NULL);
 	if (menu) {
 		const Page p = menu_place(s);
@@ -891,8 +1033,8 @@ static uint32_t way(float dx, float dy) {
 }
 
 /* CCR-14: the game's screen, where a puzzle has its buttons to touch */
-static bool over_button(const Page* page, ChuRect b, const Pointer* p) {
-	const float more = 12, x = (p->x - page->x) / page->k, y = (p->y - page->y) / page->k;
+static bool over(const Page* page, ChuRect b, const Pointer* p, float more) {
+	const float x = (p->x - page->x) / page->k, y = (p->y - page->y) / page->k;
 	return x >= b.x - more && y >= b.y - more && x < b.x + b.w + more && y < b.y + b.h + more;
 }
 static void button_touch(const Pointer* p) {
@@ -902,9 +1044,105 @@ static void button_touch(const Pointer* p) {
 	uint32_t key = 0;
 	for (size_t i = 0; i < N_WHITES; ++i) {
 		const White* b = &WHITES[i];
-		if (art->at[b->id].w && over_button(&page, (ChuRect) { b->x, b->y, art->at[b->id].w * b->k, art->at[b->id].h * b->k }, p)) key = b->key;
+		if (art->at[b->id].w && over(&page, (ChuRect) { b->x, b->y, art->at[b->id].w * b->k, art->at[b->id].h * b->k }, p, 12)) key = b->key;
 	}
 	if (key) button = (Button) { .key = key, .on = true };
+}
+
+/* ---- CCR-20: building by touch */
+static void edit_act(int col, int row, uint32_t key) {
+	if (nActs < (int) (sizeof acts / sizeof *acts)) acts[nActs++] = (Act) { CHU_ON_EDITOR, col, row, key, tool_now() };
+}
+/* the wall from a corner to the next one right or down, if it isn't the fence */
+static void wall(int vx, int vy, bool down) {
+	if (down ? vx < 1 || vx >= CHU_COLS || vy < 0 || vy >= CHU_ROWS : vy < 1 || vy >= CHU_ROWS || vx < 0 || vx >= CHU_COLS) return;
+	const uint32_t bit = 1u << (vx + (down ? 16 : 0));
+	if (build.done[vy] & bit) return;
+	build.done[vy] |= bit;
+	const bool there = chu_wall(&emu, vx, vy, down ? CHU_LEFT : CHU_UP);
+	if (!build.begun) build.begun = true, build.clears = there; /* (the first one says which) */
+	if (there == build.clears) edit_act(vx, vy, down ? K_Y : K_X);
+}
+/* along the lines: a finger gone more than half way to the next corner has drawn the wall to it */
+static void walls_to(float x, float y) {
+	const float far = fmaxf(fabsf(x - build.x), fabsf(y - build.y));
+	const int n = (int) ceilf(far / 0.2f);
+	for (int i = 1; i <= n; ++i) {
+		const float px = build.x + (x - build.x) * i / n, py = build.y + (y - build.y) * i / n;
+		while (fabsf(px - build.vx) > 0.58f || fabsf(py - build.vy) > 0.58f) {
+			if (fabsf(px - build.vx) >= fabsf(py - build.vy)) {
+				const int to = build.vx + (px > build.vx ? 1 : -1);
+				wall(to < build.vx ? to : build.vx, build.vy, false), build.vx = to;
+			} else {
+				const int to = build.vy + (py > build.vy ? 1 : -1);
+				wall(build.vx, to < build.vy ? to : build.vy, true), build.vy = to;
+			}
+		}
+	}
+	build.x = x, build.y = y;
+}
+/* a tap by a wall that's there takes it away */
+static void wall_tap(float x, float y) {
+	const int col = (int) floorf(x), row = (int) floorf(y);
+	const float in[4] = { row + 1 - y, x - col, y - row, col + 1 - x }; /* (down, left, up, right) */
+	int side = -1;
+	for (int i = 0; i < 4; ++i) {
+		if (in[i] < 0.35f && chu_wall(&emu, col, row, i) && (side < 0 || in[i] < in[side])) side = i;
+	}
+	if (side == CHU_UP && row) wall(col, row, false);
+	if (side == CHU_DOWN && row < CHU_ROWS - 1) wall(col, row + 1, false);
+	if (side == CHU_LEFT && col) wall(col, row, true);
+	if (side == CHU_RIGHT && col < CHU_COLS - 1) wall(col + 1, row, true);
+}
+static void build_touch(const Pointer* p, float x, float y) {
+	static const uint32_t KEY[] = { K_B, K_Y, K_X, K_A }; /* (by the way) */
+	const int tool = tool_now();
+	if (!st.play || tool < CHU_WALLS) {
+		build.down = false;
+		return;
+	}
+	if (p->kind == 1) {
+		memset(&build, 0, sizeof build);
+		build.down = x >= -0.4f && y >= -0.4f && x < CHU_COLS + 0.4f && y < CHU_ROWS + 0.4f;
+		build.x = build.fromX = x, build.y = build.fromY = y;
+		build.vx = (int) lroundf(x), build.vy = (int) lroundf(y);
+		return;
+	}
+	if (!build.down) return;
+	const int col = (int) floorf(build.fromX), row = (int) floorf(build.fromY);
+	const bool on = col >= 0 && row >= 0 && col < CHU_COLS && row < CHU_ROWS;
+	if (tool == CHU_WALLS) {
+		if (p->kind == 2 || p->kind == 3) walls_to(x, y);
+		if (p->kind == 2 && !build.begun && on && fabsf(x - build.fromX) + fabsf(y - build.fromY) < SLIDE) wall_tap(build.fromX, build.fromY);
+	} else if (on && !build.used && (p->kind == 2 || p->kind == 3)) {
+		const int there = chu_placed(&emu, tool, col, row);
+		if (tool < CHU_ROCKETS) {
+			const uint32_t key = way(x - build.fromX, y - build.fromY);
+			/* (the button of the way it has already would take it away) */
+			if (key && (there < 0 || KEY[there] != key)) edit_act(col, row, key);
+			else if (!key && p->kind == 2 && there >= 0) edit_act(col, row, KEY[there]);
+			build.used = key != 0;
+		} else if (p->kind == 2) {
+			edit_act(col, row, there < 0 ? K_B : K_A);
+		}
+	}
+	if (p->kind == 2) build.down = false;
+}
+static int edit_at(const Pointer* p) {
+	const Page page = page_place(p->screen, screens[p->screen].rect.w, screens[p->screen].rect.h);
+	if (over(&page, EXIT, p, 8)) return ON_EXIT;
+	for (int i = 0; i < CHU_TOOLS; ++i) {
+		if (over(&page, tool_rect(i), p, 4)) return ON_TOOL + i;
+	}
+	for (int i = 0; i < does(); ++i) {
+		if (over(&page, do_rect(i), p, 3)) return ON_DO + i;
+	}
+	return 0;
+}
+static void ask_for(int target, uint32_t key) {
+	ask.page = st.page, ask.frames = ask.walks = 0;
+	ask.target = target, ask.key = key;
+	ask_plan();
 }
 
 /* CCR-17: what's at a place of the game's picture (its 640 x 480) in the menu
@@ -921,13 +1159,18 @@ static int menu_at(float x, float y) {
 		return x >= 10 && x < 156 && y >= 412 && y < 455 ? ITEMS + K_B : 0;
 	}
 	float light;
-	const int bar = bar_up(&light);
+	const int bar = st.page >= CHU_CHECKING ? bar_there(&light) : bar_up(&light);
 	for (int i = 0; bar >= 0 && i < BARS[bar].n; ++i) {
 		const ChuRect r = rocket_rect(&BARS[bar].rocket[i]), b = BARS[bar].panel;
 		/* (the panel's edge, and halfway to the next one) */
 		if (x >= r.x - 7 && x < r.x + r.w + 7 && y >= fmaxf(b.y, r.y - 9) && y < fminf(b.y + b.h, r.y + r.h + 9)) return ITEMS + (int) BARS[bar].rocket[i].key;
 	}
-	if (bar >= 0 && st.page != CHU_STAGES) return 0;
+	if (bar >= 0 && st.page != CHU_STAGES && st.page != CHU_FILES) return 0;
+	if (st.page == CHU_FILES) {
+		/* (a list, unless a question lies over it; its red arrow: on to the next) */
+		const int row = (int) floorf((y - 113) / 26.1f);
+		return bar < 0 || BARS[bar].x0 < 515 || x < 28 || x > 204 || row < 0 || row > FILE_ROWS ? 0 : 1 + row;
+	}
 	/* the game's own bars (covers off, or in Japanese): where each page has its words */
 	static const struct { short page, x0, x1, y0, y1; uint32_t key; } BAR[] = {
 		{ CHU_VMU, 271, 410, 408, 452, K_B }, { CHU_VMU, 410, 536, 408, 452, K_A },
@@ -961,18 +1204,75 @@ static void page_touch(const Pointer* p) {
 	if (p->kind == 1) touched = pageFrames >= MENU_SETTLED ? at : 0;
 	if (p->kind != 2) return;
 	if (touched && touched == at && !ask.page) {
-		ask.page = st.page, ask.frames = ask.walks = 0;
-		ask.target = at < ITEMS ? at - 1 : -1;
-		ask.key = at >= ITEMS ? (uint32_t) (at - ITEMS) : st.page == CHU_MODES ? K_B : 0; /* (a mode is entered, a stage only chosen) */
-		ask_plan();
+		/* (a mode is entered, a stage only chosen) */
+		ask_for(at < ITEMS ? at - 1 : -1, at >= ITEMS ? (uint32_t) (at - ITEMS) : st.page == CHU_MODES ? K_B : 0);
 		fprintf(stderr, "CCR-17: menu %d, %s %d\n", (int) st.page, at < ITEMS ? "item" : "button", at < ITEMS ? at - 1 : at - ITEMS);
 	}
 	touched = 0;
 }
 
+/* CCR-20: in the editor, and at its keyboard (on either screen) */
+static void edit_touch(const Pointer* p) {
+	int at = 0;
+	if (p->screen == game_screen()) {
+		at = edit_at(p);
+		if (st.asks) at = 0;
+	} else {
+		SDL_Rect box;
+		ChuRect tile;
+		float k;
+		const SDL_Rect whole = place(p->screen, &box, &tile, &k);
+		const float x = (p->x - whole.x) / k, y = (p->y - whole.y) / k;
+		if (st.asks) at = menu_at(x - wide() / 2 + 320, y);
+		else build_touch(p, (x - tile.x) / tile.w, (y - tile.y) / tile.h);
+	}
+	if (p->kind == 1) touched = pageFrames >= MENU_SETTLED || !st.asks ? at : 0;
+	if (p->kind != 2) return;
+	if (touched && touched == at && !ask.page) {
+		if (at >= ITEMS) ask_for(-1, (uint32_t) (at - ITEMS));
+		else if (at >= ON_DO) ask_for(-1, do_key(at - ON_DO));
+		else if (at == ON_EXIT) ask_for(-1, K_START);
+		else ask_for(at - ON_TOOL, 0);
+		fprintf(stderr, "CCR-20: touched %d\n", at);
+	}
+	touched = 0;
+}
+static void keys_touch(const Pointer* p) {
+	float x, y;
+	if (p->kind != 1 || pageFrames < MENU_SETTLED) return;
+	if (p->screen == game_screen()) {
+		const SDL_Rect img = game_picture_rect(p->screen);
+		if (img.w <= 0 || img.h <= 0) return;
+		x = (p->x - img.x) * wide() / img.w - wide() / 2 + 320, y = (p->y - img.y) * 480.0f / img.h;
+	} else {
+		const Page page = menu_place(p->screen);
+		for (int i = 0; i < 3; ++i) {
+			if (over(&page, rocket_rect(&TYPED[i]), p, 8) && !ask.page) {
+				ask_for(-1, TYPED[i].key);
+				return;
+			}
+		}
+		x = TYPING.x + (p->x - page.x) / page.k / TYPING_K, y = TYPING.y + ((p->y - page.y) / page.k - TYPING_Y) / TYPING_K;
+	}
+	/* (16 keys across, the last two one where it's wide) */
+	int col = (int) floorf((x - 32) / 28);
+	const int row = (int) floorf((y - 286) / 28);
+	if (col < 0 || row < 0 || col > 15 || row > 5) return;
+	if (col == 15 && row != 2 && row != 3) col = 14;
+	if (nActs < (int) (sizeof acts / sizeof *acts)) acts[nActs++] = (Act) { CHU_ON_KEYS, col, row, K_B };
+}
+
 /* every touch is the game's: none opens RetroDS's menu (CCR-15) */
 static int cr_touch(const Pointer* p) {
 	if (nScreens != 2) return 0;
+	if (st.page == CHU_EDITOR) {
+		edit_touch(p);
+		return 1;
+	}
+	if (st.page == CHU_KEYS) {
+		keys_touch(p);
+		return 1;
+	}
 	if (st.page) {
 		page_touch(p);
 		return 1;
@@ -1030,7 +1330,7 @@ const GameModule chuchuModule = {
 	.name = "ChuChu Rocket!",
 	.title = "ChuChu Rocket!",
 	.helpTitle = "ChuChu Rocket!",
-	.help = N_("The board, large, and played by touch: put a finger on a tile and slide the way the mice should go. In a puzzle, tap an arrow to take it back. The game's screen has the rest, large: the arrows left and your last failed try, or the clock and the scores; in a puzzle, touch Start Dash, Cancel and Pause there. The game's own buttons all still work. In this game a touch never opens RetroDS's menu: use Back."),
+	.help = N_("The board, large, and played by touch: put a finger on a tile and slide the way the mice should go. In a puzzle, tap an arrow to take it back. The game's screen has the rest, large: the arrows left and your last failed try, or the clock and the scores; in a puzzle, touch Start Dash, Cancel and Pause there. In Puzzle Edit choose a tool there, then draw walls along the lines, slide to face a mouse, a cat or an arrow, and tap for a rocket or a hole. The game's own buttons all still work. In this game a touch never opens RetroDS's menu: use Back."),
 	.secondScreen = true,
 	.logoScreen = true,
 	.open = cr_open,

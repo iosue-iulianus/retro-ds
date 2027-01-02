@@ -2286,6 +2286,457 @@
    ]
   },
   {
+   "id": "ccr-edit-build",
+   "rules": [
+    "CCR-20"
+   ],
+   "expect": "Puzzle Edit by touch (built): two mice facing right in the top left corner, a rocket, the solution's two arrows, and a wall of six tiles drawn in one stroke; Walls chosen on the top screen, in red. Played, the mice get home, and Save OK is beside Exit (solved).",
+   "state": "mode-select",
+   "script": [
+    "60 TAP:top:0.5,0.6340",
+    "800 TAP:top:0.8408,0.3083",
+    "830 SWIPE:bottom:0.0523,0.0712,0.1092,0.0712",
+    "850 SWIPE:bottom:0.1336,0.0712,0.1905,0.0712",
+    "870 TAP:top:0.6105,0.6458",
+    "900 TAP:bottom:0.5398,0.7212",
+    "920 TAP:top:0.8408,0.4771",
+    "940 SWIPE:bottom:0.9461,0.0712,0.9461,0.1471",
+    "960 SWIPE:bottom:0.9461,0.7212,0.8892,0.7212",
+    "980 TAP:top:0.8408,0.1396",
+    "1010 TAP:top:0.5730,0.8667",
+    "1450 PEEK:8C22F07E,1",
+    "1451 SHOT:solved",
+    "1460 TAP:top:0.6105,0.3083",
+    "1500 SWIPE:bottom:0.2555,0.2337,0.7430,0.2337",
+    "1600 PEEK:8C1AE6FC,2",
+    "1600 PEEK:8C1AE834,2",
+    "1600 PEEK:8C22F088,1",
+    "1600 PEEK:8C1AE76A,1",
+    "1600 PEEK:8C1AE77E,1",
+    "1600 PEEK:8C1AE782,1",
+    "1601 SHOT:built"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "solved",
+     "match": "peek 8C22F07E: 01"
+    },
+    {
+     "type": "log",
+     "what": "a mouse facing right",
+     "match": "peek 8C1AE6FC: 03 10"
+    },
+    {
+     "type": "log",
+     "what": "the rocket",
+     "match": "peek 8C1AE834: .. 01"
+    },
+    {
+     "type": "log",
+     "what": "two arrows",
+     "match": "peek 8C22F088: 02"
+    },
+    {
+     "type": "log",
+     "what": "the wall's first tile",
+     "match": "peek 8C1AE76A: 04"
+    },
+    {
+     "type": "log",
+     "what": "its last",
+     "match": "peek 8C1AE77E: 04"
+    },
+    {
+     "type": "log",
+     "what": "none after it",
+     "match": "peek 8C1AE782: 00"
+    },
+    {
+     "type": "no_log",
+     "what": "CCR-8: only a cursor written",
+     "match": "refused|^write (?!CCR-3|CCR-20)"
+    }
+   ],
+   "golden_mask": [
+    [
+     0,
+     0,
+     1920,
+     2160
+    ]
+   ]
+  },
+  {
+   "id": "ccr-edit-erase",
+   "rules": [
+    "CCR-20"
+   ],
+   "expect": "Puzzle Edit: two walls, one across and one down; a stroke along the middle of the first takes two pieces of it away (erased); a tap by another piece and one by the second wall take those (taps); a mouse put down and tapped is gone again.",
+   "state": "mode-select",
+   "script": [
+    "60 TAP:top:0.5,0.6340",
+    "800 TAP:top:0.6105,0.3083",
+    "830 SWIPE:bottom:0.1742,0.2337,0.4992,0.2337",
+    "920 SWIPE:bottom:0.4992,0.5587,0.4992,0.8837",
+    "980 SWIPE:bottom:0.2555,0.2337,0.4180,0.2337",
+    "1040 PEEK:8C1AE766,1",
+    "1040 PEEK:8C1AE76A,1",
+    "1040 PEEK:8C1AE772,1",
+    "1041 SHOT:erased",
+    "1050 TAP:bottom:0.4586,0.2446",
+    "1080 TAP:bottom:0.4911,0.7212",
+    "1120 PEEK:8C1AE772,2",
+    "1120 PEEK:8C1AE836,1",
+    "1120 PEEK:8C1AE806,1",
+    "1121 SHOT:taps",
+    "1130 TAP:top:0.8408,0.3083",
+    "1160 SWIPE:bottom:0.7023,0.5046,0.7592,0.5046",
+    "1190 PEEK:8C1AE7DC,2",
+    "1200 TAP:bottom:0.7023,0.5046",
+    "1230 PEEK:8C1AE7DC,3"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the first piece stays",
+     "match": "peek 8C1AE766: 04"
+    },
+    {
+     "type": "log",
+     "what": "the second is gone",
+     "match": "peek 8C1AE76A: 00"
+    },
+    {
+     "type": "log",
+     "what": "the last stays",
+     "match": "peek 8C1AE772: 04$"
+    },
+    {
+     "type": "log",
+     "what": "until it is tapped",
+     "match": "peek 8C1AE772: 00 .."
+    },
+    {
+     "type": "log",
+     "what": "the one tapped of the other wall",
+     "match": "peek 8C1AE836: 00"
+    },
+    {
+     "type": "log",
+     "what": "the one over it stays",
+     "match": "peek 8C1AE806: 02"
+    },
+    {
+     "type": "log",
+     "what": "the mouse",
+     "match": "peek 8C1AE7DC: 03 10$"
+    },
+    {
+     "type": "log",
+     "what": "gone",
+     "match": "peek 8C1AE7DC: .. 00 .."
+    },
+    {
+     "type": "no_log",
+     "what": "CCR-8: only a cursor written",
+     "match": "refused|^write (?!CCR-3|CCR-20)"
+    }
+   ],
+   "golden_mask": [
+    [
+     0,
+     0,
+     1920,
+     2160
+    ]
+   ]
+  },
+  {
+   "id": "ccr-edit-save",
+   "rules": [
+    "CCR-20"
+   ],
+   "expect": "A puzzle built, played and saved by touch: the third place in the list (list), a comment typed on the large keyboard on the bottom screen (typed), Done; then it's loaded again, its comment beside it (load).",
+   "state": "mode-select",
+   "script": [
+    "60 TAP:top:0.5,0.6340",
+    "800 TAP:top:0.8408,0.3083",
+    "830 SWIPE:bottom:0.0523,0.0712,0.1092,0.0712",
+    "850 SWIPE:bottom:0.1336,0.0712,0.1905,0.0712",
+    "870 TAP:top:0.6105,0.6458",
+    "900 TAP:bottom:0.5398,0.7212",
+    "920 TAP:top:0.8408,0.4771",
+    "940 SWIPE:bottom:0.9461,0.0712,0.9461,0.1471",
+    "960 SWIPE:bottom:0.9461,0.7212,0.8892,0.7212",
+    "980 TAP:top:0.8408,0.1396",
+    "1010 TAP:top:0.5730,0.8667",
+    "1500 TAP:top:0.6105,0.1396",
+    "1530 TAP:top:0.8977,0.8667",
+    "1640 TAP:top:0.2422,0.3729",
+    "1690 SHOT:list",
+    "1700 TAP:top:0.7883,0.8583",
+    "1810 TAP:bottom:0.1737,0.5097",
+    "1830 TAP:bottom:0.4703,0.6679",
+    "1850 TAP:bottom:0.2924,0.6679",
+    "1870 TAP:bottom:0.2924,0.6679",
+    "1900 PEEK:8C0C8338,4",
+    "1901 SHOT:typed",
+    "1950 TAP:bottom:0.8250,0.9104",
+    "2250 PEEK:8C2409F1,1",
+    "2260 TAP:top:0.7828,0.8667",
+    "2380 PEEK:8C2409F1,2",
+    "2381 SHOT:load",
+    "2390 TAP:top:0.7883,0.8583",
+    "2460 TAP:top:0.6359,0.5958",
+    "2600 PEEK:8C2409F1,3",
+    "2600 PEEK:8C1AE6FC,2"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "Chee",
+     "match": "peek 8C0C8338: 43 68 65 65"
+    },
+    {
+     "type": "log",
+     "what": "saved, the editor again",
+     "match": "peek 8C2409F1: 83$"
+    },
+    {
+     "type": "log",
+     "what": "the list to load from",
+     "match": "peek 8C2409F1: 85 ..$"
+    },
+    {
+     "type": "log",
+     "what": "loaded",
+     "match": "peek 8C2409F1: 83 .. .."
+    },
+    {
+     "type": "log",
+     "what": "its mouse",
+     "match": "peek 8C1AE6FC: 03 10"
+    },
+    {
+     "type": "no_log",
+     "what": "CCR-8: only a cursor written",
+     "match": "refused|^write (?!CCR-3|CCR-20)"
+    }
+   ],
+   "golden_mask": [
+    [
+     0,
+     0,
+     1920,
+     2160
+    ]
+   ]
+  },
+  {
+   "id": "ccr-edit-asks",
+   "rules": [
+    "CCR-20"
+   ],
+   "expect": "Puzzle Edit's questions, over the board with rockets: Create a new puzzle, No (new); Save with nothing tried, Enter (cant); Delete with none there, Enter (none). File tapped while the puzzle is tried stops it first. A tool and the board touched at once after: nothing of it is done in File.",
+   "state": "mode-select",
+   "script": [
+    "60 TAP:top:0.5,0.6340",
+    "800 TAP:top:0.8408,0.3083",
+    "830 SWIPE:bottom:0.0523,0.0712,0.1092,0.0712",
+    "850 SWIPE:bottom:0.1336,0.0712,0.1905,0.0712",
+    "870 TAP:top:0.6105,0.6458",
+    "900 TAP:bottom:0.5398,0.7212",
+    "920 TAP:top:0.8408,0.4771",
+    "940 SWIPE:bottom:0.9461,0.0712,0.9461,0.1471",
+    "960 SWIPE:bottom:0.9461,0.7212,0.8892,0.7212",
+    "980 TAP:top:0.8408,0.1396",
+    "1010 TAP:top:0.5730,0.8667",
+    "1060 TAP:top:0.6105,0.1396",
+    "1110 TAP:top:0.5531,0.8667",
+    "1200 PEEK:8C2409F1,1",
+    "1201 SHOT:new",
+    "1210 TAP:bottom:0.5988,0.8426",
+    "1270 TAP:top:0.8977,0.8667",
+    "1330 PEEK:8C2409F1,2",
+    "1331 SHOT:cant",
+    "1340 TAP:bottom:0.6477,0.6941",
+    "1400 TAP:top:0.6680,0.8667",
+    "1500 PEEK:8C2409F1,3",
+    "1501 SHOT:none",
+    "1510 TAP:top:0.6875,0.6979",
+    "1600 TAP:top:0.8408,0.3083",
+    "1606 TAP:bottom:0.0523,0.0712",
+    "1700 PEEK:8C2409F1,4",
+    "1700 PEEK:8C2409F0,1",
+    "1700 PEEK:8C1AE6FC,2"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "will be lost",
+     "match": "peek 8C2409F1: 88$"
+    },
+    {
+     "type": "log",
+     "what": "play first",
+     "match": "peek 8C2409F1: 89 ..$"
+    },
+    {
+     "type": "log",
+     "what": "the list to delete from",
+     "match": "peek 8C2409F1: 84 .. ..$"
+    },
+    {
+     "type": "log",
+     "what": "the editor",
+     "match": "peek 8C2409F1: 83 .. .. .."
+    },
+    {
+     "type": "log",
+     "what": "Mice",
+     "match": "peek 8C2409F0: 83$"
+    },
+    {
+     "type": "log",
+     "what": "the mouse gone",
+     "match": "peek 8C1AE6FC: .. 00"
+    },
+    {
+     "type": "no_log",
+     "what": "CCR-8: only a cursor written",
+     "match": "refused|^write (?!CCR-3|CCR-20)"
+    }
+   ],
+   "golden_mask": [
+    [
+     0,
+     0,
+     1920,
+     2160
+    ]
+   ]
+  },
+  {
+   "id": "ccr-edit-quit",
+   "rules": [
+    "CCR-13",
+    "CCR-20"
+   ],
+   "expect": "Exit in Puzzle Edit: PAUSED over its board (paused), a tap on Resume and on again; Exit and Quit, and it's Mode Select.",
+   "state": "mode-select",
+   "script": [
+    "60 TAP:top:0.5,0.6340",
+    "800 TAP:top:0.2414,0.8688",
+    "840 PEEK:8C22E734,1",
+    "841 SHOT:paused",
+    "850 TAP:bottom:0.2,0.44",
+    "900 PEEK:8C22E734,2",
+    "910 TAP:top:0.2414,0.8688",
+    "950 TAP:bottom:0.8,0.44",
+    "1050 PEEK:8C1AF100,1"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "paused",
+     "match": "peek 8C22E734: 01$"
+    },
+    {
+     "type": "log",
+     "what": "on again",
+     "match": "peek 8C22E734: 00 .."
+    },
+    {
+     "type": "log",
+     "what": "Mode Select",
+     "match": "peek 8C1AF100: 05"
+    },
+    {
+     "type": "no_log",
+     "what": "CCR-8: only a cursor written",
+     "match": "refused|^write (?!CCR-3|CCR-20)"
+    }
+   ],
+   "golden_mask": [
+    [
+     0,
+     0,
+     1920,
+     2160
+    ]
+   ]
+  },
+  {
+   "id": "ccr-edit-wild",
+   "rules": [
+    "CCR-20"
+   ],
+   "expect": "Puzzle Edit, touched anywhere for 15 seconds, tools, strokes and questions as they come: nothing goes wrong (with the sanitizers), and only cursors are written.",
+   "state": "mode-select",
+   "sanitize": true,
+   "script": [
+    "60 TAP:top:0.5,0.6340",
+    "800 TAP:top:0.8408,0.1396",
+    "830 TAP:top:0.8408,0.6458",
+    "875 SWIPE:bottom:0.7887,0.0939,0.0283,0.8358",
+    "920 SWIPE:bottom:0.7672,0.6958,0.2663,0.8018",
+    "928 TAP:bottom:0.0306,0.0254",
+    "936 TAP:bottom:0.3812,0.2166",
+    "981 SWIPE:bottom:0.5276,0.7637,0.9392,0.5529",
+    "1011 TAP:top:0.8408,0.3083",
+    "1056 TAP:bottom:0.9265,0.4162",
+    "1064 TAP:top:0.6105,0.4771",
+    "1072 SWIPE:bottom:0.8956,0.9733,0.5008,0.9672",
+    "1086 TAP:top:0.5876,0.8825",
+    "1131 SWIPE:bottom:0.0345,0.2427,0.7974,0.4143",
+    "1145 SWIPE:bottom:0.8827,0.7758,0.7382,0.0865",
+    "1153 SWIPE:bottom:0.5209,0.3933,0.4897,0.0296",
+    "1161 TAP:top:0.8483,0.6148",
+    "1206 SWIPE:bottom:0.1686,0.2269,0.0123,0.1995",
+    "1220 SWIPE:bottom:0.3438,0.8475,0.3533,0.9098",
+    "1228 SWIPE:bottom:0.8569,0.9546,0.9385,0.5125",
+    "1242 SWIPE:bottom:0.5614,0.4261,0.0561,0.8700",
+    "1256 TAP:bottom:0.4134,0.8134",
+    "1301 TAP:top:0.5385,0.6235",
+    "1331 SWIPE:bottom:0.0280,0.2296,0.1772,0.5845",
+    "1339 SWIPE:bottom:0.7971,0.8164,0.2553,0.8417",
+    "1347 TAP:top:0.6105,0.1396",
+    "1392 TAP:top:0.6105,0.4771",
+    "1406 TAP:top:0.7973,0.1846",
+    "1436 TAP:top:0.6105,0.3083",
+    "1466 SWIPE:bottom:0.1681,0.2729,0.7116,0.4547",
+    "1496 SWIPE:bottom:0.1142,0.3120,0.3433,0.7962",
+    "1526 TAP:top:0.8408,0.3083",
+    "1571 TAP:bottom:0.0208,0.0179",
+    "1585 TAP:top:0.6105,0.3083",
+    "1630 SWIPE:bottom:0.6782,0.5447,0.2206,0.9756",
+    "1675 TAP:top:0.6105,0.1396",
+    "1750 PEEK:8C1AF100,1"
+   ],
+   "checks": [
+    {
+     "type": "no_log",
+     "what": "CCR-8: only a cursor written",
+     "match": "refused|^write (?!CCR-3|CCR-20)"
+    },
+    {
+     "type": "log",
+     "what": "still running",
+     "match": "peek 8C1AF100: "
+    }
+   ],
+   "heavy": true,
+   "golden_mask": [
+    [
+     0,
+     0,
+     1920,
+     2160
+    ]
+   ]
+  },
+  {
    "id": "ccr-soak",
    "rules": [
     "CCR-3",

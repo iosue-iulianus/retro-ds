@@ -37,6 +37,11 @@ typedef enum {
 	/* words in white, to lie on a rocket (CCR-19); w 0: not in this language */
 	CA_SAY_PREVIOUS, CA_SAY_ENTER, CA_SAY_START, CA_SAY_START_GAME, CA_SAY_CANCEL, CA_SAY_NEXT, CA_SAY_HELP,
 	CA_PAUSE,                     /* a button with "Pause" */
+	/* Puzzle Edit's (CCR-20): its tools' names and Exit, on its own green; what
+	 * File's and Play's buttons say, on white */
+	CA_TOOL, CA_EXIT = CA_TOOL + 8, CA_DO_FILE, CA_DO_PLAY = CA_DO_FILE + 4,
+	CA_SAVE_OK = CA_DO_PLAY + 3,
+	CA_SAY_YES, CA_SAY_NO, CA_SAY_DONE, CA_SAY_SYMBOLS,
 	CA_COUNT
 } ChuPiece;
 

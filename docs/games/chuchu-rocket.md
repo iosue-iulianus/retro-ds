@@ -30,7 +30,7 @@ What RetroDS does with this game. Each rule is a promise; change the rule here f
 
 **CCR-7. Every button still works,** at any time: the stick and the arrows' buttons, Start Dash and Cancel (the triggers), Start. For the moment an arrow is being laid by touch (three frames, two between arrows), the player's own arrow buttons wait.
 
-**CCR-8. What's written to the game: where player 1's cursor is,** and nothing else: `8C186CFC` (across) and `8C186D04` (down), four bytes each, for a touch, while a board is in play and not paused. The arrow itself is the game's own button, pressed.
+**CCR-8. What's written to the game: where the cursor is,** and nothing else: player 1's, `8C186CFC` (across) and `8C186D04` (down), four bytes each, for a touch, while a board is in play and not paused. In Puzzle Edit the same of its own two cursors, a byte for the column and one for the row: the board's (`8C22EEA4`) and the keyboard's (`8C240846`). The arrow itself, a wall, a mouse or a letter is the game's own button, pressed.
 
 **CCR-9. The board is on one screen only.** While it's on the second screen, the game's screen has the rest of what the game shows, large, on the game's own star sky from edge to edge (CCR-10 to CCR-12). Everything there is the game's own art from the player's disc, in the game's language, with its numbers live; the clock, the meter and a puzzle's name are the game's picture itself. Anywhere the board isn't on the second screen, the game's screen is the game as it is. The last challenge (End) keeps the whole game there too: it hasn't been seen.
 
@@ -48,11 +48,21 @@ What RetroDS does with this game. Each rule is a promise; change the rule here f
 
 **CCR-16. The board's edges are the board's.** While a board is being played, a swipe in from the sides of its screen is a slide on the outer tiles, not Android's back gesture. Paused, in the menus, on the other screen and in RetroDS's own menu the gesture is Android's again. (The swipe up from the bottom edge stays Android's: no app can take it.)
 
-**CCR-17. The game's menus are touched,** on its own screen. The title: a tap anywhere, on either screen, is Start. Mode Select: a tap on a mode enters it. The lists of stages (Puzzle, 4P Battle, Team Battle, Stage Challenge): a tap on a number moves the game's selector there, and the L and R beside the mode or the points change them. Wherever a bar says what the buttons do (Enter, Previous, Start Game, Cancel, Next), its words are those buttons: the lists, which VMU, a battle's players, Help, Options. Everything is done with the game's own buttons: a selector is walked there with the D-pad, four or five quick steps at most. A challenge still locked (End) can't be gone to: the selector stops beside it. Not touched: a battle's players themselves, Help's and Options' lines, Puzzle Edit, Network and Homepage.
+**CCR-17. The game's menus are touched,** on its own screen. The title: a tap anywhere, on either screen, is Start. Mode Select: a tap on a mode enters it. The lists of stages (Puzzle, 4P Battle, Team Battle, Stage Challenge): a tap on a number moves the game's selector there, and the L and R beside the mode or the points change them. Wherever a bar says what the buttons do (Enter, Previous, Start Game, Cancel, Next), its words are those buttons: the lists, which VMU, a battle's players, Help, Options. Everything is done with the game's own buttons: a selector is walked there with the D-pad, four or five quick steps at most. A challenge still locked (End) can't be gone to: the selector stops beside it. Not touched: a battle's players themselves, Help's and Options' lines, Network and Homepage.
 
 **CCR-18. The game says so.** The title's line reads TAP OR PRESS START BUTTON!, blinking as the game's does, and the hint under a list of stages "Tap or L/R Changes the Mode" (a battle's: "the number"). The words are set from the game's own letters, over the game's own line; with covers off they aren't there. In Japanese the hint stays as it is: its art is another.
 
 **CCR-19. What's tapped looks like a button, not like a pad's.** In the game's menus the words in its bars that say what A, B and the rest do are rockets, the shape its modes have: yellow goes on (Enter, Start, Start Game, Next), blue goes back, and Previous and the VMU screen's Cancel fly that way, nose to the left (Help Menu is blue too). The lists of stages have Previous and Start alone. Where the D-pad still does the choosing (which VMU, a battle's players, Options, Help), the game's "Select" stays beside them. They lie over the game's own bar and fade in and out with it; with covers off the bar is the game's. The buttons all still work. Japanese keeps the game's own bars, and has no Pause: its words are other art.
+
+**CCR-20. Puzzle Edit is built by touch.** Its board is on the second screen, as large as a puzzle's, and its eight tools on the game's screen, where a tap chooses one (L and R, pressed for the player); with File or Play chosen, what they do is under them. With a tool chosen, on the board:
+
+- **Walls** are drawn along the lines between the tiles, a stroke as long as the finger goes, round corners too. A stroke that begins on a wall takes walls away instead. A tap by a wall takes that one away.
+- **Mice, cats and the solution's arrows:** a slide on a tile, the way it should face. A tap on one takes it away.
+- **Rockets and holes:** a tap puts one there, or takes it away.
+- A button is only pressed while the game has the tool it was meant for. The same button does something else in another tool: in File it deletes.
+- **Play** tries the puzzle with its solution; another tool touched meanwhile stops it first. Once every mouse is home the game says Save OK, shown beside Exit, and lets it be saved.
+- The game's questions come up over the board, with rockets for Yes, No and Enter (CCR-19). Its lists of puzzles are touched on the game's screen: a row chooses, Enter goes on. To name one, its keyboard is on the second screen, large, and on the game's as it is.
+- Puzzles are kept by the game on the VMU, as it keeps any.
 
 ## Exceptions
 
@@ -63,6 +73,7 @@ What RetroDS does with this game. Each rule is a promise; change the rule here f
 - **CCR-18 (the game's screen is the game; Philosophy 3): words the game doesn't say.** The owner, Jan 2, 2027: 'Can we have the start screen say "TAP OR PRESS START BUTTON!"', and the hint "to notate that you can tap there as well".
 - **CCR-19, CCR-10 and CCR-13 (the game's screen is the game; Philosophy 3): rockets where the game names a pad's buttons, and Pause, a button it hasn't got.** The owner, Jan 2, 2027: "it's not super evident that A is continue or B is to go back", and of L and R "they are labelled by the physical buttons"; of Previous, "can we mirror the rocket so it looks like it's going backwards"; picked from mockups the same day, Pause asked for with them. A puzzle's Start Dash and Cancel were rockets for one build, and then the game's white buttons ("I'm not a fan of the start dash and cancel buttons"). The shapes and letters are the game's (the rockets' nozzles, which its picture cuts flat, are rounded off; Pause's P is made from its D, its u is an n turned round). SEGA's own phone version took the triggers' names off too.
 - **CCR-10: the VMU on the game's screen.** The owner, Jan 2, 2027: "Perhaps we should show the VMU in the area that the level grid currently is". The list of stages was there before.
+- **CCR-20 (Philosophy 3 and 5): the editor's arrangement, and walls in one stroke,** which the game sets one at a time. The owner, Jan 2, 2027: "Support for the level editor would be awesome"; picked from mockups the same day. Each wall is still the game's own, one press each.
 - **CCR-9 (the game's screen is the game): the board leaves it.** The second screen has taken it over; the owner's pick, Jan 1, 2027.
 - **CCR-10 (Philosophy 3): the last try stays up.** The picture and the circle are the game's, which wipes them after two seconds. It makes a puzzle a little easier. The owner's pick, Jan 1, 2027.
 - **CCR-13 (Philosophy 3): the menus' places and sizes.** In the game they're off the board's middle, and cut to the board they lost their edges. The owner, Jan 1, 2027: "not centered and should support touch".
@@ -75,9 +86,10 @@ What RetroDS does with this game. Each rule is a promise; change the rule here f
 - **The other players' cursors** are three more like player 1's. Touch is player 1's.
 
 - **A puzzle has phases:** arrows being laid, running, failed (two seconds), solved. A run ends the same way whether a mouse is lost to a hole or a cat, or a cat gets a rocket.
+- **Puzzle Edit** says what it's on in a byte (`8C2409F1`), a little before its picture shows it, and still after it's been left: RetroDS goes by both. Its solution is a list of its own, not in the board's table.
 - **The disc has a folder for each language** with the same files: archives of named textures, packed with Sega's PRS. They're read once, in under a tenth of a second on the PC.
 
 ## Known limits
 
-- Puzzle Edit is played with the buttons.
+- In Puzzle Edit's list of places to save to, the ones past the twelfth are reached a row at a time, by its red arrow.
 - Two or more players can't be played: RetroDS plugs in one controller.

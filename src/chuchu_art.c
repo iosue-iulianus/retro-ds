@@ -369,10 +369,30 @@ static void pause_button(Shelf* s, const Bytes* from) {
 	}
 	free(dash.px), free(stop.px);
 }
+/* Puzzle Edit's side panel, which the disc has in two columns, and its bar */
+static void editor(Shelf* s, const char* disc, int language) {
+	Bytes b = archive(disc, language, "EDITOR1");
+	static const struct { short x, y, h; } TOOL[] = { { 27, 184, 28 }, { 27, 218, 28 }, { 155, 0, 19 }, { 155, 28, 28 }, { 155, 62, 28 }, { 155, 95, 28 }, { 155, 129, 28 }, { 155, 162, 28 } };
+	for (int i = 0; i < 8; ++i) piece(s, CA_TOOL + i, &b, "pzedit02", TOOL[i].x, TOOL[i].y, 75, TOOL[i].h);
+	piece(s, CA_EXIT, &b, "pzedit02", 27, 47, 75, 29);
+	piece(s, CA_SAVE_OK, &b, "saveok", 1, 16, 61, 32);
+	static const struct { const char* name; short x, y, w, h; } DO[] = {
+		{ "pzedit01a", 54, 39, 75, 49 }, { "pzedit01a", 179, 41, 74, 46 }, { "pzedit01a", 47, 169, 70, 46 }, { "pzedit01a", 171, 169, 70, 46 },
+		{ "pzedit01b", 54, 41, 75, 46 }, { "pzedit01b", 180, 41, 73, 46 }, { "pzedit01b", 47, 169, 62, 46 },
+	};
+	for (int i = 0; i < 7; ++i) piece(s, CA_DO_FILE + i, &b, DO[i].name, DO[i].x, DO[i].y, DO[i].w, DO[i].h);
+	free(b.p);
+}
 static void buttons(Shelf* s, const char* disc, int language) {
 	if (!language) return; /* (Japanese keeps the game's own) */
 	Bytes b = archive(disc, language, "PUZZLEMENU");
 	pause_button(s, &b);
+	free(b.p);
+	b = archive(disc, language, "EDITOR1");
+	say(s, CA_SAY_YES, &b, 43, 22, 1, (const Say[]) { { "pzinfo02", 246, 57, 6, 43, 22, 0, 0 } });
+	say(s, CA_SAY_NO, &b, 33, 22, 1, (const Say[]) { { "pzinfo02", 246, 63, 35, 33, 22, 0, 0 } });
+	say(s, CA_SAY_DONE, &b, 48, 16, 1, (const Say[]) { { "pzinfo03", 246, 57, 48, 48, 16, 0, 0 } });
+	say(s, CA_SAY_SYMBOLS, &b, 80, 31, 1, (const Say[]) { { "pzinfo03", 246, 42, 93, 80, 31, 0, 0 } });
 	free(b.p);
 	b = archive(disc, language, "BATTLE");
 	say(s, CA_SAY_PREVIOUS, &b, 86, 24, 1, (const Say[]) { { "playerselect7", 246, 5, 34, 86, 24, 0, 0 } });
@@ -501,6 +521,7 @@ ChuArt* chu_art_load(const char* disc, int language) {
 	tap_start(&s, &b);
 	free(b.p);
 	tap_hints(&s, disc, language);
+	editor(&s, disc, language);
 	buttons(&s, disc, language);
 	if (s.ok) return a;
 	chu_art_free(a);
