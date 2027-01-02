@@ -328,18 +328,19 @@ routines. What it saves is reading the library, not the game.
 **What it can't say.** It reads; it doesn't watch. An address reached
 through a pointer, or counted from a table's start, isn't "written in the
 code" and doesn't show: `uses` then finds nothing, or only the table's
-start. Which routine really ran, on which frame, with what value: `who`, on
-the PlayStation (below; the Dreamcast's is still to come). The Dreamcast's C is read with the float mode games mostly
+start. Which routine really ran, on which frame, with what value: `who`,
+below. The Dreamcast's C is read with the float mode games mostly
 keep (single numbers, one at a time): a routine that switches it reads
 oddly. And what a routine seems to do is still a reading: **prove it as
 before,** in the game.
 
 ### A disc: who wrote it, as it runs
 
-For the PlayStation. Once in a worktree: `scripts/build-cores.sh watch
-swanstation` (a minute). It builds a SwanStation for the harness that tells
-every read and write of the processor's and of DMA, into `build/watched/`; it
-is never shipped.
+Once in a worktree: `scripts/build-cores.sh watch swanstation` for the
+PlayStation (a minute), `watch flycast` for the Dreamcast (two). Each builds
+that core for the harness, so that it tells every read and write of the
+processor's and what the console's other chips put in memory, into
+`build/watched/`; it is never shipped.
 
 ```sh
 tools/ramkit.py who sotn play1 "hold RIGHT 60; tap START; wait 30" 800973F0 8003C9A4 --reads
@@ -351,8 +352,8 @@ tools/ramkit.py who sotn play1 "hold RIGHT 60; tap START; wait 30" 800973F0 8003
     called from 800E4C68 < 800E7B30 < 800E3D10 < 80011110 < 80010E9C
 ```
 
-A second or two from a state, where `uses` gave 20 places that could have
-written it. In brackets is **the file of the disc the instruction came from**:
+A second or two from a state (on the Dreamcast 2 to 3 seconds for each second
+of play), where `uses` gave 20 places that could have written it. In brackets is **the file of the disc the instruction came from**:
 parts of a program are loaded over each other, and the address alone doesn't
 say which. "Packed on the disc" is code that isn't there as it is in memory:
 ask `who` wrote the code's own address, as the game starts, and the routine
@@ -369,11 +370,19 @@ that unpacks it is the answer.
   write the count. Play the thing in more than one way.
 - An address without a length is 4, 2 or 1 bytes, as its place allows. Work
   RAM only; `trace` and what ran are the Super Nintendo's so far.
+- **Not every write is the processor's own.** DMA is named with its device (the
+  disc drive, the sound chip, the controllers), and so is a store queue of the
+  Dreamcast's: 32 bytes at once, by the `pref` that sends them. Everything one
+  writes counts, so a value in the middle of a block a disc's read fills has
+  an answer too.
 - **It plays the same:** `ramkit.py watched sotn` compares the core built for
   the kit with the normal one, and then the core as it listens to all of
   memory with itself in the same mode, nobody listening. Not that mode (the
   core's interpreter) with the app's (its recompiler): the two aren't the
   same to the cycle, and work RAM differs in some frames while a disc loads.
+  The watched Flycast is always in that mode, and on one thread: the normal
+  one runs the game on a thread of its own, so no two runs of it are the same,
+  while two of the watched one are, to the byte.
 
 **Which instruction really does it: take it out.** A disc's program is in
 memory, so `prove` can write to the code itself, and on the PlayStation an
@@ -388,8 +397,10 @@ tools/ramkit.py prove sotn build/ramkit/sotn/play1.state 800F20EC=00000000 \
 room is still marked and drawn, and the count stays: it is the one that
 counts. A call taken out (its `jal`), and what the routine does is missing.
 From a state, so the core reads the changed code, and again from another
-place before "sure". Not tried on the Dreamcast yet. (In a script of the
-harness's own, `poke ADDR 4 00000000`.)
+place before "sure". (In a script of the harness's own, `poke ADDR 4
+00000000`.) On the Dreamcast an instruction is two bytes, and `0009` does
+nothing: `8C0C265C=0009`. So six answers of `who` were checked there, three in
+Jet Grind Radio and three in Skies of Arcadia: each value stopped.
 
 **The order for a disc's game:** reach play; find one number that's on
 the screen with snapshots (step 3) and prove it (step 4); then read the

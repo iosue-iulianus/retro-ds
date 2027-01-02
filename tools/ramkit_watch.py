@@ -2,7 +2,7 @@
 calls it: which code wrote or read an address, when, with what values and who
 called, and which of the disc's files that code came from. K is ramkit.py
 itself; the lines are tools/harness_watch_disc.c's, from a core built to tell
-(scripts/build-cores.sh watch swanstation)."""
+(scripts/build-cores.sh watch swanstation, or flycast)."""
 import collections
 import concurrent.futures
 import contextlib
@@ -19,8 +19,9 @@ import ramkit_disc as RD
 import ramkit_ghidra as G
 
 # (who moves memory without the processor)
-CHANNELS = {"psx": ["the video decoder", "the video decoder", "the graphics chip", "the disc drive", "the sound chip", "the expansion port", "a cleared drawing list"]}
-CALL = {"psx": 8}   # (a return address is this far past its call: the call, and the instruction after it)
+CHANNELS = {"psx": ["the video decoder", "the video decoder", "the graphics chip", "the disc drive", "the sound chip", "the expansion port", "a cleared drawing list"],
+            "dreamcast": ["the disc drive", "the sound chip", "the graphics chip", "the controllers and VMUs"]}
+CALL = {"psx": 8, "dreamcast": 4}   # (a return address is this far past its call: the call, and the instruction after it)
 
 Hit = collections.namedtuple("Hit", "frame what who pc address size old new channel source callers code")
 
@@ -63,6 +64,41 @@ def mips_text(w):
     far = (w & 0xFFFF) - ((w & 0x8000) << 1)
     reg = "$%d" % (w >> 16 & 31) if name.endswith("c2") else REGS[w >> 16 & 31]
     return "%s %s,%s0x%x(%s)" % (name, reg, "-" if far < 0 else "", abs(far), REGS[w >> 21 & 31])
+
+
+# the Dreamcast's (two bytes each): the pattern (n, m registers, d a number), and how it's written; x a number times its size
+SH4 = [("0n83", "pref @%(n)s"), ("0nC3", "movca.l r0,@%(n)s"), ("4n1B", "tas.b @%(n)s"),
+       ("80nd", "mov.b r0,@(%(d1)s,%(n)s)"), ("81nd", "mov.w r0,@(%(d2)s,%(n)s)"), ("84nd", "mov.b @(%(d1)s,%(n)s),r0"), ("85nd", "mov.w @(%(d2)s,%(n)s),r0"),
+       ("1nmd", "mov.l %(m)s,@(%(d4)s,%(n)s)"), ("5nmd", "mov.l @(%(d4)s,%(m)s),%(n)s"),
+       ("FnmA", "fmov.s f%(m)s,@%(n)s"), ("FnmB", "fmov.s f%(m)s,@-%(n)s"), ("Fnm7", "fmov.s f%(m)s,@(r0,%(n)s)"),
+       ("Fnm8", "fmov.s @%(m)s,f%(n)s"), ("Fnm9", "fmov.s @%(m)s+,f%(n)s"), ("Fnm6", "fmov.s @(r0,%(m)s),f%(n)s"),
+       ("0nmF", "mac.l @%(m)s+,@%(n)s+"), ("4nmF", "mac.w @%(m)s+,@%(n)s+")]
+for _k, _z in enumerate("bwl"):
+    SH4 += [("2nm%d" % _k, "mov.%s %%(m)s,@%%(n)s" % _z), ("2nm%d" % (4 + _k), "mov.%s %%(m)s,@-%%(n)s" % _z), ("0nm%d" % (4 + _k), "mov.%s %%(m)s,@(r0,%%(n)s)" % _z),
+            ("6nm%d" % _k, "mov.%s @%%(m)s,%%(n)s" % _z), ("6nm%d" % (4 + _k), "mov.%s @%%(m)s+,%%(n)s" % _z), ("0nm%X" % (12 + _k), "mov.%s @(r0,%%(m)s),%%(n)s" % _z),
+            ("C%ddd" % _k, "mov.%s r0,@(%%(x%d)s,gbr)" % (_z, 1 << _k)), ("C%ddd" % (4 + _k), "mov.%s @(%%(x%d)s,gbr),r0" % (_z, 1 << _k))]
+
+
+def sh4_text(w):
+    if w is None:
+        return ""
+    word = "%04X" % w
+    for pattern, form in SH4:
+        if all(p == c or p.islower() for p, c in zip(pattern, word)):
+            at = {p: int(c, 16) for p, c in zip(pattern, word) if p.islower()}
+            far = int("".join(c for p, c in zip(pattern, word) if p == "d") or "0", 16)
+            return form % dict({k: "r%d" % v for k, v in at.items() if k in "nm"}, **{"%s%d" % (k, z): "0x%x" % (far * z) for k in "dx" for z in (1, 2, 4)})
+    # (the special registers' own: kept on the stack and taken back)
+    if w >> 12 == 4 and w & 15 in (2, 3, 6, 7):
+        name = {2: ["mach", "macl", "pr", "", "", "fpul", "fpscr"], 3: ["sr", "gbr", "vbr", "ssr", "spc"]}[w & 3]
+        name = name[w >> 4 & 15] if w >> 4 & 15 < len(name) else ""
+        op = {2: "sts.l", 3: "stc.l", 6: "lds.l", 7: "ldc.l"}[w & 15]
+        return "%s %s,@-r%d" % (op, name or "a register", w >> 8 & 15) if w & 4 == 0 else "%s @r%d+,%s" % (op, w >> 8 & 15, name or "a register")
+    return ""
+
+
+def text_of(system, hit):
+    return mips_text(at_pc(hit, 4)) if system == "psx" else sh4_text(at_pc(hit, 2))
 
 
 # ---- which of the disc's files an instruction came from ----
@@ -134,7 +170,7 @@ def show_who(K, system, names, parts, where, hits, frames, every=False, most=60)
             print("%08X%s  nothing did, in %s frames, each of them watched" % (a, " " + name if name else "", frames))
     by, lines = {}, []
     for h in hits:
-        by.setdefault((h.size, h.what, h.who, h.pc if h.who != "d" else h.channel, h.code if h.who == "c" else None), []).append(h)
+        by.setdefault((h.size, h.what, h.who, h.pc if h.who != "d" else h.channel, h.code if h.who in "cs" else None), []).append(h)
     groups = []   # (an instruction that goes through a list is one answer, one that writes a few places is one for each)
     for got in by.values():
         places = sorted({h.address for h in got})
@@ -144,9 +180,9 @@ def show_who(K, system, names, parts, where, hits, frames, every=False, most=60)
         places = sorted({g.address for g in got})
         h = h._replace(address=places[0])
         name = name_at(names, h.address) + (" and %d more places, to %08X" % (len(places) - 1, places[-1]) if len(places) > 1 else "")
-        if h.who == "c":
+        if h.who in "cs":
             where = parts.of(h.pc, *h.code) if h.code else []
-            who = "%08X  %s  (%s)" % (h.pc, mips_text(at_pc(h, 4)), (" or ".join(where[:3]) + (" and %d more alike" % (len(where) - 3) if len(where) > 3 else "")) if where else
+            who = "%08X  %s%s  (%s)" % (h.pc, text_of(system, h), ", through a store queue" if h.who == "s" else "", (" or ".join(where[:3]) + (" and %d more alike" % (len(where) - 3) if len(where) > 3 else "")) if where else
                                       "packed on the disc, or made in memory" if h.code else "the console's own program")
         elif h.who == "d":
             far = CHANNELS[system]
@@ -179,10 +215,15 @@ def same_play(K, game, out):
     """Two comparisons, every frame's memory, video memory and picture: the watched core with nothing asked of it against
     the normal one, and the watched core listening to all of memory against itself in the same mode with nobody
     listening. (That mode, the core's interpreter, isn't compared with the app's recompiler: the two aren't the same
-    to the cycle, and work RAM differs in some frames while a disc loads.) [(what, frames, how many differ, the first)]"""
+    to the cycle, and work RAM differs in some frames while a disc loads. The Dreamcast's has only the second: its
+    normal core runs on a thread of its own, and no two runs of that are the same.) [(what, frames, how many differ, the first)]"""
     base, mask, _ = K.SYSTEMS[game.system]
     play = ["sigs 900 -"] + ["sigs 6 START", "sigs 60 -"] * 8 + ["sigs 120 RIGHT", "sigs 60 RIGHT+B", "sigs 60 LEFT+A", "sigs 6 START", "sigs 60 -"]
-    runs = {"normal": (False, []), "unasked": (True, []), "quiet": (True, ["watch quiet"]), "listening": (True, ["watch %08X,%d=rw" % (base, mask + 1)])}
+    if game.system == "dreamcast":   # (its interpreter is some three times slower than the console, and slower still when all of it is told)
+        play = ["sigs 200 -"] + ["sigs 6 START", "sigs 40 -"] * 3
+    runs = {"quiet": (True, ["watch quiet"]), "listening": (True, ["watch %08X,%d=rw" % (base, mask + 1)])}
+    if game.system == "psx":
+        runs.update(normal=(False, []), unasked=(True, []))
 
     def one(name):
         watched, first = runs[name]
@@ -191,6 +232,8 @@ def same_play(K, game, out):
         got = dict(zip(runs, pool.map(one, runs)))
     told = []
     for what, a, b in (("built for the kit, as the normal core", "normal", "unasked"), ("listening, as itself in the same mode", "quiet", "listening")):
+        if a not in got:
+            continue
         bad = [n for n, (x, y) in enumerate(zip(got[a], got[b])) if x != y] + [0] * (len(got[a]) != len(got[b]))
         told.append((what, len(got[a]), len(bad), bad[0] if bad else None))
     return told
@@ -207,8 +250,6 @@ def parse_where(K, text, names, system):
 def who(K, a, game, rest):
     if a.runs:
         raise K.KitError("--runs is the Super Nintendo's: a disc's core tells what was read and written, not what ran")
-    if game.system not in CHANNELS:
-        raise K.KitError("the Dreamcast's core doesn't say who writes yet (#226): uses and code read its program")
     try:
         disc = RD.Disc(game.rom)
         code = a.code or disc.code()
@@ -236,10 +277,40 @@ def who(K, a, game, rest):
 OWN = [0x27BDFFE8, 0xAFBF0010, 0x0C004008, 0, 0x08004002, 0, 0, 0, 0x3C038002, 0x8C620100, 0, 0x24420001, 0xAC620100, 0x03E00008, 0, 0]
 
 
+# the Dreamcast's: the start keeps pr and goes round: it calls a routine that adds one to a counter at 8C020100, and
+# sends a store queue to 8C020200
+OWN_SH4 = [0x2FE6, 0x4F22, 0xD306, 0x430B, 0x0009, 0xD406, 0xD506, 0xE60C, 0x2562, 0x2462, 0x0483, 0xE77F, 0x4710, 0x8BFD, 0xAFF2, 0x0009,
+           0x0030, 0x8C01, 0x0200, 0xE002, 0x0038, 0xFF00, 0x000B, 0x0009,
+           0xD103, 0x6012, 0x7001, 0x2102, 0x000B, 0x0009, 0x0009, 0x0009, 0x0100, 0x8C02]
+
+
+def check_dreamcast(K, check, tmp):
+    """what's left out, or "" """
+    if not os.path.exists(os.path.join(K.REPO, "build", "host", "flycast-watch_libretro.so")):
+        return "the watched Flycast isn't built (scripts/build-cores.sh watch flycast): its part left out"
+    gdi = G.made_up_disc(tmp, "dcwatched", {"1ST_READ.BIN": b"".join(w.to_bytes(2, "little") for w in OWN_SH4).ljust(4096, b"\0")}, dreamcast=True)
+    game = K.Game(gdi)
+    game.run(["wait 5", "watch 8C020100,4=rw 8C020200,32 8C020300,4", "wait 1", "poke 8C020300 4 00000005", "wait 1"], os.path.join(tmp, "own5"), watched=True)
+    hits = read_watch(os.path.join(tmp, "own5", "watch.txt"))
+    check("the watched Flycast: who, what, who called (not one in a routine that never ends); not the script's own poke",
+          {(h.what, h.who, h.pc, h.address, h.size, h.callers, sh4_text(at_pc(h, 2))) for h in hits},
+          {("r", "c", 0x8C010032, 0x8C020100, 4, (0x8C01000A,), "mov.l @r1,r0"), ("w", "c", 0x8C010036, 0x8C020100, 4, (0x8C01000A,), "mov.l r0,@r1"),
+           ("w", "s", 0x8C010014, 0x8C020200, 32, (), "pref @r4")})
+    w = [h for h in hits if h.what == "w" and h.who == "c"]
+    check("each value follows the last, on the Dreamcast", (len(w) > 1000, all(a.new == b.old and b.new == b.old + 1 for a, b in zip(w, w[1:]))), (True, True))
+    return ""
+
+
 def checks(K, check, tmp):
+    return "; ".join(x for x in (check_playstation(K, check, tmp), check_dreamcast(K, check, tmp)) if x)
+
+
+def check_playstation(K, check, tmp):
     """what's left out, or "" """
     code = b"".join(w.to_bytes(4, "little") for w in OWN)
     check("an instruction that writes, as written", (mips_text(0xAC62FF00), mips_text(0x8FBF0010), mips_text(0x24420001)), ("sw v0,-0x100(v1)", "lw ra,0x10(sp)", ""))
+    check("and the Dreamcast's", [sh4_text(w) for w in (0x2102, 0x1F43, 0x5231, 0x8134, 0xC105, 0xF12B, 0x0483, 0x4F22, 0x4F26, 0x7001)],
+          ["mov.l r0,@r1", "mov.l r4,@(0xc,r15)", "mov.l @(0x4,r3),r2", "mov.w r0,@(0x8,r3)", "mov.w r0,@(0xa,gbr)", "fmov.s fr2,@-r1", "pref @r4", "sts.l pr,@-r15", "lds.l @r15+,pr", ""])
     path = os.path.join(tmp, "watch.txt")
     near = bytes(64 - 0x30) + code + bytes(64)   # (64 bytes before the instruction at 80010030, and 64 from it on)
     open(path, "w").write("# a note\ncode 80010030 8000FFF0 %s\n3 w c 80010030 80020100 4 00000001 00000002 0 00000000 80010010\n"

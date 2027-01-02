@@ -1,0 +1,337 @@
+diff --git a/core/hw/aica/aica_if.cpp b/core/hw/aica/aica_if.cpp
+index 92bfa83f5..06cb126a1 100644
+--- a/core/hw/aica/aica_if.cpp
++++ b/core/hw/aica/aica_if.cpp
+@@ -5,6 +5,7 @@
+ */
+ 
+ #include "aica_if.h"
++#include "hw/sh4/retrods_watch.h"
+ #include "aica_mem.h"
+ #include "hw/holly/sb.h"
+ #include "hw/holly/holly_intc.h"
+@@ -327,6 +328,7 @@ void Write_DmaStart(u32 addr, u32 data)
+ 	DEBUG_LOG(AICA, "%s: DMA Write to %X from %X %d bytes", LogTag, dst, src, len);
+ 
+ 	WriteMemBlock_nommu_dma(dst, src, len);
++	retrodsDma(RetrodsAccess::Sound, dst, len, src);
+ 
+ 	if (lenReg & 0x80000000)
+ 		enableReg = 0;
+@@ -396,6 +398,7 @@ static void Write_SB_ADST(u32 addr, u32 data)
+ 				DEBUG_LOG(AICA, "AICA-DMA : SB_ADDIR==0:DMA Write to 0x%X from 0x%X %x bytes", dst, src, SB_ADLEN);
+ 
+ 			WriteMemBlock_nommu_dma(dst, src, len);
++			retrodsDma(RetrodsAccess::Sound, dst, len, src);
+ 
+ 			// indicate that dma is in progress
+ 			SB_ADST = 1;
+diff --git a/core/hw/gdrom/gdromv3.cpp b/core/hw/gdrom/gdromv3.cpp
+index cada49728..1d34fa26a 100644
+--- a/core/hw/gdrom/gdromv3.cpp
++++ b/core/hw/gdrom/gdromv3.cpp
+@@ -4,6 +4,7 @@
+ */
+ 
+ #include "gdromv3.h"
++#include "hw/sh4/retrods_watch.h"
+ #include "gdrom_if.h"
+ #include "cfg/option.h"
+ #include "hw/holly/holly_intc.h"
+@@ -1284,6 +1285,7 @@ static int GDRomschd(int tag, int cycles, int jitter, void *arg)
+ 			const u32 buff_size = std::min(dma_buff.getSize(), len);
+ 
+ 			WriteMemBlock_nommu_ptr(src, (const u32 *)dma_buff.read(buff_size), buff_size);
++			retrodsDma(RetrodsAccess::Disc, src, buff_size);
+ 			src += buff_size;
+ 			len -= buff_size;
+ 		}
+diff --git a/core/hw/maple/maple_if.cpp b/core/hw/maple/maple_if.cpp
+index 0cade329c..2ba2b8b9c 100644
+--- a/core/hw/maple/maple_if.cpp
++++ b/core/hw/maple/maple_if.cpp
+@@ -1,4 +1,5 @@
+ #include "maple_if.h"
++#include "hw/sh4/retrods_watch.h"
+ #include "maple_cfg.h"
+ #include "maple_helper.h"
+ #include "hw/holly/holly_intc.h"
+@@ -326,6 +327,7 @@ static int maple_schd(int tag, int cycles, int jitter, void *arg)
+ 			size_t size = pair.second.size() * sizeof(u32);
+ 			u32 *p = (u32 *)GetMemPtr(pair.first, size);
+ 			memcpy(p, pair.second.data(), size);
++			retrodsDma(RetrodsAccess::Controllers, pair.first, (u32)size);
+ 		}
+ 		SB_MDST = 0;
+ 		asic_RaiseInterrupt(holly_MAPLE_DMA);
+diff --git a/core/hw/pvr/pvr_sb_regs.cpp b/core/hw/pvr/pvr_sb_regs.cpp
+index dd5535fc8..e153e5bb1 100644
+--- a/core/hw/pvr/pvr_sb_regs.cpp
++++ b/core/hw/pvr/pvr_sb_regs.cpp
+@@ -4,6 +4,7 @@
+ */
+ 
+ #include "pvr_sb_regs.h"
++#include "hw/sh4/retrods_watch.h"
+ #include "ta.h"
+ #include "hw/holly/holly_intc.h"
+ #include "hw/holly/sb.h"
+@@ -35,8 +36,11 @@ static void do_pvr_dma()
+ 	DEBUG_LOG(PVR, "PVR-DMA %x %s %x len %x", src, SB_PDDIR ? "<-" : "->", dst, len);
+ 
+ 	if (SB_PDDIR)
++	{
+ 		//PVR -> System
+ 		WriteMemBlock_nommu_dma(src, dst, len);
++		retrodsDma(RetrodsAccess::Graphics, src, len, dst);
++	}
+ 	else
+ 		//System -> PVR
+ 		WriteMemBlock_nommu_dma(dst,src,len);
+diff --git a/core/hw/sh4/interpr/sh4_opcodes.cpp b/core/hw/sh4/interpr/sh4_opcodes.cpp
+index 26df085e0..82832ff71 100644
+--- a/core/hw/sh4/interpr/sh4_opcodes.cpp
++++ b/core/hw/sh4/interpr/sh4_opcodes.cpp
+@@ -2,6 +2,7 @@
+ 	All non fpu opcodes
+ */
+ #include "types.h"
++#include "hw/sh4/retrods_watch.h"
+ 
+ #include "hw/sh4/sh4_mem.h"
+ #include "hw/sh4/sh4_mmr.h"
+@@ -1151,6 +1152,10 @@ sh4op(i0000_nnnn_1000_0011)
+ 	if ((Dest >> 26) == 0x38) // Store Queue
+ 	{
+ 		ctx->doSqWrite(Dest, ctx);
++		// RetroDS's mapping kit: see retrods_watch.h. (Without the MMU, which games don't use)
++		if (retrodsWatch != nullptr)
++			retrodsTell(RetrodsAccess::Write, RetrodsAccess::StoreQueue, 0,
++					(((Dest & 0x20 ? CCN_QACR1 : CCN_QACR0).Area << 26) | (Dest & 0x03ffffe0)) | 0x80000000, 32, 0, Dest);
+ 	}
+ 	else
+ 	{
+diff --git a/core/hw/sh4/retrods_watch.h b/core/hw/sh4/retrods_watch.h
+new file mode 100644
+index 000000000..22123f4cd
+--- /dev/null
++++ b/core/hw/sh4/retrods_watch.h
+@@ -0,0 +1,32 @@
++// RetroDS's mapping kit (issue #226; in the harness's own build only, never shipped): what the processor, its store
++// queues and the other chips write and read in memory, told to the frontend just after it happened. It looks and
++// changes nothing: no cycle, no value, no order. tools/harness_watch_disc.c has the same struct, and SwanStation's patch.
++// This build runs the processor by the interpreter, as the recompiler's code tells nothing, and on the frontend's
++// thread: on its own it runs on between two frames, and no two runs are the same.
++#pragma once
++#include "types.h"
++
++struct RetrodsAccess
++{
++	enum : u8 { Read, Write, Frame };     // what; Frame: a frame ran in the mode that tells
++	enum : u8 { Cpu, Dma, StoreQueue };   // who
++	enum : u8 { Disc, Sound, Graphics, Controllers }; // channel, for Dma
++
++	u32 pc;      // the instruction (Dma: the one running then)
++	u32 address; // as the processor sees it
++	u32 size;    // in bytes
++	u32 value;   // the processor's (its low 32 bits)
++	u32 ra, sp;  // the registers then: pr, r15
++	u32 source;  // Dma: where it came from
++	u8 what, who, channel, pad;
++};
++extern void (*retrodsWatch)(const RetrodsAccess *); // nullptr: nothing is told
++
++void retrodsTell(u8 what, u8 who, u8 channel, u32 address, u32 size, u32 value, u32 source);
++
++// a chip has written size bytes at address
++static inline void retrodsDma(u8 channel, u32 address, u32 size, u32 source = 0)
++{
++	if (retrodsWatch != nullptr)
++		retrodsTell(RetrodsAccess::Write, RetrodsAccess::Dma, channel, address, size, 0, source);
++}
+diff --git a/core/hw/sh4/sh4_interpreter.h b/core/hw/sh4/sh4_interpreter.h
+index 47dd2e444..dc944ab29 100644
+--- a/core/hw/sh4/sh4_interpreter.h
++++ b/core/hw/sh4/sh4_interpreter.h
+@@ -32,6 +32,6 @@ private:
+ #ifdef STRICT_MODE
+ 	static constexpr int CPU_RATIO = 1;
+ #else
+-	static constexpr int CPU_RATIO = 8;
++	static constexpr int CPU_RATIO = 1; // (RetroDS's mapping kit: at the console's own speed, as the recompiler. It was 8)
+ #endif
+ };
+diff --git a/core/hw/sh4/sh4_mem.cpp b/core/hw/sh4/sh4_mem.cpp
+index 196cdf58f..58eaf3de7 100644
+--- a/core/hw/sh4/sh4_mem.cpp
++++ b/core/hw/sh4/sh4_mem.cpp
+@@ -3,6 +3,7 @@
+ 	Most of the work is now delegated on vtlb and only helpers are here
+ */
+ #include "types.h"
++#include "hw/sh4/retrods_watch.h"
+ 
+ #include "sh4_mem.h"
+ #include "hw/holly/sb_mem.h"
+@@ -290,7 +291,49 @@ u8* GetMemPtr(u32 addr, u32 size)
+ 	return nullptr;
+ }
+ 
++// RetroDS's mapping kit: see retrods_watch.h
++void (*retrodsWatch)(const RetrodsAccess *);
++
++void retrodsTell(u8 what, u8 who, u8 channel, u32 address, u32 size, u32 value, u32 source)
++{
++	const Sh4Context& ctx = p_sh4rcb->cntx;
++	// (the interpreter has gone past the instruction by then)
++	const RetrodsAccess n = { ctx.pc - 2, address, size, value, ctx.pr, ctx.r[15], source, what, who, channel, 0 };
++	retrodsWatch(&n);
++}
++
++template<typename T> static T (DYNACALL *readPlain)(u32 addr);
++template<typename T> static void (DYNACALL *writePlain)(u32 addr, T data);
++
++template<typename T>
++static T DYNACALL readTold(u32 addr)
++{
++	const T data = readPlain<T>(addr);
++	if (retrodsWatch != nullptr)
++		retrodsTell(RetrodsAccess::Read, RetrodsAccess::Cpu, 0, addr, sizeof(T), (u32)data, 0);
++	return data;
++}
++
++template<typename T>
++static void DYNACALL writeTold(u32 addr, T data)
++{
++	writePlain<T>(addr, data);
++	if (retrodsWatch != nullptr)
++		retrodsTell(RetrodsAccess::Write, RetrodsAccess::Cpu, 0, addr, sizeof(T), (u32)data, 0);
++}
++
++static void setPlainHandlers();
++
+ void SetMemoryHandlers()
++{
++	setPlainHandlers();
++	readPlain<u8> = ReadMem8, readPlain<u16> = ReadMem16, readPlain<u32> = ReadMem32, readPlain<u64> = ReadMem64;
++	writePlain<u8> = WriteMem8, writePlain<u16> = WriteMem16, writePlain<u32> = WriteMem32, writePlain<u64> = WriteMem64;
++	ReadMem8 = &readTold<u8>, ReadMem16 = &readTold<u16>, ReadMem32 = &readTold<u32>, ReadMem64 = &readTold<u64>;
++	WriteMem8 = &writeTold<u8>, WriteMem16 = &writeTold<u16>, WriteMem32 = &writeTold<u32>, WriteMem64 = &writeTold<u64>;
++}
++
++static void setPlainHandlers()
+ {
+ #ifdef STRICT_MODE
+ 	static bool interpreterRunning;
+diff --git a/core/reios/gdrom_hle.cpp b/core/reios/gdrom_hle.cpp
+index 99c493cbd..8609e30b8 100644
+--- a/core/reios/gdrom_hle.cpp
++++ b/core/reios/gdrom_hle.cpp
+@@ -6,6 +6,7 @@
+ 
+ #include <cstdio>
+ #include "types.h"
++#include "hw/sh4/retrods_watch.h"
+ #include "hw/sh4/sh4_mem.h"
+ #include "hw/sh4/sh4_sched.h"
+ #include "hw/sh4/sh4_core.h"
+@@ -175,6 +176,7 @@ static void GDROM_HLE_ReadTOC()
+ 		if (pDst != NULL)
+ 		{
+ 			memcpy(pDst, toc, sizeof(toc));
++			retrodsDma(RetrodsAccess::Disc, dest, sizeof(toc));
+ 			return;
+ 		}
+ 	}
+@@ -192,6 +194,7 @@ static void readSectors(u32 addr, u32 sector, u32 count, bool virtualAddr)
+ 		if (pDst != NULL)
+ 		{
+ 			libGDR_ReadSector(pDst, sector, count, 2048);
++			retrodsDma(RetrodsAccess::Disc, addr, count * 2048);
+ 			return;
+ 		}
+ 	}
+@@ -209,6 +212,8 @@ static void readSectors(u32 addr, u32 sector, u32 count, bool virtualAddr)
+ 				WriteMem32_nommu(addr, temp[i]);
+ 			addr += 4;
+ 		}
++		if (!virtualAddr)
++			retrodsDma(RetrodsAccess::Disc, addr - sizeof(temp), sizeof(temp));
+ 
+ 		sector++;
+ 		count--;
+@@ -292,7 +297,10 @@ static void GDCC_HLE_GETSCD()
+ 	verify(scd[3] == size);
+ 
+ 	if (!mmu_enabled() && GetMemPtr(dest, size) != NULL)
++	{
+ 		memcpy(GetMemPtr(dest, size), scd, size);
++		retrodsDma(RetrodsAccess::Disc, dest, size);
++	}
+ 	else
+ 	{
+ 		for (u32 i = 0; i < size; i++)
+@@ -313,6 +321,7 @@ static void multi_xfer()
+ 	while (size > 0)
+ 	{
+ 		u8 buf[2048];
++		const u32 first = dest;
+ 		libGDR_ReadSector(buf, gd_hle_state.multi_read_sector, 1, 2048);
+ 		while (size > 0)
+ 		{
+@@ -358,6 +367,8 @@ static void multi_xfer()
+ 				break;
+ 			}
+ 		}
++		if constexpr (dma)
++			retrodsDma(RetrodsAccess::Disc, first, dest - first);
+ 	}
+ 	if (!dma)
+ 	{
+diff --git a/shell/libretro/libretro.cpp b/shell/libretro/libretro.cpp
+index 2ed0bac3d..d9d871472 100644
+--- a/shell/libretro/libretro.cpp
++++ b/shell/libretro/libretro.cpp
+@@ -18,6 +18,7 @@
+ #include <cstdarg>
+ #include <math.h>
+ #include "types.h"
++#include "hw/sh4/retrods_watch.h"
+ #ifndef _WIN32
+ #include <sys/time.h>
+ #endif
+@@ -1263,6 +1264,12 @@ static void update_variables(bool first_startup)
+ 	}
+ }
+ 
++// RetroDS's mapping kit: see retrods_watch.h (this build is always in the mode that tells)
++extern "C" __attribute__((visibility("default"))) void retrods_watch(void (*told)(const RetrodsAccess *), bool interpret)
++{
++	retrodsWatch = told;
++}
++
+ void retro_run()
+ {
+ 	bool updated = false;
+@@ -1297,6 +1304,10 @@ void retro_run()
+ 		glsm_ctl(GLSM_CTL_STATE_BIND, nullptr);
+ #endif
+ 
++	// RetroDS's mapping kit: see retrods_watch.h
++	config::DynarecEnabled.override(false);
++	config::ThreadedRendering.override(false);
++
+ 	// On the first call, we start the emulator
+ 	if (first_run)
+ 		emu.start();
+@@ -1320,7 +1331,9 @@ void retro_run()
+ 		else
+ 		{
+ 			startTime = sh4_sched_now64();
+-			emu.render();
++			const bool ran = emu.render();
++			if (retrodsWatch != nullptr && ran && !config::DynarecEnabled)
++				retrodsTell(RetrodsAccess::Frame, 0, 0, 0, 0, 0, 0);
+ 		}
+ 	} catch (const FlycastException& e) {
+ 		ERROR_LOG(COMMON, "%s", e.what());

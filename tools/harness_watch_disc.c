@@ -1,7 +1,8 @@
 /* The harness's part for the mapping kit on a disc's console (docs/MAPPING.md,
  * issue #226): which code reads and writes an address, from a core that says
- * so (scripts/cores/swanstation-watch.patch, built by `scripts/build-cores.sh
- * watch swanstation` for the harness only). It listens and changes nothing.
+ * so (scripts/cores/swanstation-watch.patch and flycast-watch.patch, built by
+ * `scripts/build-cores.sh watch swanstation` and `watch flycast` for the
+ * harness only). It listens and changes nothing.
  * tools/harness_watch.c hands a disc's `watch` lines here.
  *
  *   watch ADDR[,LEN][=rw] ...  from here on every write (w, the default) and
@@ -11,6 +12,7 @@
  *                          listening: what a watched run is compared with
  *   watch fast             a test of the check below: listening, with the
  *                          core left in its usual mode, which tells nothing
+ *                          (SwanStation; the watched Flycast has no other)
  *
  * "Nobody wrote it" has to be true when it's said. So:
  * - a core in its usual, fast mode tells nothing, and doesn't say so: each
@@ -25,9 +27,9 @@
 #include <stdlib.h>
 #include <string.h>
 
-/* as in the core (src/core/cpu_core.h) */
+/* as in the cores (src/core/cpu_core.h; core/hw/sh4/retrods_watch.h) */
 enum { READ, WRITE, FRAME };
-enum { BY_CPU, BY_DMA };
+enum { BY_CPU, BY_DMA, BY_STORE_QUEUE };
 typedef struct {
 	uint32_t pc, address, size, value, ra, sp, source;
 	uint8_t what, who, channel, pad;
@@ -36,6 +38,7 @@ typedef struct {
 static void (*setWatch)(void (*)(const Access*), bool);
 static uint8_t* ram;
 static uint32_t base, mask;
+static bool isSh4;
 static unsigned long now;            /* frames run since the first `watch` */
 static bool listening, told, failed; /* told: the core said this frame was told */
 static unsigned long long reads, writes;
@@ -57,9 +60,14 @@ static uint32_t word(uint32_t at) {
 	return v;
 }
 
-/* is it an address of code in work RAM? */
+/* a place in work RAM (or seen again after itself)? */
 static bool in_ram(uint32_t a) {
-	return (a & 3) == 0 && (a & 0x1FFFFFFF) <= mask;
+	return (a & 0x1FFFFFFF) - (base & 0x1FFFFFFF) < 4 * ((uint64_t) mask + 1);
+}
+
+/* (the same memory is seen at other addresses too, and code can run there: a game's start often does) */
+static uint32_t usual(uint32_t a) {
+	return in_ram(a) ? base + (a & mask) : a;
 }
 
 /* ---- who called, on the PlayStation: the stack read as the compiler lays
@@ -69,7 +77,7 @@ static bool in_ram(uint32_t a) {
  * start of the routine we're in. Where that fails it stops: no guesses */
 
 static bool called_to(uint32_t ret, uint32_t start) {
-	if (!in_ram(ret) || (ret & mask) < 8) return false;
+	if (!in_ram(ret) || ret & 3 || (ret & mask) < 8) return false;
 	uint32_t call = word(ret - 8);
 	if ((call & 0xFC00003F) == 9) return true; /* jalr: through a pointer */
 	return call >> 26 == 3 && (call & 0x03FFFFFF) << 2 == (start & 0x0FFFFFFC);
@@ -77,7 +85,7 @@ static bool called_to(uint32_t ret, uint32_t start) {
 
 static int mips_callers(uint32_t pc, uint32_t ra, uint32_t sp, uint32_t* to) {
 	int n = 0;
-	while (n < MOST_CALLERS && in_ram(pc)) {
+	while (n < MOST_CALLERS && in_ram(pc) && !(pc & 3)) {
 		uint32_t ret = 0, frame = 0;
 		for (uint32_t at = pc; at > pc - 0x8000 && (at & mask) > 8; at -= 4) {
 			uint32_t w = word(at);
@@ -111,6 +119,95 @@ static int mips_callers(uint32_t pc, uint32_t ra, uint32_t sp, uint32_t* to) {
 	return n;
 }
 
+/* ---- and on the Dreamcast: read forward instead, from where we are to the
+ * routine's own end, adding up what each instruction does to the stack. Its
+ * end takes pr back from there (lds.l @r15+,pr) and returns, so that says
+ * where it is, whatever was put on the stack on the way. A routine that calls
+ * nothing never puts pr there: it's still in its register. Where a routine
+ * did put it there and its end isn't found (one that goes round for ever),
+ * the register is an old one, and it stops; and what's returned to has to
+ * come just after a call (jsr, bsr, bsrf). No guesses */
+
+static uint32_t half(uint32_t at) {
+	uint16_t v;
+	memcpy(&v, ram + (at & mask & ~1u), 2);
+	return v;
+}
+
+/* what an instruction adds to r15 (a number too big to be written in it is in
+ * a register, loaded from after the code just before) */
+static int32_t sh4_stack(uint32_t at) {
+	uint32_t w = half(at);
+	if (w >> 8 == 0x7F) return (int8_t) w;                                      /* add #n,r15 */
+	if ((w & 0xFF0F) == 0x2F06) return -4;                                      /* mov.l Rm,@-r15 */
+	if ((w & 0xF0FF) == 0x60F6) return 4;                                       /* mov.l @r15+,Rn */
+	if ((w & 0xFF0F) == 0xFF0B) return -4;                                      /* fmov.s FRm,@-r15 */
+	if ((w & 0xF0FF) == 0xF0F9) return 4;                                       /* fmov.s @r15+,FRn */
+	if ((w & 0xFF0F) == 0x4F02 || (w & 0xFF0F) == 0x4F03) return -4;            /* sts.l, stc.l ...,@-r15 */
+	if ((w & 0xFF0F) == 0x4F06 || (w & 0xFF0F) == 0x4F07) return 4;             /* lds.l, ldc.l @r15+,... */
+	if ((w & 0xFF0F) == 0x3F0C || (w & 0xFF0F) == 0x3F08) {                     /* add, sub Rm,r15 */
+		uint32_t m = w >> 4 & 15;
+		for (uint32_t k = at - 2; k > at - 24; k -= 2) {
+			uint32_t v = half(k);
+			if ((v >> 8 & 15) != m) continue;
+			int32_t by;
+			if (v >> 12 == 9) by = (int16_t) half(k + 4 + (v & 0xFF) * 2);
+			else if (v >> 12 == 13) by = (int32_t) word((k & ~3u) + 4 + (v & 0xFF) * 4);
+			else if (v >> 12 == 14) by = (int8_t) v;
+			else continue;
+			return w & 4 ? by : -by;
+		}
+	}
+	return 0;
+}
+
+static bool after_call(uint32_t ret) {
+	if (!in_ram(ret) || ret & 1 || (ret & mask) < 4) return false;
+	uint32_t call = half(ret - 4);
+	return (call & 0xF0FF) == 0x400B || call >> 12 == 11 || (call & 0xF0FF) == 0x0003;
+}
+
+/* has the routine we're in put pr on the stack? (looked for back to another's end) */
+static bool pr_put(uint32_t pc) {
+	for (uint32_t at = pc - 2; at > pc - 0x4000 && (at & mask) > 2; at -= 2) {
+		if (half(at) == 0x000B) return false;
+		if (half(at) == 0x4F22) return true;
+	}
+	return false;
+}
+
+static int sh4_callers(uint32_t pc, uint32_t pr, uint32_t sp, uint32_t* to) {
+	int n = 0;
+	while (n < MOST_CALLERS && in_ram(pc)) {
+		uint32_t ret = 0;
+		bool taken = false, put = false, done = false;
+		/* (the instruction at pc itself has run: the registers are as it left them; one returned to hasn't) */
+		for (uint32_t at = n ? pc : pc + 2; at < pc + 0x8000 && (at & mask) + 4 < mask; at += 2) {
+			uint32_t w = half(at);
+			if (w == 0x4F22) put = true; /* sts.l pr,@-r15: not there yet */
+			if (w == 0x4F26) ret = put ? pr : word(sp), taken = true;
+			bool away = w == 0x000B || (taken && ((w & 0xF0FF) == 0x402B || w >> 12 == 10)); /* rts; or on to another routine: jmp, bra */
+			if (away) {
+				sp += sh4_stack(at + 2); /* (the instruction after it runs first) */
+				if (half(at + 2) == 0x4F26) ret = word(sp - 4), taken = true;
+				done = true;
+				break;
+			}
+			sp += sh4_stack(at);
+		}
+		if (!done) break;
+		if (!taken || put) {
+			if (n || (!taken && pr_put(pc))) break;
+			ret = pr;
+		}
+		ret = usual(ret);
+		if (!after_call(ret)) break;
+		to[n++] = ret;
+		pc = ret;
+	}
+	return n;
+}
+
 /* ---- a line */
 
 /* the code round an instruction, once for each way it was seen: programs on
@@ -123,7 +220,7 @@ static void code_line(uint32_t pc) {
 		uint32_t pc, sum;
 	} seen[4096];
 	uint32_t at = pc & mask & ~3u;
-	if (!in_ram(pc & ~3u) || at < NEAR || at + NEAR > mask) return;
+	if (!in_ram(pc) || at < NEAR || at + NEAR > mask) return;
 	uint32_t sum = 2166136261u;
 	for (uint32_t i = at - NEAR; i < at + NEAR; ++i) sum = (sum ^ ram[i]) * 16777619u;
 	for (uint32_t k = 0, i = (pc >> 1) * 2654435761u >> 20; k < 4096; ++k, i = (i + 1) & 4095) {
@@ -154,25 +251,26 @@ static void line(const Access* n, char who, Range* r, uint32_t at, uint32_t len)
 	number(ram + at, len);
 	fprintf(out, " %u %08X ", n ? n->channel : 0, n ? n->source : 0);
 	uint32_t to[MOST_CALLERS];
-	int k = n && n->who == BY_CPU ? mips_callers(n->pc, n->ra, n->sp, to) : 0;
+	int k = n && n->who != BY_DMA ? (isSh4 ? sh4_callers : mips_callers)(n->pc, n->ra, n->sp, to) : 0;
 	for (int i = 0; i < k; ++i) fprintf(out, "%s%08X", i ? "," : "", to[i]);
 	fputs(k ? "\n" : "-\n", out);
 }
 
-static void hear(const Access* n) {
+static void hear(const Access* heard) {
+	Access here = *heard, *n = &here;
 	if (n->what == FRAME) {
 		told = true;
 		return;
 	}
 	++*(n->what == WRITE ? &writes : &reads);
-	uint32_t at = n->address & 0x1FFFFFFF;
-	if (at >= (base & 0x1FFFFFFF) + 4 * ((uint64_t) mask + 1)) return; /* (work RAM, or seen again after itself) */
-	at &= mask;
+	if (!in_ram(n->address)) return;
+	n->pc = usual(n->pc), n->ra = usual(n->ra), n->sp = usual(n->sp);
+	uint32_t at = n->address & mask;
 	for (int i = 0; i < nRanges; ++i) {
 		Range* r = &ranges[i];
 		if (at >= r->from + r->len || at + n->size <= r->from) continue;
 		uint32_t a = at > r->from ? at : r->from, z = at + n->size < r->from + r->len ? at + n->size : r->from + r->len;
-		if (r->on[n->what]) line(n, "cd"[n->who], r, a, z - a);
+		if (r->on[n->what]) line(n, "cds"[n->who], r, a, z - a);
 		if (n->what == WRITE) memcpy(r->was + (a - r->from), ram + a, z - a);
 	}
 }
@@ -200,7 +298,7 @@ static bool begin(Emu* e) {
 	}
 	size_t n = 0;
 	ram = emu_memory(e, EMU_MEM_WRAM, &n);
-	base = e->sys->ramBase, mask = e->sys->ramMask;
+	base = e->sys->ramBase, mask = e->sys->ramMask, isSh4 = e->sys->id == SYS_DC;
 	if (setWatch && ram && n == (size_t) mask + 1 && e == &inst[0]) return true;
 	setWatch = NULL;
 	printf("watch: this core doesn't say who writes: FAILED (scripts/build-cores.sh watch %s)\n", e->sys->id == SYS_PSX ? "swanstation" : "flycast");
