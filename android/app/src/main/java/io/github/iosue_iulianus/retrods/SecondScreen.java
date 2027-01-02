@@ -107,6 +107,12 @@ public class SecondScreen extends Presentation implements SurfaceHolder.Callback
         return true;
     }
 
+    /** A swipe in from this screen's sides is a touch for the game, not
+     * Android's back gesture (RetroDsActivity.gameEdges). */
+    void gameEdges(boolean on) {
+        RetroDsActivity.keepEdges(view, on);
+    }
+
     @Override
     public void surfaceCreated(SurfaceHolder holder) {
     }

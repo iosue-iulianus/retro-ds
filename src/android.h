@@ -87,6 +87,9 @@ void android_clip_stop(void);
  * From the game's thread; they play from a timer on Java's UI thread. */
 bool android_has_vibrator(void);
 void android_menu_ticks(int n, int delayMs, int gapMs);
+/* a swipe in from the sides is the game's, not Android's back gesture: on the
+ * activity's window, on the second display's (RetroDsActivity.gameEdges) */
+void android_game_edges(bool main, bool second);
 /* Where screenshots and clips go: Pictures/RetroDS on the shared storage
  * (made if need be); false if it can't be written */
 bool android_media_dir(bool video, char* out, size_t size);

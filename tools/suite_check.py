@@ -80,6 +80,7 @@ PLAYED_ELSEWHERE = {
 
 # Games whose second screen no shader goes over: no case for it (check_shaders). Its tag, and why.
 NO_PAGE_SHADER = {
+    "ccr": "a Dreamcast game: no CRT shader runs over that system's second screen (src/game.c's draw_game)",
     "dc": "its second screen is the VMU, an LCD of its own (docs/MENUS.md, Shader)",
 }
 # What the app says of a page under a CRT shader (src/ui.c's crt_page_draw): its lines, or that it gave none

@@ -1,0 +1,196 @@
+{
+ "ccr-battle-quick": {
+  "board": "a11d034d0459117800e735497d4705dc1ed3c0e334ddee566da623dd2a72bc27",
+  "laid": "a9efb8ea010d5cb6c6b0ac7a43eb89e02485382dbd2c8b77a7e31805d4379c7f"
+ },
+ "ccr-battle-tap": {
+  "after": "8989bd394d263ffa1fd1d46afe83967225c936a126e3a512c7c9aab5e51963d4"
+ },
+ "ccr-challenge": {
+  "laid": "b747847f96bae2bbdc01e0f9fb6265b3c36dc2507292a46eb0f3ca6853e3479c"
+ },
+ "ccr-challenge-over": {
+  "over": "c161c38a218a9e7ef7cded0d4e78cb8ffc9f1d37c12f7cc44d5652bf2966eac0"
+ },
+ "ccr-edges": {
+  "paused": "e2464f1721b73885696c6ecb131da6504fdf1c87c477b404e04ad376ffb1919a",
+  "play": "2445262ec0e32c13478db8470822555aef966c3d1218b383db324e240fc84b3c"
+ },
+ "ccr-edit-asks": {
+  "cant": "9bcc5c879e9ed0d0da5fda23aed3eb883d5d9a7bb82df29f7545bc5ca7245498",
+  "new": "857c1e5a96f3fe3163ec5e650c0f2d684f26a09c3166fee8e65282ae4a56a594",
+  "none": "f965a9081996cb8c58107dc4909ee106f6443c77454aca2c945df60d072277e7"
+ },
+ "ccr-edit-build": {
+  "built": "4918bcf242aa17aabb9753e31676afd8c4b8008b2117697300274e55d07d9097",
+  "solved": "e5bd139be1bb5f9e95306a94195008238f5363a41bbbcc8ee7c08ef1e3ad0e85"
+ },
+ "ccr-edit-erase": {
+  "erased": "99e592b4b2485302ba69c74a31304099ed1960c507921db182763e14f01bcec3",
+  "taps": "aae8f3416a046c1a122d8dc4f113582380fbaddc2546264cb11560fb1edd1ca2"
+ },
+ "ccr-edit-quit": {
+  "paused": "ebd639e658d0ebe004104466f35a8b73d8040360e60e3462ca0b33ddd3cf294b"
+ },
+ "ccr-edit-save": {
+  "list": "5210e0ecf07069344a20ec1899170cc6fa910cc9480bb38f1535c99b6c446a18",
+  "load": "d23377e86bfe62aed3f1fbb8a5f0d858b71654756003988988cc589546425a39",
+  "typed": "d331e82a1e7bb462c72180480d50baae1b7c4ab8a062e4dc02dd51651c2c5cab"
+ },
+ "ccr-edit-wild": {
+  "look": "d7868b3a1d863668116c3a3fd649b60a59976dad94b126a4ecef596235ebc0c7"
+ },
+ "ccr-fresh-boot": {
+  "boot": "dc6163c03d830de387c4a281d1b94113836126196a93efc75171b90a4dee6342",
+  "early": "25c0f4377f92c817b6181e97f02d0fd810a7e300a07154fa333980e8bf13b714"
+ },
+ "ccr-menu-again": {
+  "card": "db61b6f0659f778425f26f4a2a2e26211e80b0534cd75905d2215aea5f5eef54",
+  "play": "321d90403350c8d537f3bfa828be573d2b4e6dfe15f2de8beea7699b36c63a94"
+ },
+ "ccr-menu-cleared": {
+  "cleared": "c1464dc37a37e5ed8c8cd1a1c19f99f51f24fcd1019f23b748642dcb9525ecc9"
+ },
+ "ccr-menu-excellent": {
+  "a": "9394ecfbacec4c24d940b0ff0e0bbbe12323ca7a1200aba4bd423964505ab855"
+ },
+ "ccr-menu-failed": {
+  "failed": "017266a2a7a659b9405a37ca72145242049144bdcc7fb351cc2d8d1f3fdbd5b4"
+ },
+ "ccr-menu-late-slide": {
+  "look": "485610f0db9e49903fdafd2df2b0519f1807dc1b7febfce2440d56cedf5ad9e3"
+ },
+ "ccr-menu-paused": {
+  "on": "6e3d9e4947d1c247ecc1e4649793b2d4ca5c05a26cc8ac29a1471624ef3399a3",
+  "paused": "4b57e043d1595f8674b07719521d5a16aaf5577b5d58db697e594a994f663498",
+  "quit": "da588cfb2bc035f9569055e3c5ec1bfa4474ac7376f8d713a84194a3bf8b5abe"
+ },
+ "ccr-menu-quit": {
+  "left": "d448d1f2a93d7a10c4e39e77c6bd253c6fd48a8e215e179b740a053d83f56f33"
+ },
+ "ccr-menu-solved": {
+  "next": "cf4a7c2a4d1c47cb1ea6bc2b129b0c127766cc0302d7fb60525cd35a8ee8932e",
+  "solved": "17ffefd778788d8f0b7a3c0cba08f0b348471d1f88ed885cb94a798d74f23d98"
+ },
+ "ccr-menu-winner": {
+  "winner": "e0ceaadc77e97d7898c1a946c7be436f3f2bb400aa2ec6510377f9dc46aab51d"
+ },
+ "ccr-menus": {
+  "menu": "18bfd2ba156354e9df89ce019bde42916658ccb0cfbdd7e7202159772ba1f28e"
+ },
+ "ccr-meter-again": {
+  "card": "6a97ca71edfc191197417902bee88ff46f4875e76456fdaf3184593d2d920edb"
+ },
+ "ccr-no-menu": {
+  "menu": "3ad432fdb09b1c6b645479f9fa9e8980793278a1338d2eab384ad430aa9622a5",
+  "none": "23640026c4b1b40672bdbf1640935a7f3ffa7ec16fd0812b5e1682136c8a0f9b"
+ },
+ "ccr-paused": {
+  "paused": "25ee7c310f1be484252953eb191fe291d20c91e23329df2fa66e43341a56811a"
+ },
+ "ccr-puzzle": {
+  "board": "4c0767947053f94e7d8ec3ac915de22bc9b7518da94c7e37d76bb194d0fb97a8",
+  "down": "545842464dde63e93d364437a842c452241789dbba2d3dfdc3c6dc57ca8a15f7",
+  "laid": "fd6e20dc8b5e71056f651a0c6c85be5fb61af9f7be953d3463f70ff00c1d6478",
+  "run": "588a7d14fce58289a6cb5c0108fb5754509e65db3f7d63030941e50a67bc4253"
+ },
+ "ccr-puzzle-solved": {
+  "left": "f7959f36f157ab86a9a4988b3cc91347ddef735f8f7d2166909cf1522d443842",
+  "off": "94952e8964aaa404336d0288928dc3ab13bf6c36537d1aace7111459efe489a9"
+ },
+ "ccr-quit-stays": {
+  "before": "e80d36dc5b24262eae057e02523570078cc44f6bf702827e32a5fe2114c9e2ca",
+  "leaving": "2067944a89e657757cf504147788a8b60a742654b66a7b49fd5612ecadf0f2b0"
+ },
+ "ccr-rockets-battle": {
+  "list": "b831fea5f71c81fa1aa040b6f4aca3ec277ed01156582ca10ec63e35c6ae81ad",
+  "who": "480bb78f95d390f661c2fc2b44661e2f2bfde431a24c4fe3f58f8ee2b602e895"
+ },
+ "ccr-rockets-help": {
+  "menu": "58fcd83af36bbf6725f8bc9d4d3e1657aa2b62b774f806ebbaa63b75ab8fe333",
+  "page": "77a642e544902a3510204edbd4e54cd23754995b8f34776f2e26f06ff2558f0b"
+ },
+ "ccr-rockets-options": {
+  "options": "f89a06739a8325a2de9d40524952f6c0c63e2fb5ec1ecae0dbb60916d4cd5bfe"
+ },
+ "ccr-rockets-vmu": {
+  "vmu": "79b116a86a5049778abd596155f1939a7e09dd464d1a6ab3c6091072307a2e89"
+ },
+ "ccr-state-loaded": {
+  "after": "98499645a3ac87872c7f70ce8d8b396b12c9f9e3de83be4355e67217c1e6a5fc"
+ },
+ "ccr-take-back": {
+  "slid": "a50674bce9ae408b730148a59e2b0ac3b7147895654f902c4a901b7f3d57348d",
+  "tapped": "14787a0e9cf6700f42110a2059ee44457b34e7e0b1b0978864a3d44bf7958bd9"
+ },
+ "ccr-tap-battle": {
+  "list": "b831fea5f71c81fa1aa040b6f4aca3ec277ed01156582ca10ec63e35c6ae81ad"
+ },
+ "ccr-tap-enter": {
+  "look": "743e381ddc0fc6fe0247f32beb816a4cfcb478808924ca821e83b560c853f962"
+ },
+ "ccr-tap-help-options": {
+  "look": "50722fcd0b24f4c8ef4140bec268ca3b68c5b64daf328a11729c8aa07fe20f90"
+ },
+ "ccr-tap-mode-set": {
+  "look": "a32767cffdb6b5f28a8be8264d884b1ffe73eca387b66766ab14ec2defb61375"
+ },
+ "ccr-tap-numbers": {
+  "list": "2c891792e9e35272f3ed0b37c5bdcadd556a2c072ab4b9d97e3e3d5477499df2"
+ },
+ "ccr-tap-title": {
+  "line": "4317138bcc3d1829669876276bd9329b6ebd24c4135ab433af7fe0453da9b905"
+ },
+ "ccr-tap-title-below": {
+  "look": "89b04865f795053d89a8113e840ed70ae0578967b6b24ba6af7eb1dfb7b6de53"
+ },
+ "ccr-team": {
+  "laid": "59ff0d23e5c9816d5110eb2aedef50d1d1a80eafac9d6c181715a47b8dc70406"
+ },
+ "ccr-thor": {
+  "laid": "56585d3f49e32163f2dbe5fa559b668e85fbee75627694303a005201082e36be"
+ },
+ "ccr-title-wide": {
+  "line": "42e70de4cbe6951102753a642ae97ad17d0b4644e12fef3360cb4884cba110eb"
+ },
+ "ccr-top-battle": {
+  "a": "2445262ec0e32c13478db8470822555aef966c3d1218b383db324e240fc84b3c"
+ },
+ "ccr-top-challenge": {
+  "a": "93ca7bc1663ae850c36a67c7971d68467313b079cb6a22dcc7c277506805ba6c"
+ },
+ "ccr-top-crowns": {
+  "b": "263b9eb19ca8bc47097824640ed65ca87e2a759adef63077e95dfeb2cfbd9962"
+ },
+ "ccr-top-puzzle": {
+  "failed": "cf09d8f068268fcdacba08cb36209092c4e8d06d2dbfb18b169fdfd0648af184",
+  "fixing": "aa2653403182a4967d6b16675893c42e94a14ec6f4d305b04f9eb1e89eeb4174",
+  "off": "0650afea072e846af10cb049845d9defa063203e12398b73622290b922c56df4",
+  "solved": "015f5444ef45049c91588bb2a486299d3535c0cb84eea4d1b302f5c27e0dfd92",
+  "start": "c9ba0aa6989582476aaf082f997327db935d560cfe089805f14c3dadc18d3b48"
+ },
+ "ccr-top-soccer": {
+  "a": "752d5c82cd9bd99bdf96f46347d43c71670dd0c2839cd8eb827f524e2f53b956"
+ },
+ "ccr-top-team": {
+  "a": "4f4d1960f956018b8307a8242d045b488f9f81aff3f3aeb0fc88df5d0ad587e0"
+ },
+ "ccr-touch-dash": {
+  "back": "671a6023295d7b093a571e2182c7bc4ad09bb7a40ccdd37b77f65fb36562448f",
+  "running": "a5e84672ae55a6273cf454cbd1368f92217445d92641d6d92957be5f51a39317"
+ },
+ "ccr-touch-pause": {
+  "paused": "983120ebaddf464cd11da9822c2e5d1aeaa05830a3e85cb40b19156241363713"
+ },
+ "ccr-try-forgotten": {
+  "kept": "a4f41acb63e6c7db801ac0e8a12f044546e8044dcf76bbdc2972bebaf5cfc842",
+  "loaded": "31d7b05b6c076889755a1a783913a862168905c06f88637788cbd2bd19bfab9c"
+ },
+ "ccr-upper-screen": {
+  "laid": "e1942a8b5da5d8cba8fcf5b28b8e478d1df162b90283c4e6de8e12a22051b299"
+ },
+ "ccr-widescreen": {
+  "board": "8c2a0ff0735e30c9b5aa68e08144832f75de03b0e5227d428aadfefb46818c0e",
+  "laid": "b3b38bdeca666b2ba6514337e985689b8d76dc5a4158dbbfde4fd97531f4e8a3"
+ }
+}

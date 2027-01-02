@@ -1,0 +1,61 @@
+# title: ChuChu Rocket! (USA)
+
+# V1.007. Each found and proven on this disc.
+
+8C186CFC 4 cursor_x  player 1's cursor, a float: 15 a tile, a tile's middle at 7.5
+    written in a puzzle and a battle: the cursor is on that tile, and the arrow's button lays the arrow there
+8C186D04 4 cursor_y  the same, down
+    written with cursor_x
+8C186CF6 2 cursor_col  the tile it's on, 0 to 11 (the game's, from cursor_x)
+8C186CF8 2 cursor_row  0 to 8
+8C1AF100 4 screen  12 4P Battle, 13 Team Battle, 14 Stage Challenge, 15 Puzzle; 2 the title, 3 which VMU, 5 Mode Select, 6 Help, 7 a battle's players or a list of stages, 8 Puzzle Edit, 11 Options
+    each seen in play and paused
+8C1AF154 1 live  1 while a board is in play (from its title on); 0 in menus, the demo, a challenge's card, a stage cleared or failed, a puzzle's run as it has failed, a battle's winner
+    seen in each
+8C1AF155 1 paused  1 while paused
+    seen in all four kinds of game
+8C1AE6FC 4x108 tiles  rows of 12: +0 an arrow's way (0 down, 1 left, 2 up, 3 right), +1 what's there (1 a rocket, 2 a hole mice come from, 4 a hole, 8 an arrow, 16 a mouse's start)
+    180 slides in a battle: the way and the 8 appear on the tile slid on
+8C0CFD58 4 language  0 Japanese, 1 English, 2 German, 3 French, 4 Spanish: the disc's folder its files come from
+    the code at 8C052002 picks the folder by it
+8C22D894 4 phase_frames  frames in this phase of a puzzle
+8C22D898 4 puzzle_phase  2 arrows can be laid, 3 running, 5 "CLEARED!", 6 a run failed (the red circle)
+    seen in two puzzles, a run lost in a hole and one to a cat
+8C1862A4 1x4 arrows_left  still to lay: down, left, up, right
+    written 2, 1, 1, 2: the game's own list shows them, in that order
+8C22D8A4 4x4 puzzles_solved  a word a set (Normal, Hard, Special, Mania), a bit a puzzle; the save's copy is at 8C2236E0
+    written all but three: the stage list lacks those ticks
+8C1AE8BC 1 stage  a puzzle's number from 0, 25 a set, the player's own from 100; a challenge's along the rows: A1 0, B1 1, A2 5
+    seen in six puzzles of two sets and six challenges
+8C1AF500 4x4 scores  players 1 to 4; 100 mice's count is the first
+    seen in a battle; written in 100 mice
+8C1AF510 4x4 ranks  0 the first
+8C1AF520 4x2 team_scores  players 1 and 3, 2 and 4
+8C1AF528 4x2 team_ranks
+8C1AF530 4x2 goals  Cat soccer's, the player's and the computer's
+    11 and 9 on the screen
+8C1AE8E4 4 frames_played  not while the roulette turns
+8C22D804 4 challenge_phase  1 the goal's card, 2 about to start, 3 play, 4 won, 5 "CLEARED!", 6 "FAILED!"
+    seen in each, in four challenges
+8C1AF164 1 paused_lit  the option lit: 0 Resume, 1 Quit
+8C0BD0F0 1 failed_lit  0 Try again, 1 Stage Select
+    both seen going with the picture, past each end
+8C0B69CC 1 mode  the item chosen in Mode Select: 0 Help, 1 4P Battle, 2 Team Battle, 3 Stage Challenge, 4 Puzzle, 5 Puzzle Edit, 6 Network, 7 Homepage, 8 Options
+    followed down all nine and round; it stays as chosen in what was entered
+8C0B8180 1 not_in_stages  0 while a list of stages is up; 1 at a battle's players and in Mode Select
+    seen in all four kinds of game, and back from a battle's list to its players
+# Puzzle Edit (screen 8)
+8C2409F0 1 edit_tool  80 and the tool: 0 File, 1 Play, 2 Walls, 3 Mice, 4 Cats, 5 Solution, 6 Rockets, 7 Holes
+8C2409F1 1 edit_sheet  83 the editor, 84 a puzzle to delete, 85 to load, 86 to save (and its comment), 88 "will be lost", 89 "play before you save", 8A "will be overwritten"
+8C22EEA4 1 edit_column  its cursor
+8C22EEA5 1 edit_row
+8C22E734 1 edit_paused
+8C22F07A 1 edit_paused_lit  0 Resume, 1 Quit
+8C22F07E 1 edit_save_ok  1 once the puzzle has been solved
+8C1AE8C8 4 speed  (float) of what moves on a board; in Puzzle Edit 0 but while a puzzle is tried
+8C240846 1 key_column  the keyboard's cursor
+8C240847 1 key_row  0 the top one
+8C22F088 1 solution_arrows  how many
+8C22F08C 12 solution_columns
+8C22F098 12 solution_rows
+8C22F0A4 12 solution_ways  0 down, 1 left, 2 up, 3 right
