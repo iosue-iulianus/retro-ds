@@ -131,7 +131,7 @@ static Pic picture(const Bytes* b, const char* name) {
 
 /* ---- the one picture: pieces beside each other, rows under each other */
 #define ATLAS 1024 /* its width */
-#define ATLAS_H 2048
+#define ATLAS_H 2176
 #define GAP 2 /* (clear between two: one never shows at another's edge) */
 typedef struct {
 	ChuArt* a;
@@ -188,6 +188,93 @@ static void joined(Shelf* s, ChuPiece id, const Bytes* from, Part left, Part rig
 	if (to) copy(to, &a, left.x, left.y, left.w, left.h), copy(to + left.w, &b, right.x, right.y, right.w, right.h);
 	else s->ok = false;
 	free(a.px), free(b.px);
+}
+
+/* ---- CCR-18: words the game hasn't got, set from letters it has. A letter is
+ * the dark in some columns of a picture, on paper of a color */
+typedef struct { const Pic* from; int paper, x0, x1, y0; } Letter; /* (y0: from that line down) */
+static int ink_at(const Pic* p, int x, int y, int paper) {
+	const uint32_t c = p->px[y * p->w + x];
+	const int red = (int) (c & 255);
+	return c >> 24 < 128 || red >= paper ? 0 : 255 - red * 255 / paper;
+}
+static void ink(uint8_t* to, int w, int h, Letter l, int x) {
+	for (int y = l.y0; y < h && y < l.from->h; ++y) {
+		for (int i = l.x0; i < l.x1; ++i) {
+			const int at = x + i - l.x0, v = ink_at(l.from, i, y, l.paper);
+			if (at >= 0 && at < w && v > to[y * w + at]) to[y * w + at] = (uint8_t) v;
+		}
+	}
+}
+
+/* the title's line, its white edge drawn again round all of it */
+static void tap_start(Shelf* s, const Bytes* from) {
+	enum { W = 366, H = 32, EDGE = 3 };
+	Pic p = picture(from, "pressstart");
+	uint8_t* dark = calloc(W * H, 1);
+	uint32_t* to = p.px && p.w >= 262 && p.h == H && dark ? place(s, CA_TAP_START, W, H) : NULL;
+	if (to) {
+		const Letter T = { &p, 255, 142, 156, 0 }, P = { &p, 255, 4, 18, 0 }, O = { &p, 255, 223, 238, 0 }, R = { &p, 255, 127, 142, 0 };
+		/* (the A of START begins under its T's arm) */
+		const Letter A = { &p, 255, 113, 126, 0 }, foot = { &p, 255, 110, 113, 12 }, all = { &p, 255, 3, 262, 0 };
+		ink(dark, W, H, T, 4), ink(dark, W, H, A, 19), ink(dark, W, H, foot, 16), ink(dark, W, H, P, 34);
+		ink(dark, W, H, O, 57), ink(dark, W, H, R, 74), ink(dark, W, H, all, 99);
+		for (int y = 0; y < H; ++y) {
+			for (int x = 0; x < W; ++x) {
+				int edge = 0;
+				for (int v = -EDGE; v <= EDGE; ++v) {
+					for (int u = -EDGE; u <= EDGE; ++u) {
+						if (u * u + v * v > EDGE * EDGE + 1 || y + v < 0 || y + v >= H || x + u < 0 || x + u >= W) continue;
+						if (dark[(y + v) * W + x + u] > edge) edge = dark[(y + v) * W + x + u];
+					}
+				}
+				const uint32_t light = 255u - dark[y * W + x];
+				to[y * ATLAS + x] = (uint32_t) edge << 24 | light << 16 | light << 8 | light;
+			}
+		}
+	} else {
+		s->ok = false;
+	}
+	free(dark), free(p.px);
+}
+
+/* the hint under a list of stages: "Tap or L/R Changes the Mode", "... number" */
+static void tap_hint(Shelf* s, ChuPiece id, const Bytes* from, const char* name, int from0, int to0, int from1, int to1, int x, const Pic* mode, const Pic* point, const Pic* once) {
+	enum { W = 328, H = 30, ORANGE = 246 };
+	Pic p = picture(from, name);
+	uint8_t* dark = calloc(W * H, 1);
+	uint32_t* to = p.px && p.w >= W && p.h >= H && dark && mode->px && point->px && once->px ? place(s, id, W, H) : NULL;
+	if (to) {
+		const uint32_t paper = p.px[14 * p.w + 8];
+		copy(to, &p, 0, 0, W, H);
+		for (int y = 4; y < H - 4; ++y) {
+			for (int i = 8; i < W - 8; ++i) to[y * ATLAS + i] = paper;
+		}
+		ink(dark, W, H, (Letter) { once, 255, 27, 39, 0 }, x), ink(dark, W, H, (Letter) { mode, ORANGE, 104, 115, 0 }, x + 10), ink(dark, W, H, (Letter) { point, ORANGE, 195, 206, 0 }, x + 22);
+		ink(dark, W, H, (Letter) { once, 255, 60, 71, 0 }, x + 39), ink(dark, W, H, (Letter) { point, ORANGE, 303, 312, 0 }, x + 50);
+		const int icon = x + 64, words = icon + 64;
+		for (int y = 3; y < H - 3; ++y) memcpy(to + y * ATLAS + icon, p.px + y * p.w + 16, 60 * 4);
+		ink(dark, W, H, (Letter) { &p, ORANGE, from0, to0, 0 }, words), ink(dark, W, H, (Letter) { &p, ORANGE, from1, to1, 0 }, words + to0 - from0 + 7);
+		for (int y = 4; y < H - 3; ++y) {
+			for (int i = 8; i < W - 6; ++i) {
+				const uint32_t v = 255u - dark[y * W + i];
+				uint32_t* c = &to[y * ATLAS + i];
+				if (v < 255) *c = 0xFF000000u | (*c >> 16 & 255) * v / 255 << 16 | (*c >> 8 & 255) * v / 255 << 8 | (*c & 255) * v / 255;
+			}
+		}
+	} else {
+		s->ok = false;
+	}
+	free(dark), free(p.px);
+}
+static void tap_hints(Shelf* s, const char* disc, int language) {
+	if (!language) return; /* (Japanese has its own words for it all) */
+	Bytes a = archive(disc, language, "PUZZLE"), b = archive(disc, language, "BATTLEPOINT"), c = archive(disc, language, "NETBATTLE2");
+	Pic mode = picture(&a, "selectsetumei2"), point = picture(&b, "selectsetumei3"), once = picture(&c, "Rocketsetumei0");
+	tap_hint(s, CA_TAP_SET, &a, "selectsetumei2", 80, 194, 263, 311, 17, &mode, &point, &once);
+	tap_hint(s, CA_TAP_POINTS, &b, "selectsetumei3", 81, 189, 244, 312, 9, &mode, &point, &once);
+	free(mode.px), free(point.px), free(once.px);
+	free(a.p), free(b.p), free(c.p);
 }
 
 /* the arrow, which points up, turned to each way */
@@ -325,7 +412,9 @@ ChuArt* chu_art_load(const char* disc, int language) {
 	free(b.p);
 	b = archive(disc, language, "YAJIRUSI");
 	arrows(&s, &b);
+	tap_start(&s, &b);
 	free(b.p);
+	tap_hints(&s, disc, language);
 	if (s.ok) return a;
 	chu_art_free(a);
 	return NULL;

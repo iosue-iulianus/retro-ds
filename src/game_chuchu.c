@@ -63,6 +63,21 @@ typedef struct {
 } Button;
 static Button button;
 
+/* CCR-17: what a touch in the game's own menus asks for: a button, or the item
+ * touched, walked to with the D-pad (and entered) */
+#define STEP_ON 2         /* frames a step is held, and let go: the game counts each at that */
+#define STEP_OFF 2
+#define WALK_MOST 3       /* walks to one item, if the game went elsewhere meanwhile */
+static struct {
+	ChuPage page;     /* where it was asked; none: nothing is */
+	int target;       /* the item, -1 for a button alone */
+	uint32_t steps[8];
+	int nSteps, frames, walks;
+	uint32_t key;     /* pressed at the end, 0 for nothing */
+} ask;
+static int pageFrames;    /* since the menu came up */
+static int touched;       /* what a finger came down on, 0 nothing */
+
 /* ---- the game's screen (CCR-9) */
 static char disc[1100];
 static ChuArt* art;
@@ -77,6 +92,7 @@ typedef struct {
 	bool old[2];  /* px is newer than the texture */
 } Kept;
 static Kept name, lastTry;
+static Kept plain;           /* the title's picture where its blinking line is, without it (CCR-18) */
 static Kept meter;           /* as it was: an ending's banner lies over it */
 static Kept field;           /* the board as it was before a menu came up over it (CCR-13) */
 static int shownStage = -1;  /* the stage they're of */
@@ -156,6 +172,19 @@ static void name_keep(void) {
 	}
 }
 
+/* ---- CCR-18: the title's line, and the hint under a list of stages */
+static const ChuRect LINE = { 172, 358, 274, 38 }, HINT = { 16, 372, 328, 30 };
+/* the title's line blinks: 1 it's there, 0 it isn't, -1 something in between */
+static int line_there(void) {
+	static const short INK[][2] = { { 182, 376 }, { 214, 376 }, { 280, 379 }, { 324, 379 }, { 341, 376 }, { 417, 376 } };
+	const int n = (int) (sizeof INK / sizeof *INK);
+	int dark = 0;
+	for (int i = 0; i < n; ++i) dark += near_color(pixel(INK[i][0], INK[i][1]), 0, 0, 0);
+	return dark == n ? 1 : dark ? -1 : 0;
+}
+static bool hint_there(void) {
+	return near_color(pixel(HINT.x + 10, HINT.y + 15), 246, 180, 0) && near_color(pixel(HINT.x + 316, HINT.y + 24), 246, 180, 0) && near_color(pixel(HINT.x + 78, HINT.y + 25), 246, 180, 0);
+}
 /* the pieces kept, and what the boxes say, as the game goes on */
 static void keep_up(void) {
 	const int stage = st.game == CHU_PUZZLE ? st.stage : -1;
@@ -169,6 +198,8 @@ static void keep_up(void) {
 			keep(&lastTry, chu_board(wide(), &tile));
 		}
 	}
+	if (st.page != CHU_TITLE) kept_drop(&plain);
+	else if (!line_there() && pageFrames > 10) keep(&plain, (ChuRect) { LINE.x + wide() / 2 - 320, LINE.y, LINE.w, LINE.h });
 	if (!st.game || st.menu == CHU_CARD) kept_drop(&field), kept_drop(&meter); /* (another game begins) */
 	if (st.game && !st.menu && frameCount % 12 == 0) {
 		ChuRect tile;
@@ -203,6 +234,26 @@ static bool art_ready(void) {
 		ui_update_texture(artTex[i], art->px, art->w * 4);
 	}
 	return art != NULL;
+}
+
+/* a part of the picture's 640, on the screen it's shown on at img */
+static SDL_Rect over_picture(SDL_Rect img, float x, float y, float w, float h) {
+	const float kx = img.w / wide(), ky = img.h / 480.0f, x0 = img.x + (wide() / 2 - 320 + x) * kx, y0 = img.y + y * ky;
+	return (SDL_Rect) { (int) lroundf(x0), (int) lroundf(y0), (int) lroundf(x0 + w * kx) - (int) lroundf(x0), (int) lroundf(y0 + h * ky) - (int) lroundf(y0) };
+}
+static void cr_over_game(int s, SDL_Rect img, bool covers) {
+	if (!covers || !art || nScreens != 2) return;
+	int id = -1;
+	float x = HINT.x, y = HINT.y;
+	if (st.page == CHU_TITLE && line_there() == 1 && kept_ready(&plain)) {
+		ui_image_part_smooth(s, plain.tex, (SDL_Rect) { 0, 0, plain.w, plain.h }, over_picture(img, LINE.x, LINE.y, LINE.w, LINE.h));
+		id = CA_TAP_START, x = 320 - art->at[id].w / 2.0f, y = 361;
+	} else if (st.page == CHU_STAGES && hint_there()) {
+		if (st.mode == CHU_MODE_PUZZLE) id = CA_TAP_SET;
+		else if (st.mode != CHU_MODE_CHALLENGE) id = CA_TAP_POINTS;
+	}
+	if (id < 0 || !art->at[id].w || !art_ready()) return;
+	ui_image_part_smooth(s, artTex, (SDL_Rect) { art->at[id].x, art->at[id].y, art->at[id].w, art->at[id].h }, over_picture(img, x, y, art->at[id].w, art->at[id].h));
 }
 
 /* A page is laid out on PAGE_W x PAGE_H, in the middle of its screen and as large as fits */
@@ -394,6 +445,7 @@ static bool cr_draw_game(int s) {
 static void forget(void) {
 	nActs = held = 0, apart = 0;
 	button = (Button) { 0 };
+	ask.page = CHU_NO_PAGE, touched = 0;
 	memset(&finger, 0, sizeof finger);
 	answer.menu = CHU_NO_MENU, answer.on = -1;
 }
@@ -409,14 +461,14 @@ static bool cr_open(const char* rom, const char* code) {
 
 static void cr_textures(void) {
 	ui_free_image(artTex);
-	kept_textures_drop(&name), kept_textures_drop(&lastTry), kept_textures_drop(&meter), kept_textures_drop(&field);
+	kept_textures_drop(&name), kept_textures_drop(&lastTry), kept_textures_drop(&meter), kept_textures_drop(&field), kept_textures_drop(&plain);
 }
 
 static void cr_close(void) {
 	cr_textures();
 	chu_art_free(art);
 	art = NULL, artLanguage = -1;
-	kept_drop(&name), kept_drop(&lastTry), kept_drop(&meter), kept_drop(&field);
+	kept_drop(&name), kept_drop(&lastTry), kept_drop(&meter), kept_drop(&field), kept_drop(&plain);
 	shownStage = -1, computer = 0;
 	memset(&st, 0, sizeof st);
 	forget();
@@ -448,8 +500,73 @@ static uint32_t answer_keys(uint32_t keys) {
 	return at < PRESS ? answer.key : 0;
 }
 
+/* Where the D-pad goes in a list of stages: across, on to the next row at a
+ * row's end, and round; down past the last one to the first, up past the first
+ * to the last. (A challenge still locked at the end is passed over: the walk
+ * is planned again from where it got to.) */
+static int step_from(int at, uint32_t key) {
+	const int last = CHU_SET - 1;
+	switch (key) {
+	case K_RIGHT: return at == last ? 0 : at + 1;
+	case K_LEFT: return at ? at - 1 : last;
+	case K_DOWN: return at + 5 > last ? 0 : at + 5;
+	default: return at < 5 ? last : at - 5;
+	}
+}
+static int ask_at(void) {
+	return ask.page == CHU_MODES ? st.mode : st.stage % CHU_SET;
+}
+/* the shortest way to the item asked for */
+static void ask_plan(void) {
+	ask.nSteps = 0;
+	if (ask.target < 0) return;
+	if (ask.page == CHU_MODES) {
+		const int down = (ask.target - st.mode + CHU_MODE_COUNT) % CHU_MODE_COUNT; /* (it goes round) */
+		const bool up = down > CHU_MODE_COUNT / 2;
+		for (int i = up ? CHU_MODE_COUNT - down : down; i; --i) ask.steps[ask.nSteps++] = up ? K_UP : K_DOWN;
+		return;
+	}
+	static const uint32_t WAY[] = { K_RIGHT, K_LEFT, K_DOWN, K_UP };
+	int from[CHU_SET], queue[CHU_SET], n = 0;
+	uint32_t by[CHU_SET] = { 0 };
+	const int start = ask_at();
+	for (int i = 0; i < CHU_SET; ++i) from[i] = -1;
+	queue[n++] = start, from[start] = start;
+	for (int i = 0; i < n; ++i) {
+		for (int w = 0; w < 4; ++w) {
+			const int to = step_from(queue[i], WAY[w]);
+			if (from[to] < 0) from[to] = queue[i], by[to] = WAY[w], queue[n++] = to;
+		}
+	}
+	for (int at = ask.target; at != start; at = from[at]) ++ask.nSteps;
+	for (int at = ask.target, i = ask.nSteps; at != start; at = from[at]) ask.steps[--i] = by[at];
+}
+static uint32_t ask_keys(uint32_t keys) {
+	if (st.page != ask.page) {
+		ask.page = CHU_NO_PAGE;
+		return keys;
+	}
+	const int f = ask.frames++, step = f / (STEP_ON + STEP_OFF), walked = ask.nSteps * (STEP_ON + STEP_OFF);
+	if (step < ask.nSteps) return f % (STEP_ON + STEP_OFF) < STEP_ON ? ask.steps[step] : 0;
+	if (ask.target >= 0) {
+		if (f < walked + STEP_OFF) return 0; /* (the last step seen by the game) */
+		if (ask_at() != ask.target) {
+			/* (one it can't go to, a challenge still locked; or a button was pressed besides) */
+			if (++ask.walks >= WALK_MOST) ask.page = CHU_NO_PAGE;
+			ask_plan(), ask.frames = 0;
+			return 0;
+		}
+	}
+	if (!ask.key || f >= walked + STEP_OFF + PRESS) {
+		ask.page = CHU_NO_PAGE;
+		return 0;
+	}
+	return ask.key;
+}
+
 /* the keys before the game gets them (game.c): CCR-3, CCR-4 */
 static uint32_t cr_keys(uint32_t keys) {
+	if (ask.page) return ask_keys(keys);
 	if (answer.menu) return answer_keys(keys);
 	if (button.key) {
 		if (st.game != CHU_PUZZLE || st.menu || (!button.on && button.frames >= PRESS)) button.key = 0;
@@ -476,7 +593,10 @@ static uint32_t cr_keys(uint32_t keys) {
 
 static void cr_tick(void) {
 	const ChuMenu was = st.menu;
+	const ChuPage before = st.page;
 	chu_read(&emu, &st);
+	pageFrames = st.page && st.page == before ? pageFrames + 1 : 0;
+	if (!pageFrames) touched = 0;
 	menuFrames = st.menu && st.menu == was ? menuFrames + 1 : 0;
 	if (!menuFrames) answer.on = -1;
 	if (st.ours && nScreens == 2) art_ready(), keep_up();
@@ -659,9 +779,68 @@ static void button_touch(const Pointer* p) {
 	if (key) button = (Button) { .key = key, .on = true };
 }
 
+/* CCR-17: what's at a place of the game's picture (its 640 x 480) in the menu
+ * that's up: 1 + an item, or a button's key + ITEMS; 0 nothing */
+#define ITEMS 100
+static int menu_at(float x, float y) {
+	if (st.page == CHU_TITLE) return ITEMS + K_START;
+	if (st.page == CHU_MODES) {
+		/* (its items' middles, and how far each starts from the left) */
+		static const short Y[CHU_MODE_COUNT] = { 101, 143, 183, 223, 263, 304, 344, 384, 427 }, X[CHU_MODE_COUNT] = { 103, 166, 180, 196, 211, 222, 246, 260, 326 };
+		for (int i = 0; i < CHU_MODE_COUNT; ++i) {
+			if (fabsf(y - Y[i]) <= 20 && x >= X[i] - 20 && x < X[i] + 220) return 1 + i;
+		}
+		return x >= 10 && x < 156 && y >= 412 && y < 455 ? ITEMS + K_B : 0;
+	}
+	/* the bars that say what each button does: where each page has them */
+	static const struct { short page, x0, x1, y0, y1; uint32_t key; } BAR[] = {
+		{ CHU_VMU, 271, 410, 408, 452, K_B }, { CHU_VMU, 410, 536, 408, 452, K_A },
+		{ CHU_WHO, 170, 286, 408, 452, K_B }, { CHU_WHO, 286, 472, 408, 452, K_START }, { CHU_WHO, 472, 634, 408, 452, K_A },
+		{ CHU_STAGES, 134, 238, 408, 452, K_B }, { CHU_STAGES, 238, 350, 408, 452, K_A },
+		{ CHU_OPTIONS, 159, 286, 408, 452, K_B }, { CHU_OPTIONS, 286, 412, 408, 452, K_A },
+	};
+	for (size_t i = 0; i < sizeof BAR / sizeof *BAR; ++i) {
+		if (BAR[i].page == (short) st.page && x >= BAR[i].x0 && x < BAR[i].x1 && y >= BAR[i].y0 && y < BAR[i].y1) return ITEMS + (int) BAR[i].key;
+	}
+	if (st.page == CHU_HELP) {
+		/* (its menu has a box at the left, its pages a bar below) */
+		if (near_color(pixel(22, 395), 246, 180, 0)) return x < 8 || x >= 150 || y < 355 || y >= 425 ? 0 : ITEMS + (y < 389 ? K_B : K_A);
+		return y < 402 || y >= 446 || x < 80 || x >= 575 ? 0 : ITEMS + (x < 233 ? K_B : x < 384 ? K_A : K_Y);
+	}
+	if (st.page != CHU_STAGES) return 0;
+	/* a list of stages */
+	const int column = (int) floorf((x - 31) / 54), row = (int) floorf((y - 112) / 34);
+	if (column >= 0 && column < 5 && row >= 0 && row < 5) return 1 + row * 5 + column;
+	if (st.mode == CHU_MODE_CHALLENGE) return 0;
+	if (y >= 292 && y < 348) return x >= 6 && x < 130 ? ITEMS + K_L : x >= 200 && x < 336 ? ITEMS + K_R : 0;
+	return y >= 368 && y < 405 && x >= 10 && x < 350 ? ITEMS + K_R : 0;
+}
+static void page_touch(const Pointer* p) {
+	float x = -1, y = -1;
+	if (p->screen == game_screen()) {
+		const SDL_Rect img = game_picture_rect(p->screen);
+		if (img.w > 0 && img.h > 0) x = (p->x - img.x) * wide() / img.w - wide() / 2 + 320, y = (p->y - img.y) * 480.0f / img.h;
+	}
+	const int at = p->screen == game_screen() || st.page == CHU_TITLE ? menu_at(x, y) : 0;
+	if (p->kind == 1) touched = pageFrames >= MENU_SETTLED ? at : 0;
+	if (p->kind != 2) return;
+	if (touched && touched == at && !ask.page) {
+		ask.page = st.page, ask.frames = ask.walks = 0;
+		ask.target = at < ITEMS ? at - 1 : -1;
+		ask.key = at >= ITEMS ? (uint32_t) (at - ITEMS) : st.page == CHU_MODES ? K_B : 0; /* (a mode is entered, a stage only chosen) */
+		ask_plan();
+		fprintf(stderr, "CCR-17: menu %d, %s %d\n", (int) st.page, at < ITEMS ? "item" : "button", at < ITEMS ? at - 1 : at - ITEMS);
+	}
+	touched = 0;
+}
+
 /* every touch is the game's: none opens RetroDS's menu (CCR-15) */
 static int cr_touch(const Pointer* p) {
 	if (nScreens != 2) return 0;
+	if (st.page) {
+		page_touch(p);
+		return 1;
+	}
 	if (p->screen == game_screen()) {
 		button_touch(p);
 		return 1;
@@ -725,6 +904,7 @@ const GameModule chuchuModule = {
 	.draw = cr_draw,
 	.shows_picture = board_up,
 	.draw_game = cr_draw_game,
+	.draw_over_game = cr_over_game,
 	.touch = cr_touch,
 	.edges = cr_edges,
 	.state_load = cr_state_load,

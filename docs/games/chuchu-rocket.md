@@ -48,12 +48,17 @@ What RetroDS does with this game. Each rule is a promise; change the rule here f
 
 **CCR-16. The board's edges are the board's.** While a board is being played, a swipe in from the sides of its screen is a slide on the outer tiles, not Android's back gesture. Paused, in the menus, on the other screen and in RetroDS's own menu the gesture is Android's again. (The swipe up from the bottom edge stays Android's: no app can take it.)
 
+**CCR-17. The game's menus are touched,** on its own screen. The title: a tap anywhere, on either screen, is Start. Mode Select: a tap on a mode enters it. The lists of stages (Puzzle, 4P Battle, Team Battle, Stage Challenge): a tap on a number moves the game's selector there, and the L and R beside the mode or the points change them. Wherever a bar says what the buttons do (Enter, Previous, Start Game, Cancel, Next), its words are those buttons: the lists, which VMU, a battle's players, Help, Options. Everything is done with the game's own buttons: a selector is walked there with the D-pad, four or five quick steps at most. A challenge still locked (End) can't be gone to: the selector stops beside it. Not touched: a battle's players themselves, Help's and Options' lines, Puzzle Edit, Network and Homepage.
+
+**CCR-18. The game says so.** The title's line reads TAP OR PRESS START BUTTON!, blinking as the game's does, and the hint under a list of stages "Tap or L/R Changes the Mode" (a battle's: "the number"). The words are set from the game's own letters, over the game's own line; with covers off they aren't there. In Japanese the hint stays as it is: its art is another.
+
 ## Exceptions
 
 - **CCR-3 to CCR-5 (Philosophy 5, "play with the buttons"): this game is played by touch.** The owner's word, Dec 31, 2026: its one move is pointing at a tile and a way, which a finger does directly. The buttons all still work.
 - **CCR-8 (`docs/DECISIONS.md`, press rather than write): the cursor's place.** Steering it there with the stick takes up to a second or more, which is the game.
 
 - **CCR-15 (`docs/MENUS.md`: a tap opens the menu): not here.** The owner, Jan 1, 2027: "force the retrods menu on this game to be only accessible via android back".
+- **CCR-18 (the game's screen is the game; Philosophy 3): words the game doesn't say.** The owner, Jan 2, 2027: 'Can we have the start screen say "TAP OR PRESS START BUTTON!"', and the hint "to notate that you can tap there as well".
 - **CCR-9 (the game's screen is the game): the board leaves it.** The second screen has taken it over; the owner's pick, Jan 1, 2027.
 - **CCR-10 (Philosophy 3): the last try stays up.** The picture and the circle are the game's, which wipes them after two seconds. It makes a puzzle a little easier. The owner's pick, Jan 1, 2027.
 - **CCR-13 (Philosophy 3): the menus' places and sizes.** In the game they're off the board's middle, and cut to the board they lost their edges. The owner, Jan 1, 2027: "not centered and should support touch".

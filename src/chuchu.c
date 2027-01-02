@@ -30,7 +30,9 @@ enum { PHASE_CARD = 1, PHASE_PLAN = 2, PHASE_SOLVED = 5, PHASE_FAILED = 6 }; /* 
 #define TILES 0x8C1AE6FCu
 #define TILE_KIND 1
 #define KIND_ARROW 0x08
-enum { SCREEN_BATTLE = 12, SCREEN_TEAM, SCREEN_CHALLENGE, SCREEN_PUZZLE };
+#define MODE 0x8C0B69CCu
+#define IN_STAGES 0x8C0B8180u /* 0 while a list of stages is up, 1 at the players and in Mode Select */
+enum { SCREEN_TITLE = 2, SCREEN_VMU, SCREEN_MODES = 5, SCREEN_HELP, SCREEN_CHOOSE, SCREEN_OPTIONS = 11, SCREEN_BATTLE, SCREEN_TEAM, SCREEN_CHALLENGE, SCREEN_PUZZLE };
 #define STEP 15.0f /* the cursor's units to a tile */
 
 void chu_read(Emu* e, ChuState* st) {
@@ -40,6 +42,17 @@ void chu_read(Emu* e, ChuState* st) {
 	const uint32_t language = emu_read32(e, LANGUAGE);
 	st->language = language < CHU_LANGUAGES ? (int) language : 1;
 	const uint32_t screen = emu_read32(e, SCREEN);
+	st->mode = emu_read8(e, MODE);
+	if (screen == SCREEN_TITLE) st->page = CHU_TITLE;
+	if (screen == SCREEN_VMU) st->page = CHU_VMU;
+	if (screen == SCREEN_HELP) st->page = CHU_HELP;
+	if (screen == SCREEN_OPTIONS) st->page = CHU_OPTIONS;
+	if (screen == SCREEN_MODES && st->mode < CHU_MODE_COUNT) st->page = CHU_MODES;
+	if (screen == SCREEN_CHOOSE && st->mode >= CHU_MODE_BATTLE && st->mode <= CHU_MODE_PUZZLE) {
+		st->stage = emu_read8(e, STAGE);
+		if (!emu_read8(e, IN_STAGES)) st->page = CHU_STAGES;
+		else if (st->mode <= CHU_MODE_TEAM) st->page = CHU_WHO;
+	}
 	if (screen < SCREEN_BATTLE || screen > SCREEN_PUZZLE) return;
 	st->live = emu_read8(e, LIVE) == 1;
 	/* (a battle over, the game looks at its board from the side) */

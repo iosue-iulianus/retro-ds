@@ -20,16 +20,23 @@ enum { CHU_DOWN, CHU_LEFT, CHU_UP, CHU_RIGHT }; /* an arrow's way */
  * puzzle solved, a challenge cleared or failed; a battle's winner */
 typedef enum { CHU_NO_MENU, CHU_PAUSED, CHU_CARD, CHU_SOLVED, CHU_CLEARED, CHU_FAILED, CHU_WINNER } ChuMenu;
 
+/* the game's menus that are touched (CCR-17): the title, which VMU, Mode Select,
+ * Help, a battle's players, a list of stages, Options */
+typedef enum { CHU_NO_PAGE, CHU_TITLE, CHU_VMU, CHU_MODES, CHU_HELP, CHU_WHO, CHU_STAGES, CHU_OPTIONS } ChuPage;
+enum { CHU_MODE_BATTLE = 1, CHU_MODE_TEAM, CHU_MODE_CHALLENGE, CHU_MODE_PUZZLE, CHU_MODE_COUNT = 9 }; /* Mode Select's items, from Help */
+
 typedef struct {
 	bool ours;    /* this disc's program is running: the rest can be read */
 	int language; /* 0 Japanese, 1 English, 2 German, 3 French, 4 Spanish */
 	ChuGame game; /* whose board is up, where chu_board says (CCR-1); NONE: none is */
 	bool play;    /* ... and in play: not paused, not over */
 	bool live;    /* ... in play or paused */
+	ChuPage page;
+	int mode;     /* the item chosen in Mode Select */
 	ChuMenu menu;
 	int lit;      /* the option lit, where the menu has two to go between: 0 the first */
 	int row;      /* the cursor's */
-	int stage;    /* a puzzle's: its set times CHU_SET, and its place there (the player's own from 100 on); a challenge's */
+	int stage;    /* a puzzle's: its set times CHU_SET, and its place there (the player's own from 100 on); a challenge's. In a list of stages, the one lit */
 	/* a puzzle's */
 	bool planning; /* arrows can be laid */
 	int failed;   /* frames since a run failed, while the game circles where; else 0 */

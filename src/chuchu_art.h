@@ -33,6 +33,8 @@ typedef enum {
 	CA_TAIL_R = CA_SAYS + 2,      /* ... its tail, to the right */
 	CA_TAIL_L = CA_TAIL_R + 2,    /* ... to the left */
 	CA_CAT = CA_TAIL_L + 2,
+	CA_TAP_START,                 /* "TAP OR PRESS START BUTTON!" (CCR-18) */
+	CA_TAP_SET, CA_TAP_POINTS,    /* the hint under a list of stages, saying to tap; w 0: not in this language */
 	CA_COUNT
 } ChuPiece;
 

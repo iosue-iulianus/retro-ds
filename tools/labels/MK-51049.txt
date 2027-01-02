@@ -8,7 +8,7 @@
     written with cursor_x
 8C186CF6 2 cursor_col  the tile it's on, 0 to 11 (the game's, from cursor_x)
 8C186CF8 2 cursor_row  0 to 8
-8C1AF100 4 screen  12 4P Battle, 13 Team Battle, 14 Stage Challenge, 15 Puzzle; 2, 3, 5, 7 menus; 8 Puzzle Edit
+8C1AF100 4 screen  12 4P Battle, 13 Team Battle, 14 Stage Challenge, 15 Puzzle; 2 the title, 3 which VMU, 5 Mode Select, 6 Help, 7 a battle's players or a list of stages, 8 Puzzle Edit, 11 Options
     each seen in play and paused
 8C1AF154 1 live  1 while a board is in play (from its title on); 0 in menus, the demo, a challenge's card, a stage cleared or failed, a puzzle's run as it has failed, a battle's winner
     seen in each
@@ -40,3 +40,7 @@
 8C1AF164 1 paused_lit  the option lit: 0 Resume, 1 Quit
 8C0BD0F0 1 failed_lit  0 Try again, 1 Stage Select
     both seen going with the picture, past each end
+8C0B69CC 1 mode  the item chosen in Mode Select: 0 Help, 1 4P Battle, 2 Team Battle, 3 Stage Challenge, 4 Puzzle, 5 Puzzle Edit, 6 Network, 7 Homepage, 8 Options
+    followed down all nine and round; it stays as chosen in what was entered
+8C0B8180 1 not_in_stages  0 while a list of stages is up; 1 at a battle's players and in Mode Select
+    seen in all four kinds of game, and back from a battle's list to its players
