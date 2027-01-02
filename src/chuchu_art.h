@@ -24,8 +24,8 @@ typedef enum {
 	CA_BAND,                      /* the banner's band */
 	CA_STAGE_WORD, CA_STAGE_CLEARED, CA_CHALLENGE_WORD, CA_CHALLENGE_CLEARED, CA_CHALLENGE_FAILED, CA_EXCELLENT,
 	CA_LETTER,                    /* A to E, as the banner has them */
-	CA_ROCKET = CA_LETTER + 5,    /* an option: not lit, lit; its body CA_ROCKET_LEFT in from the piece's left */
-	CA_TRY_AGAIN = CA_ROCKET + 2, CA_STAGE_SELECT,
+	CA_ROCKET = CA_LETTER + 5,    /* an option: not lit, lit; not lit and flying the other way. Its body starts CA_ROCKET_LEFT in from the piece's left (the last: right) */
+	CA_TRY_AGAIN = CA_ROCKET + 3, CA_STAGE_SELECT,
 	CA_TIMES,                     /* the total before, this stage's, the total now */
 	CA_PAUSED = CA_TIMES + 3, CA_RESUME, CA_QUIT,
 	CA_SAYS,                      /* a speech bubble: not lit, lit */

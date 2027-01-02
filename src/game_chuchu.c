@@ -258,12 +258,14 @@ static SDL_Rect over_picture(SDL_Rect img, float x, float y, float w, float h) {
 	const float kx = img.w / wide(), ky = img.h / 480.0f, x0 = img.x + (wide() / 2 - 320 + x) * kx, y0 = img.y + y * ky;
 	return (SDL_Rect) { (int) lroundf(x0), (int) lroundf(y0), (int) lroundf(x0 + w * kx) - (int) lroundf(x0), (int) lroundf(y0 + h * ky) - (int) lroundf(y0) };
 }
-/* ---- CCR-19: a button as the game's rockets: yellow goes on, blue goes back */
+/* ---- CCR-19: a button as the game's rockets: yellow goes on, blue goes back
+ * (and flies that way, where it's the page before) */
+enum { BLUE, YELLOW, BACK };
 static const SDL_Color NAVY = { 57, 41, 121, 255 }, WHITE = { 255, 255, 255, 255 };
 #define ROCKET_W 178.0f
 #define ROCKET_H 37.0f
 #define ROCKET_IN (ROCKET_W / 2 + CA_ROCKET_LEFT) /* its middle, in the piece: the two start at the same place, the yellow one is a little shorter */
-typedef struct { int say; uint32_t key; bool on; float x, y, k; } Rocket; /* x, y: its middle; on: yellow */
+typedef struct { int say; uint32_t key; int look; float x, y, k; } Rocket; /* x, y: its middle */
 
 /* The game's bars that say what A, B and the rest do, each touched word a
  * rocket instead. Where the D-pad still chooses, its "Select" stays beside */
@@ -274,12 +276,12 @@ static const struct {
 	int n;
 	Rocket rocket[3];
 } BARS[] = {
-	{ CHU_VMU, 120, 528, 412.5f, { 270, 405, 268, 44 }, 2, { { CA_SAY_CANCEL, K_A, false, 338, 427, 0.68f }, { CA_SAY_ENTER, K_B, true, 469, 427, 0.68f } } },
-	{ CHU_WHO, 27, 612, 413.5f, { 302, 406, 320, 46 }, 2, { { CA_SAY_PREVIOUS, K_A, false, 384, 429, 0.83f }, { CA_SAY_START_GAME, K_START, true, 541, 429, 0.83f } } },
-	{ CHU_STAGES, 22, 338, 409.5f, { 13, 404, 335, 53 }, 2, { { CA_SAY_PREVIOUS, K_A, false, 98, 430.5f, 0.87f }, { CA_SAY_START, K_B, true, 263, 430.5f, 0.87f } } },
-	{ CHU_OPTIONS, 22, 408, 410.5f, { 160, 405, 258, 46 }, 2, { { CA_SAY_PREVIOUS, K_A, false, 227, 428, 0.68f }, { CA_SAY_ENTER, K_B, true, 352, 428, 0.68f } } },
-	{ CHU_HELP, 22, 136, 324.5f, { 14, 353, 132, 70 }, 2, { { CA_SAY_ENTER, K_B, true, 80, 372, 0.68f }, { CA_SAY_PREVIOUS, K_A, false, 80, 404, 0.68f } } },
-	{ CHU_HELP, 95, 560, 412.5f, { 85, 403, 487, 42 }, 3, { { CA_SAY_PREVIOUS, K_A, false, 169, 424, 0.84f }, { CA_SAY_HELP, K_Y, false, 328, 424, 0.84f }, { CA_SAY_NEXT, K_B, true, 487, 424, 0.84f } } },
+	{ CHU_VMU, 120, 528, 412.5f, { 270, 405, 268, 44 }, 2, { { CA_SAY_CANCEL, K_A, BACK, 339, 427, 0.68f }, { CA_SAY_ENTER, K_B, YELLOW, 469, 427, 0.68f } } },
+	{ CHU_WHO, 27, 612, 413.5f, { 302, 406, 320, 46 }, 2, { { CA_SAY_PREVIOUS, K_A, BACK, 385, 429, 0.83f }, { CA_SAY_START_GAME, K_START, YELLOW, 542, 429, 0.83f } } },
+	{ CHU_STAGES, 22, 338, 409.5f, { 13, 404, 335, 53 }, 2, { { CA_SAY_PREVIOUS, K_A, BACK, 99, 430.5f, 0.87f }, { CA_SAY_START, K_B, YELLOW, 264, 430.5f, 0.87f } } },
+	{ CHU_OPTIONS, 22, 408, 410.5f, { 160, 405, 258, 46 }, 2, { { CA_SAY_PREVIOUS, K_A, BACK, 226.5f, 428, 0.66f }, { CA_SAY_ENTER, K_B, YELLOW, 353, 428, 0.66f } } },
+	{ CHU_HELP, 22, 136, 324.5f, { 14, 353, 132, 70 }, 2, { { CA_SAY_ENTER, K_B, YELLOW, 80, 372, 0.68f }, { CA_SAY_PREVIOUS, K_A, BACK, 80, 404, 0.68f } } },
+	{ CHU_HELP, 95, 560, 412.5f, { 85, 403, 487, 42 }, 3, { { CA_SAY_PREVIOUS, K_A, BACK, 169, 424, 0.84f }, { CA_SAY_HELP, K_Y, BLUE, 328, 424, 0.84f }, { CA_SAY_NEXT, K_B, YELLOW, 487, 424, 0.84f } } },
 };
 static bool barsCovered; /* the game's screen has its covers */
 /* the bar that's up with its rockets, -1 none (in Japanese the game's own stay) */
@@ -294,6 +296,9 @@ static int bar_up(float* light) {
 static float say_k(int say, float k) {
 	return fminf(k * 1.05f, ROCKET_W * k * 0.76f / art->at[say].w);
 }
+static float rocket_in(const Rocket* o) {
+	return o->look == BACK ? art->at[CA_ROCKET + BACK].w - ROCKET_IN : ROCKET_IN;
+}
 static void bar_over_game(int s, SDL_Rect img) {
 	float light = 0;
 	const int i = bar_up(&light);
@@ -305,9 +310,9 @@ static void bar_over_game(int s, SDL_Rect img) {
 	ui_fill_round(s, (SDL_Rect) { r.x + edge, r.y + edge, r.w - 2 * edge, r.h - 2 * edge }, WHITE, round - edge);
 	for (int n = 0; n < BARS[i].n; ++n) {
 		const Rocket* o = &BARS[i].rocket[n];
-		const int id = CA_ROCKET + o->on, rw = art->at[id].w, rh = art->at[id].h, w = art->at[o->say].w, h = art->at[o->say].h;
+		const int id = CA_ROCKET + o->look, rw = art->at[id].w, rh = art->at[id].h, w = art->at[o->say].w, h = art->at[o->say].h;
 		const float k = say_k(o->say, o->k);
-		ui_image_part_smooth(s, artTex, (SDL_Rect) { art->at[id].x, art->at[id].y, rw, rh }, over_picture(img, o->x - ROCKET_IN * o->k, o->y - rh * o->k / 2, rw * o->k, rh * o->k));
+		ui_image_part_smooth(s, artTex, (SDL_Rect) { art->at[id].x, art->at[id].y, rw, rh }, over_picture(img, o->x - rocket_in(o) * o->k, o->y - rh * o->k / 2, rw * o->k, rh * o->k));
 		ui_image_part_smooth(s, artTex, (SDL_Rect) { art->at[o->say].x, art->at[o->say].y, w, h }, over_picture(img, o->x - w * k / 2, o->y - h * k / 2, w * k, h * k));
 	}
 	if (light < 1) ui_fill_round(s, r, (SDL_Color) { 0, 0, 0, (uint8_t) lroundf(255 * (1 - light)) }, round);
@@ -375,8 +380,8 @@ static void put_meter(const Page* p, float x, float y, float k) {
 
 static void put_rocket(const Page* p, const Rocket* o) {
 	const float k = say_k(o->say, o->k), w = art->at[o->say].w * k, h = art->at[o->say].h * k;
-	const int id = CA_ROCKET + o->on;
-	put(p, id, o->x - ROCKET_IN * o->k, o->y - art->at[id].h * o->k / 2, o->k);
+	const int id = CA_ROCKET + o->look;
+	put(p, id, o->x - rocket_in(o) * o->k, o->y - art->at[id].h * o->k / 2, o->k);
 	put(p, o->say, o->x - w / 2, o->y - h / 2, k);
 }
 static ChuRect rocket_rect(const Rocket* o) {

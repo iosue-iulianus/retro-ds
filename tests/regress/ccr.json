@@ -1993,7 +1993,7 @@
    "rules": [
     "CCR-19"
    ],
-   "expect": "Which VMU: the game's bar has Select, and two rockets for its words, Cancel in blue and Enter in yellow.",
+   "expect": "Which VMU: the game's bar has Select, and two rockets for its words, Cancel in blue, its nose to the left, and Enter in yellow, to the right.",
    "state": "title",
    "script": [
     "30 START",

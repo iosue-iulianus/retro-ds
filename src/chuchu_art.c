@@ -181,7 +181,7 @@ static void mirrored(Shelf* s, ChuPiece id, const Bytes* from, const char* name)
 }
 /* A rocket, clear all round. Its two nozzles end flat at the picture's edge,
  * which shows once it's drawn large: they're rounded off, two pixels further */
-static void rocket(Shelf* s, ChuPiece id, const Bytes* from, const char* name, int w) {
+static void rocket(Shelf* s, ChuPiece id, const Bytes* from, const char* name, int w, bool back) {
 	enum { LEFT = CA_ROCKET_LEFT, H = 36 };
 	static const float NOZZLE[] = { 10.9f, 23.3f }, HALF[] = { 1.4f, 2.5f }, FULL[] = { 110, 255 }; /* (their middles; half as high as each new column is, and how solid) */
 	Pic p = picture(from, name);
@@ -198,6 +198,13 @@ static void rocket(Shelf* s, ChuPiece id, const Bytes* from, const char* name, i
 					const float in = HALF[i] + 0.5f - (y > NOZZLE[n] ? y - NOZZLE[n] : NOZZLE[n] - y);
 					if (in > 0) to[(y + 1) * ATLAS + 1 + i] = (uint32_t) (in < 1 ? in * FULL[i] : FULL[i]) << 24 | color;
 				}
+			}
+		}
+		for (int y = 0; back && y < H + 2; ++y) {
+			uint32_t* row = to + y * ATLAS;
+			for (int x = 0, r = LEFT + w; x < r; ++x, --r) {
+				const uint32_t c = row[x];
+				row[x] = row[r], row[r] = c;
 			}
 		}
 	} else {
@@ -448,8 +455,9 @@ ChuArt* chu_art_load(const char* disc, int language) {
 	piece(&s, CA_CHALLENGE_WORD, &b, "challengeclear", 0, 0, 230, 64);
 	joined(&s, CA_CHALLENGE_CLEARED, &b, (Part) { "challengeclear", 332, 0, 180, 64 }, (Part) { "fukidasi7", 0, 0, 20, 64 });
 	piece(&s, CA_CHALLENGE_FAILED, &b, "challengemiss", 332, 0, 158, 64);
-	rocket(&s, CA_ROCKET, &b, "bluerocket", 180);
-	rocket(&s, CA_ROCKET + 1, &b, "yellowrocket", 176);
+	rocket(&s, CA_ROCKET, &b, "bluerocket", 180, false);
+	rocket(&s, CA_ROCKET + 1, &b, "yellowrocket", 176, false);
+	rocket(&s, CA_ROCKET + 2, &b, "bluerocket", 180, true);
 	piece(&s, CA_TRY_AGAIN, &b, "rocketmoji24", 6, 0, 102, 26);
 	piece(&s, CA_STAGE_SELECT, &b, "rocketmoji26", 7, 0, 133, 26);
 	static const char* const TIMES[] = { "challengepanel0", "challengepanel2", "challengepanel1" };

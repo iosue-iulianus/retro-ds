@@ -31,7 +31,7 @@
   "a": "9394ecfbacec4c24d940b0ff0e0bbbe12323ca7a1200aba4bd423964505ab855"
  },
  "ccr-menu-failed": {
-  "failed": "bebc1c3b0b86f101143458457f13722781ec153aca532b74f19e50a01e049639"
+  "failed": "017266a2a7a659b9405a37ca72145242049144bdcc7fb351cc2d8d1f3fdbd5b4"
  },
  "ccr-menu-late-slide": {
   "look": "485610f0db9e49903fdafd2df2b0519f1807dc1b7febfce2440d56cedf5ad9e3"
@@ -79,18 +79,18 @@
   "leaving": "2067944a89e657757cf504147788a8b60a742654b66a7b49fd5612ecadf0f2b0"
  },
  "ccr-rockets-battle": {
-  "list": "85d88f97ce2e9d2a57ae8f6ebf149272763dfe1f39dd5727cf5c823847544573",
-  "who": "443c3086378ec15bbc512aeb85626d47a215bd4624d921b1deaaf0659f97b6a1"
+  "list": "b831fea5f71c81fa1aa040b6f4aca3ec277ed01156582ca10ec63e35c6ae81ad",
+  "who": "480bb78f95d390f661c2fc2b44661e2f2bfde431a24c4fe3f58f8ee2b602e895"
  },
  "ccr-rockets-help": {
-  "menu": "e04256a615f1236ccc9f568e087aa99ca47672bb7b5fe3c7e66f7be3a0ace8a5",
-  "page": "902f2533f2ad6da51fc94991370dcc695897057e299352d1eb21b896b844db40"
+  "menu": "58fcd83af36bbf6725f8bc9d4d3e1657aa2b62b774f806ebbaa63b75ab8fe333",
+  "page": "77a642e544902a3510204edbd4e54cd23754995b8f34776f2e26f06ff2558f0b"
  },
  "ccr-rockets-options": {
-  "options": "e285b378bab48024c716d4b5bdc0ee4625e28cee1bacf5a43d59a0c0a0b6dad5"
+  "options": "f89a06739a8325a2de9d40524952f6c0c63e2fb5ec1ecae0dbb60916d4cd5bfe"
  },
  "ccr-rockets-vmu": {
-  "vmu": "fac83ad24e40020b41e8f7426af35fa9444d961a8a501f6924c6e58a489343ba"
+  "vmu": "79b116a86a5049778abd596155f1939a7e09dd464d1a6ab3c6091072307a2e89"
  },
  "ccr-state-loaded": {
   "after": "98499645a3ac87872c7f70ce8d8b396b12c9f9e3de83be4355e67217c1e6a5fc"
@@ -100,10 +100,10 @@
   "tapped": "14787a0e9cf6700f42110a2059ee44457b34e7e0b1b0978864a3d44bf7958bd9"
  },
  "ccr-tap-battle": {
-  "list": "7bf58c86f184473d336bd6b018eed71be76cb72cf1b8f6b48e4116b8d47027b9"
+  "list": "b831fea5f71c81fa1aa040b6f4aca3ec277ed01156582ca10ec63e35c6ae81ad"
  },
  "ccr-tap-enter": {
-  "look": "f684930b4e23a998223c2bd5942e0739754d979cc887e9b8771f4eaf4a85011f"
+  "look": "743e381ddc0fc6fe0247f32beb816a4cfcb478808924ca821e83b560c853f962"
  },
  "ccr-tap-help-options": {
   "look": "50722fcd0b24f4c8ef4140bec268ca3b68c5b64daf328a11729c8aa07fe20f90"
