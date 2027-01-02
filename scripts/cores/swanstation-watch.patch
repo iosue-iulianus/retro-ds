@@ -1,0 +1,199 @@
+diff --git a/src/core/bus.cpp b/src/core/bus.cpp
+index 92403773..332a0637 100644
+--- a/src/core/bus.cpp
++++ b/src/core/bus.cpp
+@@ -25,6 +25,19 @@
+ #pragma warning(disable : 4702) // warning C4702: unreachable code
+ #endif
+ 
++// RetroDS's mapping kit: see cpu_core.h
++void (*retrodsWatch)(const RetrodsAccess*) = nullptr;
++bool retrodsInterpret = false;
++
++static void RetrodsTell(uint8_t what, uint32_t address, uint32_t size, uint32_t value)
++{
++  if (!retrodsWatch || (what == RetrodsAccess::Write && CPU::g_state.cop0_regs.sr.Isc))
++    return;
++  const auto& s = CPU::g_state;
++  const RetrodsAccess n = {s.current_instruction_pc, address, size, value, s.regs.ra, s.regs.sp, 0, what, RetrodsAccess::Cpu, 0, 0};
++  retrodsWatch(&n);
++}
++
+ namespace Bus {
+ 
+ union MEMDELAY
+@@ -1386,6 +1399,7 @@ bool ReadMemoryByte(VirtualMemoryAddress addr, uint8_t* value)
+   }
+ 
+   g_state.pending_ticks += cycles;
++  RetrodsTell(RetrodsAccess::Read, addr, 1, *value);
+   return true;
+ }
+ 
+@@ -1404,6 +1418,7 @@ bool ReadMemoryHalfWord(VirtualMemoryAddress addr, uint16_t* value)
+   }
+ 
+   g_state.pending_ticks += cycles;
++  RetrodsTell(RetrodsAccess::Read, addr, 2, *value);
+   return true;
+ }
+ 
+@@ -1420,6 +1435,7 @@ bool ReadMemoryWord(VirtualMemoryAddress addr, uint32_t* value)
+   }
+ 
+   g_state.pending_ticks += cycles;
++  RetrodsTell(RetrodsAccess::Read, addr, 4, *value);
+   return true;
+ }
+ 
+@@ -1432,6 +1448,7 @@ bool WriteMemoryByte(VirtualMemoryAddress addr, uint32_t value)
+     return false;
+   }
+ 
++  RetrodsTell(RetrodsAccess::Write, addr, 1, value);
+   return true;
+ }
+ 
+@@ -1447,6 +1464,7 @@ bool WriteMemoryHalfWord(VirtualMemoryAddress addr, uint32_t value)
+     return false;
+   }
+ 
++  RetrodsTell(RetrodsAccess::Write, addr, 2, value);
+   return true;
+ }
+ 
+@@ -1462,6 +1480,7 @@ bool WriteMemoryWord(VirtualMemoryAddress addr, uint32_t value)
+     return false;
+   }
+ 
++  RetrodsTell(RetrodsAccess::Write, addr, 4, value);
+   return true;
+ }
+ 
+diff --git a/src/core/cpu_core.h b/src/core/cpu_core.h
+index a680155a..45613463 100644
+--- a/src/core/cpu_core.h
++++ b/src/core/cpu_core.h
+@@ -9,6 +9,25 @@
+ 
+ class StateWrapper;
+ 
++// RetroDS's mapping kit (issue #226; in the harness's own build only, never shipped): what the processor and DMA
++// write and read in memory, told to the frontend just after it happened. It looks and changes nothing: no cycle, no
++// value, no order. tools/harness_watch_disc.c has the same struct, and Flycast's patch.
++struct RetrodsAccess
++{
++  enum : uint8_t { Read, Write, Frame }; // what; Frame: a frame ran in the mode that tells
++  enum : uint8_t { Cpu, Dma };           // who
++
++  uint32_t pc;      // the instruction (DMA: the one running then)
++  uint32_t address; // as the processor sees it
++  uint32_t size;    // in bytes
++  uint32_t value;   // the processor's
++  uint32_t ra, sp;  // the registers then
++  uint32_t source;  // DMA: where it came from in memory, 0 a device
++  uint8_t what, who, channel, pad;
++};
++extern void (*retrodsWatch)(const RetrodsAccess*); // nullptr: nothing is told
++extern bool retrodsInterpret; // the recompiler's code tells nothing: the interpreter runs instead
++
+ namespace CPU {
+ 
+ inline constexpr VirtualMemoryAddress RESET_VECTOR = UINT32_C(0xBFC00000);
+diff --git a/src/core/dma.cpp b/src/core/dma.cpp
+index 46da534e..2063f04f 100644
+--- a/src/core/dma.cpp
++++ b/src/core/dma.cpp
+@@ -13,6 +13,16 @@
+ #include "system.h"
+ 
+ #include <cstring>
++
++// RetroDS's mapping kit: see cpu_core.h
++static void RetrodsTell(uint8_t channel, uint32_t address, uint32_t words)
++{
++  if (!retrodsWatch)
++    return;
++  const auto& s = CPU::g_state;
++  const RetrodsAccess n = {s.current_instruction_pc, address | 0x80000000u, words * 4, 0, s.regs.ra, s.regs.sp, 0, RetrodsAccess::Write, RetrodsAccess::Dma, channel, 0};
++  retrodsWatch(&n);
++}
+ static uint32_t GetAddressMask()
+ {
+   return Bus::g_ram_mask & 0xFFFFFFFCu;
+@@ -533,6 +543,7 @@ TickCount DMA::TransferDeviceToMemory(Channel channel, uint32_t address, uint32_
+ 
+     const uint32_t terminator = UINT32_C(0xFFFFFF);
+     std::memcpy(&ram_pointer[address], &terminator, sizeof(terminator));
++    RetrodsTell(static_cast<uint8_t>(channel), lowest_address, word_count);
+     CPU::CodeCache::InvalidateCodePages(address, word_count);
+     return Bus::GetDMARAMTickCount(word_count);
+   }
+@@ -580,6 +591,7 @@ TickCount DMA::TransferDeviceToMemory(Channel channel, uint32_t address, uint32_
+     }
+   }
+ 
++  RetrodsTell(static_cast<uint8_t>(channel), lowest_address, word_count);
+   CPU::CodeCache::InvalidateCodePages(lowest_address, word_count);
+   return Bus::GetDMARAMTickCount(word_count);
+ }
+diff --git a/src/core/system.cpp b/src/core/system.cpp
+index 5adc67fe..8b5d7211 100644
+--- a/src/core/system.cpp
++++ b/src/core/system.cpp
+@@ -1192,6 +1192,19 @@ void DoRunFrame()
+   }
+   else
+   {
++    // RetroDS's mapping kit: see cpu_core.h. (As the host interface changes the mode)
++    static CPUExecutionMode retrodsMode;
++    static bool retrodsChanged = false;
++    if (retrodsInterpret ? g_settings.cpu_execution_mode == CPUExecutionMode::Recompiler : retrodsChanged)
++    {
++      if (retrodsInterpret)
++        retrodsMode = g_settings.cpu_execution_mode;
++      g_settings.cpu_execution_mode = retrodsInterpret ? CPUExecutionMode::CachedInterpreter : retrodsMode;
++      retrodsChanged = retrodsInterpret;
++      CPU::CodeCache::Reinitialize();
++      CPU::ClearICache();
++    }
++
+     switch (g_settings.cpu_execution_mode)
+     {
+       case CPUExecutionMode::Recompiler:
+@@ -1211,6 +1224,12 @@ void DoRunFrame()
+         CPU::Execute();
+         break;
+     }
++
++    if (retrodsWatch && g_settings.cpu_execution_mode != CPUExecutionMode::Recompiler)
++    {
++      const RetrodsAccess n = {0, 0, 0, 0, 0, 0, 0, RetrodsAccess::Frame, 0, 0, 0};
++      retrodsWatch(&n);
++    }
+   }
+ 
+   // Generate any pending samples from the SPU before sleeping, this way we reduce the chances of underruns.
+diff --git a/src/libretro/libretro_host_interface.cpp b/src/libretro/libretro_host_interface.cpp
+index 69d1c407..db480184 100644
+--- a/src/libretro/libretro_host_interface.cpp
++++ b/src/libretro/libretro_host_interface.cpp
+@@ -1,3 +1,4 @@
++#include "core/cpu_core.h"
+ #include "core/host_interface.h"
+ #include "common/byte_stream.h"
+ #include "common/cd_image.h"
+@@ -200,6 +201,13 @@ RETRO_API size_t retro_get_memory_size(unsigned id)
+   return g_host_interface_storage.retro_get_memory_size(id);
+ }
+ 
++// RetroDS's mapping kit: see cpu_core.h. It tells only while interpret is on
++extern "C" RETRO_API void retrods_watch(void (*told)(const RetrodsAccess*), bool interpret)
++{
++  retrodsWatch = told;
++  retrodsInterpret = interpret;
++}
++
+ RETRO_API void retro_set_environment(retro_environment_t f)
+ {
+   struct retro_log_callback log_cb;

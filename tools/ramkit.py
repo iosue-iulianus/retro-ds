@@ -109,6 +109,7 @@ import games
 import ramkit_code as C
 import ramkit_ghidra
 import ramkit_more
+import ramkit_watch
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LABELS = os.path.join(REPO, "tools", "labels")
@@ -441,12 +442,10 @@ class Game:
 
     def run(self, lines, out, save=None, timeout=1800, watched=False):
         """the harness's lines from the state; its log kept as OUT/log.txt and returned"""
-        if watched and self.system != "snes":
-            raise KitError("only the Super Nintendo's core says which code reads and writes")
         core = os.path.join(REPO, "build", "host", CORES[self.system] + ("-watch" if watched else "") + "_libretro.so")
         for f in (HARNESS, core):
             if not os.path.exists(f):
-                raise KitError("%s isn't built (make tools; scripts/build-cores.sh %s)" % (f, "watch" if watched else "link"))
+                raise KitError("%s isn't built (make tools; scripts/build-cores.sh %s)" % (f, "watch " + CORES[self.system] if watched else "link"))
         old = harness_old()
         if old:
             raise KitError("%s is older than %s: it isn't used (make tools)" % (HARNESS, old))
@@ -469,7 +468,7 @@ class Game:
             p = os.path.join(out, name)
             if re.match(r"(core-.*|rom-[0-9A-F]{8}\..*)$", name):
                 shutil.rmtree(p) if os.path.isdir(p) and not os.path.islink(p) else os.remove(p)
-        bad = re.findall(r"^(?:unknown (?:command|key).*|load .*: FAILED|.*TIMED OUT.*|(?:poke|watch|trace) .*FAILED.*|sram .*: no such byte)$", r.stdout, re.M)
+        bad = re.findall(r"^(?:unknown (?:command|key).*|load .*: FAILED|.*TIMED OUT.*|(?:poke|watch:?|trace:?) .*FAILED.*|sram .*: no such byte)$", r.stdout, re.M)
         if r.returncode or bad:
             raise KitError("the harness: %s (exit %d; %s/log.txt)" % ("; ".join(bad) or "failed", r.returncode, out))
         return r.stdout
@@ -1212,7 +1211,8 @@ def self_test():
         import ramkit_checks
         left_out = ramkit_checks.run(sys.modules[__name__], check, tmp)
         no_ghidra = ramkit_ghidra.checks(sys.modules[__name__], check, tmp)
-        left_out = "; ".join(x for x in (left_out, no_ghidra) if x)
+        no_watch = ramkit_watch.checks(sys.modules[__name__], check, tmp)
+        left_out = "; ".join(x for x in (left_out, no_ghidra, no_watch) if x)
         check("a PlayStation picture by its palette", draw_psx(pv.view(np.uint8), (0, 0, 1, 1), 4, (0, 10))[0].tolist(), rgb15([1, 2, 3, 4]).tolist())
     finally:
         shutil.rmtree(tmp)
@@ -1476,6 +1476,10 @@ def main(argv=None):
         game, rest = split_state(a.what, 3 if a.cmd == "who" else 2)
         if a.cmd == "trace" and len(rest) != 1:
             raise KitError("one script: a file, or inline with ';'")
+        if game.system != "snes":
+            if a.cmd == "trace":
+                raise KitError("trace is the Super Nintendo's: a disc's program is read with Ghidra (ramkit.py ghidra)")
+            return ramkit_watch.who(sys.modules[__name__], a, game, rest)
         labels = Labels(a.code or game_code(game.rom))
         where = [parse_where(w, labels) for w in rest[1:]]
         with tempfile.TemporaryDirectory(prefix="ramkit-") as t:
@@ -1504,6 +1508,14 @@ def main(argv=None):
 
     if a.cmd == "watched":
         bad = 0
+        for tag in [t for t in a.games if Game(t).system != "snes"]:
+            a.games.remove(tag)
+            with tempfile.TemporaryDirectory(prefix="ramkit-") as t:
+                for what, n, wrong, first in ramkit_watch.same_play(sys.modules[__name__], Game(tag), t):
+                    bad += bool(wrong) or not n
+                    print("%-6s %s: %s" % (tag, what, "%d frames, memory, video memory and picture the same" % n if not wrong else "DIFFERENT in %d of %d frames, the first %d" % (wrong, n, first)), flush=True)
+            if not a.games:
+                return 1 if bad else 0
         tags = a.games or [t for t in games.GAMES if games.GAMES[t][5] == "snes" and games.rom(t)]
 
         def both(tag):
