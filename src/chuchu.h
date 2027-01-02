@@ -41,7 +41,6 @@ typedef struct {
 	bool planning; /* arrows can be laid */
 	int failed;   /* frames since a run failed, while the game circles where; else 0 */
 	uint8_t left[4];            /* arrows still to lay, by their way */
-	uint32_t solved[CHU_SETS];  /* a bit a puzzle */
 	/* the others' */
 	int score[CHU_PLAYERS], rank[CHU_PLAYERS]; /* rank: 0 the first */
 	int team[2], teamRank[2];

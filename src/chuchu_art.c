@@ -277,6 +277,89 @@ static void tap_hints(Shelf* s, const char* disc, int language) {
 	free(a.p), free(b.p), free(c.p);
 }
 
+/* ---- CCR-19: the words of the game's bars and buttons, in white. A part of a
+ * picture, from x, y; where it goes in the word, if that's in two */
+typedef struct { const char* name; int paper, x, y, w, h, toX, toY; } Say;
+static void say(Shelf* s, ChuPiece id, const Bytes* from, int w, int h, int n, const Say* part) {
+	uint32_t* to = NULL;
+	for (int i = 0; i < n; ++i) {
+		const Say* a = &part[i];
+		Pic p = picture(from, a->name);
+		if (!p.px || a->x + a->w > p.w || a->y + a->h > p.h || (!to && !(to = place(s, id, w, h)))) {
+			s->ok = false;
+			free(p.px);
+			return;
+		}
+		for (int y = 0; y < a->h; ++y) {
+			for (int x = 0; x < a->w; ++x) {
+				/* (the paper isn't all of one color; the navy's ink isn't all black) */
+				const int v = ink_at(&p, a->x + x, a->y + y, a->paper), full = v < 45 ? 0 : v > 225 ? 255 : v;
+				to[(a->toY + y) * ATLAS + a->toX + x] = (uint32_t) full << 24 | 0xFFFFFFu;
+			}
+		}
+		free(p.px);
+	}
+}
+/* The game's Cancel button with "Pause" on it: a, s and e are its letters, u is
+ * its n turned round, P the upper part of its D on the D's own stem */
+static void pause_button(Shelf* s, const Bytes* from) {
+	enum { X = 20, Y = 33, W = 95, H = 28, TOP = 7 }; /* (TOP: the capitals') */
+	Pic dash = picture(from, "pzleft01"), stop = picture(from, "pzleft02");
+	uint32_t* to = dash.px && stop.px && dash.w >= 96 && dash.h >= 100 && stop.w >= X + W && stop.h >= Y + H ? place(s, CA_PAUSE, W, H) : NULL;
+	if (to) {
+		copy(to, &stop, X, Y, W, H);
+		for (int y = 6; y < 23; ++y) {
+			for (int x = 6; x < W - 6; ++x) to[y * ATLAS + x] = 0xFFFFFFFFu;
+		}
+		/* (x and y: the letter's place on the button; round: both ways) */
+		static const struct { bool dash; short x0, x1, y0, y1, x, y; bool round; } L[] = {
+			{ false, 43, 57, 43, 56, 27, 10, false }, { false, 59, 72, 43, 55, 41, 11, true },
+			{ true, 69, 82, 87, 100, 55, 10, false }, { false, 85, 99, 43, 56, 68, 10, false },
+		};
+		for (size_t i = 0; i < sizeof L / sizeof *L; ++i) {
+			const Pic* p = L[i].dash ? &dash : &stop;
+			const int w = L[i].x1 - L[i].x0, h = L[i].y1 - L[i].y0;
+			for (int y = 0; y < h; ++y) {
+				for (int x = 0; x < w; ++x) {
+					const int u = L[i].round ? w - 1 - x : x, v = L[i].round ? h - 1 - y : y;
+					to[(L[i].y + y) * ATLAS + L[i].x + x] = p->px[(L[i].y0 + v) * p->w + L[i].x0 + u];
+				}
+			}
+		}
+		static const uint8_t BOWL[] = { 84, 85, 86, 87, 88, 94, 95, 96, 97, 98 };
+		for (int y = 0; y < 15; ++y) {
+			const bool bowl = y < (int) sizeof BOWL;
+			for (int x = 0; x < (bowl ? 13 : 5); ++x) to[(TOP + y) * ATLAS + 15 + x] = dash.px[(bowl ? BOWL[y] : 91) * dash.w + 39 + (x < 6 ? x : x + 3)];
+		}
+	} else {
+		s->ok = false;
+	}
+	free(dash.px), free(stop.px);
+}
+static void buttons(Shelf* s, const char* disc, int language) {
+	if (!language) return; /* (Japanese keeps the game's own) */
+	Bytes b = archive(disc, language, "PUZZLEMENU");
+	say(s, CA_SAY_DASH, &b, 127, 20, 2, (const Say[]) { { "pzleft01", 255, 34, 47, 64, 20, 0, 0 }, { "pzleft01", 255, 39, 83, 57, 18, 70, 2 } });
+	say(s, CA_SAY_STOP, &b, 78, 20, 1, (const Say[]) { { "pzleft02", 255, 28, 37, 78, 20, 0, 0 } });
+	pause_button(s, &b);
+	free(b.p);
+	b = archive(disc, language, "BATTLE");
+	say(s, CA_SAY_PREVIOUS, &b, 86, 24, 1, (const Say[]) { { "playerselect7", 246, 5, 34, 86, 24, 0, 0 } });
+	say(s, CA_SAY_START, &b, 51, 24, 1, (const Say[]) { { "playerselect3", 246, 89, 161, 51, 24, 0, 0 } });
+	say(s, CA_SAY_START_GAME, &b, 115, 24, 1, (const Say[]) { { "playerselect3", 246, 89, 161, 115, 24, 0, 0 } });
+	free(b.p);
+	b = archive(disc, language, "OPTION");
+	say(s, CA_SAY_ENTER, &b, 50, 24, 1, (const Say[]) { { "newsousa2", 246, 217, 8, 50, 24, 0, 0 } });
+	free(b.p);
+	b = archive(disc, language, "EDITOR2");
+	say(s, CA_SAY_CANCEL, &b, 67, 20, 1, (const Say[]) { { "netsetumei1", 246, 45, 6, 67, 20, 0, 0 } });
+	free(b.p);
+	b = archive(disc, language, "HELP2");
+	say(s, CA_SAY_NEXT, &b, 55, 22, 1, (const Say[]) { { "info", 246, 72, 5, 55, 22, 0, 0 } });
+	say(s, CA_SAY_HELP, &b, 123, 22, 1, (const Say[]) { { "info", 246, 332, 5, 123, 22, 0, 0 } });
+	free(b.p);
+}
+
 /* the arrow, which points up, turned to each way */
 static void arrows(Shelf* s, const Bytes* from) {
 	Pic p = picture(from, "yp01");
@@ -293,28 +376,6 @@ static void arrows(Shelf* s, const Bytes* from) {
 		}
 	}
 	free(p.px);
-}
-
-/* the stage list's panel: the corner where four of the page's tiles meet, its
- * own rounded edge kept and the page round it left out */
-static void list_panel(Shelf* s, const Bytes* from) {
-	static const struct { const char* name; int x, y, w, h, toX, toY; } T[] = {
-		{ "selectback0", 16, 103, 240, 153, 0, 0 }, { "selectback5", 0, 103, 60, 153, 240, 0 },
-		{ "selectback6", 16, 0, 240, 33, 0, 153 }, { "selectback7", 0, 0, 60, 33, 240, 153 },
-	};
-	uint32_t* to = place(s, CA_LIST, 300, 186);
-	for (int i = 0; to && i < 4; ++i) {
-		Pic p = picture(from, T[i].name);
-		if (p.px && T[i].x + T[i].w <= p.w && T[i].y + T[i].h <= p.h) copy(to + T[i].toY * ATLAS + T[i].toX, &p, T[i].x, T[i].y, T[i].w, T[i].h);
-		else s->ok = false;
-		free(p.px);
-	}
-	for (int y = 0; to && y < 186; ++y) {
-		uint32_t* row = to + y * ATLAS;
-		/* (the edge is the dark blue; what's before it is the page's) */
-		for (int x = 0; x < 12 && (row[x] & 255) > 100; ++x) row[x] = 0;
-		for (int x = 299; x > 287 && (row[x] & 255) > 100; --x) row[x] = 0;
-	}
 }
 
 /* the stars: the picture the game wraps round its board, side by side, each
@@ -370,13 +431,6 @@ ChuArt* chu_art_load(const char* disc, int language) {
 	static const char* const TIMES[] = { "challengepanel0", "challengepanel2", "challengepanel1" };
 	for (int i = 0; i < 3; ++i) piece(&s, CA_TIMES + i, &b, TIMES[i], 0, 0, i == 2 ? 334 : 438, 46);
 	free(b.p);
-	b = archive(disc, language, "PUZZLE");
-	list_panel(&s, &b);
-	piece(&s, CA_NUMBERS, &b, "puzzlenumber", 0, 0, 256, 170);
-	piece(&s, CA_BLUE, &b, "bluedaen", 0, 0, 44, 28);
-	piece(&s, CA_ORANGE, &b, "orangedaen", 0, 0, 44, 28);
-	piece(&s, CA_TICK, &b, "check", 0, 0, 0, 0);
-	free(b.p);
 	b = archive(disc, language, "GAMEMENU");
 	for (int i = 0; i < 4; ++i) piece(&s, CA_BOX + i, &b, "disp01", i & 1 ? 128 : 0, i & 2 ? 80 : 0, 114, 72);
 	piece(&s, CA_TEAM, &b, "disp01", 0, 160, 231, 70);
@@ -415,6 +469,7 @@ ChuArt* chu_art_load(const char* disc, int language) {
 	tap_start(&s, &b);
 	free(b.p);
 	tap_hints(&s, disc, language);
+	buttons(&s, disc, language);
 	if (s.ok) return a;
 	chu_art_free(a);
 	return NULL;

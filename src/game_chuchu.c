@@ -94,6 +94,7 @@ typedef struct {
 static Kept name, lastTry;
 static Kept plain;           /* the title's picture where its blinking line is, without it (CCR-18) */
 static Kept meter;           /* as it was: an ending's banner lies over it */
+static Kept times;           /* a challenge's, in the panels of its end: the picture's own (CCR-13) */
 static Kept field;           /* the board as it was before a menu came up over it (CCR-13) */
 static int shownStage = -1;  /* the stage they're of */
 static bool tryKept;         /* this failed run's */
@@ -150,6 +151,8 @@ static bool near_color(uint32_t p, int r, int g, int b) {
 
 /* the clock and the meter: the picture's own, where nothing lies over them while it's played */
 static const ChuRect CLOCK = { 0, 21, 128, 102 }, METER = { 38, 152, 64, 284 };
+/* a challenge's times, one under the other */
+static const ChuRect TIMES = { 387, 249, 121, 127 };
 /* the puzzle's name in its frame, where the game has it while it's played */
 static const ChuRect NAME = { 316, 365, 278, 34 };
 /* it's there and nothing lies over it: its dark blue frame is whole */
@@ -182,8 +185,19 @@ static int line_there(void) {
 	for (int i = 0; i < n; ++i) dark += near_color(pixel(INK[i][0], INK[i][1]), 0, 0, 0);
 	return dark == n ? 1 : dark ? -1 : 0;
 }
-static bool hint_there(void) {
-	return near_color(pixel(HINT.x + 10, HINT.y + 15), 246, 180, 0) && near_color(pixel(HINT.x + 316, HINT.y + 24), 246, 180, 0) && near_color(pixel(HINT.x + 78, HINT.y + 25), 246, 180, 0);
+/* how light the game has a bar just now, 0 to 1: its orange at n places of a
+ * line of it, all alike (it fades in and out with its page); 0: it isn't there */
+static float bar_light(float x0, float x1, float y, int n) {
+	float light = 0;
+	for (int i = 0; i < n; ++i) {
+		const uint32_t c = pixel(x0 + (x1 - x0) * i / (n - 1), y);
+		const int r = (int) (c & 255), g = (int) (c >> 8 & 255), b = (int) (c >> 16 & 255);
+		if (r < 12 || abs(g - r * 180 / 246) > 12 || b > 45) return 0;
+		const float l = fminf(1, r / 244.0f);
+		if (i && fabsf(l - light) > 0.06f) return 0;
+		light = l;
+	}
+	return light;
 }
 /* the pieces kept, and what the boxes say, as the game goes on */
 static void keep_up(void) {
@@ -198,6 +212,7 @@ static void keep_up(void) {
 			keep(&lastTry, chu_board(wide(), &tile));
 		}
 	}
+	if (st.menu == CHU_CLEARED) keep(&times, (ChuRect) { TIMES.x + wide() / 2 - 320, TIMES.y, TIMES.w, TIMES.h });
 	if (st.page != CHU_TITLE) kept_drop(&plain);
 	else if (!line_there() && pageFrames > 10) keep(&plain, (ChuRect) { LINE.x + wide() / 2 - 320, LINE.y, LINE.w, LINE.h });
 	if (!st.game || st.menu == CHU_CARD) kept_drop(&field), kept_drop(&meter); /* (another game begins) */
@@ -241,19 +256,75 @@ static SDL_Rect over_picture(SDL_Rect img, float x, float y, float w, float h) {
 	const float kx = img.w / wide(), ky = img.h / 480.0f, x0 = img.x + (wide() / 2 - 320 + x) * kx, y0 = img.y + y * ky;
 	return (SDL_Rect) { (int) lroundf(x0), (int) lroundf(y0), (int) lroundf(x0 + w * kx) - (int) lroundf(x0), (int) lroundf(y0 + h * ky) - (int) lroundf(y0) };
 }
+/* ---- CCR-19: a button as the game's rockets: yellow goes on, blue goes back */
+static const SDL_Color NAVY = { 57, 41, 121, 255 }, WHITE = { 255, 255, 255, 255 };
+#define ROCKET_W 178.0f
+#define ROCKET_H 37.0f
+typedef struct { int say; uint32_t key; bool on; float x, y, k; } Rocket; /* x, y: its middle; on: yellow */
+
+/* The game's bars that say what A, B and the rest do, each touched word a
+ * rocket instead. Where the D-pad still chooses, its "Select" stays beside */
+static const struct {
+	ChuPage page;
+	float x0, x1, y;    /* the game's bar is there: orange along this line */
+	ChuRect panel;      /* what's covered */
+	int n;
+	Rocket rocket[3];
+} BARS[] = {
+	{ CHU_VMU, 120, 528, 412.5f, { 270, 405, 268, 44 }, 2, { { CA_SAY_CANCEL, K_A, false, 338, 427, 0.68f }, { CA_SAY_ENTER, K_B, true, 469, 427, 0.68f } } },
+	{ CHU_WHO, 27, 612, 413.5f, { 302, 406, 320, 46 }, 2, { { CA_SAY_PREVIOUS, K_A, false, 384, 429, 0.83f }, { CA_SAY_START_GAME, K_START, true, 541, 429, 0.83f } } },
+	{ CHU_STAGES, 22, 338, 409.5f, { 13, 404, 335, 53 }, 2, { { CA_SAY_PREVIOUS, K_A, false, 98, 430.5f, 0.87f }, { CA_SAY_START, K_B, true, 263, 430.5f, 0.87f } } },
+	{ CHU_OPTIONS, 22, 408, 410.5f, { 160, 405, 258, 46 }, 2, { { CA_SAY_PREVIOUS, K_A, false, 227, 428, 0.68f }, { CA_SAY_ENTER, K_B, true, 352, 428, 0.68f } } },
+	{ CHU_HELP, 22, 136, 324.5f, { 14, 353, 132, 70 }, 2, { { CA_SAY_ENTER, K_B, true, 80, 372, 0.68f }, { CA_SAY_PREVIOUS, K_A, false, 80, 404, 0.68f } } },
+	{ CHU_HELP, 95, 560, 412.5f, { 85, 403, 487, 42 }, 3, { { CA_SAY_PREVIOUS, K_A, false, 169, 424, 0.84f }, { CA_SAY_HELP, K_Y, false, 328, 424, 0.84f }, { CA_SAY_NEXT, K_B, true, 487, 424, 0.84f } } },
+};
+static bool barsCovered; /* the game's screen has its covers */
+/* the bar that's up with its rockets, -1 none (in Japanese the game's own stay) */
+static int bar_up(float* light) {
+	if (!barsCovered || !art || !art->at[CA_SAY_START].w) return -1;
+	for (int i = 0; i < (int) (sizeof BARS / sizeof *BARS); ++i) {
+		if (BARS[i].page == st.page && (*light = bar_light(BARS[i].x0, BARS[i].x1, BARS[i].y, 9)) > 0) return i;
+	}
+	return -1;
+}
+/* how large a word is on a rocket of size k: as the game's own, or what fits */
+static float say_k(int say, float k) {
+	return fminf(k * 1.05f, ROCKET_W * k * 0.76f / art->at[say].w);
+}
+static void bar_over_game(int s, SDL_Rect img) {
+	float light = 0;
+	const int i = bar_up(&light);
+	if (i < 0 || !art_ready()) return;
+	const ChuRect b = BARS[i].panel;
+	const SDL_Rect r = over_picture(img, b.x, b.y, b.w, b.h);
+	const int edge = over_picture(img, 0, 0, 2.5f, 1).w, round = over_picture(img, 0, 0, 7, 1).w;
+	ui_fill_round(s, r, NAVY, round);
+	ui_fill_round(s, (SDL_Rect) { r.x + edge, r.y + edge, r.w - 2 * edge, r.h - 2 * edge }, WHITE, round - edge);
+	for (int n = 0; n < BARS[i].n; ++n) {
+		const Rocket* o = &BARS[i].rocket[n];
+		const int id = CA_ROCKET + o->on, w = art->at[o->say].w, h = art->at[o->say].h;
+		const float k = say_k(o->say, o->k);
+		ui_image_part_smooth(s, artTex, (SDL_Rect) { art->at[id].x, art->at[id].y, (int) ROCKET_W, (int) ROCKET_H }, over_picture(img, o->x - ROCKET_W * o->k / 2, o->y - ROCKET_H * o->k / 2, ROCKET_W * o->k, ROCKET_H * o->k));
+		ui_image_part_smooth(s, artTex, (SDL_Rect) { art->at[o->say].x, art->at[o->say].y, w, h }, over_picture(img, o->x - w * k / 2, o->y - h * k / 2, w * k, h * k));
+	}
+	if (light < 1) ui_fill_round(s, r, (SDL_Color) { 0, 0, 0, (uint8_t) lroundf(255 * (1 - light)) }, round);
+}
 static void cr_over_game(int s, SDL_Rect img, bool covers) {
+	barsCovered = covers;
 	if (!covers || !art || nScreens != 2) return;
 	int id = -1;
-	float x = HINT.x, y = HINT.y;
+	float x = HINT.x, y = HINT.y, light = 1;
+	bar_over_game(s, img);
 	if (st.page == CHU_TITLE && line_there() == 1 && kept_ready(&plain)) {
 		ui_image_part_smooth(s, plain.tex, (SDL_Rect) { 0, 0, plain.w, plain.h }, over_picture(img, LINE.x, LINE.y, LINE.w, LINE.h));
 		id = CA_TAP_START, x = 320 - art->at[id].w / 2.0f, y = 361;
-	} else if (st.page == CHU_STAGES && hint_there()) {
+	} else if (st.page == CHU_STAGES && (light = bar_light(HINT.x + 8, HINT.x + 320, HINT.y + 25, 9)) > 0) {
 		if (st.mode == CHU_MODE_PUZZLE) id = CA_TAP_SET;
 		else if (st.mode != CHU_MODE_CHALLENGE) id = CA_TAP_POINTS;
 	}
 	if (id < 0 || !art->at[id].w || !art_ready()) return;
 	ui_image_part_smooth(s, artTex, (SDL_Rect) { art->at[id].x, art->at[id].y, art->at[id].w, art->at[id].h }, over_picture(img, x, y, art->at[id].w, art->at[id].h));
+	if (light < 1) ui_fill_round(s, over_picture(img, x, y, art->at[id].w, art->at[id].h), (SDL_Color) { 0, 0, 0, (uint8_t) lroundf(255 * (1 - light)) }, over_picture(img, 0, 0, 5, 5).w);
 }
 
 /* A page is laid out on PAGE_W x PAGE_H, in the middle of its screen and as large as fits */
@@ -299,6 +370,22 @@ static void put_meter(const Page* p, float x, float y, float k) {
 	else if (!st.menu || st.menu == CHU_CARD) put_live(p, METER, x, y, k);
 }
 
+static void put_rocket(const Page* p, const Rocket* o, float down) {
+	const float k = say_k(o->say, o->k), w = art->at[o->say].w * k, h = art->at[o->say].h * k;
+	put_part(p, CA_ROCKET + o->on, (SDL_Rect) { 0, 0, (int) ROCKET_W, (int) ROCKET_H }, o->x - ROCKET_W * o->k / 2, o->y - ROCKET_H * o->k / 2 + down, o->k);
+	put(p, o->say, o->x - w / 2, o->y - h / 2 + down, k);
+}
+static ChuRect rocket_rect(const Rocket* o) {
+	return (ChuRect) { o->x - ROCKET_W * o->k / 2, o->y - ROCKET_H * o->k / 2, ROCKET_W * o->k, ROCKET_H * o->k };
+}
+
+/* CCR-14: the buttons on a puzzle's page. In Japanese the game's own two */
+#define PAUSE_K 1.62f
+static const ChuRect PAUSE = { 206 - 95 * PAUSE_K / 2, 394, 95 * PAUSE_K, 28 * PAUSE_K };
+static const Rocket GO = { CA_SAY_DASH, K_R, true, 640, 330, 1.95f }, STOP = { CA_SAY_STOP, K_L, false, 640, 420, 1.95f };
+static bool rockets(void) {
+	return art && art->at[CA_SAY_DASH].w;
+}
 #define TRIGGER_K 1.3f
 static const ChuRect DASH = { 660, 292, 111 * TRIGGER_K, 106 * TRIGGER_K }, CANCEL = { 462, 319, 111 * TRIGGER_K, 64 * TRIGGER_K };
 /* CCR-10: a puzzle. What's touched is on the right, under the thumb, each
@@ -326,24 +413,29 @@ static void puzzle_page(const Page* p) {
 		for (int i = 0; i < st.left[way] && i < 13; ++i, x += 34 * k) put(p, CA_ARROW + way, x, top + 31 * k, k * 33 / 64);
 	}
 	put_kept(p, &name, left + (NAME.x - 131) * k, top + (NAME.y - 371) * k, NAME.w * k, NAME.h * k);
-	if (st.menu != CHU_SOLVED) { /* (then the second screen has the buttons: CCR-13) */
-		/* (one pressed sits a little lower) */
+	/* (one pressed sits a little lower; solved, the second screen has the buttons: CCR-13) */
+	if (st.menu != CHU_SOLVED && rockets()) {
+		put_rocket(p, &GO, button.key == K_R ? 3 : 0);
+		put_rocket(p, &STOP, button.key == K_L ? 3 : 0);
+		/* (framed as the game has its white buttons) */
+		static const struct { float more; SDL_Color c; } FRAME[] = { { 11, { 58, 8, 104, 255 } }, { 9.5f, { 132, 84, 190, 255 } }, { 7, { 255, 252, 244, 255 } } };
+		const float y = PAUSE.y + (button.key == K_START ? 3 : 0);
+		for (int i = 0; i < 3; ++i) ui_fill_round(p->s, on_page(p, PAUSE.x - FRAME[i].more, y - FRAME[i].more, PAUSE.w + 2 * FRAME[i].more, PAUSE.h + 2 * FRAME[i].more), FRAME[i].c, (int) lroundf((FRAME[i].more - 3) * p->k));
+		put(p, CA_PAUSE, PAUSE.x, y, PAUSE_K);
+	} else if (st.menu != CHU_SOLVED) {
 		put(p, CA_DASH, DASH.x, DASH.y + (button.key == K_R ? 3 : 0), TRIGGER_K);
 		put(p, CA_CANCEL, CANCEL.x, CANCEL.y + (button.key == K_L ? 3 : 0), TRIGGER_K);
 	}
-	/* the last try, while there's one to learn from; else the set's stages */
+	/* the last try, while there's one to learn from; else the VMU, in a frame as the game's */
 	if (lastTry.px && !over) {
 		put_kept(p, &lastTry, 18, 96, 373, 280);
-	} else if (!own) {
-		const float lx = 20, ly = 110, lk = 1.24f;
-		put(p, CA_LIST, lx, ly, lk);
-		for (int i = 0; i < CHU_SET; ++i) {
-			const float cx = lx + (42 + 54 * (i % 5)) * lk, cy = ly + (26 + 34 * (i / 5)) * lk;
-			put(p, i == number ? CA_ORANGE : CA_BLUE, cx - 22 * lk, cy - 14 * lk, lk);
-			put_part(p, CA_NUMBERS, (SDL_Rect) { i % 5 * 54, i / 5 * 34, i % 5 == 4 ? 40 : 54, 34 }, cx - 27 * lk, cy - 17 * lk, lk);
-			if (st.solved[set] >> i & 1) put(p, CA_TICK, cx - 16 * lk, cy - 16 * lk, lk);
-		}
+		return;
 	}
+	const SDL_Rect room = on_page(p, 20, 104, 372, 262);
+	const int edge = SDL_max(2, (int) lroundf(4 * p->k)), dot = SDL_min((room.w - 4 * edge) / VMU_W, (room.h - 4 * edge) / VMU_H);
+	const SDL_Rect glass = { room.x + (room.w - dot * VMU_W) / 2, room.y + (room.h - dot * VMU_H) / 2, dot * VMU_W, dot * VMU_H };
+	for (int i = 2; i; --i) ui_fill_round(p->s, (SDL_Rect) { glass.x - i * edge, glass.y - i * edge, glass.w + 2 * i * edge, glass.h + 2 * i * edge }, i == 2 ? NAVY : WHITE, i * edge);
+	draw_vmu_at(p->s, glass.x, glass.y, dot);
 }
 
 /* the plate with a computer player's name */
@@ -461,14 +553,14 @@ static bool cr_open(const char* rom, const char* code) {
 
 static void cr_textures(void) {
 	ui_free_image(artTex);
-	kept_textures_drop(&name), kept_textures_drop(&lastTry), kept_textures_drop(&meter), kept_textures_drop(&field), kept_textures_drop(&plain);
+	kept_textures_drop(&name), kept_textures_drop(&lastTry), kept_textures_drop(&meter), kept_textures_drop(&field), kept_textures_drop(&plain), kept_textures_drop(&times);
 }
 
 static void cr_close(void) {
 	cr_textures();
 	chu_art_free(art);
 	art = NULL, artLanguage = -1;
-	kept_drop(&name), kept_drop(&lastTry), kept_drop(&meter), kept_drop(&field), kept_drop(&plain);
+	kept_drop(&name), kept_drop(&lastTry), kept_drop(&meter), kept_drop(&field), kept_drop(&plain), kept_drop(&times);
 	shownStage = -1, computer = 0;
 	memset(&st, 0, sizeof st);
 	forget();
@@ -625,7 +717,7 @@ static SDL_Rect place(int s, SDL_Rect* box, ChuRect* tile, float* k) {
 #define PAUSED_X ((MENU_W - 377 * PAUSED_K) / 2)
 #define PAUSED_Y 92.0f
 #define ROCKET_K 2.0f
-#define ROCKET_X ((MENU_W - 178 * ROCKET_K) / 2)
+#define ROCKET_X ((MENU_W - ROCKET_W * ROCKET_K) / 2)
 #define NEXT_W 168.0f
 static bool menu_drawn(void) {
 	return st.game && st.menu >= CHU_PAUSED && st.menu != CHU_CARD && (st.game != CHU_CHALLENGE || st.stage < CHU_SET - 1 || st.menu == CHU_PAUSED) && art_ready();
@@ -636,6 +728,11 @@ static float next_k(void) {
 static float next_y(void) {
 	return st.menu == CHU_SOLVED ? 276 : 324;
 }
+/* Next and Stage Select as rockets, under a puzzle's or a challenge's end */
+static Rocket end_rocket(int i) {
+	const bool puzzle = st.menu == CHU_SOLVED;
+	return (Rocket) { i ? CA_STAGE_SELECT : CA_SAY_NEXT, 0, !i, MENU_W / 2, puzzle ? 295 + 92 * i : 346 + 74 * i, puzzle ? ROCKET_K : 1.7f };
+}
 /* where an option is touched: a little more than what's drawn */
 static ChuRect option_at(int i) {
 	const float more = 8;
@@ -644,6 +741,9 @@ static ChuRect option_at(int i) {
 		r = (ChuRect) { PAUSED_X + (i ? 249 : 2) * PAUSED_K, PAUSED_Y + 55 * PAUSED_K, 124 * PAUSED_K, 44 * PAUSED_K };
 	} else if (st.menu == CHU_FAILED) {
 		r = (ChuRect) { ROCKET_X, 244 + 92 * i, 178 * ROCKET_K, 36 * ROCKET_K };
+	} else if (rockets()) {
+		const Rocket o = end_rocket(i);
+		r = rocket_rect(&o);
 	} else {
 		/* (the two lines of one box) */
 		r = (ChuRect) { (MENU_W - NEXT_W * next_k()) / 2, next_y() + 33 * next_k() * i, NEXT_W * next_k(), 31 * next_k() };
@@ -661,6 +761,13 @@ static void banner(const Page* p, float y, float k, int before, int after, int f
 	put(p, first, x + 2 * w, y + 26 * k, w);
 	put(p, second, x + 44 * w, y + 26 * k, w);
 	put(p, after, x + 88 * w, y + 19 * k, w);
+}
+static void put_end(const Page* p) {
+	if (!rockets()) put(p, CA_NEXT, (MENU_W - NEXT_W * next_k()) / 2, next_y(), next_k());
+	for (int i = 0; rockets() && i < 2; ++i) {
+		const Rocket o = end_rocket(i);
+		put_rocket(p, &o, 0);
+	}
 }
 static void menu_page(const Page* p) {
 	const int number = st.stage % CHU_SET + 1, letter = CA_LETTER + st.stage % 5, row = CA_DIGIT + st.stage / 5 + 1;
@@ -680,16 +787,20 @@ static void menu_page(const Page* p) {
 		for (int i = 0; i < 4; ++i) spare |= st.left[i] > 0;
 		if (spare) put(p, CA_EXCELLENT, (MENU_W - 454 * 0.95f) / 2, 8, 0.95f);
 		banner(p, 128, 1.2f, CA_STAGE_WORD, CA_STAGE_CLEARED, CA_DIGIT + number / 10, CA_DIGIT + number % 10);
-		put(p, CA_NEXT, (MENU_W - NEXT_W * next_k()) / 2, next_y(), next_k());
+		put_end(p);
 	} else if (st.menu == CHU_CLEARED) {
 		banner(p, 10, 1.1f, CA_CHALLENGE_WORD, CA_CHALLENGE_CLEARED, letter, row);
 		/* (the times are the picture's own, each in its panel's window) */
 		static const struct { float x, y, windowX, windowY, fromY; } T[] = { { 101, 138, 281, 9, 249 }, { 101, 190, 281, 9, 295 }, { 205, 244, 177, 10, 351 } };
+		const bool ready = kept_ready(&times);
 		for (int i = 0; i < 3; ++i) {
 			put(p, CA_TIMES + i, T[i].x, T[i].y, 1);
-			put_live(p, (ChuRect) { 387, T[i].fromY, 121, 25 }, T[i].x + T[i].windowX, T[i].y + T[i].windowY, 1);
+			if (!ready) continue;
+			const float ky = times.h / TIMES.h;
+			const SDL_Rect from = { 0, (int) lroundf((T[i].fromY - TIMES.y) * ky), times.w, (int) lroundf(25 * ky) };
+			ui_image_part_smooth(p->s, times.tex, from, on_page(p, T[i].x + T[i].windowX, T[i].y + T[i].windowY, TIMES.w, 25));
 		}
-		put(p, CA_NEXT, (MENU_W - NEXT_W * next_k()) / 2, next_y(), next_k());
+		put_end(p);
 	} else {
 		banner(p, 84, 1.2f, CA_CHALLENGE_WORD, CA_CHALLENGE_FAILED, letter, row);
 		for (int i = 0; i < 2; ++i) {
@@ -766,7 +877,7 @@ static uint32_t way(float dx, float dy) {
 	return ax > ay ? dx > 0 ? K_A : K_Y : dy > 0 ? K_B : K_X;
 }
 
-/* CCR-14: the game's screen, where a puzzle has its two buttons to touch */
+/* CCR-14: the game's screen, where a puzzle has its buttons to touch */
 static bool over_button(const Page* page, ChuRect b, const Pointer* p) {
 	const float more = 12, x = (p->x - page->x) / page->k, y = (p->y - page->y) / page->k;
 	return x >= b.x - more && y >= b.y - more && x < b.x + b.w + more && y < b.y + b.h + more;
@@ -775,7 +886,8 @@ static void button_touch(const Pointer* p) {
 	if (p->kind == 2) button.on = false;
 	if (p->kind != 1 || st.game != CHU_PUZZLE || st.menu || !st.play || !page_up()) return;
 	const Page page = page_place(p->screen, screens[p->screen].rect.w, screens[p->screen].rect.h);
-	const uint32_t key = over_button(&page, DASH, p) ? K_R : over_button(&page, CANCEL, p) ? K_L : 0;
+	const ChuRect go = rockets() ? rocket_rect(&GO) : DASH, stop = rockets() ? rocket_rect(&STOP) : CANCEL;
+	const uint32_t key = over_button(&page, go, p) ? K_R : over_button(&page, stop, p) ? K_L : rockets() && over_button(&page, PAUSE, p) ? K_START : 0;
 	if (key) button = (Button) { .key = key, .on = true };
 }
 
@@ -792,7 +904,15 @@ static int menu_at(float x, float y) {
 		}
 		return x >= 10 && x < 156 && y >= 412 && y < 455 ? ITEMS + K_B : 0;
 	}
-	/* the bars that say what each button does: where each page has them */
+	float light;
+	const int bar = bar_up(&light);
+	for (int i = 0; bar >= 0 && i < BARS[bar].n; ++i) {
+		const ChuRect r = rocket_rect(&BARS[bar].rocket[i]), b = BARS[bar].panel;
+		/* (the panel's edge, and halfway to the next one) */
+		if (x >= r.x - 7 && x < r.x + r.w + 7 && y >= fmaxf(b.y, r.y - 9) && y < fminf(b.y + b.h, r.y + r.h + 9)) return ITEMS + (int) BARS[bar].rocket[i].key;
+	}
+	if (bar >= 0 && st.page != CHU_STAGES) return 0;
+	/* the game's own bars (covers off, or in Japanese): where each page has its words */
 	static const struct { short page, x0, x1, y0, y1; uint32_t key; } BAR[] = {
 		{ CHU_VMU, 271, 410, 408, 452, K_B }, { CHU_VMU, 410, 536, 408, 452, K_A },
 		{ CHU_WHO, 170, 286, 408, 452, K_B }, { CHU_WHO, 286, 472, 408, 452, K_START }, { CHU_WHO, 472, 634, 408, 452, K_A },
@@ -800,7 +920,7 @@ static int menu_at(float x, float y) {
 		{ CHU_OPTIONS, 159, 286, 408, 452, K_B }, { CHU_OPTIONS, 286, 412, 408, 452, K_A },
 	};
 	for (size_t i = 0; i < sizeof BAR / sizeof *BAR; ++i) {
-		if (BAR[i].page == (short) st.page && x >= BAR[i].x0 && x < BAR[i].x1 && y >= BAR[i].y0 && y < BAR[i].y1) return ITEMS + (int) BAR[i].key;
+		if (bar < 0 && BAR[i].page == (short) st.page && x >= BAR[i].x0 && x < BAR[i].x1 && y >= BAR[i].y0 && y < BAR[i].y1) return ITEMS + (int) BAR[i].key;
 	}
 	if (st.page == CHU_HELP) {
 		/* (its menu has a box at the left, its pages a bar below) */
@@ -884,7 +1004,7 @@ static void cr_state_load(const uint8_t* b, size_t n, bool replay) {
 	(void) b, (void) n, (void) replay;
 	forget();
 	shownStage = -1; /* (and the last try isn't this moment's) */
-	kept_drop(&meter), kept_drop(&field);
+	kept_drop(&meter), kept_drop(&field), kept_drop(&times);
 }
 
 const GameModule chuchuModule = {
@@ -893,7 +1013,7 @@ const GameModule chuchuModule = {
 	.name = "ChuChu Rocket!",
 	.title = "ChuChu Rocket!",
 	.helpTitle = "ChuChu Rocket!",
-	.help = N_("The board, large, and played by touch: put a finger on a tile and slide the way the mice should go. In a puzzle, tap an arrow to take it back. The game's screen has the rest, large: the arrows left and your last failed try, or the clock and the scores; in a puzzle, touch Start Dash and Cancel there. The game's own buttons all still work. In this game a touch never opens RetroDS's menu: use Back."),
+	.help = N_("The board, large, and played by touch: put a finger on a tile and slide the way the mice should go. In a puzzle, tap an arrow to take it back. The game's screen has the rest, large: the arrows left and your last failed try, or the clock and the scores; in a puzzle, touch Start Dash, Cancel and Pause there. The game's own buttons all still work. In this game a touch never opens RetroDS's menu: use Back."),
 	.secondScreen = true,
 	.logoScreen = true,
 	.open = cr_open,

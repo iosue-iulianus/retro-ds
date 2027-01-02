@@ -1,5 +1,5 @@
 /* ChuChu Rocket!'s own pictures, from the disc (CCR-9): the pieces of its play
- * screens, its stage list and its goal cards, as one picture to draw from. */
+ * screens and its goal cards, as one picture to draw from. */
 #ifndef RETRODS_CHUCHU_ART_H
 #define RETRODS_CHUCHU_ART_H
 
@@ -13,7 +13,6 @@ typedef enum {
 	CA_ARROW,                     /* player 1's, by its way (CHU_DOWN ...) */
 	CA_DASH = CA_ARROW + 4, CA_CANCEL,
 	CA_NEXT,                      /* the buttons once a puzzle is solved */
-	CA_LIST, CA_BLUE, CA_ORANGE, CA_NUMBERS, CA_TICK, /* the stage list: its panel, a stage, the one being played, the numbers, a tick */
 	CA_BOX,                       /* a player's score */
 	CA_TEAM = CA_BOX + 4,         /* a team's */
 	CA_SCORE = CA_TEAM + 2,       /* 0 to 9, a score's */
@@ -35,6 +34,9 @@ typedef enum {
 	CA_CAT = CA_TAIL_L + 2,
 	CA_TAP_START,                 /* "TAP OR PRESS START BUTTON!" (CCR-18) */
 	CA_TAP_SET, CA_TAP_POINTS,    /* the hint under a list of stages, saying to tap; w 0: not in this language */
+	/* words in white, to lie on a rocket (CCR-19); w 0: not in this language */
+	CA_SAY_DASH, CA_SAY_STOP, CA_SAY_PREVIOUS, CA_SAY_ENTER, CA_SAY_START, CA_SAY_START_GAME, CA_SAY_CANCEL, CA_SAY_NEXT, CA_SAY_HELP,
+	CA_PAUSE,                     /* a button with "Pause" */
 	CA_COUNT
 } ChuPiece;
 

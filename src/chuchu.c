@@ -17,7 +17,6 @@
 enum { PHASE_CARD = 1, PHASE_PLAN = 2, PHASE_SOLVED = 5, PHASE_FAILED = 6 }; /* (a challenge's the same, but for 2) */
 #define PAUSED_LIT 0x8C1AF164u
 #define FAILED_LIT 0x8C0BD0F0u
-#define SOLVED 0x8C22D8A4u
 #define SCREEN 0x8C1AF100u
 #define LIVE 0x8C1AF154u
 #define PAUSED 0x8C1AF155u
@@ -78,7 +77,6 @@ void chu_read(Emu* e, ChuState* st) {
 	if (st->live && !st->play) st->menu = CHU_PAUSED, st->lit = emu_read8(e, PAUSED_LIT) & 1;
 	for (uint32_t i = 0; i < 4; ++i) {
 		st->left[i] = emu_read8(e, LEFT + i);
-		st->solved[i] = emu_read32(e, SOLVED + 4 * i);
 		st->score[i] = (int) emu_read32(e, SCORE + 4 * i);
 		st->rank[i] = (int) emu_read32(e, RANK + 4 * i);
 	}

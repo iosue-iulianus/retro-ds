@@ -707,7 +707,7 @@
     "CCR-10"
    ],
    "state": "puzzle-13",
-   "expect": "Stage 13 of Normal, the top screen. start: the stage, Dream catch!, three arrows left (down, left, up), the 25 stages with a tick on 1 and 13 in orange; no board. failed, fixing: the last try in the list's place, its red circle at the top left hole, all through the next try; one arrow back in the panel once it's tapped away. off: solved, the list is back. solved: a tick on 13 too, and the buttons for the next stage.",
+   "expect": "Stage 13 of Normal, the top screen. start: the stage, Dream catch!, three arrows left (down, left, up), the VMU as the game draws it; the rockets Start Dash and Cancel, and Pause under the VMU; no board. failed, fixing: the last try in the VMU's place, its red circle at the top left hole, all through the next try; one arrow back in the panel once it's tapped away. off: solved, the VMU is back. solved: no buttons, they're on the bottom screen.",
    "script": [
     "60 SHOT:start",
     "70 SWIPE:bottom:0.7048,0.0661,0.7048,0.1971",
@@ -734,9 +734,9 @@
     },
     {
      "type": "uniform",
-     "what": "the list of stages beside the arrows",
-     "color": "#ffffff",
-     "frac": 0.25,
+     "what": "the VMU beside the arrows, its glass",
+     "color": "#aaccaa",
+     "frac": 0.5,
      "shot": "start",
      "screen": "top",
      "rect": [
@@ -748,9 +748,9 @@
     },
     {
      "type": "uniform",
-     "what": "the list of stages beside the arrows",
-     "color": "#ffffff",
-     "frac": 0.25,
+     "what": "the VMU beside the arrows, its glass",
+     "color": "#aaccaa",
+     "frac": 0.5,
      "shot": "off",
      "screen": "top",
      "rect": [
@@ -762,9 +762,9 @@
     },
     {
      "type": "uniform",
-     "what": "the list of stages beside the arrows",
-     "color": "#ffffff",
-     "frac": 0.25,
+     "what": "the VMU beside the arrows, its glass",
+     "color": "#aaccaa",
+     "frac": 0.5,
      "shot": "solved",
      "screen": "top",
      "rect": [
@@ -776,8 +776,8 @@
     },
     {
      "type": "not_uniform",
-     "what": "the last try there instead of the list",
-     "color": "#ffffff",
+     "what": "the last try there instead of the VMU",
+     "color": "#aaccaa",
      "frac": 0.2,
      "shot": "failed",
      "screen": "top",
@@ -790,8 +790,8 @@
     },
     {
      "type": "not_uniform",
-     "what": "the last try there instead of the list",
-     "color": "#ffffff",
+     "what": "the last try there instead of the VMU",
+     "color": "#aaccaa",
      "frac": 0.2,
      "shot": "fixing",
      "screen": "top",
@@ -1001,7 +1001,7 @@
     "CCR-10"
    ],
    "state": "puzzle-13-by-retrods",
-   "expect": "Stage 13: a run fails and its try stays up (kept). A state is loaded: the list is back in its place (loaded).",
+   "expect": "Stage 13: a run fails and its try stays up (kept). A state is loaded: the VMU is back in its place (loaded).",
    "script": [
     "60 R",
     "66 -",
@@ -1018,8 +1018,8 @@
     },
     {
      "type": "not_uniform",
-     "what": "the last try there instead of the list",
-     "color": "#ffffff",
+     "what": "the last try there instead of the VMU",
+     "color": "#aaccaa",
      "frac": 0.2,
      "shot": "kept",
      "screen": "top",
@@ -1032,9 +1032,9 @@
     },
     {
      "type": "uniform",
-     "what": "the list of stages beside the arrows",
-     "color": "#ffffff",
-     "frac": 0.25,
+     "what": "the VMU beside the arrows, its glass",
+     "color": "#aaccaa",
+     "frac": 0.5,
      "shot": "loaded",
      "screen": "top",
      "rect": [
@@ -1139,7 +1139,7 @@
    "rules": [
     "CCR-13"
    ],
-   "expect": "Puzzle 1 solved: Stage 01 CLEARED! in the middle over its board, the box with Next and Stage select under it; a tap on Next, and it's stage 2.",
+   "expect": "Puzzle 1 solved: Stage 01 CLEARED! in the middle over its board, two rockets under it, Next in yellow and Stage Select in blue; a tap on Next, and it's stage 2.",
    "state": "puzzle-1",
    "script": [
     "60 SWIPE:bottom:0.4590,0.7213,0.4590,0.5902",
@@ -1147,7 +1147,7 @@
     "106 -",
     "110 UNTIL:8C22D898=05,max=1500",
     "180 SHOT:solved",
-    "190 TAP:bottom:0.5,0.64",
+    "190 TAP:bottom:0.5,0.6146",
     "400 PEEK:8C1AE8BC,1",
     "401 SHOT:next"
    ],
@@ -1203,11 +1203,11 @@
    "rules": [
     "CCR-13"
    ],
-   "expect": "Challenge E1 cleared (a state from there: on the star sky, with no board from before): the banner, the three times, and the box; a tap on Stage select leaves for it.",
+   "expect": "Challenge E1 cleared (a state from there: on the star sky, with no board from before): the banner, the three times, and two rockets, Next and Stage Select; a tap on Stage Select leaves for it.",
    "state": "challenge-e1-cleared",
    "script": [
     "60 SHOT:cleared",
-    "70 TAP:bottom:0.5,0.84",
+    "70 TAP:bottom:0.5,0.8750",
     "220 PEEK:8C1AF100,1"
    ],
    "checks": [
@@ -1426,10 +1426,10 @@
    "state": "puzzle-13",
    "expect": "Stage 13: a touch on Start Dash, on the top screen, and the mice run (running); one on Cancel, and they're back in their places, arrows to lay (back).",
    "script": [
-    "60 TAP:top:0.8578,0.7521",
+    "60 TAP:top:0.7502,0.6875",
     "75 PEEK:8C22D898,1",
     "76 SHOT:running",
-    "80 TAP:top:0.6258,0.7521",
+    "80 TAP:top:0.7502,0.8750",
     "110 PEEK:8C22D898,2",
     "111 SHOT:back"
    ],
@@ -1559,8 +1559,8 @@
     "110 SHOT:line",
     "140 TAP:top:0.4766,0.4167",
     "300 PEEK:8C1AF100,1",
-    "310 TAP:top:0.5234,0.8917",
-    "420 TAP:top:0.5234,0.8917",
+    "310 TAP:top:0.6746,0.8896",
+    "420 TAP:top:0.6746,0.8896",
     "600 PEEK:8C1AF100,2"
    ],
    "checks": [
@@ -1758,12 +1758,12 @@
    "rules": [
     "CCR-17"
    ],
-   "expect": "Puzzle's list: stage 8 tapped, then Enter in the bar: stage 8 is played.",
+   "expect": "Puzzle's list: stage 8 tapped, then Start, the yellow rocket in the bar: stage 8 is played.",
    "state": "mode-select",
    "script": [
     "60 TAP:top:0.5000,0.5479",
     "300 TAP:top:0.3195,0.3396",
-    "340 TAP:top:0.3418,0.8958",
+    "340 TAP:top:0.4332,0.8958",
     "520 PEEK:8C1AF100,1",
     "520 PEEK:8C1AE8BC,2"
    ],
@@ -1803,10 +1803,10 @@
    "state": "mode-select",
    "script": [
     "60 TAP:top:0.4766,0.2979",
-    "300 TAP:top:0.5703,0.8958",
+    "300 TAP:top:0.7590,0.8938",
     "480 PEEK:8C0B8180,1",
     "481 SHOT:list",
-    "490 TAP:top:0.4648,0.8958",
+    "490 TAP:top:0.2398,0.8958",
     "680 PEEK:8C0B8180,2"
    ],
    "checks": [
@@ -1845,13 +1845,13 @@
    "script": [
     "60 TAP:top:0.3594,0.2104",
     "300 PEEK:8C1AF100,1",
-    "310 TAP:top:0.2187,0.7771",
-    "410 TAP:top:0.4883,0.8812",
-    "510 TAP:top:0.2187,0.8438",
+    "310 TAP:top:0.2188,0.7750",
+    "410 TAP:top:0.3230,0.8833",
+    "510 TAP:top:0.2188,0.8417",
     "700 PEEK:8C1AF100,2",
     "710 TAP:top:0.6172,0.8896",
     "900 PEEK:8C1AF100,3",
-    "910 TAP:top:0.5352,0.8917",
+    "910 TAP:top:0.3910,0.8917",
     "1100 PEEK:8C1AF100,4"
    ],
    "checks": [
@@ -1874,6 +1874,344 @@
      "type": "log",
      "what": "and again",
      "match": "peek 8C1AF100: 05 00 00 00"
+    },
+    {
+     "type": "no_log",
+     "what": "CCR-8: only the cursor written",
+     "match": "refused|^write (?!CCR-3)"
+    }
+   ],
+   "golden_mask": [
+    [
+     0,
+     0,
+     1920,
+     2160
+    ]
+   ]
+  },
+  {
+   "id": "ccr-touch-pause",
+   "rules": [
+    "CCR-13",
+    "CCR-14"
+   ],
+   "expect": "Stage 13: a tap on Pause, under the VMU on the top screen, and the game is paused, PAUSED on the bottom one (paused); a tap on Resume there, and it goes on.",
+   "state": "puzzle-13",
+   "script": [
+    "60 TAP:top:0.2416,0.8688",
+    "100 PEEK:8C1AF154,2",
+    "101 SHOT:paused",
+    "110 TAP:bottom:0.2,0.44",
+    "160 PEEK:8C1AF154,3"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "paused",
+     "match": "peek 8C1AF154: 01 01$"
+    },
+    {
+     "type": "log",
+     "what": "on again",
+     "match": "peek 8C1AF154: 01 00 "
+    },
+    {
+     "type": "no_log",
+     "what": "CCR-8: only the cursor written",
+     "match": "refused|^write (?!CCR-3)"
+    }
+   ],
+   "golden_mask": [
+    [
+     0,
+     0,
+     1920,
+     2160
+    ]
+   ]
+  },
+  {
+   "id": "ccr-rockets-vmu",
+   "rules": [
+    "CCR-19"
+   ],
+   "expect": "Which VMU: the game's bar has Select, and two rockets for its words, Cancel in blue and Enter in yellow.",
+   "state": "title",
+   "script": [
+    "30 START",
+    "34 -",
+    "200 SHOT:vmu"
+   ],
+   "checks": [
+    {
+     "type": "uniform",
+     "what": "Cancel",
+     "color": "#332277",
+     "frac": 0.5,
+     "shot": "vmu",
+     "screen": "top",
+     "rect": [
+      886,
+      942,
+      1115,
+      979
+     ]
+    },
+    {
+     "type": "uniform",
+     "what": "Enter",
+     "color": "#ee9911",
+     "frac": 0.5,
+     "shot": "vmu",
+     "screen": "top",
+     "rect": [
+      1180,
+      942,
+      1410,
+      979
+     ]
+    },
+    {
+     "type": "no_log",
+     "what": "CCR-8: only the cursor written",
+     "match": "refused|^write (?!CCR-3)"
+    }
+   ],
+   "golden_mask": [
+    [
+     0,
+     0,
+     1920,
+     2160
+    ]
+   ]
+  },
+  {
+   "id": "ccr-rockets-battle",
+   "rules": [
+    "CCR-19"
+   ],
+   "expect": "4P Battle: the players' bar with Select and Enter as the game's, Previous and Start Game as rockets (who); the list of stages with Previous and Start (list).",
+   "state": "mode-select",
+   "script": [
+    "60 TAP:top:0.4766,0.2979",
+    "300 SHOT:who",
+    "310 START",
+    "314 -",
+    "480 SHOT:list"
+   ],
+   "checks": [
+    {
+     "type": "uniform",
+     "what": "Previous",
+     "color": "#332277",
+     "frac": 0.5,
+     "shot": "who",
+     "screen": "top",
+     "rect": [
+      964,
+      943,
+      1244,
+      988
+     ]
+    },
+    {
+     "type": "uniform",
+     "what": "Start Game",
+     "color": "#ee9911",
+     "frac": 0.5,
+     "shot": "who",
+     "screen": "top",
+     "rect": [
+      1317,
+      943,
+      1597,
+      988
+     ]
+    },
+    {
+     "type": "uniform",
+     "what": "Previous",
+     "color": "#332277",
+     "frac": 0.5,
+     "shot": "list",
+     "screen": "top",
+     "rect": [
+      314,
+      945,
+      607,
+      992
+     ]
+    },
+    {
+     "type": "uniform",
+     "what": "Start",
+     "color": "#ee9911",
+     "frac": 0.5,
+     "shot": "list",
+     "screen": "top",
+     "rect": [
+      685,
+      945,
+      979,
+      992
+     ]
+    },
+    {
+     "type": "no_log",
+     "what": "CCR-8: only the cursor written",
+     "match": "refused|^write (?!CCR-3)"
+    }
+   ],
+   "golden_mask": [
+    [
+     0,
+     0,
+     1920,
+     2160
+    ]
+   ]
+  },
+  {
+   "id": "ccr-rockets-help",
+   "rules": [
+    "CCR-19"
+   ],
+   "expect": "Help: Enter and Previous as rockets in its box (menu); on a page Previous, Help Menu and Next (page).",
+   "state": "mode-select",
+   "script": [
+    "60 TAP:top:0.3594,0.2104",
+    "300 SHOT:menu",
+    "310 B",
+    "314 -",
+    "430 SHOT:page"
+   ],
+   "checks": [
+    {
+     "type": "uniform",
+     "what": "Enter",
+     "color": "#ee9911",
+     "frac": 0.5,
+     "shot": "menu",
+     "screen": "top",
+     "rect": [
+      305,
+      819,
+      535,
+      855
+     ]
+    },
+    {
+     "type": "uniform",
+     "what": "Previous",
+     "color": "#332277",
+     "frac": 0.5,
+     "shot": "menu",
+     "screen": "top",
+     "rect": [
+      305,
+      891,
+      535,
+      927
+     ]
+    },
+    {
+     "type": "uniform",
+     "what": "Previous",
+     "color": "#332277",
+     "frac": 0.5,
+     "shot": "page",
+     "screen": "top",
+     "rect": [
+      478,
+      931,
+      762,
+      977
+     ]
+    },
+    {
+     "type": "uniform",
+     "what": "Help Menu",
+     "color": "#332277",
+     "frac": 0.5,
+     "shot": "page",
+     "screen": "top",
+     "rect": [
+      836,
+      931,
+      1120,
+      977
+     ]
+    },
+    {
+     "type": "uniform",
+     "what": "Next",
+     "color": "#ee9911",
+     "frac": 0.5,
+     "shot": "page",
+     "screen": "top",
+     "rect": [
+      1194,
+      931,
+      1478,
+      977
+     ]
+    },
+    {
+     "type": "no_log",
+     "what": "CCR-8: only the cursor written",
+     "match": "refused|^write (?!CCR-3)"
+    }
+   ],
+   "golden_mask": [
+    [
+     0,
+     0,
+     1920,
+     2160
+    ]
+   ]
+  },
+  {
+   "id": "ccr-rockets-options",
+   "rules": [
+    "CCR-19"
+   ],
+   "expect": "Options: Select as the game's, Previous and Enter as rockets.",
+   "state": "mode-select",
+   "script": [
+    "60 TAP:top:0.6172,0.8896",
+    "300 SHOT:options"
+   ],
+   "checks": [
+    {
+     "type": "uniform",
+     "what": "Previous",
+     "color": "#332277",
+     "frac": 0.5,
+     "shot": "options",
+     "screen": "top",
+     "rect": [
+      636,
+      945,
+      866,
+      981
+     ]
+    },
+    {
+     "type": "uniform",
+     "what": "Enter",
+     "color": "#ee9911",
+     "frac": 0.5,
+     "shot": "options",
+     "screen": "top",
+     "rect": [
+      917,
+      945,
+      1147,
+      981
+     ]
     },
     {
      "type": "no_log",
