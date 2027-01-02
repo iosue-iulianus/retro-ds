@@ -262,6 +262,7 @@ static SDL_Rect over_picture(SDL_Rect img, float x, float y, float w, float h) {
 static const SDL_Color NAVY = { 57, 41, 121, 255 }, WHITE = { 255, 255, 255, 255 };
 #define ROCKET_W 178.0f
 #define ROCKET_H 37.0f
+#define ROCKET_IN (ROCKET_W / 2 + CA_ROCKET_LEFT) /* its middle, in the piece: the two start at the same place, the yellow one is a little shorter */
 typedef struct { int say; uint32_t key; bool on; float x, y, k; } Rocket; /* x, y: its middle; on: yellow */
 
 /* The game's bars that say what A, B and the rest do, each touched word a
@@ -304,9 +305,9 @@ static void bar_over_game(int s, SDL_Rect img) {
 	ui_fill_round(s, (SDL_Rect) { r.x + edge, r.y + edge, r.w - 2 * edge, r.h - 2 * edge }, WHITE, round - edge);
 	for (int n = 0; n < BARS[i].n; ++n) {
 		const Rocket* o = &BARS[i].rocket[n];
-		const int id = CA_ROCKET + o->on, w = art->at[o->say].w, h = art->at[o->say].h;
+		const int id = CA_ROCKET + o->on, rw = art->at[id].w, rh = art->at[id].h, w = art->at[o->say].w, h = art->at[o->say].h;
 		const float k = say_k(o->say, o->k);
-		ui_image_part_smooth(s, artTex, (SDL_Rect) { art->at[id].x, art->at[id].y, (int) ROCKET_W, (int) ROCKET_H }, over_picture(img, o->x - ROCKET_W * o->k / 2, o->y - ROCKET_H * o->k / 2, ROCKET_W * o->k, ROCKET_H * o->k));
+		ui_image_part_smooth(s, artTex, (SDL_Rect) { art->at[id].x, art->at[id].y, rw, rh }, over_picture(img, o->x - ROCKET_IN * o->k, o->y - rh * o->k / 2, rw * o->k, rh * o->k));
 		ui_image_part_smooth(s, artTex, (SDL_Rect) { art->at[o->say].x, art->at[o->say].y, w, h }, over_picture(img, o->x - w * k / 2, o->y - h * k / 2, w * k, h * k));
 	}
 	if (light < 1) ui_fill_round(s, r, (SDL_Color) { 0, 0, 0, (uint8_t) lroundf(255 * (1 - light)) }, round);
@@ -372,10 +373,11 @@ static void put_meter(const Page* p, float x, float y, float k) {
 	else if (!st.menu || st.menu == CHU_CARD) put_live(p, METER, x, y, k);
 }
 
-static void put_rocket(const Page* p, const Rocket* o, float down) {
+static void put_rocket(const Page* p, const Rocket* o) {
 	const float k = say_k(o->say, o->k), w = art->at[o->say].w * k, h = art->at[o->say].h * k;
-	put_part(p, CA_ROCKET + o->on, (SDL_Rect) { 0, 0, (int) ROCKET_W, (int) ROCKET_H }, o->x - ROCKET_W * o->k / 2, o->y - ROCKET_H * o->k / 2 + down, o->k);
-	put(p, o->say, o->x - w / 2, o->y - h / 2 + down, k);
+	const int id = CA_ROCKET + o->on;
+	put(p, id, o->x - ROCKET_IN * o->k, o->y - art->at[id].h * o->k / 2, o->k);
+	put(p, o->say, o->x - w / 2, o->y - h / 2, k);
 }
 static ChuRect rocket_rect(const Rocket* o) {
 	return (ChuRect) { o->x - ROCKET_W * o->k / 2, o->y - ROCKET_H * o->k / 2, ROCKET_W * o->k, ROCKET_H * o->k };
@@ -727,7 +729,6 @@ static SDL_Rect place(int s, SDL_Rect* box, ChuRect* tile, float* k) {
 #define PAUSED_X ((MENU_W - 377 * PAUSED_K) / 2)
 #define PAUSED_Y 92.0f
 #define ROCKET_K 2.0f
-#define ROCKET_X ((MENU_W - ROCKET_W * ROCKET_K) / 2)
 #define NEXT_W 168.0f
 static bool menu_drawn(void) {
 	return st.game && st.menu >= CHU_PAUSED && st.menu != CHU_CARD && (st.game != CHU_CHALLENGE || st.stage < CHU_SET - 1 || st.menu == CHU_PAUSED) && art_ready();
@@ -738,8 +739,9 @@ static float next_k(void) {
 static float next_y(void) {
 	return st.menu == CHU_SOLVED ? 276 : 324;
 }
-/* Next and Stage Select as rockets, under a puzzle's or a challenge's end */
+/* the two rockets under an end: Next and Stage Select; a challenge failed, Try again and Stage Select */
 static Rocket end_rocket(int i) {
+	if (st.menu == CHU_FAILED) return (Rocket) { i ? CA_STAGE_SELECT : CA_TRY_AGAIN, 0, st.lit == i, MENU_W / 2, 281 + 92 * i, ROCKET_K };
 	const bool puzzle = st.menu == CHU_SOLVED;
 	return (Rocket) { i ? CA_STAGE_SELECT : CA_SAY_NEXT, 0, !i, MENU_W / 2, puzzle ? 295 + 92 * i : 346 + 74 * i, puzzle ? ROCKET_K : 1.7f };
 }
@@ -749,9 +751,7 @@ static ChuRect option_at(int i) {
 	ChuRect r;
 	if (st.menu == CHU_PAUSED) {
 		r = (ChuRect) { PAUSED_X + (i ? 249 : 2) * PAUSED_K, PAUSED_Y + 55 * PAUSED_K, 124 * PAUSED_K, 44 * PAUSED_K };
-	} else if (st.menu == CHU_FAILED) {
-		r = (ChuRect) { ROCKET_X, 244 + 92 * i, 178 * ROCKET_K, 36 * ROCKET_K };
-	} else if (rockets()) {
+	} else if (st.menu == CHU_FAILED || rockets()) {
 		const Rocket o = end_rocket(i);
 		r = rocket_rect(&o);
 	} else {
@@ -776,7 +776,7 @@ static void put_end(const Page* p) {
 	if (!rockets()) put(p, CA_NEXT, (MENU_W - NEXT_W * next_k()) / 2, next_y(), next_k());
 	for (int i = 0; rockets() && i < 2; ++i) {
 		const Rocket o = end_rocket(i);
-		put_rocket(p, &o, 0);
+		put_rocket(p, &o);
 	}
 }
 static void menu_page(const Page* p) {
@@ -814,10 +814,8 @@ static void menu_page(const Page* p) {
 	} else {
 		banner(p, 84, 1.2f, CA_CHALLENGE_WORD, CA_CHALLENGE_FAILED, letter, row);
 		for (int i = 0; i < 2; ++i) {
-			const float y = 244 + 92 * i, k = ROCKET_K;
-			const int text = i ? CA_STAGE_SELECT : CA_TRY_AGAIN;
-			put(p, CA_ROCKET + (st.lit == i), ROCKET_X, y, k);
-			put(p, text, ROCKET_X + (178 - art->at[text].w) * k / 2, y + 6 * k, k);
+			const Rocket o = end_rocket(i);
+			put_rocket(p, &o);
 		}
 	}
 }

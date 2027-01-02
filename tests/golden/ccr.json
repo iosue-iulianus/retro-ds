@@ -21,17 +21,17 @@
   "early": "25c0f4377f92c817b6181e97f02d0fd810a7e300a07154fa333980e8bf13b714"
  },
  "ccr-menu-again": {
-  "card": "4fff062158accbef74d632f5a8e16458636ed84e921a2aa45ffbc6085c2f0faf",
-  "play": "fb74b74dd19551cd689780d31ee1559480c56cfb73f26059d3247fea77792be6"
+  "card": "db61b6f0659f778425f26f4a2a2e26211e80b0534cd75905d2215aea5f5eef54",
+  "play": "321d90403350c8d537f3bfa828be573d2b4e6dfe15f2de8beea7699b36c63a94"
  },
  "ccr-menu-cleared": {
-  "cleared": "e120ebe08f5671031a256c7364f582a123d386d254abc9ab133fb7fcfafa3f8f"
+  "cleared": "c1464dc37a37e5ed8c8cd1a1c19f99f51f24fcd1019f23b748642dcb9525ecc9"
  },
  "ccr-menu-excellent": {
-  "a": "3e29cc717c8f0d8318ef8d876dc76149c522d843c2d07000667c6a7ac09a6e90"
+  "a": "9394ecfbacec4c24d940b0ff0e0bbbe12323ca7a1200aba4bd423964505ab855"
  },
  "ccr-menu-failed": {
-  "failed": "a4dabf73d4ed40c00c2e440f55726ab5be84f91c9233bff24a8c8ee154244d61"
+  "failed": "bebc1c3b0b86f101143458457f13722781ec153aca532b74f19e50a01e049639"
  },
  "ccr-menu-late-slide": {
   "look": "485610f0db9e49903fdafd2df2b0519f1807dc1b7febfce2440d56cedf5ad9e3"
@@ -45,8 +45,8 @@
   "left": "d448d1f2a93d7a10c4e39e77c6bd253c6fd48a8e215e179b740a053d83f56f33"
  },
  "ccr-menu-solved": {
-  "next": "4eba5fdb3bb865ead080dacfd4f18df6ab129711ab6c0c9d2f601b5fbd2dc102",
-  "solved": "6bfbee52f6816a19776aed61c1d3a07c24f13e64df57ae3e76766bdd56c02909"
+  "next": "cf4a7c2a4d1c47cb1ea6bc2b129b0c127766cc0302d7fb60525cd35a8ee8932e",
+  "solved": "17ffefd778788d8f0b7a3c0cba08f0b348471d1f88ed885cb94a798d74f23d98"
  },
  "ccr-menu-winner": {
   "winner": "e0ceaadc77e97d7898c1a946c7be436f3f2bb400aa2ec6510377f9dc46aab51d"
@@ -79,18 +79,18 @@
   "leaving": "2067944a89e657757cf504147788a8b60a742654b66a7b49fd5612ecadf0f2b0"
  },
  "ccr-rockets-battle": {
-  "list": "d04133fffd6c4b5157f29a205525219a19bd0398bea8b087e61f6435d4950e02",
-  "who": "eec96061dfe991a6e4a194ee70ccf7d672520bae45b01dea1747c08b3239bef2"
+  "list": "85d88f97ce2e9d2a57ae8f6ebf149272763dfe1f39dd5727cf5c823847544573",
+  "who": "443c3086378ec15bbc512aeb85626d47a215bd4624d921b1deaaf0659f97b6a1"
  },
  "ccr-rockets-help": {
-  "menu": "e9c0ca642846ae2aea4d4e3ad2e54f523843a832434bce9a754b1d86e4cbe326",
-  "page": "2334f5c9e3b8616d8daa49f1f4d94f1e967003bb26f9c9f9a922199e14a97aad"
+  "menu": "e04256a615f1236ccc9f568e087aa99ca47672bb7b5fe3c7e66f7be3a0ace8a5",
+  "page": "902f2533f2ad6da51fc94991370dcc695897057e299352d1eb21b896b844db40"
  },
  "ccr-rockets-options": {
-  "options": "93dac88c65167c2ad64d1d0b64ec05a0996f52a3d1d29a6e2b6111d1a96aba13"
+  "options": "e285b378bab48024c716d4b5bdc0ee4625e28cee1bacf5a43d59a0c0a0b6dad5"
  },
  "ccr-rockets-vmu": {
-  "vmu": "354b9b6709cf13d4a51cc472fc9940606ef16a485bd22d808b21466218638417"
+  "vmu": "fac83ad24e40020b41e8f7426af35fa9444d961a8a501f6924c6e58a489343ba"
  },
  "ccr-state-loaded": {
   "after": "98499645a3ac87872c7f70ce8d8b396b12c9f9e3de83be4355e67217c1e6a5fc"
@@ -142,7 +142,7 @@
   "failed": "cf09d8f068268fcdacba08cb36209092c4e8d06d2dbfb18b169fdfd0648af184",
   "fixing": "aa2653403182a4967d6b16675893c42e94a14ec6f4d305b04f9eb1e89eeb4174",
   "off": "0650afea072e846af10cb049845d9defa063203e12398b73622290b922c56df4",
-  "solved": "5f6c9232a180ff14fac02d531bbce9267b034c2b0fc46c826948623cfb045e72",
+  "solved": "015f5444ef45049c91588bb2a486299d3535c0cb84eea4d1b302f5c27e0dfd92",
   "start": "c9ba0aa6989582476aaf082f997327db935d560cfe089805f14c3dadc18d3b48"
  },
  "ccr-top-soccer": {

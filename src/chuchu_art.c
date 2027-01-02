@@ -179,6 +179,32 @@ static void mirrored(Shelf* s, ChuPiece id, const Bytes* from, const char* name)
 	}
 	free(p.px);
 }
+/* A rocket, clear all round. Its two nozzles end flat at the picture's edge,
+ * which shows once it's drawn large: they're rounded off, two pixels further */
+static void rocket(Shelf* s, ChuPiece id, const Bytes* from, const char* name, int w) {
+	enum { LEFT = CA_ROCKET_LEFT, H = 36 };
+	static const float NOZZLE[] = { 10.9f, 23.3f }, HALF[] = { 1.4f, 2.5f }, FULL[] = { 110, 255 }; /* (their middles; half as high as each new column is, and how solid) */
+	Pic p = picture(from, name);
+	uint32_t* to = p.px && p.w >= w && p.h >= H ? place(s, id, LEFT + w + 1, H + 2) : NULL;
+	if (to) {
+		const uint32_t color = p.px[H / 2 * p.w + w / 2] & 0xFFFFFF;
+		for (int y = 0; y < H + 2; ++y) {
+			for (int x = 0; x < LEFT + w + 1; ++x) to[y * ATLAS + x] = color;
+		}
+		copy(to + ATLAS + LEFT, &p, 0, 0, w, H);
+		for (int i = 0; i < 2; ++i) {
+			for (int n = 0; n < 2; ++n) {
+				for (int y = 0; y < H; ++y) {
+					const float in = HALF[i] + 0.5f - (y > NOZZLE[n] ? y - NOZZLE[n] : NOZZLE[n] - y);
+					if (in > 0) to[(y + 1) * ATLAS + 1 + i] = (uint32_t) (in < 1 ? in * FULL[i] : FULL[i]) << 24 | color;
+				}
+			}
+		}
+	} else {
+		s->ok = false;
+	}
+	free(p.px);
+}
 /* a picture the disc has in two, made one again: drawn as two, a line showed where they meet */
 typedef struct { const char* name; int x, y, w, h; } Part;
 static void joined(Shelf* s, ChuPiece id, const Bytes* from, Part left, Part right) {
@@ -422,8 +448,8 @@ ChuArt* chu_art_load(const char* disc, int language) {
 	piece(&s, CA_CHALLENGE_WORD, &b, "challengeclear", 0, 0, 230, 64);
 	joined(&s, CA_CHALLENGE_CLEARED, &b, (Part) { "challengeclear", 332, 0, 180, 64 }, (Part) { "fukidasi7", 0, 0, 20, 64 });
 	piece(&s, CA_CHALLENGE_FAILED, &b, "challengemiss", 332, 0, 158, 64);
-	piece(&s, CA_ROCKET, &b, "bluerocket", 0, 0, 182, 38);
-	piece(&s, CA_ROCKET + 1, &b, "yellowrocket", 0, 0, 182, 38);
+	rocket(&s, CA_ROCKET, &b, "bluerocket", 180);
+	rocket(&s, CA_ROCKET + 1, &b, "yellowrocket", 176);
 	piece(&s, CA_TRY_AGAIN, &b, "rocketmoji24", 6, 0, 102, 26);
 	piece(&s, CA_STAGE_SELECT, &b, "rocketmoji26", 7, 0, 133, 26);
 	static const char* const TIMES[] = { "challengepanel0", "challengepanel2", "challengepanel1" };
