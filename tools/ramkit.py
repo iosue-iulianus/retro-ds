@@ -72,6 +72,10 @@ Which code, and what it means (Super Nintendo; scripts/build-cores.sh watch, onc
   ramkit.py watched [GAME...]                   the watched core plays as the
         normal one: every frame's memory, video memory and picture
 
+On the PlayStation (scripts/build-cores.sh watch swanstation, once) `who` and
+`watched GAME` are the same, and each instruction comes with the file of the
+disc it's from. WHERE: work RAM only. DMA and its device are named too.
+
 Pictures:
   ramkit.py tiles FILE.vram -o PIC.png [--bpp 2|4|8] [--at HEX] [--count N]
         [--palette N|all] [--state FILE.state | --pal FILE.ram:ADDR]

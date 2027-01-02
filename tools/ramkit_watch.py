@@ -5,6 +5,8 @@ itself; the lines are tools/harness_watch_disc.c's, from a core built to tell
 (scripts/build-cores.sh watch swanstation)."""
 import collections
 import concurrent.futures
+import contextlib
+import io
 import mmap
 import os
 import random
@@ -16,7 +18,6 @@ import numpy as np
 import ramkit_disc as RD
 import ramkit_ghidra as G
 
-CORE = {"psx": "swanstation", "dreamcast": "flycast"}
 # (who moves memory without the processor)
 CHANNELS = {"psx": ["the video decoder", "the video decoder", "the graphics chip", "the disc drive", "the sound chip", "the expansion port", "a cleared drawing list"]}
 CALL = {"psx": 8}   # (a return address is this far past its call: the call, and the instruction after it)
@@ -133,20 +134,26 @@ def show_who(K, system, names, parts, where, hits, frames, every=False, most=60)
             print("%08X%s  nothing did, in %s frames, each of them watched" % (a, " " + name if name else "", frames))
     by, lines = {}, []
     for h in hits:
-        by.setdefault((h.address, h.size, h.what, h.who, h.pc if h.who != "d" else h.channel, h.code if h.who == "c" else None), []).append(h)
-    for got in sorted(by.values(), key=lambda g: (g[0].address, g[0].frame)):
+        by.setdefault((h.size, h.what, h.who, h.pc if h.who != "d" else h.channel, h.code if h.who == "c" else None), []).append(h)
+    groups = []   # (an instruction that goes through a list is one answer, one that writes a few places is one for each)
+    for got in by.values():
+        places = sorted({h.address for h in got})
+        groups += [got] if len(places) > 4 else [[h for h in got if h.address == a] for a in places]
+    for got in sorted(groups, key=lambda g: (min(h.address for h in g), g[0].frame)):
         h = got[0]
-        name = name_at(names, h.address)
+        places = sorted({g.address for g in got})
+        h = h._replace(address=places[0])
+        name = name_at(names, h.address) + (" and %d more places, to %08X" % (len(places) - 1, places[-1]) if len(places) > 1 else "")
         if h.who == "c":
             where = parts.of(h.pc, *h.code) if h.code else []
             who = "%08X  %s  (%s)" % (h.pc, mips_text(at_pc(h, 4)), (" or ".join(where[:3]) + (" and %d more alike" % (len(where) - 3) if len(where) > 3 else "")) if where else
-                                      "in none of the disc's files as it is there" if h.code else "the console's own program")
+                                      "packed on the disc, or made in memory" if h.code else "the console's own program")
         elif h.who == "d":
             far = CHANNELS[system]
             who = "DMA, from %s" % (far[h.channel] if h.channel < len(far) else "channel %d" % h.channel)
         else:
             who = "something the core doesn't tell of: not by nobody, but it isn't known by what"
-        print("%08X%s  %s %s" % (h.address, " " + name if name else "", "read by" if h.what == "r" else "written by", who))
+        print("%08X%s  %s %s" % (h.address, " " + name.strip() if name else "", "read by" if h.what == "r" else "written by", who))
         times = [g.frame for g in got]
         changed = [g for g in got if g.old != g.new]
         told = "    %d time%s, frame%s %s" % (len(got), "s" * (len(got) > 1), "s" * (len(set(times)) > 1), K.span(times))
@@ -200,8 +207,13 @@ def parse_where(K, text, names, system):
 def who(K, a, game, rest):
     if a.runs:
         raise K.KitError("--runs is the Super Nintendo's: a disc's core tells what was read and written, not what ran")
-    disc = RD.Disc(game.rom)
-    code = a.code or disc.code()
+    if game.system not in CHANNELS:
+        raise K.KitError("the Dreamcast's core doesn't say who writes yet (#226): uses and code read its program")
+    try:
+        disc = RD.Disc(game.rom)
+        code = a.code or disc.code()
+    except RD.DiscError as e:
+        raise K.KitError(str(e))
     names = G.all_names(K.Labels(code), G.load_public(K, code))
     where = [parse_where(K, w, names, game.system) for w in rest[1:]]
     how = "rw" if a.reads else "w"
@@ -236,6 +248,14 @@ def checks(K, check, tmp):
     check("the watch's lines", [(h.frame, h.who, h.pc, h.old, h.new, h.channel, h.callers) for h in hits],
           [(3, "c", 0x80010030, 1, 2, 0, (0x80010010,)), (4, "d", 0x80010000, 2, 0xFF, 3, ()), (5, "u", 0, 0xFF, 7, 0, ())])
     check("the instruction of a line", mips_text(at_pc(hits[0], 4)), "sw v0,0x100(v1)")
+
+    out = io.StringIO()
+    one = hits[0]._replace(code=None)
+    with contextlib.redirect_stdout(out):
+        show_who(K, "psx", [(0x80020100, 4, 40, "items")], None, [(0x80020100, 160), (0x80030000, 4)], [one._replace(address=0x80020100 + 4 * i) for i in range(40)] + hits[1:2], "7")
+    check("an instruction that goes through a list is one answer, and what nobody wrote is said", [l for l in out.getvalue().splitlines() if l[0] == "8"],
+          ["80030000  nothing did, in 7 frames, each of them watched", "80020100 items and 39 more places, to 8002019C  written by 80010030    (the console's own program)",
+           "80020100 items  written by DMA, from the disc drive"])
 
     # which file code is from: the program; a file, where a sector's edge cuts the bytes looked for; one of two that
     # share a routine and differ further on; two alike as far as was kept; none
