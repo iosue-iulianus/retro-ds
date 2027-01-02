@@ -21,6 +21,7 @@ import time
 import numpy as np
 
 import ramkit_disc as RD
+import ramkit_psyq
 
 HELP = """Which code, on a disc (PlayStation, Dreamcast: Ghidra, docs/MAPPING.md step 6):
   ramkit.py disc GAME [FILE.ram...]            the disc's code and the program
@@ -28,12 +29,14 @@ HELP = """Which code, on a disc (PlayStation, Dreamcast: Ghidra, docs/MAPPING.md
         files are in memory there, and where (--all: those under half
         there too, and every file of a kind that looks alike)
   ramkit.py ghidra GAME [--also FILE@ADDR...] [--snap FILE.ram [--as NAME]]
-        [--names LIST] [--redo]
+        [--names LIST] [--psyq] [--redo]
         reads the disc's program in, for the three below (once: minutes).
         --also: another file of the disc, at its address. --snap: memory as
         a snapshot has it instead, whatever was loaded then (a view of its
         own, called NAME). --names: a public list of names and addresses,
-        kept as unproven. With none of them: what has been read in
+        kept as unproven. --psyq (PlayStation): the names of Sony's library
+        routines in the program the disc boots, unproven too. With none of
+        them: what has been read in
   ramkit.py code GAME WHERE [--asm] [--view NAME]
         the routine at an address or a name as C (--asm: its instructions),
         with the names of tools/labels/; `>` the lines of the address asked
@@ -66,6 +69,7 @@ def parsers(cmd):
     p.add_argument("--snap")
     p.add_argument("--as", dest="view")
     p.add_argument("--names")
+    p.add_argument("--psyq", action="store_true")
     p.add_argument("--redo", action="store_true")
 
 
@@ -144,9 +148,41 @@ def public_path(K, code):
     return os.path.join(folder(K, code), "public-names.txt")
 
 
+def psyq_path(K, code):
+    return os.path.join(folder(K, code), "psyq-names.txt")
+
+
 def load_public(K, code):
-    p = public_path(K, code)
-    return [(int(a, 16), k, n) for a, k, n in (l.split() for l in open(p) if l.strip() and not l.startswith("#"))] if os.path.exists(p) else []
+    """the names that aren't ours: a list's, then the PsyQ libraries' where the list has none"""
+    out, taken = [], set()
+    for p in (public_path(K, code), psyq_path(K, code)):
+        got = [(int(a, 16), k, n) for a, k, n in (l.split() for l in open(p) if l.strip() and not l.startswith("#"))] if os.path.exists(p) else []
+        out += [x for x in got if x[0] not in taken]
+        taken.update(x[0] for x in got)
+    return out
+
+
+def keep_names(path, source, names):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w") as f:
+        f.write("# from %s: other people's names, none of them proven here\n" % source)
+        f.write("".join("%08X %s %s\n" % x for x in names))
+
+
+def name_libraries(K, game, disc, code):
+    """Sony's library routines in the boot program, named by their signatures"""
+    if game.system != "psx":
+        raise K.KitError("--psyq is for a PlayStation disc: its libraries are Sony's")
+    objects = ramkit_psyq.read(ramkit_psyq.home())
+    if not objects:
+        raise K.KitError("no PsyQ signatures in %s (docs/MAPPING.md, step 6)" % ramkit_psyq.home())
+    boot = disc.boot()
+    version, names, left = ramkit_psyq.match(boot.data, boot.addr, objects)
+    got = [(a, "f", n) for a, n in names]
+    keep_names(psyq_path(K, code), "the signatures of PsyQ %s" % version, got)
+    print("%s: %s" % (boot.name, "%d library routines named, PsyQ %s (%d signatures left out: they fit in two places, or under two names); kept as unproven" % (len(got), version, left)
+                      if got else "none of the PsyQ libraries' routines found"))
+    return got
 
 
 def shown(name, proven):
@@ -300,11 +336,11 @@ def cmd_ghidra(K, a):
         got = read_public(open(a.names, errors="replace").read())
         if not got:
             raise K.KitError("%s: no line of it is a name and an 8-digit address" % a.names)
-        os.makedirs(where, exist_ok=True)
-        with open(public_path(K, code), "w") as f:
-            f.write("# from %s: other people's names, none of them proven here\n" % os.path.abspath(a.names))
-            f.write("".join("%08X %s %s\n" % x for x in got))
+        keep_names(public_path(K, code), os.path.abspath(a.names), got)
         print("%d names from %s, kept as unproven: shown with `?`" % (len(got), a.names))
+    if a.psyq:
+        got = name_libraries(K, game, disc, code) + (got if a.names else [])
+    if a.names or a.psyq and got:
         if views(K, code) and not (a.snap or a.also or a.redo):
             # is it this version's list? A list for another has its names in the middle of routines
             v = pick_view(K, code, a.view if a.view in views(K, code) else None if "disc" in views(K, code) or len(views(K, code)) == 1 else views(K, code)[0])
@@ -315,7 +351,7 @@ def cmd_ghidra(K, a):
     if not re.fullmatch(r"[\w.-]+", view):
         raise K.KitError("a view's name is letters, digits, - and _: %s" % view)
     have = views(K, code)
-    if have and not a.redo and not a.also and (view in have or (a.names and not a.snap)):
+    if have and not a.redo and not a.also and (view in have or ((a.names or a.psyq) and not a.snap)):
         for v in have:
             print("%s, view %s:" % (code, v))
             print("".join("    " + l for l in open(os.path.join(where, v + ".view"))), end="")
@@ -495,12 +531,13 @@ def run(K, a, game=None):
 
 def made_up_disc(folder, name, files, dreamcast=False):
     """a disc of our own: a table of files (one level of folders) and the files; a .cue with its .bin, or a .gdi"""
-    def rec(n, lba, size, flags):
-        r = bytearray(33 + len(n) + (len(n) % 2 == 0))
-        r[0], r[25], r[28], r[32] = len(r), flags, 1, len(n)
-        struct.pack_into("<I", r, 2, lba)
-        struct.pack_into("<I", r, 10, size)
-        r[33:33 + len(n)] = n
+    def rec(name, lba, size, flags):
+        r = bytearray(33 + len(name) + (len(name) % 2 == 0))
+        r[0], r[25], r[28], r[32] = len(r), flags, 1, len(name)
+        for at, n in ((2, lba), (10, size)):   # (each number both ways round, as on a real one)
+            struct.pack_into("<I", r, at, n)
+            struct.pack_into(">I", r, at + 4, n)
+        r[33:33 + len(name)] = name
         return bytes(r)
 
     first = 45000 if dreamcast else 0
@@ -531,7 +568,9 @@ def made_up_disc(folder, name, files, dreamcast=False):
     skip = 16 if dreamcast else 24
     with open(os.path.join(folder, name + ".bin"), "wb") as f:
         for n in range(first, place):
-            f.write(bytes(skip) + sectors.get(n, b"").ljust(2048, b"\0") + bytes(2352 - 2048 - skip))
+            f.write(bytes(15) + bytes([1 if dreamcast else 2]) + bytes(skip - 16) + sectors.get(n, b"").ljust(2048, b"\0") + bytes(2352 - 2048 - skip))
+    for track in ("none.bin", "none.raw") if dreamcast else ():   # (the two tracks before the game's: empty, but Flycast opens them)
+        open(os.path.join(folder, track), "wb").write(bytes(2352))
     path = os.path.join(folder, name + (".gdi" if dreamcast else ".cue"))
     with open(path, "w") as f:
         f.write("3\n1 0 4 2352 none.bin 0\n2 450 0 2352 none.raw 0\n3 45000 4 2352 %s.bin 0\n" % name if dreamcast else
@@ -568,6 +607,7 @@ def checks(K, check, tmp):
                                                    "INFO  REPORT: Import succeeded (HeadlessAnalyzer)\nERROR REPORT: Import failed for file: /x (HeadlessAnalyzer)\n"
                                                    "ERROR REPORT SCRIPT ERROR:  RamkitAsk.java : boom (HeadlessAnalyzer)\n"),
           ["ERROR REPORT: Import failed for file: /x (HeadlessAnalyzer)", "ERROR REPORT SCRIPT ERROR:  RamkitAsk.java : boom (HeadlessAnalyzer)"])
+    ramkit_psyq.checks(check)
     check("lists of names as people publish them", read_public("start = 0x8C010000; // type:func\n# a note\n8C010020 add_one\ncounter 0x8c020100\nnot a line\n"),
           [(0x8C010000, "f", "start"), (0x8C010020, "?", "add_one"), (0x8C020100, "?", "counter")])
     labels = K.Labels("", tmp).read("80020100 4 counter  goes up\n    written, and the screen followed\n80010020 0 add_one\n    from a map, not proven yet\n"

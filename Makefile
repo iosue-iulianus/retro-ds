@@ -146,7 +146,7 @@ tools: build/host/retrods-harness build/host/gamepic-check build/host/con3d-chec
 # The harness (tools/retrods-harness.c): two copies of the core driven by a
 # script, for finding a game's addresses and timing captures; each game's
 # own commands in tools/harness_<game>.c. Needs libpng.
-HARNESS_SRC := tools/retrods-harness.c tools/harness_alttp.c tools/harness_dkc.c tools/harness_dkc2.c tools/harness_dkc3.c tools/harness_drill.c tools/harness_ff6.c tools/harness_mmx.c tools/harness_ra.c tools/harness_recv.c tools/harness_sm.c tools/harness_smw.c tools/harness_sotn.c tools/harness_watch.c tools/harness_yi.c tools/png.c \
+HARNESS_SRC := tools/retrods-harness.c tools/harness_alttp.c tools/harness_dkc.c tools/harness_dkc2.c tools/harness_dkc3.c tools/harness_drill.c tools/harness_ff6.c tools/harness_mmx.c tools/harness_ra.c tools/harness_recv.c tools/harness_sm.c tools/harness_smw.c tools/harness_sotn.c tools/harness_watch.c tools/harness_watch_disc.c tools/harness_yi.c tools/png.c \
                src/emu.c src/emu_gl.c src/system.c src/disc.c src/sotn.c src/ff6.c src/patch.c src/smmap.c src/alttp.c src/alttp_dungeon.c src/smw.c src/dkc.c src/dkcart.c src/dkc2.c src/dkc3.c src/mmx.c src/recv.c src/recv_page.c src/drill.c src/yi.c src/ra_game.c
 HARNESS_LIBS := $(RC_OBJ) build/host/libchdr.o -lpng -lEGL -lz -ldl -lpthread -lm
 HARNESS_CC   = $(CC) $(CFLAGS) -I$(RC_DIR)/include -I$(RC_DIR)/src -I$(CHDR_DIR)/include

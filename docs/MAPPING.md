@@ -238,8 +238,8 @@ reads it): the ROM is never changed or copied.
 
 ### A disc: its program, read with Ghidra
 
-For the PlayStation and the Dreamcast. Their cores don't say what ran (a
-write watch is still to come, #226), so the kit reads the program itself
+For the PlayStation and the Dreamcast. Their cores don't say what ran, so
+the kit reads the program itself
 with [Ghidra](https://github.com/NationalSecurityAgency/ghidra), run
 without its window. Ghidra is on the PC only, beside the repository, and
 nothing of it is in the app. Once on a PC, both unpacked from their
@@ -309,14 +309,80 @@ a map). The `?` goes only when the address is in our labels with what was
 seen when it was proven (step 4): a list saves the reading, not the
 proving.
 
+**Sony's library routines** (PlayStation) get their names by themselves:
+
+```sh
+tools/ramkit.py ghidra sotn --psyq
+```
+
+A game was linked with the PsyQ kit's libraries, whose code is the same in
+every game. Signatures of it are at
+[psx_psyq_signatures](https://github.com/lab313ru/psx_psyq_signatures): they
+carry no license, so they are cloned beside the repository, to
+`../toolchain/psyq-signatures` (or `$RAMKIT_PSYQ`), and nothing of them is in
+it. In Symphony of the Night 421 of the boot program's 527 routines get a
+name, in seconds; each has its `?`, as a list's. Only the program the disc
+boots is named: in a stage's file the small signatures fit the game's own
+routines. What it saves is reading the library, not the game.
+
 **What it can't say.** It reads; it doesn't watch. An address reached
 through a pointer, or counted from a table's start, isn't "written in the
 code" and doesn't show: `uses` then finds nothing, or only the table's
-start. Which routine really ran, on which frame, with what value: the
-write watch. The Dreamcast's C is read with the float mode games mostly
+start. Which routine really ran, on which frame, with what value: `who`,
+below. The Dreamcast's C is read with the float mode games mostly
 keep (single numbers, one at a time): a routine that switches it reads
 oddly. And what a routine seems to do is still a reading: **prove it as
 before,** in the game.
+
+### A disc: who wrote it, as it runs
+
+Once in a worktree: `scripts/build-cores.sh watch swanstation` for the
+PlayStation (a minute), `watch flycast` for the Dreamcast (two). Each builds
+that core for the harness, so that it tells every read and write of the
+processor's and what the console's other chips put in memory, into
+`build/watched/`; it is never shipped.
+
+```sh
+tools/ramkit.py who sotn play1 "hold RIGHT 60; tap START; wait 30" 800973F0 8003C9A4 --reads
+```
+
+```
+8003C9A4  written by 800F3A00  sw v0,-0x365c(at)  (DRA.BIN)
+    1 time, frame 71: 1 to 70
+    called from 800E4C68 < 800E7B30 < 800E3D10 < 80011110 < 80010E9C
+```
+
+A second or two from a state (on the Dreamcast 2 to 3 seconds for each second
+of play), where `uses` gave 20 places that could have written it. In brackets is **the file of the disc the instruction came from**:
+parts of a program are loaded over each other, and the address alone doesn't
+say which. "Packed on the disc" is code that isn't there as it is in memory:
+ask `who` wrote the code's own address, as the game starts, and the routine
+that unpacks it is the answer.
+
+- **"Nothing did" can be believed.** In its usual, fast mode the core tells
+  nothing, so a frame that ran in it stops the script (`FAILED`); and what
+  the address holds is looked at after every frame: a change no instruction
+  accounts for is said as such.
+- **Watch the whole list** an address is in (`800BCA34,160`), not the one
+  place that changed: a new item was first put at the list's end, and only
+  then sorted to where it was seen ([the fourth control](mapping-control-4.md)).
+- **It knows what ran, no more.** A weapon never fired isn't among those who
+  write the count. Play the thing in more than one way.
+- An address without a length is 4, 2 or 1 bytes, as its place allows. Work
+  RAM only; `trace` and what ran are the Super Nintendo's so far.
+- **Not every write is the processor's own.** DMA is named with its device (the
+  disc drive, the sound chip, the controllers), and so is a store queue of the
+  Dreamcast's: 32 bytes at once, by the `pref` that sends them. Everything one
+  writes counts, so a value in the middle of a block a disc's read fills has
+  an answer too.
+- **It plays the same:** `ramkit.py watched sotn` compares the core built for
+  the kit with the normal one, and then the core as it listens to all of
+  memory with itself in the same mode, nobody listening. Not that mode (the
+  core's interpreter) with the app's (its recompiler): the two aren't the
+  same to the cycle, and work RAM differs in some frames while a disc loads.
+  The watched Flycast is always in that mode, and on one thread: the normal
+  one runs the game on a thread of its own, so no two runs of it are the same,
+  while two of the watched one are, to the byte.
 
 **Which instruction really does it: take it out.** A disc's program is in
 memory, so `prove` can write to the code itself, and on the PlayStation an
@@ -331,17 +397,21 @@ tools/ramkit.py prove sotn build/ramkit/sotn/play1.state 800F20EC=00000000 \
 room is still marked and drawn, and the count stays: it is the one that
 counts. A call taken out (its `jal`), and what the routine does is missing.
 From a state, so the core reads the changed code, and again from another
-place before "sure". Not tried on the Dreamcast yet. (In a script of the
-harness's own, `poke ADDR 4 00000000`.)
+place before "sure". (In a script of the harness's own, `poke ADDR 4
+00000000`.) On the Dreamcast an instruction is two bytes, and `0009` does
+nothing: `8C0C265C=0009`. So six answers of `who` were checked there, three in
+Jet Grind Radio and three in Skies of Arcadia: each value stopped.
 
 **The order for a disc's game:** reach play; find one number that's on
 the screen with snapshots (step 3) and prove it (step 4); then read the
 code around it with Ghidra (`uses`, then `code`) before searching for
-anything else. In Symphony of the Night the routine that counts a room
+anything else. On the PlayStation ask `who` first: it says which of the
+places `uses` finds is the one. In Symphony of the Night the routine that counts a room
 also gave the table of rooms seen, Alucard's square, the inverted castle's
 bit and what draws the map. What a search found alone, what took Ghidra
 and how long each was, question by question:
-[the third control](mapping-control-3.md).
+[the third control](mapping-control-3.md); and in a game nobody here had
+looked at, with `who`: [the fourth](mapping-control-4.md), Silent Hill.
 
 ## A save's records
 
@@ -384,7 +454,7 @@ video memory.
 
 `tools/ramkit.py test` checks the kit on made-up memory, and on a cartridge of
 a few instructions of our own in the harness, in a few seconds
-(`scripts/pr-check.sh` runs it; the watched core's part only where it's built,
+(`scripts/pr-check.sh` runs it; the watched cores' parts only where they're built,
 and Ghidra's, 50 seconds on two made-up discs, where it's installed and the
 branch changes it). The kit doesn't use a harness older than its sources: it
 says which one is newer, and `make tools` builds it. `tools/ramkit.py selftest` checks it in the

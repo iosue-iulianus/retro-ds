@@ -56,7 +56,9 @@ the game's cartridge or disc and its memory, or the game's logo.
   that frees each chip's stack as bsnes is unloaded.
   `bsnes-watch.patch` is in no build of RetroDS: it makes the mapping kit's
   own bsnes (`docs/MAPPING.md`, #213), which tells the harness what the
-  processor reads, writes and runs. It too only looks.
+  processor reads, writes and runs. It too only looks. So do
+  `swanstation-watch.patch` and `flycast-watch.patch` (#226), for the kit's own
+  SwanStation and Flycast.
 - **Game identity.** Super Nintendo: the CRC32 of the ROM with any
   512-byte copier header stripped (file size % 1024 == 512), not the
   internal header checksum. PlayStation: the disc's serial from its
