@@ -49,7 +49,7 @@ static Range ranges[64];
 static int nRanges;
 static FILE* out;
 static unsigned long lines;
-enum { MOST_LINES = 1000000, MOST_CALLERS = 8, AROUND = 64 };
+enum { MOST_LINES = 1000000, MOST_CALLERS = 8, NEAR = 64, AROUND = 1024 };
 
 static uint32_t word(uint32_t at) {
 	uint32_t v;
@@ -115,24 +115,26 @@ static int mips_callers(uint32_t pc, uint32_t ra, uint32_t sp, uint32_t* to) {
 
 /* the code round an instruction, once for each way it was seen: programs on
  * a disc are loaded over each other, and the same address is then another
- * routine. tools/ramkit_watch.py looks for it among the disc's files */
+ * routine. tools/ramkit_watch.py looks for it among the disc's files; the
+ * nearest bytes say whether it's been seen, and much more is kept, as files
+ * can share a routine and differ only further on */
 static void code_line(uint32_t pc) {
 	static struct {
 		uint32_t pc, sum;
 	} seen[4096];
-	if (!in_ram(pc & ~3u)) return;
-	uint32_t from = (pc & mask & ~3u) < AROUND ? 0 : (pc & mask & ~3u) - AROUND;
-	if (from + 2 * AROUND > mask) return;
+	uint32_t at = pc & mask & ~3u;
+	if (!in_ram(pc & ~3u) || at < NEAR || at + NEAR > mask) return;
 	uint32_t sum = 2166136261u;
-	for (uint32_t i = 0; i < 2 * AROUND; ++i) sum = (sum ^ ram[from + i]) * 16777619u;
+	for (uint32_t i = at - NEAR; i < at + NEAR; ++i) sum = (sum ^ ram[i]) * 16777619u;
 	for (uint32_t k = 0, i = (pc >> 1) * 2654435761u >> 20; k < 4096; ++k, i = (i + 1) & 4095) {
 		if (seen[i].pc == pc && seen[i].sum == sum) return;
 		if (seen[i].pc && seen[i].pc != pc) continue;
 		seen[i].pc = pc, seen[i].sum = sum;
 		break;
 	}
+	uint32_t from = at < AROUND ? 0 : at - AROUND, to = at + AROUND > mask ? mask + 1 : at + AROUND;
 	fprintf(out, "code %08X %08X ", pc, base + from);
-	for (uint32_t i = 0; i < 2 * AROUND; ++i) fprintf(out, "%02X", ram[from + i]);
+	for (uint32_t i = from; i < to; ++i) fprintf(out, "%02X", ram[i]);
 	fputc('\n', out);
 }
 

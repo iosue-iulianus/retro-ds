@@ -7,8 +7,11 @@ import collections
 import concurrent.futures
 import mmap
 import os
+import random
 import re
 import tempfile
+
+import numpy as np
 
 import ramkit_disc as RD
 import ramkit_ghidra as G
@@ -70,37 +73,47 @@ class Parts:
     def __init__(self, disc):
         self.disc, self.boot, self.done = disc, disc.boot(), {}
 
-    def of(self, at, piece):
-        """["DRA.BIN"]: every file that has these bytes, or [] (packed on the disc, or made in memory); how far into one
-        of more than 4 MB, which is many files in one"""
-        if (at, piece) not in self.done:
-            i = at - self.boot.addr
-            mine = i >= 0 and self.boot.data[i:i + len(piece)] == piece
-            self.done[at, piece] = [self.boot.name] if mine else [name if size <= 4 << 20 else "%s+%X" % (name, where) for name, _, size, where in self._search(piece)]
-        return self.done[at, piece]
+    def of(self, pc, at, piece):
+        """["DRA.BIN"]: the file the instruction at pc is from, by the bytes round it (the first of them at `at`); more
+        than one where they're alike as far as was kept; [] packed on the disc, or made in memory. In a file of more
+        than 4 MB, which is many files in one, how far into it"""
+        if (pc, piece) not in self.done:
+            i, j = pc - self.boot.addr, pc - at
+            mine = 0 <= i and self.boot.data[i:i + 32] == piece[j:j + 32]
+            self.done[pc, piece] = [self.boot.name] if mine else self._search(piece, j)
+        return self.done[pc, piece]
 
-    def _search(self, piece):
-        """[(file, its sector, its size, how far into it)]: by 24 of the bytes, which a sector's edge can't cut in every try"""
-        found, files = {}, self.disc.files()
-        for k in range(0, len(piece) - 24, 24):
+    def _search(self, piece, j):
+        """looked for by 24 of the 128 bytes nearest the instruction (j bytes into the piece), twice: a sector's edge in
+        the middle of them hides a file from one try. Of those found, the ones with the most of the piece the same:
+        files share routines, and differ further on"""
+        found, files, tries = {}, self.disc.files(), 0
+        for k in range(max(j - 64, 0), min(j + 64, len(piece)) - 24, 24):
             probe = piece[k:k + 24]
-            if len(set(probe)) < 8:
+            if len(set(probe)) < 8 or tries == 2:
                 continue
+            tries += 1
             for t in self.disc.tracks:
                 with open(t.path, "rb") as f, mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ) as m:
                     p, n = m.find(probe, t.offset), 0
-                    while p >= 0 and n < 64:
+                    while p >= 0 and n < 256:
                         sector, into = divmod(p - t.offset, t.sector)
                         lba, into, n = t.start + sector, into - t.skip, n + 1
                         for name, first, size in files:
-                            where = (lba - first) * 2048 + into - k
-                            if first <= lba < first + (size + 2047) // 2048 and where >= 0 and 0 <= into < 2048:
-                                if where + len(piece) <= size and self.disc.sector(first + where // 2048, (where % 2048 + len(piece) + 2047) // 2048)[where % 2048:][:len(piece)] == piece:
-                                    found[name] = (name, first, size, where)
+                            if 0 <= into < 2048 and first <= lba < first + (size + 2047) // 2048:
+                                found[name, (lba - first) * 2048 + into - k + j] = (first, size)
                         p = m.find(probe, p + 1)
-            if found:
-                break
-        return list(found.values())
+        same = {}
+        for (name, where), (first, size) in found.items():
+            a, z = max(where - j, 0), min(where - j + len(piece), size)
+            there = np.frombuffer(self.disc.sector(first + a // 2048, (z - 1) // 2048 - a // 2048 + 1), np.uint8)[a % 2048:][:z - a]
+            like = there == np.frombuffer(piece, np.uint8)[a - where + j:][:z - a]
+            near = like[max(where - 32 - a, 0):where + 32 - a]
+            if near.all():
+                same[name, where] = int(like.sum())
+        best = [(name, where) for (name, where), n in same.items() if n == max(same.values())]
+        big = {name for name, _, size in files if size > 4 << 20}
+        return sorted(set("%s+%X" % x if x[0] in big else x[0] for x in best))
 
 
 # ---- the answer ----
@@ -125,7 +138,7 @@ def show_who(K, system, names, parts, where, hits, frames, every=False, most=60)
         h = got[0]
         name = name_at(names, h.address)
         if h.who == "c":
-            where = parts.of(*h.code) if h.code else []
+            where = parts.of(h.pc, *h.code) if h.code else []
             who = "%08X  %s  (%s)" % (h.pc, mips_text(at_pc(h, 4)), (" or ".join(where[:3]) + (" and %d more alike" % (len(where) - 3) if len(where) > 3 else "")) if where else
                                       "in none of the disc's files as it is there" if h.code else "the console's own program")
         elif h.who == "d":
@@ -224,16 +237,19 @@ def checks(K, check, tmp):
           [(3, "c", 0x80010030, 1, 2, 0, (0x80010010,)), (4, "d", 0x80010000, 2, 0xFF, 3, ()), (5, "u", 0, 0xFF, 7, 0, ())])
     check("the instruction of a line", mips_text(at_pc(hits[0], 4)), "sw v0,0x100(v1)")
 
-    # which file code is from: the program, a file across a sector's edge, two files alike, none
-    other = bytes((i * 7 + i // 256 * 13) % 251 for i in range(5000))
+    # which file code is from: the program; a file, where a sector's edge cuts the bytes looked for; one of two that
+    # share a routine and differ further on; two alike as far as was kept; none
+    other = random.Random(4).randbytes(5000)
     exe = bytearray(0x800) + code.ljust(0x800, b"\0")
     exe[0:8] = b"PS-X EXE"
     for i, v in enumerate((0x80010000, 0, 0x80010000, 0x800)):
         exe[0x10 + 4 * i:0x14 + 4 * i] = v.to_bytes(4, "little")
-    cue = G.made_up_disc(tmp, "watched", {"SYSTEM.CNF": b"BOOT = cdrom:\\SLUS_999.98;1\r\n", "SLUS_999.98": bytes(exe), "ST/ONE.BIN": other, "ST/TWO.BIN": b"x" * 64 + other[:900]})
+    cue = G.made_up_disc(tmp, "watched", {"SYSTEM.CNF": b"BOOT = cdrom:\\SLUS_999.98;1\r\n", "SLUS_999.98": bytes(exe), "ST/ONE.BIN": other,
+                                          "ST/TWO.BIN": other[:1200] + bytes(800), "ST/EDGE.BIN": other[4000:] + bytes(1048 - 12) + other[3000:3200]})
     parts = Parts(RD.Disc(cue))
-    check("the file code is from", [parts.of(0x80010000, code), parts.of(0x80180000 + 1990, other[1990:1990 + 128]), sorted(parts.of(0x80180040, other[0x40:0xC0])), parts.of(0x80180000, bytes(range(128)))],
-          [["SLUS_999.98"], ["ST/ONE.BIN"], ["ST/ONE.BIN", "ST/TWO.BIN"], []])
+    check("the file code is from", [parts.of(0x80010030, 0x80010000, code + bytes(64)), parts.of(0x80180000 + 1040, 0x80180000 + 40, other[40:2040]), parts.of(0x80180400, 0x80180200, other[0x200:0x480]),
+                                    parts.of(0x80180000 + 3040, 0x80180000 + 3000, other[3000:3200]), parts.of(0x80180200, 0x80180100, random.Random(5).randbytes(512))],
+          [["SLUS_999.98"], ["ST/ONE.BIN"], ["ST/ONE.BIN", "ST/TWO.BIN"], ["ST/EDGE.BIN", "ST/ONE.BIN"], []])
 
     if not os.path.exists(os.path.join(K.REPO, "build", "host", "swanstation-watch_libretro.so")) or not os.path.exists(K.HARNESS) or K.harness_old():
         return "the watched SwanStation isn't built (scripts/build-cores.sh watch swanstation): its part left out"
