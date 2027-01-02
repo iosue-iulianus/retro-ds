@@ -10,6 +10,9 @@ Mr. Driller (docs/games/mr-driller.md; test-data/dreamcast/mr-driller):
               frame the depth strip's lines stand in one row over both screens
               (but a step apart for a single frame now and then: the page's
               Known limits)
+  drilltitle  DRILL-8: the title's backdrop, as the second screen draws it
+              round the VMU, is the game's own title wherever its logo, its
+              ring and its lettering aren't over it
 """
 import glob
 import os
@@ -47,6 +50,20 @@ def drill_own(rom, data, out):
             report("drillown", same is not None and same[1] >= 95.5, "%s: %s of the shaft as the game's own picture" % (state, "/".join("%.1f%%" % s for s in same) if same else "nothing drawn: none"))
 
 
+def drill_title(rom, data, out):
+    """DRILL-8"""
+    lines = ["wait 900"] + [x for k in ("START", "B", "START") for x in ("hold %s 8" % k, "wait 110")] + ["wait 60"]
+    for i in range(8):   # (its balls pass: each pixel as in one of eight moments)
+        lines += ["shot game%d" % i, "wait 37"]
+    check_lib.harness(rom, out, lines + ["drill title ours"], "title", core=DC_CORE)
+    ours = png(out + "/ours.png").astype(int)
+    off = np.min([np.abs(png("%s/game%d.png" % (out, i)).astype(int) - ours).max(-1) for i in range(8)], 0)
+    sides = np.ones(off.shape, bool)
+    sides[20:160, 55:560] = sides[60:425, 100:540] = sides[425:450, 90:550] = False   # (the logo, the ring, the lettering)
+    same = (off[sides] <= 24).mean() * 100
+    report("drilltitle", same >= 99.5, "%.2f%% of the title's backdrop as the game's own" % same)
+
+
 def lines_of(column):
     """where the strip's black lines are in a column of pixels: their middles"""
     dark = np.where(column.max(-1) < 40)[0]
@@ -82,5 +99,6 @@ def drill_step(rom, data, out):
 
 CHECKS = {
     "drillown": ("drill", drill_own),
+    "drilltitle": ("drill", drill_title),
     "drillstep": ("drill", drill_step),
 }

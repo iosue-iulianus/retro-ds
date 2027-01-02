@@ -26,9 +26,18 @@ static DrillState drawn;
 static SDL_Texture* tex[2];
 static bool texNew[2];
 
+/* DRILL-8: the title's backdrop round the VMU, made once for a size */
+static uint32_t *backPx, *overPx, *ballPx;
+static int titleW, titleH, titleDot;
+static bool titleNone; /* the disc's pieces can't be read */
+static SDL_Texture *backTex[2], *overTex[2], *ballTex[2];
+
 static void dr_textures(void) {
 	texNew[0] = texNew[1] = true;
 	ui_free_image(tex);
+	ui_free_image(backTex);
+	ui_free_image(overTex);
+	ui_free_image(ballTex);
 }
 
 static void forget(void) {
@@ -40,9 +49,10 @@ static void dr_close(void) {
 	dr_textures();
 	drill_art_free(art);
 	art = NULL;
-	free(px);
-	px = NULL;
-	lines = 0;
+	free(px), free(backPx), free(overPx), free(ballPx);
+	px = backPx = overPx = ballPx = NULL;
+	lines = titleW = titleH = 0;
+	titleNone = false;
 	drawn.on = false;
 	forget();
 }
@@ -110,10 +120,72 @@ static bool place(int s, Place* p) {
 	return p->kx > 0 && p->ky > 0;
 }
 
+/* DRILL-8: the title's backdrop made for screen s, if it isn't yet: how many
+ * pixels to each of the VMU's own, 0 when it can't be or isn't wanted */
+static int title_ready(int s) {
+	const SDL_Rect r = screens[s].rect;
+	if (!art || !cfg->dcPad || titleNone || nScreens != 2 || r.w < 1 || r.h < 1) return 0;
+	const float k = (float) r.h / DRILL_H;
+	/* the VMU at its size, no larger than the ring can be round it */
+	int dot = dc_vmu_dot(s, r.w, r.h);
+	float ring;
+	for (;; --dot) {
+		const float x = (float) VMU_W / 2 * (float) dot / (DRILL_RING_X * k), y = (float) VMU_H / 2 * (float) dot / (DRILL_RING_Y * k);
+		ring = fmaxf(1, sqrtf(x * x + y * y) / 0.81f);
+		if (dot <= 1 || ring * DRILL_RING_OUT * k <= (float) r.h * 0.48f) break;
+	}
+	if (titleW == r.w && titleH == r.h && titleDot == dot) return dot;
+	const Uint64 t0 = SDL_GetPerformanceCounter();
+	const size_t ball = (size_t) ((int) (DRILL_BALL_W * k) * DRILL_BALLS) * (size_t) (DRILL_BALL_H * k);
+	free(backPx), free(overPx), free(ballPx);
+	backPx = malloc((size_t) r.w * r.h * 4), overPx = malloc((size_t) r.w * r.h * 4), ballPx = malloc(ball * 4);
+	ui_free_image(backTex), ui_free_image(overTex), ui_free_image(ballTex);
+	titleNone = !backPx || !overPx || !ballPx || !drill_title(art, r.w, r.h, k, ring, backPx, overPx, ballPx);
+	titleW = r.w, titleH = r.h, titleDot = dot;
+	SDL_Log("second screen: Mr. Driller's title round the VMU, %d x %d, %s in %.0f ms", r.w, r.h, titleNone ? "not made" : "made", (double) (SDL_GetPerformanceCounter() - t0) * 1000 / (double) SDL_GetPerformanceFrequency());
+	return titleNone ? 0 : dot;
+}
+
+/* DRILL-8: outside a run, the title's own backdrop with the VMU in its ring.
+ * The balls drift to the left behind the waves, swaying, as they do there. */
+static bool draw_title(int s) {
+	const SDL_Rect r = screens[s].rect;
+	const int dot = title_ready(s);
+	if (!dot) return false;
+	const float k = (float) r.h / DRILL_H;
+	const int bw = (int) (DRILL_BALL_W * k), bh = (int) (DRILL_BALL_H * k);
+	const int v = screens[s].view;
+	struct { SDL_Texture** t; const uint32_t* px; int w, h; SDL_BlendMode blend; } layer[] = {
+		{ &backTex[v], backPx, r.w, r.h, SDL_BLENDMODE_NONE }, { &overTex[v], overPx, r.w, r.h, SDL_BLENDMODE_BLEND }, { &ballTex[v], ballPx, bw * DRILL_BALLS, bh, SDL_BLENDMODE_BLEND } };
+	for (int i = 0; i < 3; ++i) {
+		if (*layer[i].t) continue;
+		*layer[i].t = native_texture(v, layer[i].w, layer[i].h, layer[i].blend);
+		if (*layer[i].t) ui_update_texture(*layer[i].t, layer[i].px, layer[i].w * 4);
+	}
+	const SDL_Rect all = { 0, 0, r.w, r.h };
+	ui_image_part(s, backTex, all, all);
+	const float span = (float) r.w / k + 2 * DRILL_BALL_W; /* (a crossing, in the picture's pixels: 2.5 a frame) */
+	for (int i = 0; i < DRILL_BALLS; ++i) {
+		const float way = (float) (frameCount % 1000000) * 2.5f + span * (float) i / DRILL_BALLS;
+		const int turn = (int) (way / span);
+		const float x = (float) r.w / k + DRILL_BALL_W - fmodf(way, span);
+		const float y = (float) (190 + (i * 97 + turn * 61) % 130) + 46 * sinf((float) (frameCount % 128) * (float) M_PI / 64 + (float) i);
+		const int of = i == DRILL_BALLS - 1 ? i : (i + turn) % (DRILL_BALLS - 1);
+		ui_image_part(s, ballTex, (SDL_Rect) { of * bw, 0, bw, bh }, (SDL_Rect) { (int) lroundf(x * k) - bw / 2, (int) lroundf(y * k) - bh / 2, bw, bh });
+	}
+	ui_image_part(s, overTex, all, all);
+	const SDL_Rect g = { (r.w - VMU_W * dot) / 2, (r.h - VMU_H * dot) / 2, VMU_W * dot, VMU_H * dot };
+	ui_fill_round(s, (SDL_Rect) { g.x - dot, g.y - dot, g.w + 2 * dot, g.h + 2 * dot }, (SDL_Color) { 30, 24, 34, 255 }, dot * 3 / 2);
+	draw_vmu_at(s, g.x, g.y, dot);
+	if (SHADER_ON) ui_shader_over(s, all, DRILL_H);
+	return true;
+}
+
 static bool dr_draw(int s) {
 	const DrillState* now = art && cfg->drillShaft && nScreens == 2 && game_screen() == 1 && s == 0 ? shown() : NULL;
 	Place p;
-	if (!now || !place(s, &p)) return false;
+	if (!now || !place(s, &p)) return draw_title(s);
+	title_ready(s); /* (for the run's end: made with the first picture, not then) */
 	const SDL_Rect r = screens[s].rect;
 	const int from = (int) floorf(p.bottom - (float) r.h / p.ky), to = (int) ceilf(p.bottom), n = to - from;
 	if (n < 1 || n > 4096) return false;

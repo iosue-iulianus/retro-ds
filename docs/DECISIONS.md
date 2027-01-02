@@ -431,7 +431,11 @@ are any.
   someone doesnt like it they can change it from automatic to no gap". **Turned round
   on Jan 2, 2027,** after playing it on the Duo: no gap is this game's
   default, by a Gap between screens of its own; the other games' stays
-  Automatic. The
+  Automatic. **Outside
+  a run the VMU is in the ring of the game's own title,** not in the
+  controller's window (the same day, from mockups: "is there anything we
+  can do on the non game screens to frame the vmu in the games artwork
+  rather than our default background?"); this game only. The
   game is on the lower screen for this game alone, by a Game screen setting
   of its own.
 

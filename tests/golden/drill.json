@@ -1,17 +1,20 @@
 {
  "drill-fresh-boot": {
-  "early": "dbc4b39edd48d262f4b658b43e78676b932e58b078a63cbc50242bb848915fff",
-  "load": "4db1b2c3109836612c9744630655849bd075f5736835c5a3ea5f6bb95da7a3aa"
+  "early": "c7a8f94aa9fcd7a7232ee04ada2c17c490dd94a3634c3ed2249ed897818b9e16",
+  "load": "8c9bf49e68222443d26804f58bb8a98532887a91cf5150ae22e98477d8031242"
  },
  "drill-game-above": {
-  "page": "efc5d7c7532b0f607cc09331e4651d8fade9fd551db8962732786ef8d63b37df"
+  "page": "68f6f775c1b5e9dd6783a93620907bfb08ab120af6bb8a72479982729dcd0846"
  },
  "drill-no-gap": {
   "page": "6998b665f4ba348074d19dfe6496a61f50a230ed6e546fc16cb2256cd827da0e"
  },
+ "drill-ring-thor": {
+  "page": "5826787f2488153e65080266874f7dd89511a664d0adecf43d55af6d27eba035"
+ },
  "drill-run-over": {
-  "lost": "d5b6f3f2bf4ff33af4e0cd5162a0e7a2fa1969528939266fad5cb45331e5aba0",
-  "results": "7ea8c4f463d3a63542a62c07814df85123f3d5c0d8571eac02b0d94e3f384b6e"
+  "lost": "422ea9dbf316093f399353b78b1745ac9bf7e42b884cfa71fe52cf9ca69a18e7",
+  "results": "b3184d637428f9ffa0fe1f319d8e441946e9862731d3f4ff6233c46caa4df6f8"
  },
  "drill-scanlines": {
   "page": "1be936e1075cf3bcce244129d2d35533c40618546e601e6fe2c8218a8351e1e4"
@@ -20,7 +23,7 @@
   "page": "872fd380c9c0745caad8154be84833ff534d04a2faded0e77a8ef614679eb59b"
  },
  "drill-shaft-off": {
-  "page": "bef8463cc44c241588cbee4bb1f0246375d5b0bbfffb1ead927f52a0d6e41dca"
+  "page": "4f2c987200cc2705c2e64c60603adbef5ffc9e64df3188cd38a0a92596f46f9b"
  },
  "drill-shaft-thor": {
   "page": "b57d21c8a5517dc73b6cd46804fc2d747944926f336b2e51a25fa1ebf6446b15"
@@ -30,5 +33,8 @@
  },
  "drill-widescreen": {
   "page": "202530d7c2f4d6da3ba3e1e555940d53239ff513d281d6f3bae8646d149f20bb"
+ },
+ "drill-window-off": {
+  "page": "31795653811f7de8a86bfefb981c8249419c19c1ec2e1c795894f5d6907fb4ef"
  }
 }

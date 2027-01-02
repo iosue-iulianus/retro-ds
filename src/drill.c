@@ -261,7 +261,7 @@ typedef struct {
 	int w, h;                /* the picture; what's drawn stays right of x0 and left of x1 */
 	int x0, x1;
 } Canvas;
-typedef enum { OVER, ADD, KEEP } Way; /* laid over; its light added; into a clear picture, premultiplied */
+typedef enum { OVER, ADD, KEEP, LAY } Way; /* laid over; its light added; into a clear picture, premultiplied; laid over one that may be clear */
 
 static inline uint32_t mix(uint32_t a, uint32_t b, int f) { /* f of 256 from a to b */
 	const uint32_t rb = ((a & 0xFF00FF) * (uint32_t) (256 - f) + (b & 0xFF00FF) * (uint32_t) f) >> 8 & 0xFF00FF;
@@ -273,6 +273,10 @@ static inline uint32_t over(uint32_t under, uint32_t c) { /* c premultiplied */
 	if (al == 255) return c;
 	if (!al) return under;
 	return (c + mix(under, 0, (int) (al + (al >> 7)))) | 0xFF000000u;
+}
+static inline uint32_t lay(uint32_t under, uint32_t c) { /* both premultiplied */
+	const uint32_t al = c >> 24;
+	return al == 255 ? c : al ? c + mix(under, 0, (int) (al + (al >> 7))) : under;
 }
 static inline uint32_t add(uint32_t under, uint32_t c) {
 	uint32_t o = 0xFF000000u;
@@ -303,10 +307,14 @@ static void part(const Canvas* c, const Sheet* s, float u, float v, float w, flo
 		for (int i = left; i < right; ++i) {
 			const float su = u + ((float) i + 0.5f - x) * w / dw - 0.5f;
 			const int iu = (int) floorf(su), fu = (int) ((su - (float) iu) * 256);
-			uint32_t p = mix(texel(s, iu, iv), texel(s, iu + 1, iv), fu);
-			if (fv) p = mix(p, mix(texel(s, iu, iv + 1), texel(s, iu + 1, iv + 1), fu), fv);
+			const uint32_t t0 = texel(s, iu, iv), t1 = texel(s, iu + 1, iv), t2 = texel(s, iu, iv + 1), t3 = texel(s, iu + 1, iv + 1);
+			uint32_t p = t0;
+			if (t0 != t1 || t0 != t2 || t0 != t3) { /* (most of it is flat) */
+				p = mix(t0, t1, fu);
+				if (fv) p = mix(p, mix(t2, t3, fu), fv);
+			}
 			if (tint != 0xFFFFFFFFu) p = times(p, tint);
-			o[i] = way == OVER ? over(o[i], p) : way == ADD ? add(o[i], p) : p;
+			o[i] = way == OVER ? over(o[i], p) : way == ADD ? add(o[i], p) : way == LAY ? lay(o[i], p) : p;
 		}
 	}
 }
@@ -630,4 +638,98 @@ void drill_draw(DrillArt* a, const DrillState* st, int top, int h, bool frame, u
 	memcpy(px, a->back, (size_t) DRILL_W * h * 4);
 	blocks(a, st, top, &shaft);
 	if (frame) frame_round(a, st, top, &all);
+}
+
+/* ---- the title (DRILL-8): its pieces are drawn 1.25 as wide as they are */
+#define TITLE_LOWER 376      /* the line its lower wave begins at; the second half's piece is 152 lines further up */
+
+/* a piece, by the nth 16 colors of its own, or of sheet `colors`: they say by
+ * themselves which are clear (the blocks' don't) */
+static bool title_sheet(const DrillArt* a, int file, int colors, int nth, Sheet* s) {
+	size_t n = 0, m = 0;
+	uint8_t *f = archived(a, 2, file, &n), *of = colors == file ? f : archived(a, 2, colors, &m);
+	if (of == f) m = n;
+	const bool ok = f && of && m >= 20 + (size_t) (nth + 1) * 32 && n > 20 && u32(f) == 0x10 && (f[4] & 15) == 8 && u32(f + 8) < n && u32(f + 8) + 20 + SIDE * SIDE / 2 <= n;
+	if (ok && !s->px) s->px = malloc(SIDE * SIDE * 4);
+	if (ok && s->px) {
+		const uint8_t *pal = of + 20 + nth * 32, *px = f + 8 + u32(f + 8) + 12;
+		for (int y = 0; y < SIDE; ++y) {
+			for (int x = 0; x < SIDE; ++x) {
+				const uint32_t t = twiddled(x, y);
+				s->px[y * SIDE + x] = color(u16(pal + (px[t / 2] >> (t & 1) * 4 & 15) * 2), true);
+			}
+		}
+	}
+	if (of != f) free(of);
+	free(f);
+	return ok && s->px;
+}
+
+bool drill_title(const DrillArt* a, int w, int h, float k, float ring, uint32_t* back, uint32_t* over_, uint32_t* balls) {
+	Sheet top[2] = { { 0 } }, low = { 0 }, dots = { 0 }, s = { 0 }, ball = { 0 };
+	const int bw = (int) (DRILL_BALL_W * k) * DRILL_BALLS, bh = (int) (DRILL_BALL_H * k);
+	const Canvas b = { back, w, h, 0, w }, o = { over_, w, h, 0, w }, c = { balls, bw, bh, 0, bw };
+	bool ok = title_sheet(a, 10, 10, 0, &top[0]) && title_sheet(a, 11, 10, 0, &top[1]) && title_sheet(a, 12, 12, 0, &low) && title_sheet(a, 10, 10, 1, &dots);
+	if (!ok) goto out;
+	const float mid = (float) w / 2;
+	const int tiles = (int) (mid / (320 * k)) + 2;
+	/* behind: the purple, and its dots, 70 apart across and 56 down */
+	for (int i = 0; i < w * h; ++i) back[i] = dots.px[SIDE * SIDE - 1] | 0xFF000000u;
+	const int across_ = (int) (mid / (70 * k)) + 7;
+	for (int y = -1; y < 7; ++y) {
+		for (int x = -across_; x <= across_; ++x) part(&b, &dots, 36, 164, 48, 48, mid + ((float) (35 - 320 + 70 * x) - 30) * k, ((float) (168 + 56 * (y - 1)) - 24) * k, 60 * k, 48 * k, 0xFFFFFFFFu, OVER);
+	}
+	memset(over_, 0, (size_t) w * h * 4);
+	for (int i = -tiles; i <= tiles; ++i) {
+		const float x = mid + (float) (i * 640 - 320) * k;
+		part(&o, &top[0], 0, 0, 256, 158, x, 0, 320 * k, 158 * k, 0xFFFFFFFFu, LAY);
+		/* (the second halves' sheets have something else at their left edge, 8 and 16 across) */
+		part(&o, &top[1], 0, 0, 256, 128, x + 320 * k, 0, 320 * k, 128 * k, 0xFFFFFFFFu, LAY);
+		part(&o, &top[1], 9, 128, 247, 10, x + (320 + 9 * 1.25f) * k, 128 * k, 247 * 1.25f * k, 10 * k, 0xFFFFFFFFu, LAY);
+		part(&o, &low, 0, 0, 256, 104, x, TITLE_LOWER * k, 320 * k, 104 * k, 0xFFFFFFFFu, LAY);
+		part(&o, &low, 17, 112, 239, 144, x + (320 + 17 * 1.25f) * k, (TITLE_LOWER - 152 + 112) * k, 239 * 1.25f * k, 144 * k, 0xFFFFFFFFu, LAY);
+		part(&o, &low, 0, 178, 17, 78, x + 320 * k, (TITLE_LOWER - 152 + 178) * k, 17 * 1.25f * k, 78 * k, 0xFFFFFFFFu, LAY);
+	}
+	/* the two rings, a quarter a sheet, each with the middle at its inner corner */
+	static const struct { short file, u, v, r; } QUARTER[8] = { { 13, 174, 174, 171 }, { 14, 0, 174, 171 }, { 15, 174, 0, 171 }, { 16, 0, 0, 171 }, { 17, 158, 158, 156 }, { 18, 0, 158, 156 }, { 19, 158, 0, 156 }, { 20, 0, 0, 156 } };
+	for (int i = 0; ok && i < 8; ++i) {
+		const int u = QUARTER[i].u, v = QUARTER[i].v, r = QUARTER[i].r;
+		ok = title_sheet(a, QUARTER[i].file, QUARTER[i].file, 0, &s);
+		for (int y = 0; ok && y < SIDE; ++y) {
+			for (int x = 0; x < SIDE; ++x) {
+				const int dx = 2 * (x - u) + 1, dy = 2 * (y - v) + 1;
+				if (dx * dx + dy * dy > 4 * r * r) s.px[y * SIDE + x] = 0; /* (the first's corner is filled) */
+			}
+		}
+		/* (its inner edges once more past them, for the smoothing: no seam between two) */
+		for (int j = 0; ok && u && j < SIDE; ++j) s.px[j * SIDE + u] = s.px[j * SIDE + u - 1];
+		for (int j = 0; ok && v && j < SIDE; ++j) s.px[v * SIDE + j] = s.px[(v - 1) * SIDE + j];
+		const float rx = (float) r * 1.25f * ring * k, ry = (float) r * ring * k, my = (float) h / 2;
+		if (ok) part(&o, &s, (float) (u ? u - r : 0), (float) (v ? v - r : 0), (float) r, (float) r, u ? mid - rx : mid, v ? my - ry : my, rx, ry, 0xFFFFFFFFu, LAY);
+	}
+	/* the balls: one circle in six colors, and the one with a face */
+	memset(balls, 0, (size_t) bw * bh * 4);
+	for (int i = 0; ok && i < DRILL_BALLS; ++i) {
+		const bool face = i == DRILL_BALLS - 1;
+		const float x = (float) ((int) (DRILL_BALL_W * k) * i), bu = face ? 160 : 96, bv = face ? 160 : 161, side = face ? 80 : 48;
+		ok = title_sheet(a, 10, 10, 2 + i, &ball);
+		if (ok) part(&c, &ball, bu, bv, side, side, x + (DRILL_BALL_W - side * 1.25f) / 2 * k, (DRILL_BALL_H - side) / 2 * k, side * 1.25f * k, side * k, 0xFFFFFFFFu, KEEP);
+	}
+	/* (as SDL blends them: the color not yet taken down by what's clear) */
+	for (int j = 0; j < 2; ++j) {
+		uint32_t* p = j ? balls : over_;
+		for (int i = 0, n = j ? bw * bh : w * h; i < n; ++i) {
+			const uint32_t al = p[i] >> 24;
+			if (!al || al == 255) continue;
+			uint32_t v = p[i] & 0xFF000000u;
+			for (int q = 0; q < 24; q += 8) {
+				const uint32_t m = (p[i] >> q & 255) * 255 / al;
+				v |= (m > 255 ? 255 : m) << q;
+			}
+			p[i] = v;
+		}
+	}
+out:
+	free(top[0].px), free(top[1].px), free(low.px), free(dots.px), free(s.px), free(ball.px);
+	return ok;
 }

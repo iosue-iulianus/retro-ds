@@ -8,6 +8,10 @@
  *                        and which that was
  *   drill above NAME [H] NAME.png, 640 x H (480): the rows above the picture,
  *                        with the frame, straight on
+ *   drill title NAME     NAME.png, 640 x 480: the title's backdrop as the
+ *                        second screen draws it round the VMU, its balls left
+ *                        out, at the size the game's own title has it; and
+ *                        what making it took
  *   drill bench N        N drawings, each with the moment looked up,
  *                        and what one took */
 #include "harness.h"
@@ -57,6 +61,21 @@ static int script(Emu* e, const char* rom, const HarnessLine* l) {
 			drill_draw(art, st, *l->s1 == 'o' ? 0 : -h, h, *l->s1 == 'a', px);
 			if (!write_png(path, px, DRILL_W, h, DRILL_W)) fprintf(stderr, "can't write %s\n", path);
 		}
+	} else if (!strcmp(l->s1, "title")) {
+		uint32_t *over = malloc((size_t) DRILL_W * h * 4), *balls = malloc((size_t) DRILL_BALL_W * DRILL_BALLS * DRILL_BALL_H * 4);
+		const double t = now_ms();
+		const bool ok = drill_title(art, DRILL_W, h, 1, 1, px, over, balls);
+		printf("drill: title %s, %.1f ms\n", ok ? "drawn" : "not drawn", now_ms() - t);
+		for (int i = 0; ok && i < DRILL_W * h; ++i) {
+			const uint32_t al = over[i] >> 24;
+			uint32_t v = 0xFF000000u;
+			for (int q = 0; q < 24; q += 8) v |= ((over[i] >> q & 255) * al + (px[i] >> q & 255) * (255 - al)) / 255 << q;
+			px[i] = v;
+		}
+		char path[1200];
+		out_path(path, sizeof path, l->s2, ".png");
+		if (ok && !write_png(path, px, DRILL_W, h, DRILL_W)) fprintf(stderr, "can't write %s\n", path);
+		free(over), free(balls);
 	} else if (!strcmp(l->s1, "bench")) {
 		const int n = atoi(l->s2);
 		double all = 0, most = 0;
@@ -71,7 +90,7 @@ static int script(Emu* e, const char* rom, const HarnessLine* l) {
 		}
 		printf("drill bench: %.2f ms a drawing, %.2f at most\n", all / (n ? n : 1), most);
 	} else {
-		fprintf(stderr, "drill: state, own, above or bench\n");
+		fprintf(stderr, "drill: state, own, above, title or bench\n");
 	}
 	free(px);
 	return 0;

@@ -184,7 +184,8 @@ Each game's rules, addresses and data formats are its page in
   disc's art as the game's own routines draw the rest, with the game on the
   lower screen by its own Game screen setting. Its place and size come from
   the game's picture, in millimeters; the memory drawn is that of two frames
-  ago, as the picture is. Nothing is written.
+  ago, as the picture is. Outside a run the VMU is in the ring of the
+  title's own backdrop (`drill_title`). Nothing is written.
 - **ChuChu Rocket!** (Dreamcast, USA; `src/chuchu.c`, `game_chuchu.c`;
   `docs/games/chuchu-rocket.md`). The board in play is the game's own
   picture again, placed so the board alone fills the second screen

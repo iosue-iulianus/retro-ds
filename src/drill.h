@@ -51,4 +51,18 @@ int drill_moment(DrillArt* a, const DrillState* const* st, int n, int usual, con
  * first line at `top`. */
 void drill_draw(DrillArt* a, const DrillState* st, int top, int h, bool frame, uint32_t* px);
 
+/* The title's backdrop (DRILL-8), w x h, each of the game's 480 lines k pixels,
+ * the title's middle in the middle and its pattern going on to the sides, in
+ * layers: what's behind the balls; over them the waves and the ring, `ring`
+ * times its size in the title (clear elsewhere); and the balls, a row of
+ * DRILL_BALLS, each DRILL_BALL_W x DRILL_BALL_H of the picture's pixels times
+ * k, the last the one with a face. False: the disc doesn't have them. */
+#define DRILL_BALLS 7
+#define DRILL_BALL_W 100
+#define DRILL_BALL_H 80
+#define DRILL_RING_X 175     /* the ring's cream inside, half its width and height */
+#define DRILL_RING_Y 140
+#define DRILL_RING_OUT 170   /* ... and half the whole ring's height */
+bool drill_title(const DrillArt* a, int w, int h, float k, float ring, uint32_t* back, uint32_t* over, uint32_t* balls);
+
 #endif
