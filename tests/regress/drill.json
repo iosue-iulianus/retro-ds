@@ -1,0 +1,502 @@
+{
+ "game": "drill",
+ "by_hand": {},
+ "cases": [
+  {
+   "id": "drill-fresh-boot",
+   "rules": [
+    "DRILL-7",
+    "DRILL-8"
+   ],
+   "expect": "From power-on: the game on the lower screen, and above the VMU in the ring of the game's own title, its waves and dotted purple to the screen's edges, the colored balls drifting by behind: no shaft before a run, no controller.",
+   "script": [
+    "60 SHOT:early",
+    "900 SHOT:load"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the shaft's art read from the disc",
+     "match": "second screen: drawn by RetroDS \\(Mr. Driller's shaft"
+    },
+    {
+     "type": "log",
+     "what": "the game on the lower screen",
+     "match": "screens: a Dreamcast game, on the bottom screen"
+    },
+    {
+     "type": "no_log",
+     "what": "DRILL-10: nothing written to the game",
+     "match": "^write "
+    }
+   ],
+   "fresh_boot": true,
+   "sanitize": true,
+   "timeout": 900,
+   "golden_mask": [
+    [
+     0,
+     1080,
+     1920,
+     2040
+    ]
+   ]
+  },
+  {
+   "id": "drill-shaft",
+   "rules": [
+    "DRILL-1",
+    "DRILL-3",
+    "DRILL-4",
+    "DRILL-5",
+    "DRILL-6"
+   ],
+   "expect": "Level 2 with Gap between screens on Automatic, the Duo's 25 mm: above, the shaft goes on, its columns in line with the game's and its blocks as large; what is just above the picture is behind the hinge, and at the top there's only the open shaft. The strip of the depth goes on at its right, its numbers going down to those beside the game's, then the panel with its red waves and the VMU on it. Blocks of one color that touch are joined. (The game's own screen is left out of the comparison: the driller blinks on by the clock.)",
+   "state": "level-2-still",
+   "script": [
+    "120 SHOT:page"
+   ],
+   "checks": [
+    {
+     "type": "no_log",
+     "what": "DRILL-10: nothing written to the game",
+     "match": "^write "
+    }
+   ],
+   "golden_mask": [
+    [
+     0,
+     1080,
+     1920,
+     2040
+    ]
+   ],
+   "golden_frac": 0.01,
+   "settings": {
+    "drill_gap_mm": "auto"
+   }
+  },
+  {
+   "id": "drill-shaft-thor",
+   "rules": [
+    "DRILL-1",
+    "DRILL-2",
+    "DRILL-3",
+    "DRILL-5"
+   ],
+   "expect": "The same at the AYN Thor's sizes: smaller blocks on both screens, the columns still in line, the frame whole from the upper screen's top to its foot. (The game's own screen is left out of the comparison: the driller blinks on by the clock.)",
+   "state": "level-2-still",
+   "script": [
+    "120 SHOT:page"
+   ],
+   "checks": [
+    {
+     "type": "no_log",
+     "what": "DRILL-10: nothing written to the game",
+     "match": "^write "
+    }
+   ],
+   "env": {
+    "RETRODS_SCREENS": "1920x1080,1240x1080",
+    "RETRODS_WINDOW": "1920x2160"
+   },
+   "settings": {
+    "drill_gap_mm": "auto"
+   },
+   "golden_mask": [
+    [
+     0,
+     1080,
+     1920,
+     2160
+    ]
+   ],
+   "golden_frac": 0.01
+  },
+  {
+   "id": "drill-no-gap",
+   "rules": [
+    "DRILL-3",
+    "DRILL-4"
+   ],
+   "expect": "As the game starts out, with no gap: straight on, the row cut by the upper screen's lower edge is the one at the top of the game's picture; 12 rows. (The game's own screen is left out of the comparison: the driller blinks on by the clock.)",
+   "state": "level-2-still",
+   "script": [
+    "120 SHOT:page"
+   ],
+   "checks": [
+    {
+     "type": "no_log",
+     "what": "DRILL-10: nothing written to the game",
+     "match": "^write "
+    }
+   ],
+   "golden_mask": [
+    [
+     0,
+     1080,
+     1920,
+     2040
+    ]
+   ],
+   "golden_frac": 0.01
+  },
+  {
+   "id": "drill-town",
+   "rules": [
+    "DRILL-6"
+   ],
+   "expect": "A run's start: over the wrecked street the rest of the town, WONDER HOTEL and the rainbow, and its sky above. (The game's own screen is left out of the comparison: the driller blinks on by the clock.)",
+   "state": "run-begun",
+   "script": [
+    "30 SHOT:page"
+   ],
+   "checks": [
+    {
+     "type": "no_log",
+     "what": "DRILL-10: nothing written to the game",
+     "match": "^write "
+    }
+   ],
+   "golden_mask": [
+    [
+     0,
+     1080,
+     1920,
+     2040
+    ]
+   ]
+  },
+  {
+   "id": "drill-game-above",
+   "rules": [
+    "DRILL-7",
+    "DRILL-8"
+   ],
+   "expect": "With the game put on the upper screen: below, the VMU in the ring of the game's own title, its waves and dotted purple to the screen's edges, the colored balls drifting by behind; no shaft.",
+   "state": "level-2-still",
+   "script": [
+    "30 SHOT:page"
+   ],
+   "checks": [
+    {
+     "type": "no_log",
+     "what": "DRILL-10: nothing written to the game",
+     "match": "^write "
+    }
+   ],
+   "settings": {
+    "drill_game_screen": 0
+   },
+   "golden_mask": [
+    [
+     0,
+     0,
+     1920,
+     1080
+    ]
+   ]
+  },
+  {
+   "id": "drill-shaft-off",
+   "rules": [
+    "DRILL-8",
+    "DRILL-9"
+   ],
+   "expect": "Shaft above off: the game below; above, the VMU in the ring of the game's own title, its waves and dotted purple to the screen's edges, the colored balls drifting by behind.",
+   "state": "level-2-still",
+   "script": [
+    "30 SHOT:page"
+   ],
+   "checks": [
+    {
+     "type": "no_log",
+     "what": "DRILL-10: nothing written to the game",
+     "match": "^write "
+    }
+   ],
+   "settings": {
+    "drill_shaft": 0
+   },
+   "golden_mask": [
+    [
+     0,
+     1080,
+     1920,
+     2040
+    ]
+   ]
+  },
+  {
+   "id": "drill-window-off",
+   "rules": [
+    "DRILL-8"
+   ],
+   "expect": "Controller window off: the VMU's screen alone on black, no ring.",
+   "state": "level-2-still",
+   "script": [
+    "30 SHOT:page"
+   ],
+   "checks": [
+    {
+     "type": "no_log",
+     "what": "DRILL-10: nothing written to the game",
+     "match": "^write "
+    }
+   ],
+   "settings": {
+    "drill_shaft": 0,
+    "dc_controller": 0
+   },
+   "golden_mask": [
+    [
+     0,
+     1080,
+     1920,
+     2040
+    ]
+   ]
+  },
+  {
+   "id": "drill-ring-thor",
+   "rules": [
+    "DRILL-7",
+    "DRILL-8"
+   ],
+   "expect": "At the AYN Thor's sizes, the game above: below, the ring whole and the VMU in its middle, nothing cut at the sides.",
+   "state": "level-2-still",
+   "script": [
+    "30 SHOT:page"
+   ],
+   "checks": [
+    {
+     "type": "no_log",
+     "what": "DRILL-10: nothing written to the game",
+     "match": "^write "
+    }
+   ],
+   "settings": {
+    "drill_game_screen": 0
+   },
+   "golden_mask": [
+    [
+     0,
+     0,
+     1920,
+     1080
+    ]
+   ],
+   "env": {
+    "RETRODS_SCREENS": "1920x1080,1240x1080",
+    "RETRODS_WINDOW": "1920x2160"
+   }
+  },
+  {
+   "id": "drill-run-over",
+   "rules": [
+    "DRILL-8"
+   ],
+   "expect": "The moment a run is lost, and its results: above in both, the VMU in the ring of the game's own title, its waves and dotted purple to the screen's edges, the colored balls drifting by behind; never an old shaft.",
+   "state": "run-over",
+   "script": [
+    "4 SHOT:lost",
+    "240 SHOT:results"
+   ],
+   "checks": [
+    {
+     "type": "no_log",
+     "what": "DRILL-10: nothing written to the game",
+     "match": "^write "
+    }
+   ],
+   "golden_mask": [
+    [
+     0,
+     1080,
+     1920,
+     2040
+    ]
+   ]
+  },
+  {
+   "id": "drill-demo-left",
+   "rules": [
+    "DRILL-8"
+   ],
+   "expect": "Start pressed in the game's own demo, then on the title: on the title and on Mode Select, the VMU in the title's ring above, no shaft (the demo's stayed up once).",
+   "state": "demo",
+   "script": [
+    "30 START",
+    "36 -",
+    "200 SHOT:title",
+    "210 START",
+    "216 -",
+    "330 SHOT:select"
+   ],
+   "checks": [
+    {
+     "type": "no_log",
+     "what": "DRILL-10: nothing written to the game",
+     "match": "^write "
+    }
+   ],
+   "golden_mask": [
+    [
+     0,
+     1080,
+     1920,
+     2040
+    ]
+   ]
+  },
+  {
+   "id": "drill-run-left",
+   "rules": [
+    "DRILL-8"
+   ],
+   "expect": "A run left from its pause menu (Exit): on Mode Select, the VMU in the title's ring above, no shaft.",
+   "state": "level-2-still",
+   "script": [
+    "30 START",
+    "36 -",
+    "90 DOWN",
+    "96 -",
+    "150 DOWN",
+    "156 -",
+    "210 B",
+    "216 -",
+    "330 SHOT:select"
+   ],
+   "checks": [
+    {
+     "type": "no_log",
+     "what": "DRILL-10: nothing written to the game",
+     "match": "^write "
+    }
+   ],
+   "golden_mask": [
+    [
+     0,
+     1080,
+     1920,
+     2040
+    ]
+   ]
+  },
+  {
+   "id": "drill-widescreen",
+   "rules": [
+    "DRILL-2"
+   ],
+   "expect": "With Flycast's Widescreen the game's picture is smaller on the lower screen: the shaft above is as much smaller, its columns in line. (The game's own screen is left out of the comparison: the driller blinks on by the clock.)",
+   "state": "level-2-still",
+   "script": [
+    "120 SHOT:page"
+   ],
+   "checks": [
+    {
+     "type": "no_log",
+     "what": "DRILL-10: nothing written to the game",
+     "match": "^write "
+    }
+   ],
+   "settings": {
+    "dc_widescreen": 1
+   },
+   "golden_mask": [
+    [
+     0,
+     1080,
+     1920,
+     2040
+    ]
+   ],
+   "golden_frac": 0.01
+  },
+  {
+   "id": "drill-scanlines",
+   "rules": [
+    "DRILL-11"
+   ],
+   "expect": "Basic scanlines over the shaft as over the game's picture, a line a line of the console's. (The game's own screen is left out of the comparison: the driller blinks on by the clock.)",
+   "state": "level-2-still",
+   "script": [
+    "120 SHOT:page"
+   ],
+   "checks": [
+    {
+     "type": "no_log",
+     "what": "DRILL-10: nothing written to the game",
+     "match": "^write "
+    }
+   ],
+   "settings": {
+    "shader": "scanlines"
+   },
+   "golden_mask": [
+    [
+     0,
+     1080,
+     1920,
+     2040
+    ]
+   ],
+   "golden_frac": 0.01
+  },
+  {
+   "id": "drill-check-own",
+   "rules": [
+    "DRILL-1",
+    "DRILL-6",
+    "DRILL-11"
+   ],
+   "expect": "In eight places (three arcade levels with blocks falling, both arcade runs, time attack, survival) the part of the shaft in the game's picture, drawn as the second screen draws the rest, is the game's picture: all but the driller and what the game lays over it.",
+   "check": "drillown"
+  },
+  {
+   "id": "drill-check-step",
+   "rules": [
+    "DRILL-2"
+   ],
+   "expect": "Digging down in the app, straight on: on every frame the depth strip's lines on both screens are of one moment.",
+   "check": "drillstep"
+  },
+  {
+   "id": "drill-check-title",
+   "rules": [
+    "DRILL-8"
+   ],
+   "expect": "The title's backdrop, drawn as the second screen draws it, is the game's own title's, all but what stands on it.",
+   "check": "drilltitle"
+  },
+  {
+   "id": "drill-check-fade",
+   "rules": [
+    "DRILL-8"
+   ],
+   "expect": "From the menu into a run: the ring stays until the game's picture is black, and the shaft comes in from black with it, never before it.",
+   "check": "drillfade"
+  },
+  {
+   "id": "drill-soak",
+   "rules": [
+    "DRILL-10"
+   ],
+   "expect": "2500 ticks of seeded random taps, drags and pad presses in a run, under the sanitizers: no crash, no sanitizer report, nothing written to the game.",
+   "state": "level-2-falling",
+   "checks": [
+    {
+     "type": "no_log",
+     "what": "DRILL-10: nothing written to the game",
+     "match": "^write "
+    }
+   ],
+   "heavy": true,
+   "soak": {
+    "ticks": 2500,
+    "seed": 7
+   },
+   "timeout": 900
+  }
+ ]
+}

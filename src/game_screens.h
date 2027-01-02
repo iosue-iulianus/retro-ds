@@ -70,6 +70,7 @@ void draw_logo_over(int s, Uint8 alpha); /* the game's logo in its place and at 
 void game_cheats_apply(void); /* (pause_menu.c) the player's cheats and the module's own codes, given to the core again */
 void game_picture_whole(int s, SDL_Rect dst); /* (game.c) the game's picture at dst on screen s, drawn as it is on its own; larger than the screen for a part of it to fill it (the module's shows_picture says when) */
 void draw_vmu_at(int s, int x, int y, int k); /* (game_dc.c) the VMU's screen as the game last drew it, k pixels to each of its own; its bare glass until then */
+int dc_vmu_dot(int s, int w, int h);         /* (game_dc.c) VMU size's: how many pixels of screen s to each of its own, in w x h */
 SDL_Rect game_picture_rect(int s); /* (game.c) where the game's picture is on its screen s */
 void game_picture_lines(int s, SDL_FRect src, SDL_Rect dst); /* (game.c) a part of it, smoothed: src as if the picture had 480 lines, whatever it's drawn at */
 void game_picture_part(int s, SDL_Rect src, SDL_Rect dst); /* (game.c) a part of the game's picture (src, in its pixels) drawn at dst on screen s */

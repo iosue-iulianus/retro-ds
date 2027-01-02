@@ -5,14 +5,14 @@
 | Releases | Every Dreamcast game on a `.gdi` or `.chd` disc image; tested with Resident Evil Code: Veronica (USA, disc 1, `T1204N`), Sonic Adventure 2, Skies of Arcadia and NFL 2K1 (USA) |
 | Game code | The product number in the disc's IP.BIN (the first sector of its data track, from the `.gdi`'s track file or the `.chd`: `src/disc.c`), `-2` and on for a disc after the first |
 | Core | Flycast, at `scripts/build-cores.sh`'s pinned commit, with `scripts/cores/flycast-vmu.patch` (`retrods_vmu_screen`: the VMU's screen as the game writes it, read only) and `flycast-close.patch` (#209: it frees the memory it kept after a game closed). It draws with the graphics chip, in a context of its own (`src/emu_gl.c`) |
-| Module | `dcModule`, the row at the end of `src/game_dc.c`, in `src/modules.c`'s table: the Dreamcast's default, every Dreamcast game's (a game with a second screen of its own is a row beside it, inheriting the rest: ChuChu Rocket!, `chuchuModule`, [its page](chuchu-rocket.md)) |
+| Module | `dcModule`, the row at the end of `src/game_dc.c`, in `src/modules.c`'s table: the Dreamcast's default, every Dreamcast game's. A game with a second screen of its own is a row beside it, inheriting the rest: Resident Evil Code: Veronica (`recvModule`, [its page](code-veronica.md)), Mr. Driller (`drillModule`, [its page](mr-driller.md)) and ChuChu Rocket! (`chuchuModule`, [its page](chuchu-rocket.md)) |
 | Code | `src/game_dc.c` (the second screen), `src/discset.c` (games on more than one disc), `src/emu.c` and `src/emu_gl.c` (the core and its context), `src/ra_game.c` (its hash and memory for RetroAchievements) |
-| Tests | `scripts/check-games.sh dc` (`tests/regress/dc.json`, each case naming the rules it checks; the state in `test-data/dreamcast/`), among them a fresh boot |
+| Tests | `scripts/check-games.sh dc` (`tests/regress/dc.json`, each case naming the rules it checks; the states in `test-data/dreamcast/`: the VMU's cases are at Code: Veronica's title, where it has no page of its own), among them a fresh boot |
 | Status | Merged (#171), for RetroDS 2.1, not a beta (#265); not released yet |
 
 What RetroDS does with Dreamcast games. Each rule is a promise; change the rule here first, then the code, then the tests. Rule numbers are never reused. The owner's decisions behind them, dated, are in `docs/DECISIONS.md`, The Dreamcast (#171).
 
-Every Dreamcast game gets the same second screen: the console really had one, the VMU in the pad, 48 x 32 pixels where a game puts a health line, a play call or its logo. So it needs no mapping game by game. ChuChu Rocket!, USA, has its board there instead while one is in play, touched to play it ([its page](chuchu-rocket.md), #328).
+Every Dreamcast game gets the same second screen (but three, below): the console really had one, the VMU in the pad, 48 x 32 pixels where a game puts a health line, a play call or its logo. So it needs no mapping game by game. Resident Evil Code: Veronica, USA, has a page of its own while it's played, with its VMU on it (#305): there DC-2 and DC-3 are [that page's](code-veronica.md); before the game is played, and in every other game, they hold as written. Mr. Driller, USA, is on the lower screen during a run and has its shaft on the upper one (#318, [its page](mr-driller.md)). ChuChu Rocket!, USA, has its board there instead while one is in play, touched to play it ([its page](chuchu-rocket.md), #328).
 
 ## The games
 

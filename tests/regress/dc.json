@@ -102,8 +102,8 @@
     "DC-2",
     "DC-3"
    ],
-   "state": "code-veronica/cell-first-room",
-   "expect": "In the cell, the game's VMU shows Claire's heartbeat over FINE, whole, in the VMU's colours, at 1x (11 screen pixels to a VMU pixel), in the black pad's window with the long curve and the Start triangle under it.",
+   "state": "code-veronica/title",
+   "expect": "At the title of Resident Evil Code: Veronica (its own page is there only while it's played, docs/games/code-veronica.md), the VMU shows the game's logo, whole, in the VMU's colours, at 1x (11 screen pixels to a VMU pixel), in the black pad's window with the long curve and the Start triangle under it.",
    "script": [
     "30 SHOT:vmu"
    ],
@@ -124,7 +124,7 @@
     },
     {
      "type": "uniform",
-     "what": "the heartbeat and FINE in the VMU's dark ink",
+     "what": "the game's logo in the VMU's dark ink",
      "color": "#08104a",
      "frac": 0.1,
      "shot": "vmu",
@@ -157,11 +157,11 @@
    "rules": [
     "DC-3"
    ],
-   "state": "code-veronica/cell-first-room",
+   "state": "code-veronica/title",
    "settings": {
     "dc_controller": 0
    },
-   "expect": "Controller window off: the VMU's glass alone on black, the heartbeat as before.",
+   "expect": "Controller window off: the VMU's glass alone on black, the game's logo as before.",
    "script": [
     "30 SHOT:vmu"
    ],
@@ -182,7 +182,7 @@
     },
     {
      "type": "uniform",
-     "what": "the heartbeat still drawn",
+     "what": "the game's logo still drawn",
      "color": "#08104a",
      "frac": 0.05,
      "shot": "vmu",
@@ -201,11 +201,11 @@
    "rules": [
     "DC-1"
    ],
-   "state": "code-veronica/cell-first-room",
+   "state": "code-veronica/title",
    "settings": {
     "swap": 1
    },
-   "expect": "The bottom screen chosen for all games (as on the owner's Duo): a Dreamcast game still plays on the top screen, its VMU below. (The heartbeat's rows, over FINE, are left out of the comparison: the line moves, and a busy PC shows it a moment on.)",
+   "expect": "The bottom screen chosen for all games (as on the owner's Duo): a Dreamcast game still plays on the top screen, its VMU below.",
    "script": [
     "30 SHOT:x"
    ],
@@ -229,14 +229,6 @@
       620
      ]
     }
-   ],
-   "golden_mask": [
-    [
-     696,
-     1351,
-     1224,
-     1615
-    ]
    ]
   },
   {
@@ -244,7 +236,7 @@
    "rules": [
     "DC-1"
    ],
-   "state": "code-veronica/cell-first-room",
+   "state": "code-veronica/title",
    "settings": {
     "dc_game_screen": 1
    },
@@ -314,13 +306,15 @@
     "DC-7"
    ],
    "state": "code-veronica/cell-first-room",
-   "expect": "The pause menu's This game page: Flycast's options first (Picture resolution, Anisotropic filtering, Widescreen, Cable, Region), VMU size and Controller window; Right on Picture resolution makes it 960 x 720 for this game. The pause menu's clock (the time of day, bottom left) is left out of the picture comparison.",
+   "expect": "The pause menu's This game page: the game's own setting (Second screen backdrop, docs/games/code-veronica.md), then Flycast's options (Picture resolution, Anisotropic filtering, Widescreen, Cable, Region), VMU size and Controller window; Right on Picture resolution makes it 960 x 720 for this game. The pause menu's clock (the time of day, bottom left) is left out of the picture comparison.",
    "script": [
     "120 HOME",
     "+4 -",
     "+16 R",
     "+4 -",
     "+20 SHOT:this-game",
+    "+6 DOWN",
+    "+4 -",
     "+10 RIGHT",
     "+4 -",
     "+20 SHOT:changed"
@@ -610,7 +604,9 @@
     "+4 -",
     "+16 R",
     "+4 -",
-    "+30 RIGHT",
+    "+30 DOWN",
+    "+4 -",
+    "+6 RIGHT",
     "+4 -",
     "+20 B",
     "+4 -",
@@ -801,7 +797,7 @@
    "rules": [
     "DC-9"
    ],
-   "state": "code-veronica/cell-first-room",
+   "state": "code-veronica/title",
    "settings": {
     "run_ahead": 2
    },
@@ -824,12 +820,12 @@
     "DC-4"
    ],
    "heavy": true,
-   "state": "code-veronica/cell-first-room",
+   "state": "code-veronica/title",
    "soak": {
     "ticks": 2500,
     "seed": 11
    },
-   "expect": "2500 ticks of seeded random taps, swipes and pad presses in the cell: no crash, nothing written to the game.",
+   "expect": "2500 ticks of seeded random taps, swipes and pad presses from the title: no crash, nothing written to the game.",
    "checks": [
     {
      "type": "no_log",
@@ -963,12 +959,12 @@
    "form": "chd",
    "golden": [],
    "before": {
-    "state": "code-veronica/cell-first-room",
+    "state": "code-veronica/title",
     "script": [
      "60 SHOT:gdi"
     ]
    },
-   "expect": "#195: the game closed in the cell on its .gdi (its automatic state kept), then started from the .chd of the same disc in the same RetroDS folder: it picks up in the cell, the heartbeat over FINE on its VMU.",
+   "expect": "#195: the game closed at its title on its .gdi (its automatic state kept), then started from the .chd of the same disc in the same RetroDS folder: it picks up at the title, the game's logo on its VMU.",
    "script": [
     "60 SHOT:chd"
    ],
@@ -1004,7 +1000,7 @@
     },
     {
      "type": "uniform",
-     "what": "the heartbeat and FINE in the VMU's dark ink",
+     "what": "the game's logo in the VMU's dark ink",
      "color": "#08104a",
      "frac": 0.1,
      "shot": "chd",

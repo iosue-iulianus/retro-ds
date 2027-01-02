@@ -50,6 +50,7 @@ typedef struct GameModule {
 	bool noticesOnGame;    /* RetroAchievements' notices on the game's screen (FF6-6) */
 	bool fitsScreen;       /* drawn to fit: Second screen scale doesn't apply */
 	const char* screenKey; /* the setting that says which screen has the game (NULL: "swap") */
+	const char* gapKey;    /* its own Gap between screens (NULL: every game's, "screen_gap_mm") */
 	const char* const* settings; /* its rows on This game, NULL-ended */
 	bool settingsOwn;      /* ... always saved for this game, whatever the menu's scope (SMW-20, YI-9) */
 	const LogoSteps* logo; /* its title screen, for the logo (logo.c) */
@@ -125,6 +126,6 @@ const GameModule* module_for_path(const char* path, const char* code);
 void module_session(GameModule* out, const GameModule* m, bool ownHooks);
 
 /* The rows (each in its game's file; the two plain defaults in modules.c) */
-extern const GameModule smModule, alttpModule, sotnModule, smwModule, dkcModule, dkc2Module, dkc3Module, mmxModule, yiModule, ff6Module, chuchuModule, dcModule;
+extern const GameModule smModule, alttpModule, sotnModule, smwModule, dkcModule, dkc2Module, dkc3Module, mmxModule, yiModule, ff6Module, recvModule, drillModule, chuchuModule, dcModule;
 
 #endif

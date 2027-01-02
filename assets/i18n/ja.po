@@ -4069,3 +4069,15 @@ msgstr "VMU Pro に書き込みました: カード 1 枚。"
 
 msgid "Your Dreamcast games' VMU cards on this device and on an 8BitMods VMU Pro, side by side: copy saves between them, sync each game's card, and put a backup back."
 msgstr "Dreamcast のゲームの VMU カードを、この端末と 8BitMods の VMU Pro で左右に並べて表示します: セーブをコピーし、ゲームごとのカードを同期し、バックアップを復元できます。"
+
+#: src/config.c
+msgid "Behind the map, the items and the VMU: black, or the grid of the game's own map."
+msgstr "マップ、アイテム、VMUの背景：黒、またはゲームのマップの方眼。"
+
+#: src/config.c
+msgid "Map grid"
+msgstr "マップの方眼"
+
+#: src/game_recv.c
+msgid "The map of where you've been, the weapon in hand with its ammo, your items and the VMU, on one page. Tap a weapon to take it in hand, drag an item onto another to combine them, or onto the VMU to use it. The game does it itself, and is paused meanwhile."
+msgstr "行ったことのある場所のマップ、手にしている武器と弾数、アイテム、VMUを1ページに表示します。武器をタップすると装備し、アイテムを別のアイテムに重ねると組み合わせ、VMUに重ねると使います。操作はゲーム自身が行い、その間ゲームは一時停止します。"

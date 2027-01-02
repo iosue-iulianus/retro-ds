@@ -31,9 +31,12 @@ GAMES = {
     "ff6": ("Final Fantasy VI", ["Final Fantasy III (USA).sfc", "Final Fantasy III (USA) (Rev 1).sfc"], "final-fantasy-vi", "final-fantasy-vi.md", "FF6", "snes", "--ff6"),
     "sotn": ("Symphony of the Night", ["Castlevania - Symphony of the Night (USA)/*.cue", "Castlevania - Symphony of the Night (USA).cue"],
              "symphony-of-the-night", "symphony-of-the-night.md", "SOTN", "psx", "--sotn"),
+    "cv": ("Resident Evil Code: Veronica", ["dreamcast gdi/Resident Evil - Code Veronica*/Resident Evil - Code Veronica*Disc 1*.gdi"],
+           "dreamcast/code-veronica", "code-veronica.md", "CV", "dreamcast", "--cv"),
+    "drill": ("Mr. Driller", ["dreamcast gdi/Mr Driller*/Mr Driller*.gdi"], "dreamcast/mr-driller", "mr-driller.md", "DRILL", "dreamcast", "--drill"),
     "ccr": ("ChuChu Rocket!", ["dreamcast gdi/ChuChu Rocket!*/ChuChu Rocket!*.gdi"],
             "dreamcast/chuchu-rocket", "chuchu-rocket.md", "CCR", "dreamcast", "--ccr"),
-    # (every other Dreamcast game has the same second screen, its VMU: Code: Veronica is the one tested)
+    # (every other Dreamcast game has the same second screen, its VMU: Code: Veronica is the one tested, before it's played)
     "dc": ("Dreamcast", ["dreamcast gdi/Resident Evil - Code Veronica*/Resident Evil - Code Veronica*Disc 1*.gdi"],
            "dreamcast", "dreamcast.md", "DC", "dreamcast", "--dc"),
 }
@@ -57,7 +60,11 @@ def sanitizer_env():
         lsan += ":suppressions=" + LSAN_SUPPRESSIONS
     # (RETRODS_ASAN_OPTIONS: more for one run, e.g. fast_unwind_on_malloc=0
     # for a leak's whole stack; RETRODS_LSAN_ALL=1: every leak, none suppressed)
-    asan = "detect_leaks=1:external_symbolizer_path=/usr/bin/addr2line"
+    # (redzone=256: GCC 11's leak check takes a thread's variables that start 16
+    # bytes into a page for an old glibc's, reads its own header as an address
+    # and dies, "Tracer caught signal 11", a run in three on an idle PC (dc-soak,
+    # Dec 31, 2026). With blocks this far apart none starts there.)
+    asan = "detect_leaks=1:redzone=256:external_symbolizer_path=/usr/bin/addr2line"
     env = {"LSAN_OPTIONS": lsan, "UBSAN_OPTIONS": "print_stacktrace=1"}
     keep = os.path.join(REPO, "build", "host", "lsan-keep.so")
     if os.path.exists(keep):

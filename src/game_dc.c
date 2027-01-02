@@ -111,6 +111,8 @@ static void vmu_pixels(int s, const uint8_t* lcd, int x0, int y0, int k, bool li
 		}
 	}
 }
+int dc_vmu_dot(int s, int w, int h) { return vmu_pixel(s, w, h, cfg->dcVmuSize); }
+
 void draw_vmu_at(int s, int x, int y, int k) {
 	uint64_t writes = 0;
 	const uint8_t* lcd = emu_vmu_screen(&emu, &writes);

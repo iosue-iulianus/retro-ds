@@ -1,0 +1,38 @@
+# title: Resident Evil Code: Veronica (USA)
+
+# Both discs start the same program, byte for byte. The names come from
+# structures at fixed places, which three pointers in the program hold
+# (8C1411F4, 8C1411F8, 8C1411FC): the same three on disc 2, where Chris's
+# items, his room and its bit on the map were seen at the addresses below.
+
+8C241880 4 health  160 is full; under 120 and under 60 are the two grades of CAUTION, under 30 DANGER
+    written from 160 to 80, 45 and 20 in the cell: the VMU goes from FINE to
+    CAUTION (twice, a lower line) and DANGER, the status screen the same;
+    40 written in another room: Caution there too
+8C215F60 1 character  0 Claire, 1 Chris; which of the item lists is shown
+    written 1 before a change of room: the status screen is Chris's, with his items
+8C215F61 1 stage  the first number of a room's file (R0_0010: 0)
+    followed through the game's own change of room into stages 0 to 5: the
+    map screen opens on that area each time (not written itself)
+8C215F62 1 room  the room in the stage (R0_0010: 1)
+    written 2 for 3: the map draws room 2 in red instead of room 3. Followed
+    through the game's own change of room into ten rooms
+8C21614C 4x16 claire_items  the first is the slot in hand, the second the lighter's, then the list; an item is its number << 16 and its count
+    00080001 is a knife. Four written (8 with 15, 0C with 42, 14 with 1, 5 with
+    3): Combat Knife, handgun bullets 42, a first aid spray, a handgun 3. Again
+    in another room (9 with 6, 14 with 2): Handgun 6, a spray. The first word
+    is the place in the list of what's in hand, counted from it (1 the lighter,
+    0 nothing): written 3 for 5, Equipment shows the knife, not the handgun.
+    Two shots take the handgun's count from 12 to 10
+8C21618C 4x16 chris_items  as Claire's, filled from the start of a new game
+    seen as they were with Chris chosen: knife, handgun 18, bullets 30, a spray
+8C21612C 4x8 map_flags  a bit a room visited and a floor reached, the highest first; the second word starts with stage 0's rooms
+    the map screen: a room's bit cleared, it isn't drawn, the one she's in
+    neither; the second word all set, the whole of the prison's first floor;
+    the first word's floors cleared, the arrow to the other floor goes. The
+    game sets a room's bit as it's entered
+8C241474 4x3 player_place  across, up and down the room, floating point
+    not written: the map's arrow, redrawn from it, stands where the game's does
+    in the prison, the palace, the residence and disc 2's first area
+8C241484 4 player_facing  a whole turn is 65536
+    not written: as player_place, the arrow points as the game's does

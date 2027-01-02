@@ -49,6 +49,9 @@ bool disc_dc_card(const char* discPath, char* out, size_t n);
  * case, no version), malloc'd (*n its size, up to 8 MB); NULL if it
  * isn't there or can't be read. */
 uint8_t* disc_read_file(const char* discPath, const char* path, size_t* n);
+/* A part of one, for a file too large to take whole (an archive of the
+ * game's): `want` bytes (up to 8 MB) from `from`. NULL if they aren't all there. */
+uint8_t* disc_read_part(const char* discPath, const char* path, uint32_t from, uint32_t want);
 
 /* The program the disc boots, as RetroAchievements finds it for its hash
  * (rcheevos' rc_hash_psx): SYSTEM.CNF's BOOT line, else PSX.EXE. Its path

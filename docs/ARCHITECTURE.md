@@ -172,6 +172,22 @@ Each game's rules, addresses and data formats are its page in
   one of the game's own health capsules, written into a free place among its
   items, so the game does the filling (MMX-13). The weaknesses found (MMX-14) are kept in RetroDS's
   states (`MMXW`).
+- **Resident Evil Code: Veronica** (Dreamcast, USA, both discs;
+  `src/recv.c`, `recv_page.c`, `game_recv.c`; `docs/games/code-veronica.md`).
+  A row beside the Dreamcast's (`dcModule`), which it takes everything else
+  from. One page while the game is played: the map, the weapon, the items and
+  the VMU, put together from the disc's own files and lists. Nothing is
+  written: a touch is played as the game's own buttons through its own item
+  screen, which stays out of sight behind the game's last picture (CV-7).
+- **Mr. Driller** (Dreamcast, USA; `src/drill.c`, `game_drill.c`;
+  `docs/games/mr-driller.md`). A row beside the Dreamcast's too. One
+  playfield over both screens: the rows of the shaft above the game's
+  picture, which the game keeps in its memory and never shows, drawn from the
+  disc's art as the game's own routines draw the rest, with the game on the
+  lower screen by its own Game screen setting. Its place and size come from
+  the game's picture, in millimeters; the memory drawn is that of two frames
+  ago, as the picture is. Outside a run the VMU is in the ring of the
+  title's own backdrop (`drill_title`). Nothing is written.
 - **ChuChu Rocket!** (Dreamcast, USA; `src/chuchu.c`, `game_chuchu.c`;
   `docs/games/chuchu-rocket.md`). The board in play is the game's own
   picture again, placed so the board alone fills the second screen
@@ -405,6 +421,13 @@ its RAM, its stick): they are about the core, not about a second screen.
 - `mmx.c` / `mmx.h`: Mega Man X's second screen from the ROM and the game's
   memory: its weapons screen's art unpacked, the page laid out, what a tap
   presses next; `game_mmx.c` shows it in a play session and makes the taps.
+- `recv.c` / `recv.h`: Code: Veronica's memory read, and a touch played as
+  buttons, each waiting for the game's own flags; `recv_page.c` /
+  `recv_page.h`: its page and map from the disc; `game_recv.c` shows them in
+  a play session and turns a finger into touches.
+- `drill.c` / `drill.h`: Mr. Driller's shaft: the game's memory read, the
+  disc's archive unpacked, and the game's picture drawn on past its upper
+  edge; `game_drill.c` puts it on the upper screen in line with the game's.
 - `chuchu.c` / `chuchu.h`: ChuChu Rocket!'s memory read, its cursor placed,
   where the board is in its picture; `chuchu_art.c` / `chuchu_art.h`: its
   pictures unpacked from the disc into one texture; `game_chuchu.c`: the two

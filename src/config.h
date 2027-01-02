@@ -163,6 +163,7 @@ typedef struct Config {
 	bool dkc3HideCounters; /* DKC3-8: and for Donkey Kong Country 3 */
 	/* Yoshi's Island's second screen (YI-9) */
 	char yiBackground[8]; /* chalk, black */
+	char recvBackdrop[8]; /* CV-12: black, grid */
 	bool ff6PartyList;    /* FF6-2: the party's list over the game screen's battle windows (off: the game screen is never covered) */
 	int dcAniso;          /* Flycast's anisotropic filtering: 0 (off), 2, 4, 8 or 16 */
 	bool dcVga;           /* the game is told a VGA box is plugged in (else a television) */
@@ -173,6 +174,9 @@ typedef struct Config {
 	int dcResolution;     /* a Dreamcast game's picture, drawn by Flycast at this many lines: 480 (the console's own), 720, 960, 1080 or 1440 */
 	bool yiCrying;        /* YI-18: Baby Mario's crying (off: the game's code skips it, as a Game Genie would) */
 	bool dcBottom;        /* a Dreamcast game on the bottom screen (its own setting: the top unless the player says, whatever the other games' is) */
+	bool drillShaft;      /* DRILL-9: Mr. Driller's shaft on the upper screen */
+	int drillGapMm;       /* DRILL-3: its own gap between the screens (mm); -1 the device's known one */
+	bool drillBottom;     /* DRILL-7: Mr. Driller on the bottom screen (its own setting: there unless the player says) */
 	bool yiBeeps;         /* YI-18: the countdown's beeps */
 	bool leftStickDpad;   /* the left stick also presses the D-pad in games (left_stick_dpad, issue #57) */
 	int turboRate;        /* Turbo A / Turbo B: presses a second, 10, 15 or 20 (turbo_rate, issue #55) */
