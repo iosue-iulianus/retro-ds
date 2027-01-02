@@ -12,11 +12,12 @@
 #   scripts/build-cores.sh android    all three for Android (arm64-v8a, with the NDK
 #                                     in ANDROID_NDK_HOME): ../cores/bsnes/android/libretro.so,
 #                                     ../cores/swanstation/android/libretro.so
-#   scripts/build-cores.sh watch      the mapping kit's bsnes (tools/ramkit.py,
-#                                     docs/MAPPING.md, #213): for this
-#                                     checkout's harness only, built whole in
-#                                     its build/watched/, never in ../cores,
-#                                     never for Android, never shipped
+#   scripts/build-cores.sh watch [CORE]   the mapping kit's core (tools/ramkit.py,
+#                                     docs/MAPPING.md, #213, #226): bsnes, or
+#                                     swanstation. For this checkout's harness
+#                                     only, built whole in its build/watched/,
+#                                     never in ../cores, never for Android,
+#                                     never shipped
 #   scripts/build-cores.sh link [DIR] builds nothing: links the host cores
 #                                     already built into DIR's build/host/
 #                                     (this checkout's by default), where a
@@ -54,7 +55,10 @@
 # retrods_watch, a function called for every instruction the processor runs
 # and every byte it or DMA reads and writes. It only looks: the same input
 # gives the same memory and pictures (`tools/ramkit.py watched` checks). A
-# build of its own, as a call on every byte would slow the game's.
+# build of its own, as a call on every byte would slow the game's. Its
+# SwanStation (scripts/cores/swanstation-watch.patch, #226) does the same for
+# what the processor and DMA read and write, with the core's interpreter in
+# place of its recompiler, whose code tells nothing.
 #
 # SwanStation (GPLv3, its sources GPLv2 or later) is built with CMake and
 # scripts/cores/swanstation-vram.patch: its libretro port exposes no video
@@ -154,19 +158,34 @@ if [ "${1:-}" = flycast ]; then
 fi
 if [ "${1:-}" = watch ]; then
 	# (its sources from ../cores when they're there, which only reads them)
-	W="$HERE/build/watched"
+	W="$HERE/build/watched" core=${2:-bsnes}
 	mkdir -p "$W" "$HERE/build/host"
-	if [ ! -d "$W/bsnes/.git" ]; then
-		from="$BSNES_URL"
-		[ ! -d "$CORES/bsnes/.git" ] || from="$CORES/bsnes"
-		git clone -q --no-hardlinks "$from" "$W/bsnes"
-	fi
-	git -C "$W/bsnes" checkout -q -f "$BSNES_REV"
-	for p in memory threads watch; do git -C "$W/bsnes" apply "$HERE/scripts/cores/bsnes-$p.patch"; done
-	find "$W/bsnes/bsnes" "$W/bsnes/libco" -name '*.o' -not -path '*/obj/*' -delete
-	make -C "$W/bsnes" -j"$JOBS" target=libretro binary=library > "$W/build.log" 2>&1 || { tail -40 "$W/build.log" >&2; exit 1; }
-	ln -sf ../watched/bsnes/bsnes_libretro.so "$HERE/build/host/bsnes-watch_libretro.so"
-	echo "bsnes, watched (the mapping kit's harness only): $W/bsnes/bsnes_libretro.so"
+	watched() { # url rev patch...: the core's sources, patched, in $W/$core
+		if [ ! -d "$W/$core/.git" ]; then
+			from="$1"
+			[ ! -d "$CORES/$core/.git" ] || from="$CORES/$core"
+			git clone -q --no-hardlinks "$from" "$W/$core"
+		fi
+		git -C "$W/$core" checkout -q -f "$2"
+		shift 2
+		for p in "$@"; do git -C "$W/$core" apply "$HERE/scripts/cores/$core-$p.patch"; done
+	}
+	failed() { tail -40 "$W/$core.log" >&2; exit 1; }
+	case $core in
+	bsnes)
+		watched "$BSNES_URL" "$BSNES_REV" memory threads watch
+		find "$W/bsnes/bsnes" "$W/bsnes/libco" -name '*.o' -not -path '*/obj/*' -delete
+		make -C "$W/bsnes" -j"$JOBS" target=libretro binary=library > "$W/$core.log" 2>&1 || failed
+		so=bsnes/bsnes_libretro.so ;;
+	swanstation)
+		watched "$SWANSTATION_URL" "$SWANSTATION_REV" vram states watch
+		{ cmake -S "$W/$core" -B "$W/$core/build-host" -DCMAKE_BUILD_TYPE=Release &&
+			cmake --build "$W/$core/build-host" --target swanstation_libretro -j"$JOBS"; } > "$W/$core.log" 2>&1 || failed
+		so=swanstation/build-host/swanstation_libretro.so ;;
+	*) echo "build-cores: watch bsnes or swanstation, not $core" >&2; exit 2 ;;
+	esac
+	ln -sf "../watched/$so" "$HERE/build/host/$core-watch_libretro.so"
+	echo "$core, watched (the mapping kit's harness only): $W/$so"
 	exit 0
 fi
 

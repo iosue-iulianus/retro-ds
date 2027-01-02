@@ -15,6 +15,9 @@
  *                          DMA are kept, once each with how often
  *   trace NAME             OUTDIR/NAME.trace: what's been kept so far
  *   trace off              no more is kept
+ *
+ * On a disc's console `watch` is tools/harness_watch_disc.c's (#226): the
+ * same question, asked of another core.
  */
 #include "harness.h"
 
@@ -249,7 +252,10 @@ static bool read_range(char* s, Range* r) {
 	return end != s && !*end && r->len;
 }
 
+extern const HarnessGame harnessWatchDisc;
+
 static int script(Emu* e, const char* rom, const HarnessLine* l) {
+	if (e->sys->id != SYS_SNES) return harnessWatchDisc.script(e, rom, l);
 	bool isWatch = !strcmp(l->cmd, "watch");
 	if (!isWatch && strcmp(l->cmd, "trace")) return HARNESS_NOT_MINE;
 	if (!setWatch && !begin(e)) return 1;
@@ -288,7 +294,12 @@ static int script(Emu* e, const char* rom, const HarnessLine* l) {
 	return 0;
 }
 
+static uint32_t before_frame(Emu* e, uint32_t keys) {
+	return harnessWatchDisc.keys(e, keys);
+}
+
 static void after_frame(Emu* e) {
+	harnessWatchDisc.frame(e);
 	if (e == &inst[0] && setWatch) ++now;
 }
 
@@ -302,7 +313,7 @@ static int closed(void) {
 		fclose(out);
 	}
 	free(uses), free(codes), free(codeAt), free(dmas);
-	return 0;
+	return harnessWatchDisc.closed();
 }
 
-const HarnessGame harnessWatch = { .script = script, .frame = after_frame, .loaded = after_load, .closed = closed };
+const HarnessGame harnessWatch = { .script = script, .keys = before_frame, .frame = after_frame, .loaded = after_load, .closed = closed };
