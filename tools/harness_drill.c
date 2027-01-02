@@ -64,7 +64,7 @@ static int script(Emu* e, const char* rom, const HarnessLine* l) {
 	} else if (!strcmp(l->s1, "title")) {
 		uint32_t *over = malloc((size_t) DRILL_W * h * 4), *balls = malloc((size_t) DRILL_BALL_W * DRILL_BALLS * DRILL_BALL_H * 4);
 		const double t = now_ms();
-		const bool ok = drill_title(art, DRILL_W, h, 1, 1, px, over, balls);
+		const bool ok = drill_title(art, DRILL_W, h, 1, 1, 1.25f, px, over, balls);
 		printf("drill: title %s, %.1f ms\n", ok ? "drawn" : "not drawn", now_ms() - t);
 		for (int i = 0; ok && i < DRILL_W * h; ++i) {
 			const uint32_t al = over[i] >> 24;

@@ -28,6 +28,7 @@ typedef struct {
 	int slide, shake, way;   /* the shaft's own slide; one more, and the whole way down, in pixels */
 	int opening;             /* where a level's picture starts */
 	uint32_t blink;          /* the game's frame counter */
+	int lit;                 /* how light its picture is, 0 black to 255: it comes in from black and goes out to it */
 	uint32_t behind, shade;  /* the level's list of what lies behind (0: nothing, survival is in space), and its color */
 	float height[DRILL_BEHIND];
 	uint8_t shaft[DRILL_ROWS][DRILL_COLS][DRILL_PLACE];
@@ -54,15 +55,16 @@ void drill_draw(DrillArt* a, const DrillState* st, int top, int h, bool frame, u
 /* The title's backdrop (DRILL-8), w x h, each of the game's 480 lines k pixels,
  * the title's middle in the middle and its pattern going on to the sides, in
  * layers: what's behind the balls; over them the waves and the ring, `ring`
- * times its size in the title (clear elsewhere); and the balls, a row of
+ * times its size in the title and `wide` times as wide as high (the title's:
+ * 1.25; on the disc it's a circle; clear elsewhere); and the balls, a row of
  * DRILL_BALLS, each DRILL_BALL_W x DRILL_BALL_H of the picture's pixels times
  * k, the last the one with a face. False: the disc doesn't have them. */
 #define DRILL_BALLS 7
 #define DRILL_BALL_W 100
 #define DRILL_BALL_H 80
-#define DRILL_RING_X 175     /* the ring's cream inside, half its width and height */
-#define DRILL_RING_Y 140
+#define DRILL_RING_WIDE 1.12f /* rounder than the title's: whole, with no logo over its top, that looks flatter than it does there */
+#define DRILL_RING_IN 140    /* the ring's cream inside, half its height in the title */
 #define DRILL_RING_OUT 170   /* ... and half the whole ring's height */
-bool drill_title(const DrillArt* a, int w, int h, float k, float ring, uint32_t* back, uint32_t* over, uint32_t* balls);
+bool drill_title(const DrillArt* a, int w, int h, float k, float ring, float wide, uint32_t* back, uint32_t* over, uint32_t* balls);
 
 #endif

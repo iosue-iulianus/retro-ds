@@ -30,7 +30,7 @@ What RetroDS does with this game. Each rule is a promise; change the rule here f
 
 **DRILL-7. The game is on the lower screen** from the start, for this game only: its Game screen is a setting of its own (`drill_game_screen`). On the upper screen, if the player puts it there, the lower one shows the VMU in its ring (DRILL-8): a shaft below would be the wrong way round.
 
-**DRILL-8. Outside a run** (the logos, the title, the menus, the records, the results) the second screen is the VMU in the ring of the game's own title: its orange and magenta waves and dotted purple out to the screen's edges, its colored balls drifting by behind, the driller's face and the logo left out. The VMU is at VMU size's (DC-2), and the ring grows with it as far as the screen's height lets it. Controller window off: the VMU alone, on black (DC-3). If the title's art can't be read, the controller's window as in every other game.
+**DRILL-8. Outside a run** (the logos, the title, the menus, the records, the results) the second screen is the VMU in the ring of the game's own title: its orange and magenta waves and dotted purple out to the screen's edges, its colored balls drifting by behind, the driller's face and the logo left out. The VMU is at VMU size's (DC-2), and the ring grows with it as far as the screen's height lets it. Controller window off: the VMU alone, on black (DC-3). The shaft is there only on the game's run screen (and its demo's), and comes in from black and goes out to it with the game's picture, never before it. If the title's art can't be read, the controller's window as in every other game.
 
 **DRILL-9. Shaft above** (`drill_shaft`, on This game, on until the player says) switches it off: the VMU in its ring then (DRILL-8), and a run as hard as the console's.
 
@@ -42,13 +42,14 @@ What RetroDS does with this game. Each rule is a promise; change the rule here f
 
 - **DRILL-1 (Philosophy 3):** the original never showed these rows, and seeing them makes the game a good deal easier: about 2.3 seconds of warning at level 1, not 0.7. The owner's yes, Dec 31, 2026: it's what Namco did on two screens. DRILL-9 takes it away.
 - **DRILL-5 (Philosophy 3):** the frame is drawn a second time, longer where the screen is taller. The strip keeps the color of its upper end.
-- **DRILL-8:** the title's backdrop is the game's, the VMU in its ring is ours (the title has the driller's face there). The balls sway as the title's do but not in step with them: they go by the frames since the game was started. The owner's pick, Jan 2, 2027.
+- **DRILL-8:** the ring is rounder than the title's (1.12 times as wide as high, there 1.25; on the disc it's a circle): whole, with no logo over its top, the title's own shape looked flatter than it does there (the owner, Jan 2, 2027). The title's backdrop is the game's, the VMU in its ring is ours (the title has the driller's face there). The balls sway as the title's do but not in step with them: they go by the frames since the game was started. The owner's pick, Jan 2, 2027.
 - **VMU size and Controller window** on This game (DC-2, DC-3) are for the VMU where there's no shaft: on the panel it's as large as the panel lets it be, about half the real one's size on the Duo.
 
 ## How it works
 
 - **The shaft in memory:** 32 rows of 16 places, 80 bytes each, behind a pointer that is checked before it's followed (the walls have to stand where they do). The player is always in row 20; the picture begins in row 14.
 - **The game's picture is two frames behind its memory,** or one, by how the game was started or a state loaded, and now and then a frame comes early or late: what's drawn is the remembered moment (none to three frames ago) whose blocks are where the picture has them (`drill_moment`).
+- **Whether a run is on** is the game's screen number (`8C098AD4`, 18 hex): its flag for the players in it (`8C19CBFC`) stays set after the demo and after a run left from its pause menu. How dark its picture is: the fade's kind and how far it is (`8C196510`).
 - **Which blocks are joined** the game works out for the rows in its picture alone. Here its own rule is applied to all of them (`joined`).
 - **Drawn as `8C021F20` and `8C026AC0` do:** the tables (the shapes' places in the art, the wobble, the landing, each level's colors, what lies behind it) are read from the program on the disc.
 - **The title's backdrop** is eleven of the archive's pictures (group 2, files 10 to 20), put together at the places the title has them and made once for a screen's size (`drill_title`). The waves repeat each 640 of its pixels without a seam, which fills a wider screen.

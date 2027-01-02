@@ -319,6 +319,71 @@
    ]
   },
   {
+   "id": "drill-demo-left",
+   "rules": [
+    "DRILL-8"
+   ],
+   "expect": "Start pressed in the game's own demo, then on the title: on the title and on Mode Select, the VMU in the title's ring above, no shaft (the demo's stayed up once).",
+   "state": "demo",
+   "script": [
+    "30 START",
+    "36 -",
+    "200 SHOT:title",
+    "210 START",
+    "216 -",
+    "330 SHOT:select"
+   ],
+   "checks": [
+    {
+     "type": "no_log",
+     "what": "DRILL-10: nothing written to the game",
+     "match": "^write "
+    }
+   ],
+   "golden_mask": [
+    [
+     0,
+     1080,
+     1920,
+     2040
+    ]
+   ]
+  },
+  {
+   "id": "drill-run-left",
+   "rules": [
+    "DRILL-8"
+   ],
+   "expect": "A run left from its pause menu (Exit): on Mode Select, the VMU in the title's ring above, no shaft.",
+   "state": "level-2-still",
+   "script": [
+    "30 START",
+    "36 -",
+    "90 DOWN",
+    "96 -",
+    "150 DOWN",
+    "156 -",
+    "210 B",
+    "216 -",
+    "330 SHOT:select"
+   ],
+   "checks": [
+    {
+     "type": "no_log",
+     "what": "DRILL-10: nothing written to the game",
+     "match": "^write "
+    }
+   ],
+   "golden_mask": [
+    [
+     0,
+     1080,
+     1920,
+     2040
+    ]
+   ]
+  },
+  {
    "id": "drill-widescreen",
    "rules": [
     "DRILL-2"
@@ -403,6 +468,14 @@
    ],
    "expect": "The title's backdrop, drawn as the second screen draws it, is the game's own title's, all but what stands on it.",
    "check": "drilltitle"
+  },
+  {
+   "id": "drill-check-fade",
+   "rules": [
+    "DRILL-8"
+   ],
+   "expect": "From the menu into a run: the ring stays until the game's picture is black, and the shaft comes in from black with it, never before it.",
+   "check": "drillfade"
   },
   {
    "id": "drill-soak",

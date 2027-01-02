@@ -10,13 +10,15 @@
 
 /* ---- the game's memory (tools/labels/T1402N.txt) */
 #define PLAYER 0x8C197008u
-#define IN_RUN 0x8C19CBFCu
+#define SCREEN 0x8C098AD4u   /* which of the game's screens: 0x18 a run, or the demo's; changed while it's black */
+#define IN_RUN 0x8C19CBFCu   /* (stays 1 after the demo, and a run left from its pause menu) */
 #define PLAYERS 0x8C19B368u
 #define FIRST 0x8C19B358u
 #define MODE 0x8C19B36Cu
 #define LENGTH 0x8C19CBC8u
 #define COURSE 0x8C19CC0Cu
 #define FRAMES 0x8C196420u
+#define FADE 0x8C196510u     /* 5 in from black, 6 out to it, 0 none; then how far, 0 to 1 */
 
 static uint32_t u32(const uint8_t* p) { return p[0] | (uint32_t) p[1] << 8 | (uint32_t) p[2] << 16 | (uint32_t) p[3] << 24; }
 static int u16(const uint8_t* p) { return p[0] | p[1] << 8; }
@@ -32,7 +34,7 @@ bool drill_read(Emu* e, DrillState* st) {
 	const uint8_t* ram = emu_memory(e, EMU_MEM_WRAM, &n);
 	if (!ram || n < 0x1000000) return false;
 #define AT(addr) (ram + ((addr) & 0xFFFFFFu))
-	if (u32(AT(IN_RUN)) != 1 || u32(AT(PLAYERS)) != 1 || u32(AT(FIRST)) != PLAYER) return false;
+	if (u32(AT(SCREEN)) != 0x18 || u32(AT(IN_RUN)) != 1 || u32(AT(PLAYERS)) != 1 || u32(AT(FIRST)) != PLAYER) return false;
 	const uint8_t* p = AT(PLAYER);
 	const uint32_t shaft = u32(p + 0x3C8);
 	if (shaft < 0x8C010000u || shaft & 3 || (shaft & 0xFFFFFFu) > 0x1000000u - sizeof st->shaft) return false;
@@ -51,6 +53,11 @@ bool drill_read(Emu* e, DrillState* st) {
 	st->opening = (int) u32(p + 0x4A0);
 	st->shade = u32(p + 0x7B8);
 	st->blink = u32(AT(FRAMES));
+	const uint32_t fade = u32(AT(FADE)), far = u32(AT(FADE + 4));
+	float part = 1;
+	memcpy(&part, &far, sizeof part);
+	if (!(part >= 0 && part <= 1)) part = 1;
+	st->lit = fade == 5 ? (int) (part * 255) : fade == 6 ? 255 - (int) (part * 255) : 255;
 	if (st->row < 0 || st->row > 100000 || st->look < 0 || st->look > 4 || abs(st->slide) > 400 || abs(st->shake) > 400) return false;
 	memcpy(st->height, p + 0x55C, sizeof st->height);
 	memcpy(st->shaft, s, sizeof st->shaft);
@@ -665,7 +672,7 @@ static bool title_sheet(const DrillArt* a, int file, int colors, int nth, Sheet*
 	return ok && s->px;
 }
 
-bool drill_title(const DrillArt* a, int w, int h, float k, float ring, uint32_t* back, uint32_t* over_, uint32_t* balls) {
+bool drill_title(const DrillArt* a, int w, int h, float k, float ring, float wide, uint32_t* back, uint32_t* over_, uint32_t* balls) {
 	Sheet top[2] = { { 0 } }, low = { 0 }, dots = { 0 }, s = { 0 }, ball = { 0 };
 	const int bw = (int) (DRILL_BALL_W * k) * DRILL_BALLS, bh = (int) (DRILL_BALL_H * k);
 	const Canvas b = { back, w, h, 0, w }, o = { over_, w, h, 0, w }, c = { balls, bw, bh, 0, bw };
@@ -704,7 +711,7 @@ bool drill_title(const DrillArt* a, int w, int h, float k, float ring, uint32_t*
 		/* (its inner edges once more past them, for the smoothing: no seam between two) */
 		for (int j = 0; ok && u && j < SIDE; ++j) s.px[j * SIDE + u] = s.px[j * SIDE + u - 1];
 		for (int j = 0; ok && v && j < SIDE; ++j) s.px[v * SIDE + j] = s.px[(v - 1) * SIDE + j];
-		const float rx = (float) r * 1.25f * ring * k, ry = (float) r * ring * k, my = (float) h / 2;
+		const float rx = (float) r * wide * ring * k, ry = (float) r * ring * k, my = (float) h / 2;
 		if (ok) part(&o, &s, (float) (u ? u - r : 0), (float) (v ? v - r : 0), (float) r, (float) r, u ? mid - rx : mid, v ? my - ry : my, rx, ry, 0xFFFFFFFFu, LAY);
 	}
 	/* the balls: one circle in six colors, and the one with a face */

@@ -130,7 +130,7 @@ static int title_ready(int s) {
 	int dot = dc_vmu_dot(s, r.w, r.h);
 	float ring;
 	for (;; --dot) {
-		const float x = (float) VMU_W / 2 * (float) dot / (DRILL_RING_X * k), y = (float) VMU_H / 2 * (float) dot / (DRILL_RING_Y * k);
+		const float x = (float) VMU_W / 2 * (float) dot / (DRILL_RING_IN * DRILL_RING_WIDE * k), y = (float) VMU_H / 2 * (float) dot / (DRILL_RING_IN * k);
 		ring = fmaxf(1, sqrtf(x * x + y * y) / 0.81f);
 		if (dot <= 1 || ring * DRILL_RING_OUT * k <= (float) r.h * 0.48f) break;
 	}
@@ -140,7 +140,7 @@ static int title_ready(int s) {
 	free(backPx), free(overPx), free(ballPx);
 	backPx = malloc((size_t) r.w * r.h * 4), overPx = malloc((size_t) r.w * r.h * 4), ballPx = malloc(ball * 4);
 	ui_free_image(backTex), ui_free_image(overTex), ui_free_image(ballTex);
-	titleNone = !backPx || !overPx || !ballPx || !drill_title(art, r.w, r.h, k, ring, backPx, overPx, ballPx);
+	titleNone = !backPx || !overPx || !ballPx || !drill_title(art, r.w, r.h, k, ring, DRILL_RING_WIDE, backPx, overPx, ballPx);
 	titleW = r.w, titleH = r.h, titleDot = dot;
 	SDL_Log("second screen: Mr. Driller's title round the VMU, %d x %d, %s in %.0f ms", r.w, r.h, titleNone ? "not made" : "made", (double) (SDL_GetPerformanceCounter() - t0) * 1000 / (double) SDL_GetPerformanceFrequency());
 	return titleNone ? 0 : dot;
@@ -215,6 +215,8 @@ static bool dr_draw(int s) {
 	const int vx = x + (int) lroundf(DRILL_PANEL_X * p.kx) + (w - VMU_W * k) / 2, vy = (r.h - VMU_H * k) / 2;
 	ui_fill(s, (SDL_Rect) { vx - b, vy - b, VMU_W * k + 2 * b, VMU_H * k + 2 * b }, (SDL_Color) { 20, 20, 24, 255 });
 	draw_vmu_at(s, vx, vy, k);
+	/* (it comes in from black and goes out to it with the game's picture) */
+	if (now->lit < 255) ui_fill(s, (SDL_Rect) { 0, 0, r.w, r.h }, (SDL_Color) { 0, 0, 0, (Uint8) (255 - now->lit) });
 	return true;
 }
 

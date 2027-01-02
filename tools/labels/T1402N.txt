@@ -5,6 +5,14 @@
 # there and then drawn again outside the game, the same pixels as the game's
 # own picture in levels 2 and 6 but for the driller and the counters.
 
+8C098AD4 4 screen  which of the game's screens: 18 a run or the demo, C the title,
+    8 Mode Select, 2 Please Select a Mode, 7 the results
+    not written: the same in twelve runs of every mode, never so in nine other
+    places; it changes while the picture is black
+8C196510 4 fade  5 in from black, 6 out to it, 0 none (read in 8C04FDB4, 8C04FF8C)
+8C196514 4 fade_part  a float, 0 to 1, how far it is
+    not written: the picture's light follows it, two frames later
+
 8C197330 4 depth_rows  how many rows down you are, 5 ft each
     written 370 more in level 2: the next level is 5
 8C19734C 4 shaft_slide  0 to -35, how far the shaft has slid up as you go down a row

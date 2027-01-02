@@ -13,6 +13,9 @@ Mr. Driller (docs/games/mr-driller.md; test-data/dreamcast/mr-driller):
   drilltitle  DRILL-8: the title's backdrop, as the second screen draws it
               round the VMU, is the game's own title wherever its logo, its
               ring and its lettering aren't over it
+  drillfade   DRILL-8: into a run from the menu: the ring until the game's
+              picture is black, and the shaft coming in from it as light as
+              the picture, frame for frame
 """
 import glob
 import os
@@ -97,8 +100,28 @@ def drill_step(rom, data, out):
     report("drillstep", seen > 100 and moved > 20 and ok, "%d frames, the shaft moving in %d: %s" % (seen, moved, "both screens in step in all" if not apart else "apart at " + ", ".join("%d by %.0f" % x for x in apart[:9])))
 
 
+def drill_fade(rom, data, out):
+    """DRILL-8"""
+    import look
+    look.run("drill", os.path.join(data, STATES, "mode-select.state"), "98 B; 104 -; 200 B; 206 -; " + "".join("%d SHOT:f%03d; " % (t, t) for t in range(206, 256)), out=out, raw=True)
+    up, low = [], []
+    for f in sorted(glob.glob(out + "/f*.bmp")):
+        a = np.asarray(Image.open(f).convert("RGB")).astype(float)
+        up.append(a[:1080, 600:1300].mean())
+        low.append(a[1080:2040, 500:1400].mean())
+        os.remove(f)
+    up, low = np.array(up) / up[-1], np.array(low) / low[-1]
+    first = int(np.argmax(up < 0.02))   # (the ring gone)
+    off = np.abs(up - low)[first:]
+    # (a frame that came early or late is a step of the fade off, 0.05, and never two in a row: the page's Known limits)
+    step = off > 0.03
+    ok = first > 0 and low[first] < 0.02 and low[0] > 0.1 and off.max() < 0.06 and not (step[1:] & step[:-1]).any()
+    report("drillfade", ok, "%d frames: black above from %d, when the game's is %.2f; then %.3f apart at most, a step in %d" % (len(up), first, low[first], off.max(), step.sum()))
+
+
 CHECKS = {
     "drillown": ("drill", drill_own),
     "drilltitle": ("drill", drill_title),
+    "drillfade": ("drill", drill_fade),
     "drillstep": ("drill", drill_step),
 }
