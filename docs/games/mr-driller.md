@@ -8,7 +8,7 @@
 | Code | `src/drill.c` (the game's memory read, its art from the disc, the shaft drawn), `src/game_drill.c` (a play session) |
 | Tests | `scripts/check-games.sh drill` (`tests/regress/drill.json`, each case naming the rules it checks; the states in `test-data/dreamcast/mr-driller/`); the harness's `drill` commands (`tools/harness_drill.c`) |
 | Addresses | `tools/labels/T1402N.txt` |
-| Status | Rules agreed with the owner Dec 31, 2026 (#318), after a trial (#236) |
+| Status | Played on the Duo by the owner and called done, Jan 2, 2027 (#318). Rules agreed Dec 31, 2026, after a trial (#236) |
 
 What RetroDS does with this game. Each rule is a promise; change the rule here first, then the code, then the tests. Rule numbers are never reused: a dropped rule stays, marked *retired*. A Dreamcast game's own rules (DC-1 to DC-21: discs, cards, states) hold here too, but for DC-1's screen, and DC-2 and DC-3 while the shaft is up.
 
