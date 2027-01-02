@@ -707,7 +707,7 @@
     "CCR-10"
    ],
    "state": "puzzle-13",
-   "expect": "Stage 13 of Normal, the top screen. start: the stage, Dream catch!, three arrows left (down, left, up), the VMU as the game draws it; the rockets Start Dash and Cancel, and Pause under the VMU; no board. failed, fixing: the last try in the VMU's place, its red circle at the top left hole, all through the next try; one arrow back in the panel once it's tapped away. off: solved, the VMU is back. solved: no buttons, they're on the bottom screen.",
+   "expect": "Stage 13 of Normal, the top screen. start: the stage, Dream catch!, three arrows left (down, left, up), the VMU as the game draws it; Cancel and Start Dash as white buttons, and Pause under the VMU; no board. failed, fixing: the last try in the VMU's place, its red circle at the top left hole, all through the next try; one arrow back in the panel once it's tapped away. off: solved, the VMU is back. solved: no buttons, they're on the bottom screen.",
    "script": [
     "60 SHOT:start",
     "70 SWIPE:bottom:0.7048,0.0661,0.7048,0.1971",
@@ -1426,10 +1426,10 @@
    "state": "puzzle-13",
    "expect": "Stage 13: a touch on Start Dash, on the top screen, and the mice run (running); one on Cancel, and they're back in their places, arrows to lay (back).",
    "script": [
-    "60 TAP:top:0.7502,0.6875",
+    "60 TAP:top:0.8613,0.7396",
     "75 PEEK:8C22D898,1",
     "76 SHOT:running",
-    "80 TAP:top:0.7502,0.8750",
+    "80 TAP:top:0.6199,0.7347",
     "110 PEEK:8C22D898,2",
     "111 SHOT:back"
    ],

@@ -339,8 +339,6 @@ static void pause_button(Shelf* s, const Bytes* from) {
 static void buttons(Shelf* s, const char* disc, int language) {
 	if (!language) return; /* (Japanese keeps the game's own) */
 	Bytes b = archive(disc, language, "PUZZLEMENU");
-	say(s, CA_SAY_DASH, &b, 127, 20, 2, (const Say[]) { { "pzleft01", 255, 34, 47, 64, 20, 0, 0 }, { "pzleft01", 255, 39, 83, 57, 18, 70, 2 } });
-	say(s, CA_SAY_STOP, &b, 78, 20, 1, (const Say[]) { { "pzleft02", 255, 28, 37, 78, 20, 0, 0 } });
 	pause_button(s, &b);
 	free(b.p);
 	b = archive(disc, language, "BATTLE");
@@ -444,8 +442,8 @@ ChuArt* chu_art_load(const char* disc, int language) {
 	b = archive(disc, language, "PUZZLEMENU");
 	piece(&s, CA_STAGE, &b, "stage", 0, 0, 126, 48);
 	joined(&s, CA_PANEL, &b, (Part) { "pzright", 0, 0, 256, 74 }, (Part) { "pzright", 0, 96, 208, 74 });
-	piece(&s, CA_DASH, &b, "pzleft01", 14, 6, 111, 106);
-	piece(&s, CA_CANCEL, &b, "pzleft02", 14, 0, 111, 64);
+	piece(&s, CA_DASH, &b, "pzleft01", 20, 41, 94, 66);
+	piece(&s, CA_CANCEL, &b, "pzleft02", 20, 33, 95, 28);
 	free(b.p);
 	b = archive(disc, language, "PUZZLECLEAR");
 	for (int i = 0; i < 10; ++i) snprintf(name, sizeof name, "new%d", i), piece(&s, CA_DIGIT + i, &b, name, 0, 0, 42, 46);

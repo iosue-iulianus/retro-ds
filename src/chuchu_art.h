@@ -11,7 +11,7 @@ typedef enum {
 	CA_SET = CA_DIGIT + 10,       /* Normal, Hard, Special, Mania, Original */
 	CA_PANEL = CA_SET + 5,        /* Available panels */
 	CA_ARROW,                     /* player 1's, by its way (CHU_DOWN ...) */
-	CA_DASH = CA_ARROW + 4, CA_CANCEL,
+	CA_DASH = CA_ARROW + 4, CA_CANCEL, /* without the triggers' names over them */
 	CA_NEXT,                      /* the buttons once a puzzle is solved */
 	CA_BOX,                       /* a player's score */
 	CA_TEAM = CA_BOX + 4,         /* a team's */
@@ -35,7 +35,7 @@ typedef enum {
 	CA_TAP_START,                 /* "TAP OR PRESS START BUTTON!" (CCR-18) */
 	CA_TAP_SET, CA_TAP_POINTS,    /* the hint under a list of stages, saying to tap; w 0: not in this language */
 	/* words in white, to lie on a rocket (CCR-19); w 0: not in this language */
-	CA_SAY_DASH, CA_SAY_STOP, CA_SAY_PREVIOUS, CA_SAY_ENTER, CA_SAY_START, CA_SAY_START_GAME, CA_SAY_CANCEL, CA_SAY_NEXT, CA_SAY_HELP,
+	CA_SAY_PREVIOUS, CA_SAY_ENTER, CA_SAY_START, CA_SAY_START_GAME, CA_SAY_CANCEL, CA_SAY_NEXT, CA_SAY_HELP,
 	CA_PAUSE,                     /* a button with "Pause" */
 	CA_COUNT
 } ChuPiece;

@@ -381,15 +381,23 @@ static ChuRect rocket_rect(const Rocket* o) {
 	return (ChuRect) { o->x - ROCKET_W * o->k / 2, o->y - ROCKET_H * o->k / 2, ROCKET_W * o->k, ROCKET_H * o->k };
 }
 
-/* CCR-14: the buttons on a puzzle's page. In Japanese the game's own two */
-#define PAUSE_K 1.62f
-static const ChuRect PAUSE = { 206 - 95 * PAUSE_K / 2, 394, 95 * PAUSE_K, 28 * PAUSE_K };
-static const Rocket GO = { CA_SAY_DASH, K_R, true, 640, 330, 1.95f }, STOP = { CA_SAY_STOP, K_L, false, 640, 420, 1.95f };
 static bool rockets(void) {
-	return art && art->at[CA_SAY_DASH].w;
+	return art && art->at[CA_SAY_NEXT].w;
 }
-#define TRIGGER_K 1.3f
-static const ChuRect DASH = { 660, 292, 111 * TRIGGER_K, 106 * TRIGGER_K }, CANCEL = { 462, 319, 111 * TRIGGER_K, 64 * TRIGGER_K };
+
+/* CCR-14: the white buttons on a puzzle's page */
+typedef struct { int id; uint32_t key; float x, y, k; } White;
+static const White WHITES[] = { { CA_DASH, K_R, 648, 294, 1.85f }, { CA_CANCEL, K_L, 452, 330, 1.62f }, { CA_PAUSE, K_START, 129, 394, 1.62f } };
+#define N_WHITES (sizeof WHITES / sizeof *WHITES)
+/* framed as the game has them; one pressed sits a little lower (Pause: w 0 in Japanese) */
+static void put_white(const Page* p, const White* b) {
+	static const struct { float more; SDL_Color c; } FRAME[] = { { 11, { 58, 8, 104, 255 } }, { 9.5f, { 132, 84, 190, 255 } }, { 7, { 255, 252, 244, 255 } } };
+	const float w = art->at[b->id].w * b->k, h = art->at[b->id].h * b->k, y = b->y + (button.key == b->key ? 3 : 0);
+	if (!w) return;
+	for (int i = 0; i < 3; ++i) ui_fill_round(p->s, on_page(p, b->x - FRAME[i].more, y - FRAME[i].more, w + 2 * FRAME[i].more, h + 2 * FRAME[i].more), FRAME[i].c, (int) lroundf((FRAME[i].more - 3) * p->k));
+	put(p, b->id, b->x, y, b->k);
+}
+
 /* CCR-10: a puzzle. What's touched is on the right, under the thumb, each
  * trigger on its own side */
 static void puzzle_page(const Page* p) {
@@ -415,19 +423,8 @@ static void puzzle_page(const Page* p) {
 		for (int i = 0; i < st.left[way] && i < 13; ++i, x += 34 * k) put(p, CA_ARROW + way, x, top + 31 * k, k * 33 / 64);
 	}
 	put_kept(p, &name, left + (NAME.x - 131) * k, top + (NAME.y - 371) * k, NAME.w * k, NAME.h * k);
-	/* (one pressed sits a little lower; solved, the second screen has the buttons: CCR-13) */
-	if (st.menu != CHU_SOLVED && rockets()) {
-		put_rocket(p, &GO, button.key == K_R ? 3 : 0);
-		put_rocket(p, &STOP, button.key == K_L ? 3 : 0);
-		/* (framed as the game has its white buttons) */
-		static const struct { float more; SDL_Color c; } FRAME[] = { { 11, { 58, 8, 104, 255 } }, { 9.5f, { 132, 84, 190, 255 } }, { 7, { 255, 252, 244, 255 } } };
-		const float y = PAUSE.y + (button.key == K_START ? 3 : 0);
-		for (int i = 0; i < 3; ++i) ui_fill_round(p->s, on_page(p, PAUSE.x - FRAME[i].more, y - FRAME[i].more, PAUSE.w + 2 * FRAME[i].more, PAUSE.h + 2 * FRAME[i].more), FRAME[i].c, (int) lroundf((FRAME[i].more - 3) * p->k));
-		put(p, CA_PAUSE, PAUSE.x, y, PAUSE_K);
-	} else if (st.menu != CHU_SOLVED) {
-		put(p, CA_DASH, DASH.x, DASH.y + (button.key == K_R ? 3 : 0), TRIGGER_K);
-		put(p, CA_CANCEL, CANCEL.x, CANCEL.y + (button.key == K_L ? 3 : 0), TRIGGER_K);
-	}
+	/* (solved, the second screen has the buttons: CCR-13) */
+	for (size_t i = 0; i < N_WHITES && st.menu != CHU_SOLVED; ++i) put_white(p, &WHITES[i]);
 	/* the last try, while there's one to learn from; else the VMU, in a frame as the game's */
 	if (lastTry.px && !over) {
 		put_kept(p, &lastTry, 18, 96, 373, 280);
@@ -897,10 +894,13 @@ static bool over_button(const Page* page, ChuRect b, const Pointer* p) {
 }
 static void button_touch(const Pointer* p) {
 	if (p->kind == 2) button.on = false;
-	if (p->kind != 1 || st.game != CHU_PUZZLE || st.menu || !st.play || !page_up()) return;
+	if (p->kind != 1 || st.game != CHU_PUZZLE || st.menu || !st.play || !page_up() || !art) return;
 	const Page page = page_place(p->screen, screens[p->screen].rect.w, screens[p->screen].rect.h);
-	const ChuRect go = rockets() ? rocket_rect(&GO) : DASH, stop = rockets() ? rocket_rect(&STOP) : CANCEL;
-	const uint32_t key = over_button(&page, go, p) ? K_R : over_button(&page, stop, p) ? K_L : rockets() && over_button(&page, PAUSE, p) ? K_START : 0;
+	uint32_t key = 0;
+	for (size_t i = 0; i < N_WHITES; ++i) {
+		const White* b = &WHITES[i];
+		if (art->at[b->id].w && over_button(&page, (ChuRect) { b->x, b->y, art->at[b->id].w * b->k, art->at[b->id].h * b->k }, p)) key = b->key;
+	}
 	if (key) button = (Button) { .key = key, .on = true };
 }
 
