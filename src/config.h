@@ -175,6 +175,7 @@ typedef struct Config {
 	bool yiCrying;        /* YI-18: Baby Mario's crying (off: the game's code skips it, as a Game Genie would) */
 	bool dcBottom;        /* a Dreamcast game on the bottom screen (its own setting: the top unless the player says, whatever the other games' is) */
 	bool drillShaft;      /* DRILL-9: Mr. Driller's shaft on the upper screen */
+	int drillGapMm;       /* DRILL-3: its own gap between the screens (mm); -1 the device's known one */
 	bool drillBottom;     /* DRILL-7: Mr. Driller on the bottom screen (its own setting: there unless the player says) */
 	bool yiBeeps;         /* YI-18: the countdown's beeps */
 	bool leftStickDpad;   /* the left stick also presses the D-pad in games (left_stick_dpad, issue #57) */

@@ -50,6 +50,7 @@ typedef struct GameModule {
 	bool noticesOnGame;    /* RetroAchievements' notices on the game's screen (FF6-6) */
 	bool fitsScreen;       /* drawn to fit: Second screen scale doesn't apply */
 	const char* screenKey; /* the setting that says which screen has the game (NULL: "swap") */
+	const char* gapKey;    /* its own Gap between screens (NULL: every game's, "screen_gap_mm") */
 	const char* const* settings; /* its rows on This game, NULL-ended */
 	bool settingsOwn;      /* ... always saved for this game, whatever the menu's scope (SMW-20, YI-9) */
 	const LogoSteps* logo; /* its title screen, for the logo (logo.c) */

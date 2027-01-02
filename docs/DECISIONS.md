@@ -428,7 +428,10 @@ are any.
   rows as fit, over six. **The shaft goes by Gap between screens,** behind
   the hinge on Automatic, though the DS game goes straight on: "Id rather go
   with the apps behavior for other apps...tie it to the screen gap. If
-  someone doesnt like it they can change it from automatic to no gap". The
+  someone doesnt like it they can change it from automatic to no gap". **Turned round
+  on Jan 2, 2027,** after playing it on the Duo: no gap is this game's
+  default, by a Gap between screens of its own; the other games' stays
+  Automatic. The
   game is on the lower screen for this game alone, by a Game screen setting
   of its own.
 

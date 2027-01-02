@@ -12,7 +12,7 @@
 
 What RetroDS does with this game. Each rule is a promise; change the rule here first, then the code, then the tests. Rule numbers are never reused: a dropped rule stays, marked *retired*. A Dreamcast game's own rules (DC-1 to DC-21: discs, cards, states) hold here too, but for DC-1's screen, and DC-2 and DC-3 while the shaft is up.
 
-*The owner's decisions, Dec 31, 2026: the shaft above you on the upper screen and the game below, as Namco's own Mr. Driller: Drill Spirits has it on the DS; from moving mockups (`ui-mockups/mr-driller-318/`, beside the repository), the game's own frame carried on, as many rows as fit, a switch that is on from the start; and the shaft behind the hinge by RetroDS's own Gap between screens (the DS game goes straight on: "Id rather go with the apps behavior for other apps...tie it to the screen gap. If someone doesnt like it they can change it from automatic to no gap").*
+*The owner's decisions, Dec 31, 2026: the shaft above you on the upper screen and the game below, as Namco's own Mr. Driller: Drill Spirits has it on the DS; from moving mockups (`ui-mockups/mr-driller-318/`, beside the repository), the game's own frame carried on, as many rows as fit, a switch that is on from the start; and the shaft behind the hinge by RetroDS's own Gap between screens (the DS game goes straight on: "Id rather go with the apps behavior for other apps...tie it to the screen gap. If someone doesnt like it they can change it from automatic to no gap"). Jan 2, 2027, after playing it on the Duo ("Plays great"): no gap is the default here, for this game alone.*
 
 ## Rules
 
@@ -20,7 +20,7 @@ What RetroDS does with this game. Each rule is a promise; change the rule here f
 
 **DRILL-2. One playfield over two screens.** A block is as large above as below, in millimeters, and the columns stand in line. The upper screen is in step with the game's picture: nothing jumps as it crosses from one to the other.
 
-**DRILL-3. The gap between the screens** is Gap between screens' (Settings > Dual Screens, and Screens on the pause menu), as for everything in RetroDS that passes from one screen to the other. Automatic: the shaft goes on behind the hinge, so what falls takes as long to come out below as it would in one tall picture (4.4 rows on the Duo; any black above the game's picture counts too). None: straight on, the picture's first line under the upper screen's last.
+**DRILL-3. Straight on between the screens.** The picture's first line is under the upper screen's last: what falls off the upper screen is on the lower one at once, as in the DS game. Gap between screens (Screens on the pause menu) is a setting of this game's own (`drill_gap_mm`), None until the player says: on Automatic, or at a width, the shaft goes on behind the hinge instead, and what falls takes as long to come out below as it would in one tall picture (4.4 rows at the Duo's 25 mm; any black above the game's picture counts too). Every other game's stays on Automatic.
 
 **DRILL-4. As many rows as fit.** The game keeps 14 and most of a fifteenth above its picture. Higher up there is only the open shaft.
 

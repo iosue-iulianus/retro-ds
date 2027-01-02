@@ -75,6 +75,7 @@ void config_defaults(Config* c) {
 	snprintf(c->yiBackground, sizeof c->yiBackground, "chalk"); /* (YI-9: the owner, Dec 6, 2026) */
 	snprintf(c->recvBackdrop, sizeof c->recvBackdrop, "black"); /* (CV-12: the owner, Dec 31, 2026) */
 	c->drillShaft = c->drillBottom = true; /* (DRILL-9, DRILL-7: the owner, Dec 31, 2026) */
+	c->drillGapMm = 0; /* (DRILL-3: straight on, the owner, Jan 2, 2027, after playing both) */
 	c->dcAniso = 4; /* (Flycast's own) */
 	c->dcVmuSize = 1; /* (the real VMU's size: the owner, Dec 19, 2026) */
 	c->dcPad = true;
@@ -270,9 +271,9 @@ static bool set_option(Config* c, const char* key, const char* val) {
 	INT("rewind_seconds", rewindSeconds)
 	INT("clip_seconds", clipSeconds)
 	INT("clip_fps", clipFps)
-	if (!strcmp(key, "screen_gap_mm")) {
+	if (!strcmp(key, "screen_gap_mm") || !strcmp(key, "drill_gap_mm")) {
 		/* (Automatic is saved as the word, as the menu's choice is named: read as a number it was 0, None, from the next start on) */
-		c->screenGapMm = !strcmp(val, "auto") ? -1 : atoi(val);
+		*(key[0] == 's' ? &c->screenGapMm : &c->drillGapMm) = !strcmp(val, "auto") ? -1 : atoi(val);
 		return true;
 	}
 	if (!strcmp(key, "ab_swap")) return true; /* (gone: the handheld sets its own layout) */
@@ -428,7 +429,7 @@ static const char* const perGameKeys[] = {
 	"fast_forward", "ff_speed", "show_fps", "audio_latency", "screen_gap_mm",
 	"save_on_quit", "auto_load", "left_stick_dpad", "turbo_rate", "button_right", "button_bottom", "button_top", "button_left",
 	"button_l", "button_r", "button_l2", "button_r2", "button_dpad_up", "button_dpad_down", "button_dpad_left", "button_dpad_right",
-	"smw_backdrop", "smw_panels", "smw_run_meter", "smw_hide_status", "dkc_hide_counters", "dkc2_hide_counters", "dkc3_backdrop", "dkc3_hide_counters", "yi_background", "yi_crying", "yi_beeps", "recv_backdrop", "dc_resolution", "dc_anisotropic", "dc_vga", "dc_region", "dc_widescreen", "dc_vmu_size", "dc_controller", "dc_game_screen", "drill_shaft", "drill_game_screen",
+	"smw_backdrop", "smw_panels", "smw_run_meter", "smw_hide_status", "dkc_hide_counters", "dkc2_hide_counters", "dkc3_backdrop", "dkc3_hide_counters", "yi_background", "yi_crying", "yi_beeps", "recv_backdrop", "dc_resolution", "dc_anisotropic", "dc_vga", "dc_region", "dc_widescreen", "dc_vmu_size", "dc_controller", "dc_game_screen", "drill_shaft", "drill_game_screen", "drill_gap_mm",
 	"ff6_party_list",
 	"clip_seconds", "clip_fps", /* (#66: the owner, Dec 10, 2026: each game its own) */
 };
@@ -711,6 +712,7 @@ static const Setting settingsTable[] = {
 	{ "dc_vmu_size", "VMU size", SF_INT, OFFB(dcVmuSize), ARR(chDcVmu), 0, 0, 0, NULL, "How large the VMU's screen is on the second screen." },
 	{ "dc_game_screen", "Game screen", SF_BOOL, OFFB(dcBottom), ARR(chSwap), 0, 0, 0, NULL, "Which screen the game is on. Dreamcast games have their own choice: the top screen until you change it." },
 	{ "drill_shaft", "Shaft above", SF_BOOL, OFFB(drillShaft), ARR(chOnOff), 0, 0, 0, NULL, "The shaft above you on the upper screen, with the game below. Off: the VMU, and as hard as on the console." },
+	{ "drill_gap_mm", "Gap between screens", SF_INT, OFFB(drillGapMm), ARR(chGap), 0, 0, 0, NULL, "None: the shaft goes straight on from one screen to the other. Automatic: it goes on behind the hinge, as wide as the device's." },
 	{ "drill_game_screen", "Game screen", SF_BOOL, OFFB(drillBottom), ARR(chSwap), 0, 0, 0, NULL, "Which screen this game is on. The shaft above you needs it on the bottom one." },
 	{ "dc_controller", "Controller window", SF_BOOL, OFFB(dcPad), ARR(chOnOff), 0, 0, 0, NULL, "The VMU in its window in the controller. Off: the VMU's screen alone, on black." },
 	{ "yi_crying", "Baby Mario's crying", SF_BOOL, OFFB(yiCrying), ARR(chOnOff), 0, 0, 0, NULL, "Off: Baby Mario doesn't cry in his bubble. The countdown still beeps." },
@@ -810,7 +812,7 @@ void config_setting_text(const Config* c, const Setting* s, char* out, size_t n)
 		snprintf(out, n, "%s", !d[0] ? tr("Not chosen") : t && t[1] ? t + 1 : d);
 		return;
 	}
-	if (i >= 0 && !strcmp(s->key, "screen_gap_mm") && s->choices[i].ival == -1 && ui_known_gap(&device, &mm)) {
+	if (i >= 0 && s->choices == chGap && s->choices[i].ival == -1 && ui_known_gap(&device, &mm)) {
 		snprintf(out, n, "%s (%s: %d mm)", tr(s->choices[i].label), device, mm);
 		return;
 	}

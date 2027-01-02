@@ -101,7 +101,10 @@ static bool place(int s, Place* p) {
 	/* (with Widescreen the picture is wider: the game's own in its middle) */
 	p->kx = (float) img.w * ratio / (float) (picW * 2), p->ky = (float) img.h * ratio / DRILL_H;
 	p->x = (float) r.w / 2 + ((float) img.x + (float) img.w / 2 - (float) screens[g].rect.w / 2) * ratio - DRILL_W / 2.0f * p->kx;
-	const float gap = here > 0 ? ui_screen_gap_mm() / 25.4f * here : 0;
+	const char* device;
+	int mm = cfg->drillGapMm;
+	if (mm < 0 && !ui_known_gap(&device, &mm)) mm = 0;
+	const float gap = here > 0 ? (float) mm / 25.4f * here : 0;
 	/* (the black above the game's picture is part of the way, but with no gap: straight on) */
 	p->bottom = gap > 0 ? -(gap + (float) img.y * ratio) / p->ky : 0;
 	return p->kx > 0 && p->ky > 0;
@@ -156,10 +159,11 @@ const GameModule drillModule = {
 	.name = "Mr. Driller",
 	.title = "Mr. Driller",
 	.helpTitle = "Mr. Driller",
-	.help = N_("The game is on the lower screen, and the upper one shows the shaft above you: what is about to fall, long before the game shows it. It goes on behind the gap between the screens; set Gap between screens to None to have it straight on. Shaft above, in this game's settings, turns it off for a run like the console's."),
+	.help = N_("The game is on the lower screen, and the upper one shows the shaft above you: what is about to fall, long before the game shows it. It goes straight on from one screen to the other; Gap between screens, in the pause menu, can have it go on behind the hinge. Shaft above, in this game's settings, turns it off for a run like the console's."),
 	.secondScreen = true,
 	.logoScreen = true,
 	.screenKey = "drill_game_screen", /* DRILL-7 */
+	.gapKey = "drill_gap_mm", /* DRILL-3 */
 	.settings = drillSettings,
 	.open = dr_open,
 	.close = dr_close,

@@ -3688,7 +3688,7 @@ void game_setting_rows(const GameModule* m, bool twoScreens, const char* keys[N_
 	if (twoScreens) ROW(PG_SCREENS, screenKey);
 	ROW(PG_SCREENS, "scale");
 	ROW(PG_SCREENS, "map_scale");
-	if (twoScreens) ROW(PG_SCREENS, "screen_gap_mm");
+	if (twoScreens) ROW(PG_SCREENS, m && m->gapKey ? m->gapKey : "screen_gap_mm");
 	ROW(PG_SCREENS, "match_display");
 	ROW(PG_SCREENS, "pause_menu"); /* (the owner, Dec 7, 2026: here too, to try both with the menu open) */
 	ROW(PG_LOOK, "shader");

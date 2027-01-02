@@ -51,7 +51,7 @@
     "DRILL-5",
     "DRILL-6"
    ],
-   "expect": "Level 2 with the Duo's gap: above, the shaft goes on, its columns in line with the game's and its blocks as large; what is just above the picture is behind the hinge, and at the top there's only the open shaft. The strip of the depth goes on at its right, its numbers going down to those beside the game's, then the panel with its red waves and the VMU on it. Blocks of one color that touch are joined. (The game's own screen is left out of the comparison: the driller blinks on by the clock.)",
+   "expect": "Level 2 with Gap between screens on Automatic, the Duo's 25 mm: above, the shaft goes on, its columns in line with the game's and its blocks as large; what is just above the picture is behind the hinge, and at the top there's only the open shaft. The strip of the depth goes on at its right, its numbers going down to those beside the game's, then the panel with its red waves and the VMU on it. Blocks of one color that touch are joined. (The game's own screen is left out of the comparison: the driller blinks on by the clock.)",
    "state": "level-2-still",
    "script": [
     "120 SHOT:page"
@@ -71,7 +71,10 @@
      2040
     ]
    ],
-   "golden_frac": 0.01
+   "golden_frac": 0.01,
+   "settings": {
+    "drill_gap_mm": "auto"
+   }
   },
   {
    "id": "drill-shaft-thor",
@@ -98,7 +101,7 @@
     "RETRODS_WINDOW": "1920x2160"
    },
    "settings": {
-    "screen_gap_mm": 20
+    "drill_gap_mm": "auto"
    },
    "golden_mask": [
     [
@@ -116,7 +119,7 @@
     "DRILL-3",
     "DRILL-4"
    ],
-   "expect": "Gap between screens at None: straight on, the row cut by the upper screen's lower edge is the one at the top of the game's picture; 12 rows. (The game's own screen is left out of the comparison: the driller blinks on by the clock.)",
+   "expect": "As the game starts out, with no gap: straight on, the row cut by the upper screen's lower edge is the one at the top of the game's picture; 12 rows. (The game's own screen is left out of the comparison: the driller blinks on by the clock.)",
    "state": "level-2-still",
    "script": [
     "120 SHOT:page"
@@ -128,9 +131,6 @@
      "match": "^write "
     }
    ],
-   "settings": {
-    "screen_gap_mm": 0
-   },
    "golden_mask": [
     [
      0,
@@ -146,7 +146,7 @@
    "rules": [
     "DRILL-6"
    ],
-   "expect": "Straight on at a run's start: over the wrecked street the rest of the town, WONDER HOTEL and the rainbow, and its sky above. (The game's own screen is left out of the comparison: the driller blinks on by the clock.)",
+   "expect": "A run's start: over the wrecked street the rest of the town, WONDER HOTEL and the rainbow, and its sky above. (The game's own screen is left out of the comparison: the driller blinks on by the clock.)",
    "state": "run-begun",
    "script": [
     "30 SHOT:page"
@@ -158,9 +158,6 @@
      "match": "^write "
     }
    ],
-   "settings": {
-    "screen_gap_mm": 0
-   },
    "golden_mask": [
     [
      0,

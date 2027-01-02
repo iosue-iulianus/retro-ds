@@ -6,7 +6,7 @@ Mr. Driller (docs/games/mr-driller.md; test-data/dreamcast/mr-driller):
               picture, drawn as the second screen draws the rows above it, is
               the game's own picture: in each mode, five levels, blocks
               falling, joining and popping
-  drillstep   DRILL-2: digging down in the app with the gap at None: on every
+  drillstep   DRILL-2: digging down in the app, straight on: on every
               frame the depth strip's lines stand in one row over both screens
               (but a step apart for a single frame now and then: the page's
               Known limits)
@@ -57,7 +57,7 @@ def drill_step(rom, data, out):
     """DRILL-2"""
     import look
     dig = "".join("%d DOWN+B; %d DOWN; " % (t, t + 4) for t in range(20, 180, 8))
-    look.run("drill", os.path.join(data, STATES, "level-2-falling.state"), dig + "".join("%d SHOT:f%03d; " % (t, t) for t in range(30, 180)), out=out, settings={"screen_gap_mm": "0"}, raw=True)
+    look.run("drill", os.path.join(data, STATES, "level-2-falling.state"), dig + "".join("%d SHOT:f%03d; " % (t, t) for t in range(30, 180)), out=out, raw=True)
     pictures = sorted(glob.glob(out + "/f*.bmp"))
     ratio = look.ppi(look.TOP) / look.ppi(look.BOTTOM) * 2   # (the upper screen's pixels to one of the game's picture)
     seen = moved = 0
