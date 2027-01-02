@@ -1021,7 +1021,7 @@ def self_test():
         (["src/smmap.c"], ["sm"], ""), (["tools/checks_ff6.py", "tools/harness_yi.c"], ["ff6", "yi"], ""), (["tests/golden/sm.json"], ["sm"], ""),
         (["src/game_yi.c"], ["yi", "app-hints-follow-settings"], ""),
         # one a second game uses: both
-        (["src/disc.c"], ["sotn", "drill", "cv", "dc", "ra"], ""), (["src/game_sm.c"], ["sm", "alttp", "app-hints-follow-settings"], ""),
+        (["src/disc.c"], ["sotn", "drill", "cv", "ccr", "dc", "ra"], ""), (["src/game_sm.c"], ["sm", "alttp", "app-hints-follow-settings"], ""),
         # shared code: the short set (#215), with a game's own file that game too; a new source is compiled in
         (["src/game.c"], [], "short"), (["src/library.c", "src/modules.c", "Makefile"], [], "short"), (["src/ff6.c", "src/game.c"], ["ff6"], "short"),
         (["src/ra.c"], [], "short"), (["src/new_file.c"], [], "short"), (["src/i18n_data.c", "assets/i18n/retrods.pot", "assets/i18n/fr.po"], [], "short"),

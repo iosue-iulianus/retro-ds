@@ -44,9 +44,9 @@ static int script(Emu* e, const char* rom, const HarnessLine* l) {
 	uint32_t* px = malloc((size_t) DRILL_W * h * 4);
 	if (!strcmp(l->s1, "own") || !strcmp(l->s1, "above")) {
 		for (int i = 0; i < KEPT; ++i) step(e);
-		const DrillState* kept[] = { &ring[KEPT - 2], &ring[KEPT - 3], &ring[KEPT - 4] };
-		const int other = drill_moment(art, kept, 3, DRILL_LAG - 1, e->fb, e->w, e->h);
-		const int lag = *l->s1 == 'o' && *l->s3 ? atoi(l->s3) : other >= 0 ? other + 1 : DRILL_LAG;
+		const DrillState* kept[] = { &ring[KEPT - 1], &ring[KEPT - 2], &ring[KEPT - 3], &ring[KEPT - 4] };
+		const int other = drill_moment(art, kept, 4, DRILL_LAG, e->fb, e->w, e->h);
+		const int lag = *l->s1 == 'o' && *l->s3 ? atoi(l->s3) : other >= 0 ? other : DRILL_LAG;
 		printf("drill: %d frames ago%s\n", lag, other >= 0 ? " by the picture" : "");
 		const DrillState* st = &ring[KEPT - 1 - (lag < 0 || lag >= KEPT ? DRILL_LAG : lag)];
 		if (!st->on) {
@@ -63,8 +63,8 @@ static int script(Emu* e, const char* rom, const HarnessLine* l) {
 		for (int i = 0; i < n; ++i) {
 			step(e);
 			const double t = now_ms();
-			const DrillState* kept[] = { &ring[KEPT - 2], &ring[KEPT - 3], &ring[KEPT - 4] };
-			drill_moment(art, kept, 3, DRILL_LAG - 1, e->fb, e->w, e->h);
+			const DrillState* kept[] = { &ring[KEPT - 1], &ring[KEPT - 2], &ring[KEPT - 3], &ring[KEPT - 4] };
+			drill_moment(art, kept, 4, DRILL_LAG, e->fb, e->w, e->h);
 			if (ring[KEPT - 1].on) drill_draw(art, &ring[KEPT - 1], -h, h, true, px);
 			const double d = now_ms() - t;
 			all += d, most = d > most ? d : most;

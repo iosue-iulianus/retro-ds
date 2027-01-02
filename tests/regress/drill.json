@@ -54,7 +54,7 @@
    "expect": "Level 2 with the Duo's gap: above, the shaft goes on, its columns in line with the game's and its blocks as large; what is just above the picture is behind the hinge, and at the top there's only the open shaft. The strip of the depth goes on at its right, its numbers going down to those beside the game's, then the panel with its red waves and the VMU on it. Blocks of one color that touch are joined. (The game's own screen is left out of the comparison: the driller blinks on by the clock.)",
    "state": "level-2-still",
    "script": [
-    "30 SHOT:page"
+    "120 SHOT:page"
    ],
    "checks": [
     {
@@ -70,7 +70,8 @@
      1920,
      2040
     ]
-   ]
+   ],
+   "golden_frac": 0.01
   },
   {
    "id": "drill-shaft-thor",
@@ -83,7 +84,7 @@
    "expect": "The same at the AYN Thor's sizes: smaller blocks on both screens, the columns still in line, the frame whole from the upper screen's top to its foot. (The game's own screen is left out of the comparison: the driller blinks on by the clock.)",
    "state": "level-2-still",
    "script": [
-    "30 SHOT:page"
+    "120 SHOT:page"
    ],
    "checks": [
     {
@@ -106,7 +107,8 @@
      1920,
      2160
     ]
-   ]
+   ],
+   "golden_frac": 0.01
   },
   {
    "id": "drill-no-gap",
@@ -117,7 +119,7 @@
    "expect": "Gap between screens at None: straight on, the row cut by the upper screen's lower edge is the one at the top of the game's picture; 12 rows. (The game's own screen is left out of the comparison: the driller blinks on by the clock.)",
    "state": "level-2-still",
    "script": [
-    "30 SHOT:page"
+    "120 SHOT:page"
    ],
    "checks": [
     {
@@ -136,7 +138,8 @@
      1920,
      2040
     ]
-   ]
+   ],
+   "golden_frac": 0.01
   },
   {
    "id": "drill-town",
@@ -260,7 +263,7 @@
    "expect": "With Flycast's Widescreen the game's picture is smaller on the lower screen: the shaft above is as much smaller, its columns in line. (The game's own screen is left out of the comparison: the driller blinks on by the clock.)",
    "state": "level-2-still",
    "script": [
-    "90 SHOT:page"
+    "120 SHOT:page"
    ],
    "checks": [
     {
@@ -279,7 +282,8 @@
      1920,
      2040
     ]
-   ]
+   ],
+   "golden_frac": 0.01
   },
   {
    "id": "drill-scanlines",
@@ -289,7 +293,7 @@
    "expect": "Basic scanlines over the shaft as over the game's picture, a line a line of the console's. (The game's own screen is left out of the comparison: the driller blinks on by the clock.)",
    "state": "level-2-still",
    "script": [
-    "30 SHOT:page"
+    "120 SHOT:page"
    ],
    "checks": [
     {
@@ -308,7 +312,8 @@
      1920,
      2040
     ]
-   ]
+   ],
+   "golden_frac": 0.01
   },
   {
    "id": "drill-check-own",

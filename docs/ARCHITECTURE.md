@@ -185,6 +185,14 @@ Each game's rules, addresses and data formats are its page in
   lower screen by its own Game screen setting. Its place and size come from
   the game's picture, in millimeters; the memory drawn is that of two frames
   ago, as the picture is. Nothing is written.
+- **ChuChu Rocket!** (Dreamcast, USA; `src/chuchu.c`, `game_chuchu.c`;
+  `docs/games/chuchu-rocket.md`). The board in play is the game's own
+  picture again, placed so the board alone fills the second screen
+  (`game_picture_whole`; `shows_picture` has the frame sent to that screen's
+  view too). A finger's slide writes player 1's cursor to its tile (CCR-8)
+  and presses the game's own arrow button. The game's screen then has the
+  rest of the game (CCR-9): `cr_draw_game`, from the disc's own textures
+  (`chuchu_art.c`) and pieces kept from the picture (`Kept`).
 - **Super Mario World 2: Yoshi's Island** (USA 1.0 and Rev 1; `src/yi.c`,
   `game_yi.c`; YI-1 to 24). A Super FX game. The second screen is put
   together from the game's own pictures taken on a hidden core copy (YI-7:
@@ -417,6 +425,10 @@ its RAM, its stick): they are about the core, not about a second screen.
 - `drill.c` / `drill.h`: Mr. Driller's shaft: the game's memory read, the
   disc's archive unpacked, and the game's picture drawn on past its upper
   edge; `game_drill.c` puts it on the upper screen in line with the game's.
+- `chuchu.c` / `chuchu.h`: ChuChu Rocket!'s memory read, its cursor placed,
+  where the board is in its picture; `chuchu_art.c` / `chuchu_art.h`: its
+  pictures unpacked from the disc into one texture; `game_chuchu.c`: the two
+  screens in a play session, a finger turned into the game's moves.
 - `yi.c` / `yi.h`: Yoshi's Island's second screen: the game's state and
   battery save read, the hidden copy's runs (the glyph sheet, the
   player's panels, the logo), the pages put together from the game's own

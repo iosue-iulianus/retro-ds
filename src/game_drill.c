@@ -71,20 +71,20 @@ static void dr_tick(void) {
 /* what the game's picture shows now; NULL: no run in it */
 static const DrillState* shown(void) {
 	if (!last[KEPT - 1].on) return NULL;
-	/* The picture is two frames behind the memory, or one or three: it depends
+	/* The picture is two frames behind the memory, or none to three: it depends
 	 * on how the game was started or its state loaded, and now and then a frame
 	 * comes late. The blocks in it tell; what they said three times over holds
 	 * where nothing moves. */
-	const DrillState* st[KEPT - 1];
-	for (int i = 0; i < KEPT - 1; ++i) st[i] = &last[KEPT - 2 - i]; /* (1, 2, 3 frames ago) */
-	const int other = drill_moment(art, st, KEPT - 1, ago - 1, emu.fb, emu.w, emu.h);
+	const DrillState* st[KEPT];
+	for (int i = 0; i < KEPT; ++i) st[i] = &last[KEPT - 1 - i]; /* (0 to 3 frames ago) */
+	const int other = drill_moment(art, st, KEPT, ago, emu.fb, emu.w, emu.h);
 	said = other >= 0 && other == saidWhich ? said + 1 : other >= 0;
 	saidWhich = other;
-	if (said >= 3) ago = other + 1, said = 0;
-	const DrillState* now = st[other >= 0 ? other : ago - 1];
+	if (said >= 3) ago = other, said = 0;
+	const DrillState* now = st[other >= 0 ? other : ago];
 	/* (a state just loaded, a run just begun: the oldest there is) */
-	for (int i = KEPT - 2; i >= 0 && !now->on; --i) now = st[i];
-	return now->on ? now : &last[KEPT - 1];
+	for (int i = KEPT - 1; i >= 0 && !now->on; --i) now = st[i];
+	return now;
 }
 
 /* DRILL-2, DRILL-3: how the game's picture goes on on the upper screen: its
@@ -139,7 +139,7 @@ static bool dr_draw(int s) {
 	const int w = (int) (DRILL_PANEL_W * p.kx), k = SDL_max(1, w * 23 / 25 / VMU_W), b = SDL_max(2, k / 2);
 	const int vx = x + (int) lroundf(DRILL_PANEL_X * p.kx) + (w - VMU_W * k) / 2, vy = (r.h - VMU_H * k) / 2;
 	ui_fill(s, (SDL_Rect) { vx - b, vy - b, VMU_W * k + 2 * b, VMU_H * k + 2 * b }, (SDL_Color) { 20, 20, 24, 255 });
-	dc_vmu_at(s, vx, vy, k);
+	draw_vmu_at(s, vx, vy, k);
 	return true;
 }
 

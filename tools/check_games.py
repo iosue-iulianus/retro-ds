@@ -110,6 +110,7 @@ def main():
     ap.add_argument("--dc", help="a Dreamcast disc (.gdi): Resident Evil Code: Veronica (USA) disc 1")
     ap.add_argument("--cv", help="Resident Evil Code: Veronica (USA) disc 1 (.gdi), disc 2's folder beside its")
     ap.add_argument("--drill", help="Mr. Driller (USA) (.gdi)")
+    ap.add_argument("--ccr", help="ChuChu Rocket! (USA) (.gdi)")
     ap.add_argument("--data", default=os.path.join(os.path.dirname(REPO), "test-data"))
     ap.add_argument("--out")
     ap.add_argument("--only", help="comma-separated: " + ",".join(CHECKS))

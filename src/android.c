@@ -470,6 +470,18 @@ void android_menu_ticks(int n, int delayMs, int gapMs) {
 	(*env)->DeleteLocalRef(env, activity);
 }
 
+void android_game_edges(bool main, bool second) {
+	JNIEnv* env = (JNIEnv*) SDL_AndroidGetJNIEnv();
+	jobject activity = (jobject) SDL_AndroidGetActivity();
+	if (!env || !activity) return;
+	jclass cls = (*env)->GetObjectClass(env, activity);
+	jmethodID m = (*env)->GetMethodID(env, cls, "gameEdges", "(ZZ)V");
+	if (m) (*env)->CallVoidMethod(env, activity, m, (jboolean) main, (jboolean) second);
+	if ((*env)->ExceptionCheck(env)) (*env)->ExceptionClear(env);
+	(*env)->DeleteLocalRef(env, cls);
+	(*env)->DeleteLocalRef(env, activity);
+}
+
 void android_share(const char* path, const char* mime) {
 	JNIEnv* env = (JNIEnv*) SDL_AndroidGetJNIEnv();
 	jobject activity = (jobject) SDL_AndroidGetActivity();

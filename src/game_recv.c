@@ -336,7 +336,7 @@ static bool rc_draw(int s) {
 	send(pageTex, pageNew, pagePx, uw, uh, SDL_BLENDMODE_BLEND, SDL_ScaleModeNearest);
 	ui_image_part(s, pageTex, (SDL_Rect) { 0, 0, uw, uh }, (SDL_Rect) { ox, oy, uw * k, uh * k });
 	if (at.map.w && !at.box.w) draw_signs(s);
-	dc_vmu_at(s, ox + at.vmu.x * k, oy + at.vmu.y * k, at.vmu.w * k / VMU_W);
+	draw_vmu_at(s, ox + at.vmu.x * k, oy + at.vmu.y * k, at.vmu.w * k / VMU_W);
 	if (page.word && page.word == RECV_WORD_USE) {
 		/* (the green frame round the VMU: the game's color, as thick as its frames) */
 		const SDL_Rect v = { ox + (at.vmu.x - 4) * k, oy + (at.vmu.y - 4) * k, (at.vmu.w + 8) * k, (at.vmu.h + 8) * k };

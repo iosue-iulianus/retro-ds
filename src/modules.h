@@ -81,9 +81,11 @@ typedef struct GameModule {
 	void (*before_draw)(void);            /* once a drawing: the view's glide */
 	bool (*draw)(int s);                  /* the second screen; false: nothing of its own now. It says how many lines its page has
 	                                       * (ui_shader_over, or a picture drawn with SHADER_ON), for Look > Shader: ui.h */
+	bool (*shows_picture)(void);          /* draw shows a part of the game's picture now (game_picture_whole): sent to its screen too */
 	bool (*draw_game)(int s);             /* the game's screen, when it isn't the game's picture (the logo there) */
 	void (*draw_over_game)(int s, SDL_Rect img, bool covers); /* over the game's picture; covers: the player hasn't turned them off */
 	int (*touch)(const Pointer* p);       /* 0 not its, 1 taken, 2 taken and the view changed */
+	bool (*edges)(void);                  /* the second screen is being played on, to its sides: Android's back gesture is kept off it */
 	bool (*pinch)(void);                  /* two fingers zoom its page now */
 	bool (*ahead_hold)(void);             /* #135: no frame runs ahead now */
 	bool (*scene_below)(void);            /* #178: the game on the lower screen now */
@@ -103,7 +105,7 @@ typedef struct GameModule {
 	const char* (*scale)(void);           /* the game screen's scale as drawn (NULL: the setting's) */
 } GameModule;
 /* (the hooks: open to scale, one after another, nothing between them) */
-#define MODULE_HOOKS 25
+#define MODULE_HOOKS 27
 
 /* The table, in Help's order: i from 0, NULL past its end. */
 const GameModule* module_at(int i);
@@ -123,6 +125,6 @@ const GameModule* module_for_path(const char* path, const char* code);
 void module_session(GameModule* out, const GameModule* m, bool ownHooks);
 
 /* The rows (each in its game's file; the two plain defaults in modules.c) */
-extern const GameModule smModule, alttpModule, sotnModule, smwModule, dkcModule, dkc2Module, dkc3Module, mmxModule, yiModule, ff6Module, recvModule, drillModule, dcModule;
+extern const GameModule smModule, alttpModule, sotnModule, smwModule, dkcModule, dkc2Module, dkc3Module, mmxModule, yiModule, ff6Module, recvModule, drillModule, chuchuModule, dcModule;
 
 #endif

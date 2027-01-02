@@ -67,6 +67,7 @@ OWN = {
     "sotn": ["src/sotn.[ch]", "src/game_sotn.c", "src/disc.[ch]", "docs/games/symphony-of-the-night.md", "tests/regress/sotn.json", "tools/checks_sotn.py", "tools/harness_sotn.c"],
     "drill": ["src/drill.[ch]", "src/game_drill.c", "src/game_dc.c", "src/disc.[ch]", "docs/games/mr-driller.md", "tests/regress/drill.json", "tools/checks_drill.py", "tools/harness_drill.c"],
     "cv": ["src/recv.[ch]", "src/recv_page.[ch]", "src/game_recv.c", "src/game_dc.c", "src/disc.[ch]", "docs/games/code-veronica.md", "tests/regress/cv.json", "tools/checks_recv.py", "tools/harness_recv.c"],
+    "ccr": ["src/chuchu.[ch]", "src/chuchu_art.[ch]", "src/game_chuchu.c", "src/game_dc.c", "src/disc.[ch]", "docs/games/chuchu-rocket.md", "tests/regress/ccr.json"],
     "dc": ["src/game_dc.c", "src/emu_gl.[ch]", "src/disc.[ch]", "src/discset.[ch]", "src/discpick.[ch]", "src/startvoice.[ch]", "src/sap.[ch]", "docs/games/dreamcast.md", "tests/regress/dc.json"],
 }
 # (each game's approved pictures' hashes, #147: re-approving one runs that game)

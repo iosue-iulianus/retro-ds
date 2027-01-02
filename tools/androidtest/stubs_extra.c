@@ -109,3 +109,4 @@ bool android_secret_save(const char* id, const char* text) {
 	fprintf(stderr, "stub: secret %s %s\n", id, text[0] ? "kept" : "forgotten");
 	return true;
 }
+void android_game_edges(bool main, bool second) { (void) main, (void) second; }

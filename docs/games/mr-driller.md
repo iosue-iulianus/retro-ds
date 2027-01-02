@@ -47,13 +47,14 @@ What RetroDS does with this game. Each rule is a promise; change the rule here f
 ## How it works
 
 - **The shaft in memory:** 32 rows of 16 places, 80 bytes each, behind a pointer that is checked before it's followed (the walls have to stand where they do). The player is always in row 20; the picture begins in row 14.
-- **The game's picture is two frames behind its memory,** and now and then one more or less: what's drawn is the remembered moment whose lines on the depth strip are where the picture has them (`drill_lines`).
+- **The game's picture is two frames behind its memory,** or one, by how the game was started or a state loaded, and now and then a frame comes early or late: what's drawn is the remembered moment (none to three frames ago) whose blocks are where the picture has them (`drill_moment`).
 - **Which blocks are joined** the game works out for the rows in its picture alone. Here its own rule is applied to all of them (`joined`).
 - **Drawn as `8C021F20` and `8C026AC0` do:** the tables (the shapes' places in the art, the wobble, the landing, each level's colors, what lies behind it) are read from the program on the disc.
 - **The disc's archive** (`CDATA.DAT`): tables of tables marked `olnk`, each file packed (a flag byte, a token a bit; a length of 5 bits, a distance of 11).
 
 ## Known limits
 
+- About one frame in eighty while things move, the upper screen is a single step (5 to 7 of the picture's lines) off, for that frame: the game's update ran over the end of the frame, and the moment its picture shows was never in its memory between two frames.
 - In survival the stars and the satellite don't go on above the picture.
 - A block landing above the picture doesn't dip as those in it do: the game counts that for the rows it draws alone.
 - The numbers and signs the game lays over its own picture (AIR, 1000 ft) are not on the upper screen.

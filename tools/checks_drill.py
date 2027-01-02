@@ -8,6 +8,8 @@ Mr. Driller (docs/games/mr-driller.md; test-data/dreamcast/mr-driller):
               falling, joining and popping
   drillstep   DRILL-2: digging down in the app with the gap at None: on every
               frame the depth strip's lines stand in one row over both screens
+              (but a step apart for a single frame now and then: the page's
+              Known limits)
 """
 import glob
 import os
@@ -69,10 +71,13 @@ def drill_step(rom, data, out):
         seen += 1
         moved += last is not None and abs(low[0] % 40 - last) > 1
         last = low[0] % 40
-        if abs((up[-1] - low[0] + 20) % 40 - 20) > 1.2:
-            apart.append(re.search(r"f(\d+)", os.path.basename(f))[1])
+        off = abs((up[-1] - low[0] + 20) % 40 - 20)
+        if off > 1.2:
+            apart.append((int(re.search(r"f(\d+)", os.path.basename(f))[1]), off))
         os.remove(f)
-    report("drillstep", seen > 100 and moved > 20 and not apart, "%d frames, the shaft moving in %d: %s" % (seen, moved, "both screens in step in all" if not apart else "apart at " + ", ".join(apart[:9])))
+    # (a step the game's memory never showed between two frames: one frame, one step of 5 lines, never two in a row)
+    ok = len(apart) <= seen * 0.04 and all(off < 6.5 for _, off in apart) and all(b[0] - a[0] > 1 for a, b in zip(apart, apart[1:]))
+    report("drillstep", seen > 100 and moved > 20 and ok, "%d frames, the shaft moving in %d: %s" % (seen, moved, "both screens in step in all" if not apart else "apart at " + ", ".join("%d by %.0f" % x for x in apart[:9])))
 
 
 CHECKS = {

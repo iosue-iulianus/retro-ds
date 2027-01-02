@@ -52,6 +52,7 @@ static const GameModule* const modules[] = {
 	&ff6Module,
 	&recvModule,
 	&drillModule,
+	&chuchuModule,
 	&snesModule,
 	&psxModule,
 	&dcModule,
@@ -119,9 +120,11 @@ void module_session(GameModule* out, const GameModule* m, bool ownHooks) {
 	INHERIT(tick);
 	INHERIT(before_draw);
 	INHERIT(draw);
+	INHERIT(shows_picture);
 	INHERIT(draw_game);
 	INHERIT(draw_over_game);
 	INHERIT(touch);
+	INHERIT(edges);
 	INHERIT(pinch);
 	INHERIT(ahead_hold);
 	INHERIT(scene_below);

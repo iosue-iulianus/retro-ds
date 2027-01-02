@@ -47,6 +47,7 @@ jobs:
               "Final Fantasy VI": "game: Final Fantasy VI",
               "Castlevania - Symphony of the Night": "game: Symphony of the Night",
               "Resident Evil Code - Veronica": "game: Resident Evil Code: Veronica",
+              "ChuChu Rocket!": "game: ChuChu Rocket!",
             };
             const devices = {
               "Retroid Pocket Duo": "device: Retroid Pocket Duo",

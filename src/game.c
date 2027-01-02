@@ -2889,6 +2889,19 @@ static bool scene_black(void) {
 }
 
 /* once a frame, after the module's tick, before the frame's upload */
+/* a module's second screen played on to its sides: a swipe in from them is the
+ * game's, not Android's back gesture. Not while a menu of ours is up */
+static void edges_update(bool over) {
+	static int last; /* a bit a view */
+	const int want = !over && !menuOpen && gm->edges && gm->edges() ? 1 << screens[1 - game_screen()].view : 0;
+	if (want == last) return;
+	last = want;
+	fprintf(stderr, "edges: %s\n", want ? "the second screen's are the game's" : "Android's again");
+#ifdef __ANDROID__
+	android_game_edges(want & 1, want & 2);
+#endif
+}
+
 static void scene_update(void) {
 	if (nScreens < 2 || cfg->swap) {
 		/* (the game below anyway; the player's own swap back up: at once) */
@@ -3565,6 +3578,19 @@ void draw_logo_over(int s, Uint8 alpha) {
 void draw_logo_in(int s, SDL_Rect area) {
 	if (!logoTex[0] && !logoTex[1]) return;
 	ui_image(s, logoTex, logoW, logoH, "fit", &area);
+}
+
+void game_picture_whole(int s, SDL_Rect dst) {
+	ui_image_pixels_to(s, gameTex, picW, picH, dst, SHADER_ON);
+}
+
+SDL_Rect game_picture_rect(int s) {
+	return ui_image_rect(s, picW, picH, game_scale());
+}
+
+void game_picture_lines(int s, SDL_FRect src, SDL_Rect dst) {
+	const float k = texH / 480.0f, kx = k * ((float) texW / texH) / ((float) picW / picH);
+	ui_image_part_smooth(s, gameTex, (SDL_Rect) { (int) lroundf(src.x * kx), (int) lroundf(src.y * k), (int) lroundf(src.w * kx), (int) lroundf(src.h * k) }, dst);
 }
 
 void game_picture_part(int s, SDL_Rect src, SDL_Rect dst) {
@@ -4517,6 +4543,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 		}
 
 		note_poll();
+		edges_update(false);
 
 		/* ---- pointer: any tap opens the menu; taps in the menu press buttons */
 		Pointer p;
@@ -5143,8 +5170,10 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 		}
 		if (cfg->ghosting) shownFb = ghost_frame(shownFb, shownW, shownH);
 		/* only the view the game is on needs it (all of them right after a swap,
-		 * since the menu draws the game without uploading) */
+		 * since the menu draws the game without uploading, and while the second
+		 * screen shows a part of it) */
 		game_tex_fit(shownW, shownH);
+		if (gm->shows_picture && gm->shows_picture()) gameTexAll = true;
 		for (int i = 0; i < nViews; ++i) {
 			if (gameTexAll || i == screens[game_screen()].view) ui_update_texture(gameTex[i], shownFb, shownW * 4);
 		}
@@ -5349,6 +5378,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 	if (audioConv) SDL_FreeAudioStream(audioConv);
 	mapcap_destroy(mc);
 	mc = NULL;
+	edges_update(true);
 	if (gm->close) gm->close(); /* (saves what it keeps beside the save) */
 	if (uiGameFirst) uiGameFirst = false, ui_layout(); /* (the screens as for every game again) */
 	if (ownScreen) {

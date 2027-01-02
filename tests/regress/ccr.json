@@ -1,0 +1,2762 @@
+{
+ "game": "ccr",
+ "by_hand": {},
+ "cases": [
+  {
+   "id": "ccr-fresh-boot",
+   "rules": [
+    "CCR-1"
+   ],
+   "expect": "From power-on, before the menus: the game above, the VMU in the controller window below. Nothing is written. (What the game draws on the VMU changes as its start goes on, so the glass is left out of the comparison.)",
+   "fresh_boot": true,
+   "sanitize": true,
+   "timeout": 900,
+   "golden_mask": [
+    [
+     0,
+     0,
+     1920,
+     1080
+    ],
+    [
+     700,
+     1300,
+     1260,
+     1740
+    ]
+   ],
+   "script": [
+    "60 SHOT:early",
+    "900 SHOT:boot"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "its own second screen",
+     "match": "second screen: ChuChu Rocket!'s board"
+    },
+    {
+     "type": "uniform",
+     "what": "the VMU's glass and the pad round it, no board",
+     "color": "#0c0c0e",
+     "frac": 0.95,
+     "shot": "early",
+     "screen": "bottom",
+     "rect": [
+      0,
+      0,
+      200,
+      200
+     ]
+    },
+    {
+     "type": "uniform",
+     "what": "the VMU's glass and the pad round it, no board",
+     "color": "#0c0c0e",
+     "frac": 0.95,
+     "shot": "boot",
+     "screen": "bottom",
+     "rect": [
+      0,
+      0,
+      200,
+      200
+     ]
+    },
+    {
+     "type": "no_log",
+     "what": "CCR-8: nothing written to the game",
+     "match": "^write "
+    }
+   ]
+  },
+  {
+   "id": "ccr-puzzle",
+   "rules": [
+    "CCR-2",
+    "CCR-3",
+    "CCR-4",
+    "CCR-7"
+   ],
+   "expect": "Puzzle 1. The whole game above; below its board alone, fence to fence. down: the cursor has jumped to the tile the finger is on. laid: an up arrow there, none left in the game's panel. run: Start Dash pressed, the mice run and turn at it.",
+   "state": "puzzle-1",
+   "script": [
+    "60 SHOT:board",
+    "61 SWIPE:bottom:0.4590,0.7213,0.4590,0.5902",
+    "63 SHOT:down",
+    "90 PEEK:8C1AE830,2",
+    "91 SHOT:laid",
+    "100 R",
+    "106 -",
+    "200 SHOT:run"
+   ],
+   "checks": [
+    {
+     "type": "not_uniform",
+     "what": "the board to the screen's corner",
+     "color": "#0c0c0e",
+     "frac": 0.5,
+     "shot": "board",
+     "screen": "bottom",
+     "rect": [
+      0,
+      0,
+      200,
+      200
+     ]
+    },
+    {
+     "type": "log",
+     "what": "the arrow is on the tile the finger came down on",
+     "match": "peek 8C1AE830: 02 08"
+    },
+    {
+     "type": "no_log",
+     "what": "CCR-8: only the cursor written",
+     "match": "refused|^write (?!CCR-3)"
+    }
+   ],
+   "golden_mask": [
+    [
+     0,
+     1080,
+     1920,
+     2160
+    ]
+   ]
+  },
+  {
+   "id": "ccr-take-back",
+   "rules": [
+    "CCR-5"
+   ],
+   "expect": "Puzzle 1: an up arrow laid by a slide, taken back by a tap; laid again, taken back by a slide on it. The game's panel has the arrow again each time.",
+   "state": "puzzle-1",
+   "script": [
+    "60 SWIPE:bottom:0.4590,0.7213,0.4590,0.5902",
+    "90 PEEK:8C1AE830,2",
+    "91 TAP:bottom:0.4590,0.7213",
+    "120 PEEK:8C1AE830,3",
+    "121 SHOT:tapped",
+    "130 SWIPE:bottom:0.4590,0.7213,0.4590,0.5902",
+    "159 PEEK:8C1AE830,2",
+    "160 SWIPE:bottom:0.4590,0.7213,0.3608,0.7213",
+    "190 PEEK:8C1AE830,4",
+    "191 SHOT:slid"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "laid first",
+     "match": "peek 8C1AE830: 02 08"
+    },
+    {
+     "type": "log",
+     "what": "taken back by a tap",
+     "match": "peek 8C1AE830: .. 00 ..$"
+    },
+    {
+     "type": "log",
+     "what": "taken back by a slide on it",
+     "match": "peek 8C1AE830: .. 00 .. ..$"
+    },
+    {
+     "type": "no_log",
+     "what": "CCR-8: only the cursor written",
+     "match": "refused|^write (?!CCR-3)"
+    }
+   ],
+   "golden_mask": [
+    [
+     0,
+     1080,
+     1920,
+     2160
+    ]
+   ]
+  },
+  {
+   "id": "ccr-battle-quick",
+   "rules": [
+    "CCR-4"
+   ],
+   "expect": "4P Battle: three slides, one every 8 frames: all three arrows are down, each on its tile and its way.",
+   "state": "battle-start",
+   "golden_mask": [
+    [
+     0,
+     0,
+     1920,
+     2040
+    ]
+   ],
+   "script": [
+    "30 SHOT:board",
+    "31 SWIPE:bottom:0.3771,0.1753,0.2789,0.1753",
+    "39 SWIPE:bottom:0.1314,0.3937,0.1314,0.2626",
+    "47 SWIPE:bottom:0.7048,0.6121,0.7048,0.7431",
+    "70 PEEK:8C1AE73C,2",
+    "70 PEEK:8C1AE790,2",
+    "70 PEEK:8C1AE80C,2",
+    "71 SHOT:laid"
+   ],
+   "checks": [
+    {
+     "type": "not_uniform",
+     "what": "the board to the screen's corner",
+     "color": "#0c0c0e",
+     "frac": 0.5,
+     "shot": "board",
+     "screen": "bottom",
+     "rect": [
+      0,
+      0,
+      200,
+      200
+     ]
+    },
+    {
+     "type": "log",
+     "what": "slide 1",
+     "match": "peek 8C1AE73C: 01 08"
+    },
+    {
+     "type": "log",
+     "what": "slide 2",
+     "match": "peek 8C1AE790: 02 08"
+    },
+    {
+     "type": "log",
+     "what": "slide 3",
+     "match": "peek 8C1AE80C: 00 08"
+    },
+    {
+     "type": "no_log",
+     "what": "CCR-8: only the cursor written",
+     "match": "refused|^write (?!CCR-3)"
+    }
+   ]
+  },
+  {
+   "id": "ccr-battle-tap",
+   "rules": [
+    "CCR-3",
+    "CCR-5"
+   ],
+   "expect": "4P Battle: a tap lays nothing, and a tap on one's own arrow leaves it.",
+   "state": "battle-start",
+   "golden_mask": [
+    [
+     0,
+     0,
+     1920,
+     2040
+    ]
+   ],
+   "script": [
+    "31 TAP:bottom:0.3771,0.1753",
+    "60 PEEK:8C1AE73C,2",
+    "61 SWIPE:bottom:0.1314,0.3937,0.1314,0.2626",
+    "90 TAP:bottom:0.1314,0.3937",
+    "120 PEEK:8C1AE790,2",
+    "121 SHOT:after"
+   ],
+   "checks": [
+    {
+     "type": "no_log",
+     "what": "a tap lays nothing",
+     "match": "peek 8C1AE73C: .. 08"
+    },
+    {
+     "type": "log",
+     "what": "the arrow is still there",
+     "match": "peek 8C1AE790: 02 08"
+    },
+    {
+     "type": "no_log",
+     "what": "CCR-8: only the cursor written",
+     "match": "refused|^write (?!CCR-3)"
+    }
+   ]
+  },
+  {
+   "id": "ccr-paused",
+   "rules": [
+    "CCR-1",
+    "CCR-6"
+   ],
+   "expect": "4P Battle, paused (a state from there): a slide lays nothing.",
+   "state": "battle-paused",
+   "golden_mask": [
+    [
+     0,
+     0,
+     1920,
+     2040
+    ]
+   ],
+   "script": [
+    "30 SWIPE:bottom:0.3771,0.1753,0.2789,0.1753",
+    "60 PEEK:8C1AE73C,2",
+    "61 SHOT:paused"
+   ],
+   "checks": [
+    {
+     "type": "no_log",
+     "what": "nothing laid",
+     "match": "peek 8C1AE73C: .. 08"
+    },
+    {
+     "type": "no_log",
+     "what": "CCR-8: nothing written to the game",
+     "match": "^write "
+    }
+   ]
+  },
+  {
+   "id": "ccr-challenge",
+   "rules": [
+    "CCR-1",
+    "CCR-4",
+    "CCR-5"
+   ],
+   "expect": "Stage Challenge: the pause let go, an arrow laid by a slide; a tap doesn't take it back.",
+   "state": "challenge-paused",
+   "golden_mask": [
+    [
+     0,
+     0,
+     1920,
+     2040
+    ]
+   ],
+   "script": [
+    "30 START",
+    "36 -",
+    "90 SWIPE:bottom:0.5410,0.1753,0.5410,0.0442",
+    "115 TAP:bottom:0.5410,0.1753",
+    "145 PEEK:8C1AE744,2",
+    "146 SHOT:laid"
+   ],
+   "checks": [
+    {
+     "type": "not_uniform",
+     "what": "the board to the screen's corner",
+     "color": "#0c0c0e",
+     "frac": 0.5,
+     "shot": "laid",
+     "screen": "bottom",
+     "rect": [
+      0,
+      0,
+      200,
+      200
+     ]
+    },
+    {
+     "type": "log",
+     "what": "the arrow is there after the tap",
+     "match": "peek 8C1AE744: 02 08"
+    },
+    {
+     "type": "no_log",
+     "what": "CCR-8: only the cursor written",
+     "match": "refused|^write (?!CCR-3)"
+    }
+   ]
+  },
+  {
+   "id": "ccr-team",
+   "rules": [
+    "CCR-1",
+    "CCR-4"
+   ],
+   "expect": "Team Battle: the pause let go, an arrow laid by a slide.",
+   "state": "team-paused",
+   "golden_mask": [
+    [
+     0,
+     0,
+     1920,
+     2040
+    ]
+   ],
+   "script": [
+    "60 START",
+    "66 -",
+    "120 SWIPE:bottom:0.4590,0.6121,0.4590,0.4810",
+    "150 PEEK:8C1AE800,2",
+    "151 SHOT:laid"
+   ],
+   "checks": [
+    {
+     "type": "not_uniform",
+     "what": "the board to the screen's corner",
+     "color": "#0c0c0e",
+     "frac": 0.5,
+     "shot": "laid",
+     "screen": "bottom",
+     "rect": [
+      0,
+      0,
+      200,
+      200
+     ]
+    },
+    {
+     "type": "log",
+     "what": "the arrow",
+     "match": "peek 8C1AE800: 02 08"
+    },
+    {
+     "type": "no_log",
+     "what": "CCR-8: only the cursor written",
+     "match": "refused|^write (?!CCR-3)"
+    }
+   ]
+  },
+  {
+   "id": "ccr-puzzle-solved",
+   "rules": [
+    "CCR-1",
+    "CCR-6",
+    "CCR-13"
+   ],
+   "expect": "Puzzle 1 solved by touch: an up arrow laid, Start Dash, the mice all in their rockets. off: the rockets fly off, on the board below too; a tap then does nothing (RetroDS's menu stays closed). left: Stage Select chosen, the VMU is back. (The rockets' row is left out of the comparison: their smoke isn't the same every run.)",
+   "state": "puzzle-1",
+   "script": [
+    "60 SWIPE:bottom:0.4590,0.7213,0.4590,0.5902",
+    "100 R",
+    "106 -",
+    "110 UNTIL:8C1AF154=00,max=1500",
+    "120 TAP:bottom:0.2952,0.3937",
+    "160 SHOT:off",
+    "400 A",
+    "406 -",
+    "460 SHOT:left"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the board is over",
+     "match": "CCR-3"
+    },
+    {
+     "type": "not_uniform",
+     "what": "the board to the screen's corner",
+     "color": "#0c0c0e",
+     "frac": 0.5,
+     "shot": "off",
+     "screen": "bottom",
+     "rect": [
+      0,
+      0,
+      200,
+      200
+     ]
+    },
+    {
+     "type": "uniform",
+     "what": "the VMU's glass and the pad round it, no board",
+     "color": "#0c0c0e",
+     "frac": 0.95,
+     "shot": "left",
+     "screen": "bottom",
+     "rect": [
+      0,
+      0,
+      200,
+      200
+     ]
+    },
+    {
+     "type": "no_log",
+     "what": "CCR-8: only the cursor written",
+     "match": "refused|^write (?!CCR-3)"
+    }
+   ],
+   "golden_mask": [
+    [
+     0,
+     0,
+     1920,
+     1080
+    ],
+    [
+     320,
+     1080,
+     1600,
+     1160
+    ]
+   ]
+  },
+  {
+   "id": "ccr-menus",
+   "rules": [
+    "CCR-1",
+    "CCR-8"
+   ],
+   "expect": "Mode Select: the game above, the VMU below.",
+   "state": "mode-select",
+   "golden_mask": [
+    [
+     0,
+     0,
+     1920,
+     1080
+    ]
+   ],
+   "script": [
+    "60 SHOT:menu"
+   ],
+   "checks": [
+    {
+     "type": "uniform",
+     "what": "the VMU's glass and the pad round it, no board",
+     "color": "#0c0c0e",
+     "frac": 0.95,
+     "shot": "menu",
+     "screen": "bottom",
+     "rect": [
+      0,
+      0,
+      200,
+      200
+     ]
+    },
+    {
+     "type": "no_log",
+     "what": "CCR-8: nothing written to the game",
+     "match": "^write "
+    }
+   ]
+  },
+  {
+   "id": "ccr-widescreen",
+   "rules": [
+    "CCR-2",
+    "CCR-4"
+   ],
+   "expect": "Puzzle 1 in Widescreen at 1440x1080: the board below just as in 4:3, and a slide still finds its tile, in the corner too.",
+   "state": "puzzle-1",
+   "settings": {
+    "dc_widescreen": 1,
+    "dc_resolution": 1080
+   },
+   "script": [
+    "60 SHOT:board",
+    "61 SWIPE:bottom:0.4590,0.7213,0.4590,0.5902",
+    "90 PEEK:8C1AE830,2",
+    "91 SHOT:laid"
+   ],
+   "checks": [
+    {
+     "type": "not_uniform",
+     "what": "the board to the screen's corner",
+     "color": "#0c0c0e",
+     "frac": 0.5,
+     "shot": "board",
+     "screen": "bottom",
+     "rect": [
+      0,
+      0,
+      200,
+      200
+     ]
+    },
+    {
+     "type": "log",
+     "what": "the arrow",
+     "match": "peek 8C1AE830: 02 08"
+    },
+    {
+     "type": "no_log",
+     "what": "CCR-8: only the cursor written",
+     "match": "refused|^write (?!CCR-3)"
+    }
+   ],
+   "golden_mask": [
+    [
+     0,
+     1080,
+     1920,
+     2160
+    ]
+   ]
+  },
+  {
+   "id": "ccr-thor",
+   "rules": [
+    "CCR-2",
+    "CCR-4"
+   ],
+   "expect": "At the AYN Thor's sizes (1240 x 1080 below): the whole board across the screen, a black band above and below, and a slide finds its tile.",
+   "state": "puzzle-1",
+   "env": {
+    "RETRODS_SCREENS": "1920x1080,1240x1080",
+    "RETRODS_WINDOW": "1920x2160"
+   },
+   "script": [
+    "60 SWIPE:bottom:0.4590,0.6905,0.4590,0.5777",
+    "90 PEEK:8C1AE830,2",
+    "91 SHOT:laid"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the arrow",
+     "match": "peek 8C1AE830: 02 08"
+    },
+    {
+     "type": "no_log",
+     "what": "CCR-8: only the cursor written",
+     "match": "refused|^write (?!CCR-3)"
+    }
+   ],
+   "golden_mask": [
+    [
+     0,
+     1080,
+     1920,
+     2160
+    ]
+   ]
+  },
+  {
+   "id": "ccr-upper-screen",
+   "rules": [
+    "CCR-2",
+    "CCR-4"
+   ],
+   "expect": "The screens swapped: the game below, its board in the middle of the upper screen, and a slide there finds its tile.",
+   "state": "puzzle-1",
+   "settings": {
+    "dc_game_screen": 1
+   },
+   "script": [
+    "60 SWIPE:top:0.4693,0.7213,0.4693,0.5902",
+    "90 PEEK:8C1AE830,2",
+    "91 SHOT:laid"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the arrow",
+     "match": "peek 8C1AE830: 02 08"
+    },
+    {
+     "type": "no_log",
+     "what": "CCR-8: only the cursor written",
+     "match": "refused|^write (?!CCR-3)"
+    }
+   ],
+   "golden_mask": [
+    [
+     0,
+     0,
+     1920,
+     1080
+    ]
+   ]
+  },
+  {
+   "id": "ccr-state-loaded",
+   "rules": [
+    "CCR-6"
+   ],
+   "expect": "A finger has just come down as a state is loaded: nothing is laid on the board loaded, and the next slide works.",
+   "state": "battle-by-retrods",
+   "golden_mask": [
+    [
+     0,
+     0,
+     1920,
+     2040
+    ]
+   ],
+   "script": [
+    "60 SWIPE:bottom:0.3771,0.1753,0.2789,0.1753",
+    "61 LOAD:battle-by-retrods",
+    "100 PEEK:8C1AE73C,2",
+    "101 SWIPE:bottom:0.1314,0.3937,0.1314,0.2626",
+    "130 PEEK:8C1AE790,2",
+    "131 SHOT:after"
+   ],
+   "checks": [
+    {
+     "type": "no_log",
+     "what": "nothing laid after the load",
+     "match": "peek 8C1AE73C: .. 08"
+    },
+    {
+     "type": "log",
+     "what": "the next slide",
+     "match": "peek 8C1AE790: 02 08"
+    },
+    {
+     "type": "no_log",
+     "what": "CCR-8: only the cursor written",
+     "match": "refused|^write (?!CCR-3)"
+    }
+   ]
+  },
+  {
+   "id": "ccr-top-puzzle",
+   "rules": [
+    "CCR-9",
+    "CCR-10"
+   ],
+   "state": "puzzle-13",
+   "expect": "Stage 13 of Normal, the top screen. start: the stage, Dream catch!, three arrows left (down, left, up), the VMU as the game draws it; Cancel and Start Dash as white buttons, and Pause under the VMU; no board. failed, fixing: the last try in the VMU's place, its red circle at the top left hole, all through the next try; one arrow back in the panel once it's tapped away. off: solved, the VMU is back. solved: no buttons, they're on the bottom screen.",
+   "script": [
+    "60 SHOT:start",
+    "70 SWIPE:bottom:0.7048,0.0661,0.7048,0.1971",
+    "90 SWIPE:bottom:0.6229,0.9397,0.6229,0.8086",
+    "110 SWIPE:bottom:0.9505,0.5029,0.8522,0.5029",
+    "140 R",
+    "146 -",
+    "150 UNTIL:8C22D898=06,max=900",
+    "205 SHOT:failed",
+    "290 TAP:bottom:0.9505,0.5029",
+    "320 SHOT:fixing",
+    "321 SWIPE:bottom:0.9505,0.1753,0.8767,0.1753",
+    "350 R",
+    "356 -",
+    "360 UNTIL:8C1AF154=00,max=1500",
+    "430 SHOT:off",
+    "700 SHOT:solved"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the game's own pictures, from the disc",
+     "match": "its pictures read from the disc \\(language 1\\)"
+    },
+    {
+     "type": "uniform",
+     "what": "the VMU beside the arrows, its glass",
+     "color": "#aaccaa",
+     "frac": 0.5,
+     "shot": "start",
+     "screen": "top",
+     "rect": [
+      75,
+      270,
+      875,
+      660
+     ]
+    },
+    {
+     "type": "uniform",
+     "what": "the VMU beside the arrows, its glass",
+     "color": "#aaccaa",
+     "frac": 0.5,
+     "shot": "off",
+     "screen": "top",
+     "rect": [
+      75,
+      270,
+      875,
+      660
+     ]
+    },
+    {
+     "type": "uniform",
+     "what": "the VMU beside the arrows, its glass",
+     "color": "#aaccaa",
+     "frac": 0.5,
+     "shot": "solved",
+     "screen": "top",
+     "rect": [
+      75,
+      270,
+      875,
+      660
+     ]
+    },
+    {
+     "type": "not_uniform",
+     "what": "the last try there instead of the VMU",
+     "color": "#aaccaa",
+     "frac": 0.2,
+     "shot": "failed",
+     "screen": "top",
+     "rect": [
+      75,
+      270,
+      875,
+      660
+     ]
+    },
+    {
+     "type": "not_uniform",
+     "what": "the last try there instead of the VMU",
+     "color": "#aaccaa",
+     "frac": 0.2,
+     "shot": "fixing",
+     "screen": "top",
+     "rect": [
+      75,
+      270,
+      875,
+      660
+     ]
+    },
+    {
+     "type": "no_log",
+     "what": "CCR-8: only the cursor written",
+     "match": "refused|^write (?!CCR-3)"
+    }
+   ],
+   "golden_mask": [
+    [
+     0,
+     1080,
+     1920,
+     2160
+    ],
+    [
+     30,
+     200,
+     900,
+     870
+    ]
+   ]
+  },
+  {
+   "id": "ccr-top-battle",
+   "rules": [
+    "CCR-9",
+    "CCR-11"
+   ],
+   "state": "battle-start",
+   "expect": "4P Battle, the top screen: the clock at 2:58, the meter full, four boxes at 000, Computer on three. (The clock and the meter are the game's own picture, a frame sooner or later: left out of the comparison.)",
+   "script": [
+    "60 SHOT:a"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the game's own pictures, from the disc",
+     "match": "its pictures read from the disc \\(language 1\\)"
+    },
+    {
+     "type": "no_log",
+     "what": "CCR-8: only the cursor written",
+     "match": "refused|^write (?!CCR-3)"
+    }
+   ],
+   "golden_mask": [
+    [
+     0,
+     1080,
+     1920,
+     2160
+    ],
+    [
+     0,
+     0,
+     1460,
+     680
+    ]
+   ]
+  },
+  {
+   "id": "ccr-top-crowns",
+   "rules": [
+    "CCR-9",
+    "CCR-11"
+   ],
+   "state": "battle-start",
+   "expect": "4P Battle, 14 seconds in: the boxes have each player's score, and a crown each by rank, the gold one on the highest. (A battle isn't the same twice: for the eye, not compared.)",
+   "script": [
+    "900 SHOT:b",
+    "901 PEEK:8C1AF500,16"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the game's own pictures, from the disc",
+     "match": "its pictures read from the disc \\(language 1\\)"
+    },
+    {
+     "type": "no_log",
+     "what": "CCR-8: only the cursor written",
+     "match": "refused|^write (?!CCR-3)"
+    }
+   ],
+   "golden_mask": [
+    [
+     0,
+     0,
+     1920,
+     2160
+    ]
+   ]
+  },
+  {
+   "id": "ccr-top-team",
+   "rules": [
+    "CCR-9",
+    "CCR-11"
+   ],
+   "state": "team-paused",
+   "expect": "Team Battle, the top screen: the clock, the meter, the two teams' boxes with their scores, Computer on three of the four names, a crown on each. (A battle isn't the same twice: for the eye, not compared.)",
+   "script": [
+    "30 START",
+    "36 -",
+    "400 SHOT:a"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the game's own pictures, from the disc",
+     "match": "its pictures read from the disc \\(language 1\\)"
+    }
+   ],
+   "golden_mask": [
+    [
+     0,
+     0,
+     1920,
+     2160
+    ]
+   ]
+  },
+  {
+   "id": "ccr-top-challenge",
+   "rules": [
+    "CCR-9",
+    "CCR-12"
+   ],
+   "state": "challenge-d1-100-mice",
+   "expect": "Stage Challenge D1: the clock, the meter, the goal's card with D 1, and the box that counts mice.",
+   "script": [
+    "200 SHOT:a"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the game's own pictures, from the disc",
+     "match": "its pictures read from the disc \\(language 1\\)"
+    }
+   ],
+   "golden_mask": [
+    [
+     0,
+     1080,
+     1920,
+     2160
+    ],
+    [
+     0,
+     0,
+     800,
+     680
+    ]
+   ]
+  },
+  {
+   "id": "ccr-top-soccer",
+   "rules": [
+    "CCR-12"
+   ],
+   "state": "challenge-e1-cat-soccer",
+   "expect": "Stage Challenge E1, Cat soccer: the goal's card, the clock, and both sides' scores, 013 to 011, not 000.",
+   "script": [
+    "200 SHOT:a",
+    "201 PEEK:8C1AF530,8"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the scores the game has",
+     "match": "peek 8C1AF530: 0D 00 00 00 0B 00 00 00"
+    }
+   ],
+   "golden_mask": [
+    [
+     0,
+     1080,
+     1920,
+     2160
+    ],
+    [
+     0,
+     0,
+     800,
+     680
+    ],
+    [
+     0,
+     700,
+     1920,
+     1080
+    ]
+   ]
+  },
+  {
+   "id": "ccr-try-forgotten",
+   "rules": [
+    "CCR-10"
+   ],
+   "state": "puzzle-13-by-retrods",
+   "expect": "Stage 13: a run fails and its try stays up (kept). A state is loaded: the VMU is back in its place (loaded).",
+   "script": [
+    "60 R",
+    "66 -",
+    "70 UNTIL:8C22D898=06,max=900",
+    "260 SHOT:kept",
+    "270 LOAD:puzzle-13-by-retrods",
+    "330 SHOT:loaded"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the game's own pictures, from the disc",
+     "match": "its pictures read from the disc \\(language 1\\)"
+    },
+    {
+     "type": "not_uniform",
+     "what": "the last try there instead of the VMU",
+     "color": "#aaccaa",
+     "frac": 0.2,
+     "shot": "kept",
+     "screen": "top",
+     "rect": [
+      75,
+      270,
+      875,
+      660
+     ]
+    },
+    {
+     "type": "uniform",
+     "what": "the VMU beside the arrows, its glass",
+     "color": "#aaccaa",
+     "frac": 0.5,
+     "shot": "loaded",
+     "screen": "top",
+     "rect": [
+      75,
+      270,
+      875,
+      660
+     ]
+    }
+   ],
+   "golden_mask": [
+    [
+     0,
+     1080,
+     1920,
+     2160
+    ],
+    [
+     30,
+     200,
+     900,
+     870
+    ]
+   ]
+  },
+  {
+   "id": "ccr-menu-paused",
+   "rules": [
+    "CCR-13"
+   ],
+   "expect": "4P Battle paused: PAUSED in the middle of the board as it was, Resume lit; the stick's right lights Quit (quit); a tap on Resume and the battle goes on (on).",
+   "state": "battle-start",
+   "script": [
+    "60 START",
+    "66 -",
+    "100 SHOT:paused",
+    "110 RIGHT",
+    "114 -",
+    "140 SHOT:quit",
+    "141 TAP:bottom:0.2,0.44",
+    "200 PEEK:8C1AF154,2",
+    "201 SHOT:on"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "in play again",
+     "match": "peek 8C1AF154: 01 00"
+    },
+    {
+     "type": "no_log",
+     "what": "CCR-8: only the cursor written",
+     "match": "refused|^write (?!CCR-3)"
+    }
+   ],
+   "golden_mask": [
+    [
+     0,
+     0,
+     1920,
+     2160
+    ]
+   ]
+  },
+  {
+   "id": "ccr-menu-quit",
+   "rules": [
+    "CCR-13"
+   ],
+   "expect": "4P Battle paused: a tap on Quit leaves it for Stage Select.",
+   "state": "battle-start",
+   "script": [
+    "60 START",
+    "66 -",
+    "100 TAP:bottom:0.8,0.44",
+    "260 PEEK:8C1AF100,1",
+    "261 SHOT:left"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "Stage Select",
+     "match": "peek 8C1AF100: 07"
+    },
+    {
+     "type": "no_log",
+     "what": "CCR-8: only the cursor written",
+     "match": "refused|^write (?!CCR-3)"
+    }
+   ],
+   "golden_mask": [
+    [
+     0,
+     0,
+     1920,
+     2160
+    ]
+   ]
+  },
+  {
+   "id": "ccr-menu-solved",
+   "rules": [
+    "CCR-13"
+   ],
+   "expect": "Puzzle 1 solved: Stage 01 CLEARED! in the middle over its board, two rockets under it, Next in yellow and Stage Select in blue; a tap on Next, and it's stage 2.",
+   "state": "puzzle-1",
+   "script": [
+    "60 SWIPE:bottom:0.4590,0.7213,0.4590,0.5902",
+    "100 R",
+    "106 -",
+    "110 UNTIL:8C22D898=05,max=1500",
+    "180 SHOT:solved",
+    "190 TAP:bottom:0.5,0.6146",
+    "400 PEEK:8C1AE8BC,1",
+    "401 SHOT:next"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "stage 2",
+     "match": "peek 8C1AE8BC: 01"
+    },
+    {
+     "type": "no_log",
+     "what": "CCR-8: only the cursor written",
+     "match": "refused|^write (?!CCR-3)"
+    }
+   ],
+   "golden_mask": [
+    [
+     0,
+     0,
+     1920,
+     2160
+    ]
+   ]
+  },
+  {
+   "id": "ccr-menu-excellent",
+   "rules": [
+    "CCR-13"
+   ],
+   "expect": "Puzzle 1 solved with an arrow to spare (a state from there, on the star sky): Excellent!! Stage cleared with fewer panels! over the banner, as the game has it.",
+   "state": "puzzle-1-excellent",
+   "script": [
+    "60 SHOT:a"
+   ],
+   "checks": [
+    {
+     "type": "no_log",
+     "what": "CCR-8: only the cursor written",
+     "match": "refused|^write (?!CCR-3)"
+    }
+   ],
+   "golden_mask": [
+    [
+     0,
+     0,
+     1920,
+     1080
+    ]
+   ]
+  },
+  {
+   "id": "ccr-menu-cleared",
+   "rules": [
+    "CCR-13"
+   ],
+   "expect": "Challenge E1 cleared (a state from there: on the star sky, with no board from before): the banner, the three times, and two rockets, Next and Stage Select; a tap on Stage Select leaves for it.",
+   "state": "challenge-e1-cleared",
+   "script": [
+    "60 SHOT:cleared",
+    "70 TAP:bottom:0.5,0.8750",
+    "220 PEEK:8C1AF100,1"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "Stage Select",
+     "match": "peek 8C1AF100: 07"
+    },
+    {
+     "type": "no_log",
+     "what": "CCR-8: only the cursor written",
+     "match": "refused|^write (?!CCR-3)"
+    }
+   ],
+   "golden_mask": [
+    [
+     0,
+     0,
+     1920,
+     1080
+    ]
+   ]
+  },
+  {
+   "id": "ccr-menu-failed",
+   "rules": [
+    "CCR-9",
+    "CCR-12",
+    "CCR-13"
+   ],
+   "expect": "Challenge D1, the time running out: the goal stays on the top screen, Challenge D1 FAILED! whole in the middle below, over the board, with Try again lit; a tap on Stage Select, though it isn't the one lit, leaves for it.",
+   "state": "challenge-d1-100-mice",
+   "script": [
+    "60 UNTIL:8C22D804=06,max=2500",
+    "130 SHOT:failed",
+    "140 TAP:bottom:0.5,0.77",
+    "300 PEEK:8C1AF100,1"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "Stage Select",
+     "match": "peek 8C1AF100: 07"
+    },
+    {
+     "type": "no_log",
+     "what": "CCR-8: only the cursor written",
+     "match": "refused|^write (?!CCR-3)"
+    }
+   ],
+   "golden_mask": [
+    [
+     0,
+     0,
+     1920,
+     2160
+    ]
+   ]
+  },
+  {
+   "id": "ccr-menu-again",
+   "rules": [
+    "CCR-12",
+    "CCR-13"
+   ],
+   "expect": "Challenge D1 failed: a tap on Try again brings its card (the goal on the top screen too), a tap on that starts it.",
+   "state": "challenge-d1-failed",
+   "script": [
+    "70 TAP:bottom:0.5,0.58",
+    "180 PEEK:8C22D804,1",
+    "181 SHOT:card",
+    "210 TAP:bottom:0.5,0.5",
+    "420 PEEK:8C22D804,2",
+    "421 SHOT:play"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the card",
+     "match": "peek 8C22D804: 01$"
+    },
+    {
+     "type": "log",
+     "what": "in play",
+     "match": "peek 8C22D804: 03 00"
+    },
+    {
+     "type": "no_log",
+     "what": "CCR-8: only the cursor written",
+     "match": "refused|^write (?!CCR-3)"
+    }
+   ],
+   "golden_mask": [
+    [
+     0,
+     0,
+     1920,
+     2160
+    ]
+   ]
+  },
+  {
+   "id": "ccr-meter-again",
+   "rules": [
+    "CCR-12",
+    "CCR-13"
+   ],
+   "expect": "Challenge D1 played until the time is up, then Try again: on its card the meter is lit again, all nine rockets, not dark from the try before.",
+   "state": "challenge-d1-100-mice",
+   "script": [
+    "60 UNTIL:8C22D804=06,max=2500",
+    "130 TAP:bottom:0.5,0.58",
+    "260 SHOT:card"
+   ],
+   "checks": [
+    {
+     "type": "uniform",
+     "what": "the lit rockets of the meter",
+     "color": "#33feff",
+     "frac": 0.012,
+     "shot": "card",
+     "screen": "top",
+     "rect": [
+      630,
+      96,
+      764,
+      300
+     ]
+    },
+    {
+     "type": "no_log",
+     "what": "CCR-8: only the cursor written",
+     "match": "refused|^write (?!CCR-3)"
+    }
+   ],
+   "golden_mask": [
+    [
+     0,
+     0,
+     1920,
+     2160
+    ]
+   ]
+  },
+  {
+   "id": "ccr-menu-winner",
+   "rules": [
+    "CCR-13"
+   ],
+   "expect": "A battle is over, Winner! on the top screen: a tap on the second screen goes on to the next battle.",
+   "state": "battle-over",
+   "script": [
+    "500 SHOT:winner",
+    "510 TAP:bottom:0.5,0.5",
+    "720 PEEK:8C1AF154,1"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the next battle",
+     "match": "peek 8C1AF154: 01"
+    },
+    {
+     "type": "no_log",
+     "what": "CCR-8: only the cursor written",
+     "match": "refused|^write (?!CCR-3)"
+    }
+   ],
+   "golden_mask": [
+    [
+     0,
+     0,
+     1920,
+     2160
+    ]
+   ]
+  },
+  {
+   "id": "ccr-menu-late-slide",
+   "rules": [
+    "CCR-13"
+   ],
+   "expect": "Challenge D1, a slide just as it fails, over Try again: no answer, the menu waits.",
+   "state": "challenge-d1-100-mice",
+   "script": [
+    "60 UNTIL:8C22D804=06,max=2500",
+    "63 TAP:bottom:0.5,0.58",
+    "160 PEEK:8C22D804,1"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "still FAILED",
+     "match": "peek 8C22D804: 06"
+    },
+    {
+     "type": "no_log",
+     "what": "CCR-8: only the cursor written",
+     "match": "refused|^write (?!CCR-3)"
+    }
+   ],
+   "golden_mask": [
+    [
+     0,
+     0,
+     1920,
+     2160
+    ]
+   ]
+  },
+  {
+   "id": "ccr-touch-dash",
+   "rules": [
+    "CCR-14"
+   ],
+   "state": "puzzle-13",
+   "expect": "Stage 13: a touch on Start Dash, on the top screen, and the mice run (running); one on Cancel, and they're back in their places, arrows to lay (back).",
+   "script": [
+    "60 TAP:top:0.8613,0.7396",
+    "75 PEEK:8C22D898,1",
+    "76 SHOT:running",
+    "80 TAP:top:0.6199,0.7347",
+    "110 PEEK:8C22D898,2",
+    "111 SHOT:back"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "running",
+     "match": "peek 8C22D898: 03$"
+    },
+    {
+     "type": "log",
+     "what": "cancelled",
+     "match": "peek 8C22D898: 02 00"
+    },
+    {
+     "type": "no_log",
+     "what": "CCR-8: only the cursor written",
+     "match": "refused|^write (?!CCR-3)"
+    }
+   ],
+   "golden_mask": [
+    [
+     0,
+     0,
+     1920,
+     2160
+    ]
+   ]
+  },
+  {
+   "id": "ccr-no-menu",
+   "rules": [
+    "CCR-15"
+   ],
+   "state": "mode-select",
+   "expect": "Mode Select: a tap on each screen, and RetroDS's menu stays closed (the VMU below, the game above). Then Back (HOME here) opens it.",
+   "script": [
+    "60 TAP:top:0.05,0.5",
+    "90 TAP:bottom:0.5,0.5",
+    "120 SHOT:none",
+    "130 HOME",
+    "134 -",
+    "170 SHOT:menu"
+   ],
+   "checks": [
+    {
+     "type": "uniform",
+     "what": "the pad round the VMU, no menu",
+     "color": "#0c0c0e",
+     "frac": 0.95,
+     "shot": "none",
+     "screen": "bottom",
+     "rect": [
+      0,
+      0,
+      200,
+      200
+     ]
+    },
+    {
+     "type": "not_uniform",
+     "what": "the menu, by Back",
+     "color": "#0c0c0e",
+     "frac": 0.95,
+     "shot": "menu",
+     "screen": "bottom",
+     "rect": [
+      0,
+      0,
+      200,
+      200
+     ]
+    }
+   ],
+   "golden_mask": [
+    [
+     0,
+     0,
+     1920,
+     2160
+    ]
+   ]
+  },
+  {
+   "id": "ccr-edges",
+   "rules": [
+    "CCR-16"
+   ],
+   "state": "battle-start",
+   "expect": "4P Battle: while it's played the second screen's sides are the game's; paused, they're Android's again. (Whether Android obeys is for the Duo: dumpsys window.)",
+   "script": [
+    "60 SHOT:play",
+    "70 START",
+    "76 -",
+    "110 SHOT:paused"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the sides kept while it is played",
+     "match": "edges: the second screen's are the game's"
+    },
+    {
+     "type": "log",
+     "what": "given back when paused",
+     "match": "edges: Android's again"
+    }
+   ],
+   "golden_mask": [
+    [
+     0,
+     0,
+     1920,
+     2160
+    ]
+   ]
+  },
+  {
+   "id": "ccr-tap-title",
+   "rules": [
+    "CCR-17",
+    "CCR-18"
+   ],
+   "expect": "The title: TAP OR PRESS START BUTTON! in the game's letters, in the middle; a tap on the picture, and it's the VMU screen; Enter there, twice, and it's Mode Select.",
+   "state": "title",
+   "script": [
+    "110 SHOT:line",
+    "140 TAP:top:0.4766,0.4167",
+    "300 PEEK:8C1AF100,1",
+    "310 TAP:top:0.6746,0.8896",
+    "420 TAP:top:0.6746,0.8896",
+    "600 PEEK:8C1AF100,2"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "which VMU",
+     "match": "peek 8C1AF100: 03$"
+    },
+    {
+     "type": "log",
+     "what": "Mode Select",
+     "match": "peek 8C1AF100: 05 00"
+    },
+    {
+     "type": "no_log",
+     "what": "CCR-8: only the cursor written",
+     "match": "refused|^write (?!CCR-3)"
+    }
+   ],
+   "golden_mask": [
+    [
+     0,
+     0,
+     1920,
+     2160
+    ]
+   ]
+  },
+  {
+   "id": "ccr-tap-title-below",
+   "rules": [
+    "CCR-17"
+   ],
+   "expect": "The title: a tap on the second screen is Start too.",
+   "state": "title",
+   "script": [
+    "100 TAP:bottom:0.5,0.5",
+    "300 PEEK:8C1AF100,1"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "which VMU",
+     "match": "peek 8C1AF100: 03"
+    },
+    {
+     "type": "no_log",
+     "what": "CCR-8: only the cursor written",
+     "match": "refused|^write (?!CCR-3)"
+    }
+   ],
+   "golden_mask": [
+    [
+     0,
+     0,
+     1920,
+     2160
+    ]
+   ]
+  },
+  {
+   "id": "ccr-title-wide",
+   "rules": [
+    "CCR-18"
+   ],
+   "expect": "The title in Widescreen: the line in the middle of the game's picture as in 4:3, nothing of the game's own line showing round it.",
+   "state": "title",
+   "script": [
+    "110 SHOT:line"
+   ],
+   "checks": [
+    {
+     "type": "no_log",
+     "what": "CCR-8: only the cursor written",
+     "match": "refused|^write (?!CCR-3)"
+    }
+   ],
+   "golden_mask": [
+    [
+     0,
+     0,
+     1920,
+     2160
+    ]
+   ],
+   "settings": {
+    "dc_widescreen": 1
+   }
+  },
+  {
+   "id": "ccr-tap-numbers",
+   "rules": [
+    "CCR-17",
+    "CCR-18"
+   ],
+   "expect": "Mode Select: a tap on Puzzle enters it. Its list (list): \"Tap or L/R Changes the Mode\" under it. Six numbers tapped, near and far, past the rows' ends: the selector goes to each.",
+   "state": "mode-select",
+   "script": [
+    "60 TAP:top:0.5000,0.5479",
+    "280 SHOT:list",
+    "300 TAP:top:0.4461,0.2687",
+    "340 PEEK:8C1AE8BC,1",
+    "350 TAP:top:0.1930,0.5521",
+    "390 PEEK:8C1AE8BC,2",
+    "400 TAP:top:0.3195,0.2687",
+    "440 PEEK:8C1AE8BC,3",
+    "450 TAP:top:0.4461,0.5521",
+    "490 PEEK:8C1AE8BC,4",
+    "500 TAP:top:0.1930,0.2687",
+    "540 PEEK:8C1AE8BC,5",
+    "550 TAP:top:0.3195,0.4104",
+    "590 PEEK:8C1AE8BC,6"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the selector on 5",
+     "match": "peek 8C1AE8BC: 04$"
+    },
+    {
+     "type": "log",
+     "what": "the selector on 21",
+     "match": "peek 8C1AE8BC: 14 ..$"
+    },
+    {
+     "type": "log",
+     "what": "the selector on 3",
+     "match": "peek 8C1AE8BC: 02 .. ..$"
+    },
+    {
+     "type": "log",
+     "what": "the selector on 25",
+     "match": "peek 8C1AE8BC: 18 .. .. ..$"
+    },
+    {
+     "type": "log",
+     "what": "the selector on 1",
+     "match": "peek 8C1AE8BC: 00 .. .. .. ..$"
+    },
+    {
+     "type": "log",
+     "what": "the selector on 13",
+     "match": "peek 8C1AE8BC: 0C .. .. .. .. ..$"
+    },
+    {
+     "type": "no_log",
+     "what": "CCR-8: only the cursor written",
+     "match": "refused|^write (?!CCR-3)"
+    }
+   ],
+   "golden_mask": [
+    [
+     0,
+     0,
+     1920,
+     2160
+    ]
+   ]
+  },
+  {
+   "id": "ccr-tap-mode-set",
+   "rules": [
+    "CCR-17"
+   ],
+   "expect": "Puzzle's list: a tap on R beside Normal and it's the next set (Original here, Hard being locked); then a stage by Enter.",
+   "state": "mode-select",
+   "script": [
+    "60 TAP:top:0.5000,0.5479",
+    "300 TAP:top:0.4660,0.6646",
+    "340 PEEK:8C1AE8BC,1"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the next set",
+     "match": "peek 8C1AE8BC: 64"
+    },
+    {
+     "type": "no_log",
+     "what": "CCR-8: only the cursor written",
+     "match": "refused|^write (?!CCR-3)"
+    }
+   ],
+   "golden_mask": [
+    [
+     0,
+     0,
+     1920,
+     2160
+    ]
+   ]
+  },
+  {
+   "id": "ccr-tap-enter",
+   "rules": [
+    "CCR-17"
+   ],
+   "expect": "Puzzle's list: stage 8 tapped, then Start, the yellow rocket in the bar: stage 8 is played.",
+   "state": "mode-select",
+   "script": [
+    "60 TAP:top:0.5000,0.5479",
+    "300 TAP:top:0.3195,0.3396",
+    "340 TAP:top:0.4332,0.8958",
+    "520 PEEK:8C1AF100,1",
+    "520 PEEK:8C1AE8BC,2"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "in a puzzle",
+     "match": "peek 8C1AF100: 0F"
+    },
+    {
+     "type": "log",
+     "what": "stage 8",
+     "match": "peek 8C1AE8BC: 07 00"
+    },
+    {
+     "type": "no_log",
+     "what": "CCR-8: only the cursor written",
+     "match": "refused|^write (?!CCR-3)"
+    }
+   ],
+   "golden_mask": [
+    [
+     0,
+     0,
+     1920,
+     2160
+    ]
+   ]
+  },
+  {
+   "id": "ccr-tap-battle",
+   "rules": [
+    "CCR-17",
+    "CCR-18"
+   ],
+   "expect": "4P Battle by a tap, Start Game in the players' bar, then the list of stages (list), its hint \"Tap or L/R Changes the number\"; Previous goes back to the players.",
+   "state": "mode-select",
+   "script": [
+    "60 TAP:top:0.4766,0.2979",
+    "300 TAP:top:0.7590,0.8938",
+    "480 PEEK:8C0B8180,1",
+    "481 SHOT:list",
+    "490 TAP:top:0.2398,0.8958",
+    "680 PEEK:8C0B8180,2"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the list",
+     "match": "peek 8C0B8180: 00$"
+    },
+    {
+     "type": "log",
+     "what": "the players",
+     "match": "peek 8C0B8180: 01 "
+    },
+    {
+     "type": "no_log",
+     "what": "CCR-8: only the cursor written",
+     "match": "refused|^write (?!CCR-3)"
+    }
+   ],
+   "golden_mask": [
+    [
+     0,
+     0,
+     1920,
+     2160
+    ]
+   ]
+  },
+  {
+   "id": "ccr-tap-help-options",
+   "rules": [
+    "CCR-17"
+   ],
+   "expect": "Help by a tap, a page of it by Enter, and back out by Previous twice; then Options, and back.",
+   "state": "mode-select",
+   "script": [
+    "60 TAP:top:0.3594,0.2104",
+    "300 PEEK:8C1AF100,1",
+    "310 TAP:top:0.2188,0.7750",
+    "410 TAP:top:0.3230,0.8833",
+    "510 TAP:top:0.2188,0.8417",
+    "700 PEEK:8C1AF100,2",
+    "710 TAP:top:0.6172,0.8896",
+    "900 PEEK:8C1AF100,3",
+    "910 TAP:top:0.3910,0.8917",
+    "1100 PEEK:8C1AF100,4"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "Help",
+     "match": "peek 8C1AF100: 06$"
+    },
+    {
+     "type": "log",
+     "what": "Mode Select again",
+     "match": "peek 8C1AF100: 05 00$"
+    },
+    {
+     "type": "log",
+     "what": "Options",
+     "match": "peek 8C1AF100: 0B 00 00$"
+    },
+    {
+     "type": "log",
+     "what": "and again",
+     "match": "peek 8C1AF100: 05 00 00 00"
+    },
+    {
+     "type": "no_log",
+     "what": "CCR-8: only the cursor written",
+     "match": "refused|^write (?!CCR-3)"
+    }
+   ],
+   "golden_mask": [
+    [
+     0,
+     0,
+     1920,
+     2160
+    ]
+   ]
+  },
+  {
+   "id": "ccr-touch-pause",
+   "rules": [
+    "CCR-13",
+    "CCR-14"
+   ],
+   "expect": "Stage 13: a tap on Pause, under the VMU on the top screen, and the game is paused, PAUSED on the bottom one (paused); a tap on Resume there, and it goes on.",
+   "state": "puzzle-13",
+   "script": [
+    "60 TAP:top:0.2416,0.8688",
+    "100 PEEK:8C1AF154,2",
+    "101 SHOT:paused",
+    "110 TAP:bottom:0.2,0.44",
+    "160 PEEK:8C1AF154,3"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "paused",
+     "match": "peek 8C1AF154: 01 01$"
+    },
+    {
+     "type": "log",
+     "what": "on again",
+     "match": "peek 8C1AF154: 01 00 "
+    },
+    {
+     "type": "no_log",
+     "what": "CCR-8: only the cursor written",
+     "match": "refused|^write (?!CCR-3)"
+    }
+   ],
+   "golden_mask": [
+    [
+     0,
+     0,
+     1920,
+     2160
+    ]
+   ]
+  },
+  {
+   "id": "ccr-quit-stays",
+   "rules": [
+    "CCR-13"
+   ],
+   "expect": "Stage 13 paused and quit: PAUSED stays in the middle (leaving) as it was (before) until the game has left the board, though the game is done with its pause.",
+   "state": "puzzle-13",
+   "script": [
+    "60 START",
+    "66 -",
+    "90 RIGHT",
+    "94 -",
+    "109 SHOT:before",
+    "110 B",
+    "114 -",
+    "122 PEEK:8C1AF154,2",
+    "122 PEEK:8C1AF100,1",
+    "123 SHOT:leaving"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the game's pause is over",
+     "match": "peek 8C1AF154: 00 00"
+    },
+    {
+     "type": "log",
+     "what": "still at the board",
+     "match": "peek 8C1AF100: 0F"
+    },
+    {
+     "type": "same",
+     "what": "PAUSED where it was",
+     "a": {
+      "shot": "before",
+      "screen": "bottom"
+     },
+     "b": {
+      "shot": "leaving",
+      "screen": "bottom"
+     }
+    },
+    {
+     "type": "no_log",
+     "what": "CCR-8: only the cursor written",
+     "match": "refused|^write (?!CCR-3)"
+    }
+   ],
+   "golden_mask": [
+    [
+     0,
+     0,
+     1920,
+     2160
+    ]
+   ]
+  },
+  {
+   "id": "ccr-rockets-vmu",
+   "rules": [
+    "CCR-19"
+   ],
+   "expect": "Which VMU: the game's bar has Select, and two rockets for its words, Cancel in blue, its nose to the left, and Enter in yellow, to the right.",
+   "state": "title",
+   "script": [
+    "30 START",
+    "34 -",
+    "200 SHOT:vmu"
+   ],
+   "checks": [
+    {
+     "type": "uniform",
+     "what": "Cancel",
+     "color": "#332277",
+     "frac": 0.5,
+     "shot": "vmu",
+     "screen": "top",
+     "rect": [
+      886,
+      942,
+      1115,
+      979
+     ]
+    },
+    {
+     "type": "uniform",
+     "what": "Enter",
+     "color": "#ee9911",
+     "frac": 0.5,
+     "shot": "vmu",
+     "screen": "top",
+     "rect": [
+      1180,
+      942,
+      1410,
+      979
+     ]
+    },
+    {
+     "type": "no_log",
+     "what": "CCR-8: only the cursor written",
+     "match": "refused|^write (?!CCR-3)"
+    }
+   ],
+   "golden_mask": [
+    [
+     0,
+     0,
+     1920,
+     2160
+    ]
+   ]
+  },
+  {
+   "id": "ccr-rockets-battle",
+   "rules": [
+    "CCR-19"
+   ],
+   "expect": "4P Battle: the players' bar with Select and Enter as the game's, Previous and Start Game as rockets (who); the list of stages with Previous and Start (list).",
+   "state": "mode-select",
+   "script": [
+    "60 TAP:top:0.4766,0.2979",
+    "300 SHOT:who",
+    "310 START",
+    "314 -",
+    "480 SHOT:list"
+   ],
+   "checks": [
+    {
+     "type": "uniform",
+     "what": "Previous",
+     "color": "#332277",
+     "frac": 0.5,
+     "shot": "who",
+     "screen": "top",
+     "rect": [
+      964,
+      943,
+      1244,
+      988
+     ]
+    },
+    {
+     "type": "uniform",
+     "what": "Start Game",
+     "color": "#ee9911",
+     "frac": 0.5,
+     "shot": "who",
+     "screen": "top",
+     "rect": [
+      1317,
+      943,
+      1597,
+      988
+     ]
+    },
+    {
+     "type": "uniform",
+     "what": "Previous",
+     "color": "#332277",
+     "frac": 0.5,
+     "shot": "list",
+     "screen": "top",
+     "rect": [
+      314,
+      945,
+      607,
+      992
+     ]
+    },
+    {
+     "type": "uniform",
+     "what": "Start",
+     "color": "#ee9911",
+     "frac": 0.5,
+     "shot": "list",
+     "screen": "top",
+     "rect": [
+      685,
+      945,
+      979,
+      992
+     ]
+    },
+    {
+     "type": "no_log",
+     "what": "CCR-8: only the cursor written",
+     "match": "refused|^write (?!CCR-3)"
+    }
+   ],
+   "golden_mask": [
+    [
+     0,
+     0,
+     1920,
+     2160
+    ]
+   ]
+  },
+  {
+   "id": "ccr-rockets-help",
+   "rules": [
+    "CCR-19"
+   ],
+   "expect": "Help: Enter and Previous as rockets in its box (menu); on a page Previous, Help Menu and Next (page).",
+   "state": "mode-select",
+   "script": [
+    "60 TAP:top:0.3594,0.2104",
+    "300 SHOT:menu",
+    "310 B",
+    "314 -",
+    "430 SHOT:page"
+   ],
+   "checks": [
+    {
+     "type": "uniform",
+     "what": "Enter",
+     "color": "#ee9911",
+     "frac": 0.5,
+     "shot": "menu",
+     "screen": "top",
+     "rect": [
+      305,
+      819,
+      535,
+      855
+     ]
+    },
+    {
+     "type": "uniform",
+     "what": "Previous",
+     "color": "#332277",
+     "frac": 0.5,
+     "shot": "menu",
+     "screen": "top",
+     "rect": [
+      305,
+      891,
+      535,
+      927
+     ]
+    },
+    {
+     "type": "uniform",
+     "what": "Previous",
+     "color": "#332277",
+     "frac": 0.5,
+     "shot": "page",
+     "screen": "top",
+     "rect": [
+      478,
+      931,
+      762,
+      977
+     ]
+    },
+    {
+     "type": "uniform",
+     "what": "Help Menu",
+     "color": "#332277",
+     "frac": 0.5,
+     "shot": "page",
+     "screen": "top",
+     "rect": [
+      836,
+      931,
+      1120,
+      977
+     ]
+    },
+    {
+     "type": "uniform",
+     "what": "Next",
+     "color": "#ee9911",
+     "frac": 0.5,
+     "shot": "page",
+     "screen": "top",
+     "rect": [
+      1194,
+      931,
+      1478,
+      977
+     ]
+    },
+    {
+     "type": "no_log",
+     "what": "CCR-8: only the cursor written",
+     "match": "refused|^write (?!CCR-3)"
+    }
+   ],
+   "golden_mask": [
+    [
+     0,
+     0,
+     1920,
+     2160
+    ]
+   ]
+  },
+  {
+   "id": "ccr-rockets-options",
+   "rules": [
+    "CCR-19"
+   ],
+   "expect": "Options: Select as the game's, Previous and Enter as rockets.",
+   "state": "mode-select",
+   "script": [
+    "60 TAP:top:0.6172,0.8896",
+    "300 SHOT:options"
+   ],
+   "checks": [
+    {
+     "type": "uniform",
+     "what": "Previous",
+     "color": "#332277",
+     "frac": 0.5,
+     "shot": "options",
+     "screen": "top",
+     "rect": [
+      636,
+      945,
+      866,
+      981
+     ]
+    },
+    {
+     "type": "uniform",
+     "what": "Enter",
+     "color": "#ee9911",
+     "frac": 0.5,
+     "shot": "options",
+     "screen": "top",
+     "rect": [
+      917,
+      945,
+      1147,
+      981
+     ]
+    },
+    {
+     "type": "no_log",
+     "what": "CCR-8: only the cursor written",
+     "match": "refused|^write (?!CCR-3)"
+    }
+   ],
+   "golden_mask": [
+    [
+     0,
+     0,
+     1920,
+     2160
+    ]
+   ]
+  },
+  {
+   "id": "ccr-edit-build",
+   "rules": [
+    "CCR-20"
+   ],
+   "expect": "Puzzle Edit by touch (built): two mice facing right in the top left corner, a rocket, the solution's two arrows, and a wall of six tiles drawn in one stroke; Walls chosen on the top screen, in red. Played, the mice get home, and Save OK is beside Exit (solved).",
+   "state": "mode-select",
+   "script": [
+    "60 TAP:top:0.5,0.6340",
+    "800 TAP:top:0.8408,0.3083",
+    "830 SWIPE:bottom:0.0523,0.0712,0.1092,0.0712",
+    "850 SWIPE:bottom:0.1336,0.0712,0.1905,0.0712",
+    "870 TAP:top:0.6105,0.6458",
+    "900 TAP:bottom:0.5398,0.7212",
+    "920 TAP:top:0.8408,0.4771",
+    "940 SWIPE:bottom:0.9461,0.0712,0.9461,0.1471",
+    "960 SWIPE:bottom:0.9461,0.7212,0.8892,0.7212",
+    "980 TAP:top:0.8408,0.1396",
+    "1010 TAP:top:0.5730,0.8667",
+    "1450 PEEK:8C22F07E,1",
+    "1451 SHOT:solved",
+    "1460 TAP:top:0.6105,0.3083",
+    "1500 SWIPE:bottom:0.2555,0.2337,0.7430,0.2337",
+    "1600 PEEK:8C1AE6FC,2",
+    "1600 PEEK:8C1AE834,2",
+    "1600 PEEK:8C22F088,1",
+    "1600 PEEK:8C1AE76A,1",
+    "1600 PEEK:8C1AE77E,1",
+    "1600 PEEK:8C1AE782,1",
+    "1601 SHOT:built"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "solved",
+     "match": "peek 8C22F07E: 01"
+    },
+    {
+     "type": "log",
+     "what": "a mouse facing right",
+     "match": "peek 8C1AE6FC: 03 10"
+    },
+    {
+     "type": "log",
+     "what": "the rocket",
+     "match": "peek 8C1AE834: .. 01"
+    },
+    {
+     "type": "log",
+     "what": "two arrows",
+     "match": "peek 8C22F088: 02"
+    },
+    {
+     "type": "log",
+     "what": "the wall's first tile",
+     "match": "peek 8C1AE76A: 04"
+    },
+    {
+     "type": "log",
+     "what": "its last",
+     "match": "peek 8C1AE77E: 04"
+    },
+    {
+     "type": "log",
+     "what": "none after it",
+     "match": "peek 8C1AE782: 00"
+    },
+    {
+     "type": "no_log",
+     "what": "CCR-8: only a cursor written",
+     "match": "refused|^write (?!CCR-3|CCR-20)"
+    }
+   ],
+   "golden_mask": [
+    [
+     0,
+     0,
+     1920,
+     2160
+    ]
+   ]
+  },
+  {
+   "id": "ccr-edit-erase",
+   "rules": [
+    "CCR-20"
+   ],
+   "expect": "Puzzle Edit: two walls, one across and one down; a stroke along the middle of the first takes two pieces of it away (erased); a tap by another piece and one by the second wall take those (taps); a mouse put down and tapped is gone again.",
+   "state": "mode-select",
+   "script": [
+    "60 TAP:top:0.5,0.6340",
+    "800 TAP:top:0.6105,0.3083",
+    "830 SWIPE:bottom:0.1742,0.2337,0.4992,0.2337",
+    "920 SWIPE:bottom:0.4992,0.5587,0.4992,0.8837",
+    "980 SWIPE:bottom:0.2555,0.2337,0.4180,0.2337",
+    "1040 PEEK:8C1AE766,1",
+    "1040 PEEK:8C1AE76A,1",
+    "1040 PEEK:8C1AE772,1",
+    "1041 SHOT:erased",
+    "1050 TAP:bottom:0.4586,0.2446",
+    "1080 TAP:bottom:0.4911,0.7212",
+    "1120 PEEK:8C1AE772,2",
+    "1120 PEEK:8C1AE836,1",
+    "1120 PEEK:8C1AE806,1",
+    "1121 SHOT:taps",
+    "1130 TAP:top:0.8408,0.3083",
+    "1160 SWIPE:bottom:0.7023,0.5046,0.7592,0.5046",
+    "1190 PEEK:8C1AE7DC,2",
+    "1200 TAP:bottom:0.7023,0.5046",
+    "1230 PEEK:8C1AE7DC,3"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the first piece stays",
+     "match": "peek 8C1AE766: 04"
+    },
+    {
+     "type": "log",
+     "what": "the second is gone",
+     "match": "peek 8C1AE76A: 00"
+    },
+    {
+     "type": "log",
+     "what": "the last stays",
+     "match": "peek 8C1AE772: 04$"
+    },
+    {
+     "type": "log",
+     "what": "until it is tapped",
+     "match": "peek 8C1AE772: 00 .."
+    },
+    {
+     "type": "log",
+     "what": "the one tapped of the other wall",
+     "match": "peek 8C1AE836: 00"
+    },
+    {
+     "type": "log",
+     "what": "the one over it stays",
+     "match": "peek 8C1AE806: 02"
+    },
+    {
+     "type": "log",
+     "what": "the mouse",
+     "match": "peek 8C1AE7DC: 03 10$"
+    },
+    {
+     "type": "log",
+     "what": "gone",
+     "match": "peek 8C1AE7DC: .. 00 .."
+    },
+    {
+     "type": "no_log",
+     "what": "CCR-8: only a cursor written",
+     "match": "refused|^write (?!CCR-3|CCR-20)"
+    }
+   ],
+   "golden_mask": [
+    [
+     0,
+     0,
+     1920,
+     2160
+    ]
+   ]
+  },
+  {
+   "id": "ccr-edit-save",
+   "rules": [
+    "CCR-20"
+   ],
+   "expect": "A puzzle built, played and saved by touch: the third place in the list (list), a comment typed on the large keyboard on the bottom screen (typed), Done; then it's loaded again, its comment beside it (load).",
+   "state": "mode-select",
+   "script": [
+    "60 TAP:top:0.5,0.6340",
+    "800 TAP:top:0.8408,0.3083",
+    "830 SWIPE:bottom:0.0523,0.0712,0.1092,0.0712",
+    "850 SWIPE:bottom:0.1336,0.0712,0.1905,0.0712",
+    "870 TAP:top:0.6105,0.6458",
+    "900 TAP:bottom:0.5398,0.7212",
+    "920 TAP:top:0.8408,0.4771",
+    "940 SWIPE:bottom:0.9461,0.0712,0.9461,0.1471",
+    "960 SWIPE:bottom:0.9461,0.7212,0.8892,0.7212",
+    "980 TAP:top:0.8408,0.1396",
+    "1010 TAP:top:0.5730,0.8667",
+    "1500 TAP:top:0.6105,0.1396",
+    "1530 TAP:top:0.8977,0.8667",
+    "1640 TAP:top:0.2422,0.3729",
+    "1690 SHOT:list",
+    "1700 TAP:top:0.7883,0.8583",
+    "1810 TAP:bottom:0.1737,0.5097",
+    "1830 TAP:bottom:0.4703,0.6679",
+    "1850 TAP:bottom:0.2924,0.6679",
+    "1870 TAP:bottom:0.2924,0.6679",
+    "1900 PEEK:8C0C8338,4",
+    "1901 SHOT:typed",
+    "1950 TAP:bottom:0.8250,0.9104",
+    "2250 PEEK:8C2409F1,1",
+    "2260 TAP:top:0.7828,0.8667",
+    "2380 PEEK:8C2409F1,2",
+    "2381 SHOT:load",
+    "2390 TAP:top:0.7883,0.8583",
+    "2460 TAP:top:0.6359,0.5958",
+    "2600 PEEK:8C2409F1,3",
+    "2600 PEEK:8C1AE6FC,2"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "Chee",
+     "match": "peek 8C0C8338: 43 68 65 65"
+    },
+    {
+     "type": "log",
+     "what": "saved, the editor again",
+     "match": "peek 8C2409F1: 83$"
+    },
+    {
+     "type": "log",
+     "what": "the list to load from",
+     "match": "peek 8C2409F1: 85 ..$"
+    },
+    {
+     "type": "log",
+     "what": "loaded",
+     "match": "peek 8C2409F1: 83 .. .."
+    },
+    {
+     "type": "log",
+     "what": "its mouse",
+     "match": "peek 8C1AE6FC: 03 10"
+    },
+    {
+     "type": "no_log",
+     "what": "CCR-8: only a cursor written",
+     "match": "refused|^write (?!CCR-3|CCR-20)"
+    }
+   ],
+   "golden_mask": [
+    [
+     0,
+     0,
+     1920,
+     2160
+    ]
+   ]
+  },
+  {
+   "id": "ccr-edit-asks",
+   "rules": [
+    "CCR-20"
+   ],
+   "expect": "Puzzle Edit's questions, over the board with rockets: Create a new puzzle, No (new); Save with nothing tried, Enter (cant); Delete with none there, Enter (none). File tapped while the puzzle is tried stops it first. A tool and the board touched at once after: nothing of it is done in File.",
+   "state": "mode-select",
+   "script": [
+    "60 TAP:top:0.5,0.6340",
+    "800 TAP:top:0.8408,0.3083",
+    "830 SWIPE:bottom:0.0523,0.0712,0.1092,0.0712",
+    "850 SWIPE:bottom:0.1336,0.0712,0.1905,0.0712",
+    "870 TAP:top:0.6105,0.6458",
+    "900 TAP:bottom:0.5398,0.7212",
+    "920 TAP:top:0.8408,0.4771",
+    "940 SWIPE:bottom:0.9461,0.0712,0.9461,0.1471",
+    "960 SWIPE:bottom:0.9461,0.7212,0.8892,0.7212",
+    "980 TAP:top:0.8408,0.1396",
+    "1010 TAP:top:0.5730,0.8667",
+    "1060 TAP:top:0.6105,0.1396",
+    "1110 TAP:top:0.5531,0.8667",
+    "1200 PEEK:8C2409F1,1",
+    "1201 SHOT:new",
+    "1210 TAP:bottom:0.5988,0.8426",
+    "1270 TAP:top:0.8977,0.8667",
+    "1330 PEEK:8C2409F1,2",
+    "1331 SHOT:cant",
+    "1340 TAP:bottom:0.6477,0.6941",
+    "1400 TAP:top:0.6680,0.8667",
+    "1500 PEEK:8C2409F1,3",
+    "1501 SHOT:none",
+    "1510 TAP:top:0.6875,0.6979",
+    "1600 TAP:top:0.8408,0.3083",
+    "1606 TAP:bottom:0.0523,0.0712",
+    "1700 PEEK:8C2409F1,4",
+    "1700 PEEK:8C2409F0,1",
+    "1700 PEEK:8C1AE6FC,2"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "will be lost",
+     "match": "peek 8C2409F1: 88$"
+    },
+    {
+     "type": "log",
+     "what": "play first",
+     "match": "peek 8C2409F1: 89 ..$"
+    },
+    {
+     "type": "log",
+     "what": "the list to delete from",
+     "match": "peek 8C2409F1: 84 .. ..$"
+    },
+    {
+     "type": "log",
+     "what": "the editor",
+     "match": "peek 8C2409F1: 83 .. .. .."
+    },
+    {
+     "type": "log",
+     "what": "Mice",
+     "match": "peek 8C2409F0: 83$"
+    },
+    {
+     "type": "log",
+     "what": "the mouse gone",
+     "match": "peek 8C1AE6FC: .. 00"
+    },
+    {
+     "type": "no_log",
+     "what": "CCR-8: only a cursor written",
+     "match": "refused|^write (?!CCR-3|CCR-20)"
+    }
+   ],
+   "golden_mask": [
+    [
+     0,
+     0,
+     1920,
+     2160
+    ]
+   ]
+  },
+  {
+   "id": "ccr-edit-quit",
+   "rules": [
+    "CCR-13",
+    "CCR-20"
+   ],
+   "expect": "Exit in Puzzle Edit: PAUSED over its board (paused), a tap on Resume and on again; Exit and Quit, and it's Mode Select.",
+   "state": "mode-select",
+   "script": [
+    "60 TAP:top:0.5,0.6340",
+    "800 TAP:top:0.2414,0.8688",
+    "840 PEEK:8C22E734,1",
+    "841 SHOT:paused",
+    "850 TAP:bottom:0.2,0.44",
+    "900 PEEK:8C22E734,2",
+    "910 TAP:top:0.2414,0.8688",
+    "950 TAP:bottom:0.8,0.44",
+    "1050 PEEK:8C1AF100,1"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "paused",
+     "match": "peek 8C22E734: 01$"
+    },
+    {
+     "type": "log",
+     "what": "on again",
+     "match": "peek 8C22E734: 00 .."
+    },
+    {
+     "type": "log",
+     "what": "Mode Select",
+     "match": "peek 8C1AF100: 05"
+    },
+    {
+     "type": "no_log",
+     "what": "CCR-8: only a cursor written",
+     "match": "refused|^write (?!CCR-3|CCR-20)"
+    }
+   ],
+   "golden_mask": [
+    [
+     0,
+     0,
+     1920,
+     2160
+    ]
+   ]
+  },
+  {
+   "id": "ccr-edit-wild",
+   "rules": [
+    "CCR-20"
+   ],
+   "expect": "Puzzle Edit, touched anywhere for 15 seconds, tools, strokes and questions as they come: nothing goes wrong (with the sanitizers), and only cursors are written.",
+   "state": "mode-select",
+   "sanitize": true,
+   "script": [
+    "60 TAP:top:0.5,0.6340",
+    "800 TAP:top:0.8408,0.1396",
+    "830 TAP:top:0.8408,0.6458",
+    "875 SWIPE:bottom:0.7887,0.0939,0.0283,0.8358",
+    "920 SWIPE:bottom:0.7672,0.6958,0.2663,0.8018",
+    "928 TAP:bottom:0.0306,0.0254",
+    "936 TAP:bottom:0.3812,0.2166",
+    "981 SWIPE:bottom:0.5276,0.7637,0.9392,0.5529",
+    "1011 TAP:top:0.8408,0.3083",
+    "1056 TAP:bottom:0.9265,0.4162",
+    "1064 TAP:top:0.6105,0.4771",
+    "1072 SWIPE:bottom:0.8956,0.9733,0.5008,0.9672",
+    "1086 TAP:top:0.5876,0.8825",
+    "1131 SWIPE:bottom:0.0345,0.2427,0.7974,0.4143",
+    "1145 SWIPE:bottom:0.8827,0.7758,0.7382,0.0865",
+    "1153 SWIPE:bottom:0.5209,0.3933,0.4897,0.0296",
+    "1161 TAP:top:0.8483,0.6148",
+    "1206 SWIPE:bottom:0.1686,0.2269,0.0123,0.1995",
+    "1220 SWIPE:bottom:0.3438,0.8475,0.3533,0.9098",
+    "1228 SWIPE:bottom:0.8569,0.9546,0.9385,0.5125",
+    "1242 SWIPE:bottom:0.5614,0.4261,0.0561,0.8700",
+    "1256 TAP:bottom:0.4134,0.8134",
+    "1301 TAP:top:0.5385,0.6235",
+    "1331 SWIPE:bottom:0.0280,0.2296,0.1772,0.5845",
+    "1339 SWIPE:bottom:0.7971,0.8164,0.2553,0.8417",
+    "1347 TAP:top:0.6105,0.1396",
+    "1392 TAP:top:0.6105,0.4771",
+    "1406 TAP:top:0.7973,0.1846",
+    "1436 TAP:top:0.6105,0.3083",
+    "1466 SWIPE:bottom:0.1681,0.2729,0.7116,0.4547",
+    "1496 SWIPE:bottom:0.1142,0.3120,0.3433,0.7962",
+    "1526 TAP:top:0.8408,0.3083",
+    "1571 TAP:bottom:0.0208,0.0179",
+    "1585 TAP:top:0.6105,0.3083",
+    "1630 SWIPE:bottom:0.6782,0.5447,0.2206,0.9756",
+    "1675 TAP:top:0.6105,0.1396",
+    "1750 PEEK:8C1AF100,1"
+   ],
+   "checks": [
+    {
+     "type": "no_log",
+     "what": "CCR-8: only a cursor written",
+     "match": "refused|^write (?!CCR-3|CCR-20)"
+    },
+    {
+     "type": "log",
+     "what": "still running",
+     "match": "peek 8C1AF100: "
+    }
+   ],
+   "heavy": true,
+   "golden_mask": [
+    [
+     0,
+     0,
+     1920,
+     2160
+    ]
+   ]
+  },
+  {
+   "id": "ccr-soak",
+   "rules": [
+    "CCR-3",
+    "CCR-8"
+   ],
+   "expect": "2,500 frames of random touches, swipes and buttons over a battle, under the address and undefined-behaviour sanitizers: no crash, no sanitizer report, nothing written to the game but its cursor.",
+   "state": "battle-start",
+   "heavy": true,
+   "soak": {
+    "ticks": 2500,
+    "seed": 7
+   },
+   "checks": [
+    {
+     "type": "no_log",
+     "what": "CCR-8: only the cursor written",
+     "match": "refused|^write (?!CCR-3)"
+    }
+   ],
+   "timeout": 900
+  }
+ ]
+}
