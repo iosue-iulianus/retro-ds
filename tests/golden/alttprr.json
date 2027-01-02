@@ -1,0 +1,19 @@
+{
+ "alttprr-bottle-select": {
+  "after": "95bee25a0d877bb966bf8f65e7f5cf5c413286eb7ada34ccf5d3db2a9060cbc4",
+  "before": "bdf3fe19a3d8aa76e0fa9ff9113ff13bc15564d788ecb8176cf3f1fda6b1de99"
+ },
+ "alttprr-dungeon": {
+  "items": "7b1bc3f3f0a0226e172192b214efd65f4609d0d48a3168570f5772632c231a20",
+  "map": "3ef1fefa26ebbd08d5df4aa2de7bc649b60b76ed4241735c4bc4f572580dda83"
+ },
+ "alttprr-fresh-boot": {
+  "files": "627f7cf462ae9b8e201bc2e49d5519b401f6c970684cd9fd470b7a5825574cb7",
+  "house": "1c30545d91fc54e30c832f914194cd8b1abb61384f24166fa3315d5cdf5f77be"
+ },
+ "alttprr-items-and-map": {
+  "items": "bdf3fe19a3d8aa76e0fa9ff9113ff13bc15564d788ecb8176cf3f1fda6b1de99",
+  "items-again": "bdf3fe19a3d8aa76e0fa9ff9113ff13bc15564d788ecb8176cf3f1fda6b1de99",
+  "map": "7dde042a31a66da64603aca3328a03b80bab7ec3cefee4b6889846320654a5cd"
+ }
+}

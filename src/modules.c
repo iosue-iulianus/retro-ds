@@ -42,6 +42,7 @@ static const GameModule psxModule = {
 static const GameModule* const modules[] = {
 	&smModule,
 	&alttpModule,
+	&alttpRetranslationModule,
 	&sotnModule,
 	&smwModule,
 	&dkcModule,
@@ -89,7 +90,25 @@ const GameModule* module_for_path(const char* path, const char* code) {
 /* (a hook added to GameModule: inherited here, and counted in MODULE_HOOKS) */
 _Static_assert(sizeof(GameModule) - offsetof(GameModule, open) == MODULE_HOOKS * sizeof(void (*)(void)), "a hook was added: inherit it in module_session, count it in MODULE_HOOKS");
 
+/* each hook m leaves NULL, base's */
+static void base_hooks(GameModule* m, const GameModule* base) {
+	const size_t hook = sizeof(void (*)(void));
+	char* to = (char*) m + offsetof(GameModule, open);
+	const char* from = (const char*) base + offsetof(GameModule, open);
+	for (int i = 0; i < MODULE_HOOKS; ++i, to += hook, from += hook) {
+		void (*f)(void);
+		memcpy(&f, to, hook);
+		if (!f) memcpy(to, from, hook);
+	}
+}
+
 void module_session(GameModule* out, const GameModule* m, bool ownHooks) {
+	GameModule withBase;
+	if (m->base) {
+		withBase = *m;
+		base_hooks(&withBase, m->base);
+		m = &withBase;
+	}
 	const GameModule* d = module_default(m->sys);
 	*out = *m;
 	if (!ownHooks) {

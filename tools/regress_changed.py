@@ -57,6 +57,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OWN = {
     "sm": ["src/smmap.[ch]", "src/game_sm.c", "docs/games/super-metroid.md", "tests/regress/sm.json", "tools/sm_map.py", "tools/checks_sm.py", "tools/harness_sm.c"],
     "alttp": ["src/alttp*.[ch]", "src/game_alttp.c", "src/game_sm.c", "docs/games/a-link-to-the-past.md", "tests/regress/alttp.json", "tools/alttp_*.py", "tools/checks_alttp.py", "tools/harness_alttp.c"],
+    # (its second screen is A Link to the Past's: all of that game's code is its too)
+    "alttprr": ["src/alttp*.[ch]", "src/game_alttp.c", "src/game_alttp_retranslation.c", "docs/games/a-link-to-the-past-retranslation-redux.md", "tests/regress/alttprr.json",
+                "tools/checks_alttprr.py", "tools/harness_alttp.c"],
     "smw": ["src/smw.[ch]", "src/game_smw.c", "docs/games/super-mario-world.md", "tests/regress/smw.json", "tools/smw_*.py", "tools/checks_smw.py", "tools/harness_smw.c"],
     "dkc": ["src/dkc.[ch]", "src/game_dkc.c", "docs/games/donkey-kong-country.md", "tests/regress/dkc.json", "tools/dkc_*.py", "tools/checks_dkc.py", "tools/harness_dkc.c"],
     "dkc2": ["src/dkc2.[ch]", "src/dkcart.[ch]", "src/game_dkc2.c", "docs/games/donkey-kong-country-2.md", "tests/regress/dkc2.json", "tools/dkc2_*.py", "tools/checks_dkc2.py", "tools/checks_dkc.py", "tools/harness_dkc2.c"],

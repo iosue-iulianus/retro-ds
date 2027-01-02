@@ -7,7 +7,7 @@ references, as each check in docs/games/*.md was first made. Run it before
 merging a branch that touches a second screen (scripts/check-games.sh
 builds the harness first).
 
-    check_games.py --alttp ROM --sm ROM --smw ROM [--dkc ROM] [--dkc2 ROM] [--dkc3 ROM] [--mmx ROM] [--yi ROM] --ff6 ROM [--sotn CUE] [--core SO] [--data DIR] [--out DIR] [--only NAME,...] [-j N]
+    check_games.py --alttp ROM [--alttprr ROM] --sm ROM --smw ROM [--dkc ROM] [--dkc2 ROM] [--dkc3 ROM] [--mmx ROM] [--yi ROM] --ff6 ROM [--sotn CUE] [--core SO] [--data DIR] [--out DIR] [--only NAME,...] [-j N]
 
 --data: the test states (default ../test-data beside the repo); --out: where
 the harness writes (default a new folder in /tmp, removed when everything
@@ -28,6 +28,7 @@ import tempfile
 
 import check_lib as lib
 import checks_alttp
+import checks_alttprr
 import checks_app
 import checks_dkc
 import checks_dkc2
@@ -43,7 +44,7 @@ from check_lib import HARNESS, REPO, report, results
 
 # every game's: {name: (whose ROM it takes, its function)}
 CHECKS = {}
-for part in (checks_alttp, checks_sm, checks_smw, checks_dkc, checks_dkc2, checks_dkc3, checks_mmx, checks_ra, checks_sotn, checks_app, checks_yi, checks_ff6):
+for part in (checks_alttp, checks_alttprr, checks_sm, checks_smw, checks_dkc, checks_dkc2, checks_dkc3, checks_mmx, checks_ra, checks_sotn, checks_app, checks_yi, checks_ff6):
     CHECKS.update(part.CHECKS)
 
 SOTN_JOB = "ra-sotn"   # (RetroAchievements on Symphony of the Night: ramap's and raunlock's, run once)
@@ -65,11 +66,12 @@ def run_one(name, a, out):
         except Exception as ex:
             report(name, False, "could not run: %s" % ex)
         return
-    rom = {"alttp": a.alttp, "sm": a.sm, "smw": a.smw, "dkc": a.dkc, "dkc2": a.dkc2, "dkc3": a.dkc3, "mmx": a.mmx, "yi": a.yi, "ff6": a.ff6}[game]
+    rom = {"alttp": a.alttp, "alttprr": a.alttprr, "sm": a.sm, "smw": a.smw, "dkc": a.dkc, "dkc2": a.dkc2, "dkc3": a.dkc3, "mmx": a.mmx, "yi": a.yi, "ff6": a.ff6}[game]
     if not rom:
         print("%-9s skip (no %s ROM given)" % (name, game))
         return
-    data = os.path.join(a.data, "a-link-to-the-past") if game == "alttp" else a.data
+    folder = {"alttp": "a-link-to-the-past", "alttprr": "a-link-to-the-past-retranslation-redux"}.get(game)
+    data = os.path.join(a.data, folder) if folder else a.data
     try:
         fn(os.path.abspath(rom), data, os.path.join(out, name))
     except Exception as ex:   # a check that can't run counts as failed
@@ -95,6 +97,7 @@ def run_captured(job):
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--alttp", help="A Link to the Past (USA) ROM")
+    ap.add_argument("--alttprr", help="A Link to the Past: Retranslation Redux v10.2.4 ROM (CD1C51F4)")
     ap.add_argument("--sm", help="Super Metroid (JU) ROM")
     ap.add_argument("--smw", help="Super Mario World (USA) ROM")
     ap.add_argument("--dkc", help="Donkey Kong Country (USA) ROM (Rev 1 and Rev 2 beside it)")

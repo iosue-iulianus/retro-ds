@@ -29,6 +29,7 @@
  *                          loading a state with one does) */
 #include "harness.h"
 #include "../src/alttp.h"
+#include "../src/alttp_retranslation.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -44,7 +45,12 @@ static bool alt_open(const char* romPath) {
 	if (!alt) {
 		size_t n = 0;
 		uint8_t* rom = emu_rom_read_played(romPath, &n, NULL, NULL, NULL);
-		alt = alttp_new(rom, n);
+		alt = alttp_new(rom, n, NULL);
+		if (!alt) {
+			/* (Retranslation Redux: its own ways, alttp_retranslation.c) */
+			rom = emu_rom_read_played(romPath, &n, NULL, NULL, NULL);
+			alt = alttp_new(rom, n, &alttpRetranslationKind);
+		}
 		if (!alt) fprintf(stderr, "alttp: not a ROM it knows\n");
 	}
 	return alt != NULL;
@@ -137,7 +143,7 @@ static void alttp_cmd(Emu* e, const char* romPath, const char* line) {
 		const uint8_t* wr = emu_memory(e, EMU_MEM_WRAM, &n);
 		Write out[32];
 		int k = alttp_select(alt, wr, atoi(name), out, 32), nOk;
-		const WriteRange* ok = alttp_write_ranges(&nOk);
+		const WriteRange* ok = alttp_write_ranges(alt, &nOk);
 		int done = k > 0 ? emu_apply(e, "alttp select", out, k, ok, nOk) : 0;
 		printf("alttp select %d: %d byte(s) written%s\n", atoi(name), done < 0 ? 0 : done, done < 0 ? " (REFUSED: off the list)" : "");
 	} else if (!strcmp(sub, "offlist")) {
@@ -146,7 +152,7 @@ static void alttp_cmd(Emu* e, const char* romPath, const char* line) {
 		uint8_t before = wr ? wr[0x10] : 0;
 		Write w[2] = { { 0x7E0202, 1 }, { 0x7E0010, (uint8_t) (before ^ 0xFF) } }; /* (one listed, one not) */
 		int nOk;
-		const WriteRange* ok = alttp_write_ranges(&nOk);
+		const WriteRange* ok = alttp_write_ranges(alt, &nOk);
 		uint8_t item = wr ? wr[0x202] : 0;
 		int done = emu_apply(e, "offlist", w, 2, ok, nOk);
 		printf("alttp offlist: %s; $7E0010 %s, $7E0202 %s\n", done < 0 ? "refused" : "APPLIED", wr && wr[0x10] == before ? "unchanged" : "CHANGED",

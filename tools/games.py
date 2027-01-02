@@ -22,6 +22,9 @@ BESIDE = os.path.dirname(REPO)
 GAMES = {
     "sm": ("Super Metroid", ["Super Metroid*.smc", "Super Metroid*.sfc"], "super-metroid", "super-metroid.md", "SM", "snes", "--sm"),
     "alttp": ("A Link to the Past", ["Legend of Zelda*Link to the Past*(USA)*.sfc"], "a-link-to-the-past", "a-link-to-the-past.md", "ALTTP", "snes", "--alttp"),
+    # (Redux's Retranslation patch over the USA ROM, CD1C51F4: its own game, A Link to the Past's second screen as its base)
+    "alttprr": ("A Link to the Past: Retranslation Redux", ["Legend of Zelda*Link to the Past*Retranslation Redux*.sfc"], "a-link-to-the-past-retranslation-redux",
+                "a-link-to-the-past-retranslation-redux.md", "ALTTPRR", "snes", "--alttprr"),
     "smw": ("Super Mario World", ["Super Mario World (USA).sfc"], "super-mario-world", "super-mario-world.md", "SMW", "snes", "--smw"),
     "dkc": ("Donkey Kong Country", ["Donkey Kong Country (USA).sfc"], "donkey-kong-country", "donkey-kong-country.md", "DKC", "snes", "--dkc"),
     "dkc2": ("Donkey Kong Country 2", ["Donkey Kong Country 2*(USA) (En,Fr).sfc"], "donkey-kong-country-2", "donkey-kong-country-2.md", "DKC2", "snes", "--dkc2"),

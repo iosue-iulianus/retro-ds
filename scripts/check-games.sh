@@ -18,7 +18,7 @@
 #   scripts/check-games.sh --list
 #
 # As before, with ROMs named it runs tools/check_games.py's checks alone:
-#   scripts/check-games.sh --alttp ROM --sm ROM --smw ROM [--yi ROM] --ff6 ROM [--sotn CUE] [--only items,smmap,...]
+#   scripts/check-games.sh --alttp ROM [--alttprr ROM] --sm ROM --smw ROM [--yi ROM] --ff6 ROM [--sotn CUE] [--only items,smmap,...]
 set -e
 cd "$(dirname "$0")/.."
 # (on every core: on one, a fresh worktree's builds took 3.5 minutes, #94)
@@ -35,7 +35,7 @@ make $j app-local >/dev/null & bl=$!
 wait $bt; wait $bl; wait $ba
 for a in "$@"; do
 	case "$a" in
-	--alttp|--sm|--smw|--yi|--ff6|--sotn|--only) exec python3 tools/check_games.py "$@" ;;
+	--alttp|--alttprr|--sm|--smw|--yi|--ff6|--sotn|--only) exec python3 tools/check_games.py "$@" ;;
 	esac
 done
 python3 tools/regress.py --self-test >/dev/null || { python3 tools/regress.py --self-test; exit 1; }

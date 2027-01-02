@@ -267,6 +267,16 @@ Dreamcast game with a module of its own would name its second screen and
 keep the Dreamcast's `core_options`, `picture`, `scale`, screen setting and
 This game rows; where its `draw` says false, the default's VMU is drawn.
 
+**A changed copy of a game** (a romhack RetroDS supports: Retranslation
+Redux, `src/game_alttp_retranslation.c`) is a row of its own, with its own
+game codes, names and logo, whose `base` is the game's row: in a session
+each hook it leaves NULL, `open` and `close` too, is its base's. Its
+`variant` is what the base's hooks are told is this copy's own, and the
+base's file says what that is: A Link to the Past's `alt_open` hands it to
+`alttp_new` as an `AltKind` (`src/alttp_kind.h`), the copy's own items
+screen, taps and frame, filled in by its own file
+(`src/alttp_retranslation.c`). Nothing in the game's files names the copy.
+
 **To change something, look at:**
 
 | To change | Look at |
