@@ -50,6 +50,8 @@ static struct {
 	int on;           /* the option a finger is on, -1 none */
 } answer = { .on = -1 };
 static int menuFrames;    /* since the menu that's up came up */
+static int leaving;       /* frames it's been kept up after the game was done with it */
+#define PICTURE_LATE 3
 #define MENU_SETTLED 20   /* ... before it takes a touch: one meant for the board isn't an answer */
 #define ANSWER_EVERY 10   /* frames from one press to the next, if it's still up */
 #define ANSWER_MOST 240
@@ -212,7 +214,7 @@ static void keep_up(void) {
 			keep(&lastTry, chu_board(wide(), &tile));
 		}
 	}
-	if (st.menu == CHU_CLEARED) keep(&times, (ChuRect) { TIMES.x + wide() / 2 - 320, TIMES.y, TIMES.w, TIMES.h });
+	if (st.menu == CHU_CLEARED && !leaving) keep(&times, (ChuRect) { TIMES.x + wide() / 2 - 320, TIMES.y, TIMES.w, TIMES.h });
 	if (st.page != CHU_TITLE) kept_drop(&plain);
 	else if (!line_there() && pageFrames > 10) keep(&plain, (ChuRect) { LINE.x + wide() / 2 - 320, LINE.y, LINE.w, LINE.h });
 	if (!st.game || st.menu == CHU_CARD) kept_drop(&field), kept_drop(&meter); /* (another game begins) */
@@ -580,7 +582,7 @@ static bool menu_moves(ChuMenu m) {
 	return m == CHU_PAUSED || m == CHU_FAILED;
 }
 static uint32_t answer_keys(uint32_t keys) {
-	if (st.menu != answer.menu || answer.frames >= ANSWER_MOST) {
+	if (st.menu != answer.menu || leaving || answer.frames >= ANSWER_MOST) {
 		answer.menu = CHU_NO_MENU;
 		return keys;
 	}
@@ -683,10 +685,21 @@ static uint32_t cr_keys(uint32_t keys) {
 	return keys;
 }
 
+/* CCR-13: a menu answered stays as it was until the game's own, which lies
+ * elsewhere, has gone from its picture too. That's a few frames behind its
+ * memory; and quit from its pause, it shows that while it leaves */
+static bool menu_stays(const ChuState* was) {
+	if (was->menu < CHU_PAUSED || was->menu == CHU_CARD || was->menu == CHU_WINNER || st.menu == was->menu || st.page || (!st.game && !st.menu)) return false;
+	if (was->menu == CHU_PAUSED && !st.live) return true;
+	return leaving < PICTURE_LATE;
+}
 static void cr_tick(void) {
+	const ChuState then = st;
 	const ChuMenu was = st.menu;
 	const ChuPage before = st.page;
 	chu_read(&emu, &st);
+	if (menu_stays(&then)) st = then, ++leaving;
+	else leaving = 0;
 	pageFrames = st.page && st.page == before ? pageFrames + 1 : 0;
 	if (!pageFrames) touched = 0;
 	menuFrames = st.menu && st.menu == was ? menuFrames + 1 : 0;
@@ -831,7 +844,7 @@ static void menu_touch(const Pointer* p) {
 			if (x >= o.x && y >= o.y && x < o.x + o.w && y < o.y + o.h) on = i;
 		}
 	}
-	if (p->kind == 1) answer.on = menuFrames >= MENU_SETTLED ? on : -1;
+	if (p->kind == 1) answer.on = menuFrames >= MENU_SETTLED && !leaving ? on : -1;
 	if (p->kind != 2) return;
 	if (on >= 0 && on == answer.on && !answer.menu) {
 		fprintf(stderr, "CCR-13: menu %d, option %d\n", (int) st.menu, on);
@@ -1003,6 +1016,7 @@ static int cr_touch(const Pointer* p) {
 static void cr_state_load(const uint8_t* b, size_t n, bool replay) {
 	(void) b, (void) n, (void) replay;
 	forget();
+	st.menu = CHU_NO_MENU, leaving = 0;
 	shownStage = -1; /* (and the last try isn't this moment's) */
 	kept_drop(&meter), kept_drop(&field), kept_drop(&times);
 }

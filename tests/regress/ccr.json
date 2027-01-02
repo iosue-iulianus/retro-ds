@@ -1932,6 +1932,63 @@
    ]
   },
   {
+   "id": "ccr-quit-stays",
+   "rules": [
+    "CCR-13"
+   ],
+   "expect": "Stage 13 paused and quit: PAUSED stays in the middle (leaving) as it was (before) until the game has left the board, though the game is done with its pause.",
+   "state": "puzzle-13",
+   "script": [
+    "60 START",
+    "66 -",
+    "90 RIGHT",
+    "94 -",
+    "109 SHOT:before",
+    "110 B",
+    "114 -",
+    "122 PEEK:8C1AF154,2",
+    "122 PEEK:8C1AF100,1",
+    "123 SHOT:leaving"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the game's pause is over",
+     "match": "peek 8C1AF154: 00 00"
+    },
+    {
+     "type": "log",
+     "what": "still at the board",
+     "match": "peek 8C1AF100: 0F"
+    },
+    {
+     "type": "same",
+     "what": "PAUSED where it was",
+     "a": {
+      "shot": "before",
+      "screen": "bottom"
+     },
+     "b": {
+      "shot": "leaving",
+      "screen": "bottom"
+     }
+    },
+    {
+     "type": "no_log",
+     "what": "CCR-8: only the cursor written",
+     "match": "refused|^write (?!CCR-3)"
+    }
+   ],
+   "golden_mask": [
+    [
+     0,
+     0,
+     1920,
+     2160
+    ]
+   ]
+  },
+  {
    "id": "ccr-rockets-vmu",
    "rules": [
     "CCR-19"
