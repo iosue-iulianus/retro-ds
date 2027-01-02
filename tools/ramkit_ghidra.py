@@ -531,12 +531,13 @@ def run(K, a, game=None):
 
 def made_up_disc(folder, name, files, dreamcast=False):
     """a disc of our own: a table of files (one level of folders) and the files; a .cue with its .bin, or a .gdi"""
-    def rec(n, lba, size, flags):
-        r = bytearray(33 + len(n) + (len(n) % 2 == 0))
-        r[0], r[25], r[28], r[32] = len(r), flags, 1, len(n)
-        struct.pack_into("<I", r, 2, lba)
-        struct.pack_into("<I", r, 10, size)
-        r[33:33 + len(n)] = n
+    def rec(name, lba, size, flags):
+        r = bytearray(33 + len(name) + (len(name) % 2 == 0))
+        r[0], r[25], r[28], r[32] = len(r), flags, 1, len(name)
+        for at, n in ((2, lba), (10, size)):   # (each number both ways round, as on a real one)
+            struct.pack_into("<I", r, at, n)
+            struct.pack_into(">I", r, at + 4, n)
+        r[33:33 + len(name)] = name
         return bytes(r)
 
     first = 45000 if dreamcast else 0
@@ -567,7 +568,9 @@ def made_up_disc(folder, name, files, dreamcast=False):
     skip = 16 if dreamcast else 24
     with open(os.path.join(folder, name + ".bin"), "wb") as f:
         for n in range(first, place):
-            f.write(bytes(skip) + sectors.get(n, b"").ljust(2048, b"\0") + bytes(2352 - 2048 - skip))
+            f.write(bytes(15) + bytes([1 if dreamcast else 2]) + bytes(skip - 16) + sectors.get(n, b"").ljust(2048, b"\0") + bytes(2352 - 2048 - skip))
+    for track in ("none.bin", "none.raw") if dreamcast else ():   # (the two tracks before the game's: empty, but Flycast opens them)
+        open(os.path.join(folder, track), "wb").write(bytes(2352))
     path = os.path.join(folder, name + (".gdi" if dreamcast else ".cue"))
     with open(path, "w") as f:
         f.write("3\n1 0 4 2352 none.bin 0\n2 450 0 2352 none.raw 0\n3 45000 4 2352 %s.bin 0\n" % name if dreamcast else

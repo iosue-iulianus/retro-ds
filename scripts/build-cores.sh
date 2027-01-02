@@ -13,8 +13,8 @@
 #                                     in ANDROID_NDK_HOME): ../cores/bsnes/android/libretro.so,
 #                                     ../cores/swanstation/android/libretro.so
 #   scripts/build-cores.sh watch [CORE]   the mapping kit's core (tools/ramkit.py,
-#                                     docs/MAPPING.md, #213, #226): bsnes, or
-#                                     swanstation. For this checkout's harness
+#                                     docs/MAPPING.md, #213, #226): bsnes,
+#                                     swanstation or flycast. For this checkout's harness
 #                                     only, built whole in its build/watched/,
 #                                     never in ../cores, never for Android,
 #                                     never shipped
@@ -58,7 +58,9 @@
 # build of its own, as a call on every byte would slow the game's. Its
 # SwanStation (scripts/cores/swanstation-watch.patch, #226) does the same for
 # what the processor and DMA read and write, with the core's interpreter in
-# place of its recompiler, whose code tells nothing.
+# place of its recompiler, whose code tells nothing. And its Flycast
+# (flycast-watch.patch): the processor's store queues and what the other chips
+# put in memory too, always by the interpreter and on the frontend's thread.
 #
 # SwanStation (GPLv3, its sources GPLv2 or later) is built with CMake and
 # scripts/cores/swanstation-vram.patch: its libretro port exposes no video
@@ -182,7 +184,19 @@ if [ "${1:-}" = watch ]; then
 		{ cmake -S "$W/$core" -B "$W/$core/build-host" -DCMAKE_BUILD_TYPE=Release &&
 			cmake --build "$W/$core/build-host" --target swanstation_libretro -j"$JOBS"; } > "$W/$core.log" 2>&1 || failed
 		so=swanstation/build-host/swanstation_libretro.so ;;
-	*) echo "build-cores: watch bsnes or swanstation, not $core" >&2; exit 2 ;;
+	flycast)
+		# (with its submodules, which a clone of ../cores' would fetch again)
+		if [ ! -d "$W/$core/.git" ] && [ -d "$CORES/$core/.git" ]; then
+			mkdir -p "$W/$core"
+			tar -C "$CORES/$core" --exclude=./build-host --exclude=./build-android --exclude=./android -cf - . | tar -C "$W/$core" -xf -
+		fi
+		rm -f "$W/$core/core/hw/sh4/retrods_watch.h" # (the patch makes it)
+		watched "$FLYCAST_URL" "$FLYCAST_REV" vmu close watch
+		{ git -C "$W/$core" submodule update -q --init --recursive --depth 1 &&
+			cmake -S "$W/$core" -B "$W/$core/build-host" -G Ninja -DLIBRETRO=ON -DCMAKE_BUILD_TYPE=Release &&
+			cmake --build "$W/$core/build-host" -j"$JOBS"; } > "$W/$core.log" 2>&1 || failed
+		so=flycast/build-host/flycast_libretro.so ;;
+	*) echo "build-cores: watch bsnes, swanstation or flycast, not $core" >&2; exit 2 ;;
 	esac
 	ln -sf "../watched/$so" "$HERE/build/host/$core-watch_libretro.so"
 	echo "$core, watched (the mapping kit's harness only): $W/$so"
